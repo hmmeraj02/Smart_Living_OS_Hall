@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_dsl_supply_chain_cleanup_wizard_form" model="ir.ui.view">
+            <field name="name">dsl.supply.chain.cleanup.wizard.form</field>
+            <field name="model">dsl.supply.chain.cleanup.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Reset Supply Chain Test Data (Admin Only)">
+                    <div class="alert alert-danger mb-3" role="alert">
+                        <strong><i class="fa fa-exclamation-triangle me-1"/> Administrator Tool — Irreversible Action:</strong>
+                        This permanently deletes selected Supply Chain test transactions (including validated Receipts,
+                        Deliveries, Stock Moves, and On-Hand Quants) strictly for the selected Company.
+                        <br/>
+                        <small><b>Safe &amp; Untouched:</b> Products, Categories, Vendors, Warehouses/Locations, Requisition Teams, Disposal Committees, Hall Requisitions, Users, and other Companies are NOT deleted.</small>
+                    </div>
+
+                    <group>
+                        <group string="1. Target Company &amp; Scope">
+                            <field name="company_id" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="delete_requisitions"/>
+                            <field name="delete_purchase_orders"/>
+                            <field name="delete_stock_transfers"/>
+                            <field name="reset_sequences"/>
+                        </group>
+                        <group string="2. Current Records in Selected Company">
+                            <field name="requisition_count" readonly="1"/>
+                            <field name="srf_count" readonly="1"/>
+                            <field name="disposal_count" readonly="1"/>
+                            <field name="po_count" readonly="1"/>
+                            <field name="bill_count" readonly="1"/>
+                            <field name="picking_count" readonly="1"/>
+                            <field name="move_count" readonly="1"/>
+                            <field name="quant_count" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <group string="3. Safety Confirmation">
+                        <field name="confirm_text"
+                               placeholder="Type DELETE in all caps to confirm..."
+                               required="1"/>
+                    </group>
+
+                    <footer>
+                        <button name="action_clean_data"
+                                string="Delete Selected Test Data"
+                                type="object"
+                                class="btn-danger"
+                                icon="fa-trash"
+                                confirm="Are you 100% sure you want to permanently delete the selected Supply Chain records for this company? Make sure you have a DB backup first."/>
+                        <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_dsl_supply_chain_cleanup_wizard" model="ir.actions.act_window">
+            <field name="name">Reset Supply Chain Test Data</field>
+            <field name="res_model">dsl.supply.chain.cleanup.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+    </data>
+</odoo>

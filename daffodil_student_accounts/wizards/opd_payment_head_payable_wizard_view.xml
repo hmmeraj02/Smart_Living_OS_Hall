@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <!-- Form View -->
+        <record id="opd_other_payment_head_payable_wizard_form_view" model="ir.ui.view">
+            <field name="name">opd.other.payment.head.payable.receivable.wizard.form.view</field>
+            <field name="model">opd.other.payment.head.payable.receivable.wizard</field>
+            <field name="priority" eval="7"/>
+            <field name="arch" type="xml">
+                <form string="Head wise Payable">
+                    <sheet>
+                        <field name="student_photo" widget="image" class="oe_avatar oe_right" nolabel="1"/>
+                        <div class="oe_title">
+                            <h1>
+                                <label for="student ID " string="Student: "></label>
+                                <field name="student" required="True" options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True}" style="width: auto;"/>
+                                <button type="object"
+                                    class="btn-primary"
+                                    string="Search"
+                                    name="search_student_by_id"
+                                    style="font-size: small; margin: 0 5px;"/>
+                            </h1>
+                            <h5>
+                                <label for="student_id" string="Student Name: "></label>
+                                <field name="student_id" options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True, 'no_open': True}" readonly="True"/>
+                            </h5>
+                            <h5>
+                                <label for="student_course_id" string="Program: "></label>
+                                <field name="student_course_id" options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True, 'no_open': True}" readonly="True"/>
+                            </h5>
+                        </div>
+                        <newline/>
+                        <notebook>
+                            <!-- General -->
+                            <page name="general_tab" string="General">
+                                <group name="semester" string="Semester">
+                                    <group>
+                                        <field name="semester_code" readonly="True"/>
+                                        <field name="semester_year" autocomplete="off"
+                                               options="{'datepicker': {'showType': 'years'}}"/>
+                                    </group>
+                                    <group>
+                                        <field name="semester_id"
+                                               options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True, 'no_open': True}"/>
+                                    </group>
+                                </group>
+                            </page>
+
+                            <!-- Personal -->
+                            <page name="personal_tab" string="Personal">
+                                <group name="personal_information" string="Personal Information" col="4">
+                                    <field name="student_gender" readonly="True"/>
+                                    <field name="student_blood_group" readonly="True"/>
+                                    <field name="student_email" readonly="True"/>
+                                    <field name="student_mobile" readonly="True"/>
+                                    <field name="student_emergency_contact_info" readonly="True"/>
+                                </group>
+                                <group name="educational_information" string="Educational Information">
+                                    <group>
+                                        <field name="student_course_id" options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True, 'no_open': True}" readonly="True"/>
+                                        <field name="student_batch_id" options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True, 'no_open': True}" readonly="True"/>
+                                        <field name="student_semester_type" options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True, 'no_open': True}" readonly="True"/>
+                                    </group>
+                                    <group>
+                                        <field name="student_student_type_id" options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True, 'no_open': True}" readonly="True"/>
+                                        <field name="student_education_shift_id" options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True, 'no_open': True}" readonly="True"/>
+                                    </group>
+                                </group>
+                                <group name="related_information" col="4">
+                                    <field name="student_user_id" readonly="True" invisible="1"/>
+                                    <field name="student_partner_id" readonly="True" invisible="1"/>
+                                </group>
+                            </page>
+
+                            <!-- Administration -->
+                            <page name="administration tab" string="Admin">
+                                <group name="responsible" string="Responsible">
+                                    <field name="user_id" options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True, 'no_open': True}"/>
+                                </group>
+                            </page>
+                        </notebook>
+
+                        <field name="type" string="Type" invisible="1"/>
+                        <notebook>
+                            <page string="Payment Head Wise Amount"  editable="bottom">
+                                <field name="payment_head_line_ids" string="Payment Head Assign">
+                                    <tree string="Lines"  editable="inline" class="tree_no_open">
+                                        <field name="other_head_id"
+                                               options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True}"
+                                               required="True" width="50%"/>
+                                        <field name="total_payable_amount" required="True" width="30%"/>
+                                    </tree>
+                                </field>
+                            </page>
+                        </notebook>
+
+                        <div align="right" style="padding: 10px 0;">
+                            <button type="object"
+                                    class="btn-success"
+                                    string="Submit"
+                                    name="submit_accounts_payment"
+                                    default_focus="1"
+                                    style="font-size: large; margin: 0 38px;"/>
+                        </div>
+
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+
+        <record id="opd_other_payment_head_payable_wizard_line_form_view" model="ir.ui.view">
+            <field name="name">opd.other.payment.head.payable.receivable.wizard.line.form.view</field>
+            <field name="model">opd.other.payment.head.payable.receivable.wizard.line</field>
+            <field name="priority" eval="8"/>
+            <field name="arch" type="xml">
+                <form string="Head wise Payable Wizard Line Form">
+                    <sheet>
+                        <group col="4" invisible="1">
+                            <field name="other_head_assign_id" invisible="1"/>
+                        </group>
+                        <group col="4">
+                            <field name="other_head_id" options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True}" required="True"/>
+                            <field name="total_payable_amount" required="True"/>
+                            <field name="currency_id" options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True, 'no_open': True}" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="description"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+
+        <!-- Action -->
+        <record id="action_opd_other_payment_head_payable_wizard" model="ir.actions.act_window">
+            <field name="name">Head wise Payable</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">opd.other.payment.head.payable.receivable.wizard</field>
+            <field name="domain">[]</field>
+            <field name="view_mode">form</field>
+            <field name="target">inline</field>
+            <field name="view_id" ref="opd_other_payment_head_payable_wizard_form_view"/>
+             <field name="context">{'default_type': 'payable'}</field>
+        </record>
+
+    </data>
+</odoo>

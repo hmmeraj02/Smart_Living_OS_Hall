@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_dsl_sl_core_venue_hall_officer,dsl.sl.core.venue hall officer,dsl_sl_core_venue_reservation.model_dsl_sl_core_venue,dsl_hall_core.group_hall_officer,1,1,1,1
+access_dsl_sl_core_venue_hall_user,dsl.sl.core.venue hall user,dsl_sl_core_venue_reservation.model_dsl_sl_core_venue,base.group_user,1,1,1,0

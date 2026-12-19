@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <template id="web_assets_backend" name="web_assets_backend" inherit_id="web.assets_backend">
+            <xpath expr="." position="inside">
+                <link rel="stylesheet" href="/daffodil_student_accounts/static/src/css/lib/nv.d3.css"/>
+                <!-- Custom -->
+                <link rel="stylesheet" href="/daffodil_student_accounts/static/src/css/web_assets_backend.css"/>
+            </xpath>
+            <xpath expr="//script[last()]" position="after">
+                <script type="text/javascript" src="/daffodil_student_accounts/static/src/js/lib/d3.min.js"/>
+                <!-- Custom -->
+                <script type="text/javascript" src="/daffodil_student_accounts/static/src/js/student_accounts_script.js"/>
+            </xpath>
+        </template>
+
+    </data>
+</odoo>

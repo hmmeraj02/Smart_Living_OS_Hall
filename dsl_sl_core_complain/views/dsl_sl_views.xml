@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Extend dsl.level form view to show complain_responsible_user_ids and QR Code -->
+    <record id="view_dsl_level_core_complain_responsible" model="ir.ui.view">
+        <field name="name">dsl.level.core.complain.responsible</field>
+        <field name="model">dsl.level</field>
+        <field name="inherit_id" ref="dsl_sl_core.view_dsl_level_form"/>
+        <field name="arch" type="xml">
+            <!-- Header actions for QR code -->
+            <xpath expr="//sheet" position="before">
+                <header>
+                    <button name="action_generate_qr_code" string="Regenerate QR" type="object" icon="fa-qrcode"/>
+                    <button name="action_print_qr_code" string="Print QR Code / Poster" type="object" class="oe_highlight" icon="fa-print"/>
+                </header>
+            </xpath>
+
+            <!-- Responsible Users -->
+            <xpath expr="//field[@name='room_count']" position="after">
+                <field name="complain_responsible_user_ids" widget="many2many_tags"/>
+            </xpath>
+
+            <!-- Dedicated QR Code & Portal Page -->
+            <xpath expr="//notebook" position="inside">
+                <page string="Complaint QR Code" name="complaint_qr_code">
+                    <group>
+                        <group string="QR Code for Wall Flyer">
+                            <field name="qr_code" widget="image" class="oe_avatar" style="max-width: 180px; max-height: 180px; float: none; display: block;" options="{'size': [180, 180]}"/>
+                            <div class="o_row mt-2">
+                                <button name="action_generate_qr_code" string="Regenerate QR" type="object" icon="fa-refresh" class="btn btn-secondary"/>
+                                <button name="action_print_qr_code" string="Print Wall Poster" type="object" icon="fa-print" class="btn btn-primary ms-2"/>
+                            </div>
+                        </group>
+                        <group string="Portal Link Details">
+                            <field name="complaint_url" widget="url" readonly="1"/>
+                            <div class="text-muted mt-2">
+                                When students or people scan this QR code on the wall, they will be redirected to the portal complaint form with this Level pre-selected.
+                            </div>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Extend dsl.level list view with complaint URL -->
+    <record id="view_dsl_level_core_complain_list" model="ir.ui.view">
+        <field name="name">dsl.level.core.complain.list</field>
+        <field name="model">dsl.level</field>
+        <field name="inherit_id" ref="dsl_sl_core.view_dsl_level_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='capacity']" position="after">
+                <field name="complaint_url" widget="url" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

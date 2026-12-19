@@ -1,0 +1,45 @@
+# -*- coding: utf-8 -*-
+{
+    'name': 'Smart Living Utility',
+    'version': '18.0.1.0.0',
+    'summary': 'Monthly Utility Bills, Saving Incentives (20% Saving = 5% Bonus), and Level-Wise Breakdown',
+    'sequence': 58,
+    'category': 'Facility Management / Smart Living',
+    'author': 'Daffodil Smart Living Team',
+    'website': 'https://daffodilvarsity.edu.bd',
+    'license': 'LGPL-3',
+    'depends': [
+        'base',
+        'web',
+        'mail',
+        'account',
+        'dsl_sl_core',
+        'dsl_hall_core',
+    ],
+    'data': [
+        'security/security.xml',
+        'security/ir.model.access.csv',
+        'data/ir_sequence_data.xml',
+        'data/default_incentive_data.xml',
+        'reports/utility_report_paperformat.xml',
+        'reports/report_utility_monthly_bill.xml',
+        'views/utility_incentive_views.xml',
+        'views/utility_bill_views.xml',
+        'views/dsl_level_views.xml',
+        'views/account_move_views.xml',
+        'views/utility_dashboard_views.xml',
+        'views/menus.xml',
+    ],
+    'assets': {
+        'web.assets_backend': [
+            'dsl_sl_utility/static/src/css/utility_dashboard.css',
+            'dsl_sl_utility/static/src/xml/utility_dashboard.xml',
+            'dsl_sl_utility/static/src/js/utility_dashboard.js',
+        ],
+    },
+    'application': True,
+    'installable': True,
+    'auto_install': False,
+    'images': ['static/description/icon.png'],
+}
+

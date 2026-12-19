@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_job_summary">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.basic_layout">
+                    <div class="page" style="font-family: Arial, sans-serif; font-size: 13px; color: #222;">
+                        <!-- Header Section -->
+                        <div class="row" style="margin-bottom: 8px;">
+                            <div class="col-4 text-left">
+                                <img t-if="res_company.logo"
+                                     t-att-src="image_data_uri(res_company.logo)"
+                                     style="max-height: 70px; max-width: 100%;"/>
+                            </div>
+                            <div class="col-8 text-right">
+                                <h3 style="font-weight: bold; color: #2c3e50; text-transform: uppercase; margin-bottom: 3px; font-size: 19px;">
+                                    Job Summary Report
+                                </h3>
+                                <p style="margin: 0; font-size: 13px; color: #555;">
+                                    <strong>Project:</strong> <t t-esc="res_company.name"/><br/>
+                                    <t t-esc="res_company.street"/>, <t t-esc="res_company.city"/>
+                                </p>
+                            </div>
+                        </div>
+
+                        <div style="border-bottom: 2px solid #2c3e50; margin-bottom: 8px;"></div>
+
+                        <!-- Date -->
+                        <div style="margin-bottom: 6px; font-size: 13px;">
+                            <p style="margin: 0; font-weight: bold;">Date:
+                                <span style="font-weight: normal; color: black;">
+                                    <t t-esc="time.strftime('%Y-%m-%d')"/>
+                                </span>
+                            </p>
+                        </div>
+
+                        <!-- Info Section -->
+                        <div class="row" style="margin-bottom: 10px; font-size: 13px; line-height: 1.4;">
+                            <div class="col-6">
+                                <strong>To</strong><br/>
+                                <strong>Chairman</strong><br/>
+                                <strong><t t-esc="res_company.name"/></strong><br/>
+                                <strong><t t-esc="res_company.street"/> <t t-esc="res_company.city"/></strong>
+                                <p style="margin-top: 5px; margin-bottom: 0;">Through:</p>
+                            </div>
+                            <div class="col-6 text-right">
+                                <p style="margin: 0 0 3px 0;"><strong>Budget:</strong> <t t-esc="doc.budget_name or doc.name"/></p>
+                                <p t-if="doc.job_create_id" style="margin: 0 0 3px 0;"><strong>Job:</strong> <t t-esc="doc.job_create_id.name"/></p>
+                                <p t-if="doc.category_id" style="margin: 0 0 3px 0;"><strong>Category:</strong> <t t-esc="doc.category_id.name"/></p>
+                                <p style="margin: 0 0 3px 0;"><strong>Reference No:</strong> <t t-esc="doc.ref_no"/></p>
+                                <p style="margin: 0 0 3px 0;"><strong>Note:</strong> <t t-esc="doc.note"/></p>
+                            </div>
+                        </div>
+
+                        <h4 style="text-align: center; font-size: 16px; font-weight: bold; margin: 8px 0;">Details Information</h4>
+
+                        <!-- Items Table -->
+                        <table class="table table-sm table-bordered" style="margin-top: 5px; margin-bottom: 12px; width: 100%; font-size: 13px;">
+                            <thead style="background-color: #f2f4f7;">
+                                <tr>
+                                    <th style="width: 5%; padding: 6px 5px; text-align: center;">S/N</th>
+                                    <th style="width: 39%; padding: 6px 5px; text-align: center;">Required Item Details</th>
+                                    <th style="width: 10%; padding: 6px 5px; text-align: center;">Unit</th>
+                                    <th style="width: 12%; padding: 6px 5px; text-align: center;">Qty</th>
+                                    <th style="width: 16%; padding: 6px 5px; text-align: center;">Unit Price</th>
+                                    <th style="width: 18%; padding: 6px 5px; text-align: center;">Price</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-set="sn" t-value="1"/>
+                                <t t-foreach="doc.items" t-as="item">
+                                    <tr>
+                                        <td style="padding: 6px 5px; text-align: center;">
+                                            <t t-esc="sn"/>
+                                        </td>
+                                        <td style="padding: 6px 5px; text-align: left;">
+                                            <t t-esc="item.item_name"/>
+                                        </td>
+                                        <td style="padding: 6px 5px; text-align: center;">
+                                            <t t-esc="item.unit"/>
+                                        </td>
+                                        <td style="padding: 6px 5px; text-align: center;">
+                                            <t t-esc="item.quantity"/>
+                                        </td>
+                                        <td style="padding: 6px 5px; text-align: center;">
+                                            <t t-esc="item.unit_price"/>
+                                        </td>
+                                        <td style="padding: 6px 5px; text-align: center;">
+                                            <t t-esc="item.total"/>
+                                        </td>
+                                    </tr>
+                                    <t t-set="sn" t-value="sn + 1"/>
+                                </t>
+                            </tbody>
+                            <tfoot>
+                                <tr style="background-color: #f8f9fa;">
+                                    <td colspan="3" style="text-align: right; padding: 6px 5px; font-weight: bold;">
+                                        Total
+                                    </td>
+                                    <td style="text-align: center; padding: 6px 5px; font-weight: bold;">
+                                        <t t-esc="sum(doc.items.mapped('quantity'))"/>
+                                    </td>
+                                    <td style="text-align: center; padding: 6px 5px; font-weight: bold;">
+                                        <t t-esc="sum(doc.items.mapped('unit_price'))"/>
+                                    </td>
+                                    <td style="text-align: center; padding: 6px 5px; font-weight: bold;">
+                                        <t t-esc="sum(doc.items.mapped('total'))"/>
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+
+                        <!-- Re-Budget Items Table (if present) -->
+                        <t t-if="doc.additional_item_ids">
+                            <h4 style="text-align: center; font-size: 16px; font-weight: bold; margin: 15px 0 8px 0;">Re-Budget Details Information</h4>
+                            <table class="table table-sm table-bordered" style="margin-top: 5px; margin-bottom: 12px; width: 100%; font-size: 13px;">
+                                <thead style="background-color: #f2f4f7;">
+                                    <tr>
+                                        <th style="width: 5%; padding: 6px 5px; text-align: center;">S/N</th>
+                                        <th style="width: 39%; padding: 6px 5px; text-align: center;">Additional Item Details</th>
+                                        <th style="width: 10%; padding: 6px 5px; text-align: center;">Unit</th>
+                                        <th style="width: 12%; padding: 6px 5px; text-align: center;">Qty</th>
+                                        <th style="width: 16%; padding: 6px 5px; text-align: center;">Unit Price</th>
+                                        <th style="width: 18%; padding: 6px 5px; text-align: center;">Price</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-set="rsn" t-value="1"/>
+                                    <t t-foreach="doc.additional_item_ids" t-as="ritem">
+                                        <tr>
+                                            <td style="padding: 6px 5px; text-align: center;">
+                                                <t t-esc="rsn"/>
+                                            </td>
+                                            <td style="padding: 6px 5px; text-align: left;">
+                                                <t t-esc="ritem.item_name"/>
+                                            </td>
+                                            <td style="padding: 6px 5px; text-align: center;">
+                                                <t t-esc="ritem.unit"/>
+                                            </td>
+                                            <td style="padding: 6px 5px; text-align: center;">
+                                                <t t-esc="ritem.quantity"/>
+                                            </td>
+                                            <td style="padding: 6px 5px; text-align: center;">
+                                                <t t-esc="ritem.unit_price"/>
+                                            </td>
+                                            <td style="padding: 6px 5px; text-align: center;">
+                                                <t t-esc="ritem.total"/>
+                                            </td>
+                                        </tr>
+                                        <t t-set="rsn" t-value="rsn + 1"/>
+                                    </t>
+                                </tbody>
+                                <tfoot>
+                                    <tr style="background-color: #f8f9fa;">
+                                        <td colspan="3" style="text-align: right; padding: 6px 5px; font-weight: bold;">
+                                            Re-Budget Total
+                                        </td>
+                                        <td style="text-align: center; padding: 6px 5px; font-weight: bold;">
+                                            <t t-esc="sum(doc.additional_item_ids.mapped('quantity'))"/>
+                                        </td>
+                                        <td style="text-align: center; padding: 6px 5px; font-weight: bold;">
+                                            <t t-esc="sum(doc.additional_item_ids.mapped('unit_price'))"/>
+                                        </td>
+                                        <td style="text-align: center; padding: 6px 5px; font-weight: bold;">
+                                            <t t-esc="doc.sub_total"/>
+                                        </td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </t>
+
+                        <!-- Redirect Summary Table -->
+                        <div style="margin-top: 10px; page-break-inside: avoid;">
+                            <h4 style="font-size: 15px; font-weight: bold; margin-bottom: 6px;">Redirect Summary</h4>
+                            <table class="table table-sm table-bordered" style="margin-top: 4px; width: 100%; font-size: 12px;">
+                                <thead style="background-color: #f2f4f7;">
+                                    <tr>
+                                        <th style="width: 17%; padding: 5px 4px; text-align: center;">Requested by</th>
+                                        <th style="width: 12%; padding: 5px 4px; text-align: center;">Status</th>
+                                        <th style="width: 17%; padding: 5px 4px; text-align: center;">Redirect to</th>
+                                        <th style="width: 22%; padding: 5px 4px; text-align: center;">Note</th>
+                                        <th style="width: 17%; padding: 5px 4px; text-align: center;">Time Of Approval</th>
+                                        <th style="width: 15%; padding: 5px 4px; text-align: center;">Approved Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="doc.approver_ids" t-as="approver_ids">
+                                        <tr>
+                                            <td style="padding: 5px 4px; text-align: center;">
+                                                <t t-esc="approver_ids.user_id.name"/>
+                                            </td>
+                                            <td style="padding: 5px 4px; text-align: center;">
+                                                <t t-esc="approver_ids.status_display"/>
+                                            </td>
+                                            <td style="padding: 5px 4px; text-align: center;">
+                                                <t t-esc="approver_ids.recommended_user_id.name"/>
+                                            </td>
+                                            <td style="padding: 5px 4px; text-align: center;">
+                                                <t t-esc="approver_ids.b_note"/>
+                                            </td>
+                                            <td style="padding: 5px 4px; text-align: center;">
+                                                <t t-esc="approver_ids.time_of_approval"/>
+                                            </td>
+                                            <td style="padding: 5px 4px; text-align: center;">
+                                                <t t-esc="approver_ids.approved_amount"/>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+
+                            <!-- Signature block -->
+                            <div class="row" style="margin-top: 45px; page-break-inside: avoid;">
+                                <div class="col-8"></div>
+                                <div class="col-4 text-center">
+                                    <div style="border-top: 1px solid black; padding-top: 5px;">
+                                        <p style="font-weight: bold; margin: 0; font-size: 13px;">
+                                            <t t-esc="doc.sudo().create_uid.name"/>
+                                        </p>
+                                        <p style="font-size: 12px; margin: 0;">(<t t-esc="doc.sudo().create_uid.employee_ids and doc.sudo().create_uid.employee_ids[0].job_title or 'Officer'"/>)</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_job_summary" model="ir.actions.report">
+        <field name="name">Job Summary Report</field>
+        <field name="model">job.summary</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">dsl_bill_and_budget.report_job_summary</field>
+        <field name="report_file">dsl_bill_and_budget.report_job_summary</field>
+        <field name="binding_model_id" ref="dsl_bill_and_budget.model_job_summary"/>
+        <field name="binding_type">report</field>
+        <field name="binding_view_types">list,form</field>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
+        <field name="paperformat_id" ref="dsl_bill_and_budget.paperformat_portrait_custom"/>
+    </record>
+
+</odoo>

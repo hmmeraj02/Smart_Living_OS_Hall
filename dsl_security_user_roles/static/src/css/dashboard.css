@@ -1,0 +1,695 @@
+.dsl_security_dashboard_sheet {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 24px !important;
+    background: #f6f8fb;
+}
+
+.o_action_manager:has(.dsl_security_dashboard_sheet) .o_control_panel {
+    display: none !important;
+}
+
+.dsl_dashboard_header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.dsl_dashboard_header h1 {
+    margin: 0;
+    color: #101828;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.dsl_dashboard_header p {
+    margin: 4px 0 0;
+    color: #667085;
+}
+
+.dsl_kpi_grid,
+.dsl_split_grid,
+.dsl_action_grid {
+    display: grid;
+    gap: 16px;
+}
+
+.dsl_kpi_grid {
+    grid-template-columns: repeat(4, minmax(150px, 1fr));
+    margin-bottom: 16px;
+}
+
+.dsl_kpi_card,
+.dsl_metric_row,
+.dsl_status_bar,
+.dsl_action_card {
+    border: 0;
+    text-align: left;
+}
+
+.dsl_kpi_card:hover,
+.dsl_kpi_card:focus,
+.dsl_metric_row:hover,
+.dsl_metric_row:focus,
+.dsl_status_bar:hover,
+.dsl_status_bar:focus,
+.dsl_action_card:hover,
+.dsl_action_card:focus {
+    color: inherit !important;
+    filter: brightness(0.98);
+    outline: none !important;
+}
+
+.dsl_kpi_card {
+    min-height: 112px;
+    border-radius: 10px;
+    padding: 16px;
+    color: #101828;
+    box-shadow: 0 10px 24px rgba(16, 24, 40, 0.08);
+}
+
+.dsl_kpi_card span {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.dsl_kpi_card strong {
+    display: block;
+    margin-top: 14px;
+    font-size: 32px;
+    line-height: 1;
+}
+
+.dsl_kpi_red {
+    background: linear-gradient(135deg, #ff9aa7, #f75d6b);
+}
+
+.dsl_kpi_red:hover,
+.dsl_kpi_red:focus {
+    background: linear-gradient(135deg, #ff9aa7, #f75d6b) !important;
+}
+
+.dsl_kpi_blue {
+    background: linear-gradient(135deg, #b8d8fb, #71a8e8);
+}
+
+.dsl_kpi_blue:hover,
+.dsl_kpi_blue:focus {
+    background: linear-gradient(135deg, #b8d8fb, #71a8e8) !important;
+}
+
+.dsl_kpi_pink {
+    background: linear-gradient(135deg, #e8b4d4, #d16aa7);
+}
+
+.dsl_kpi_pink:hover,
+.dsl_kpi_pink:focus {
+    background: linear-gradient(135deg, #e8b4d4, #d16aa7) !important;
+}
+
+.dsl_kpi_orange {
+    background: linear-gradient(135deg, #ffd8aa, #f3a762);
+}
+
+.dsl_kpi_orange:hover,
+.dsl_kpi_orange:focus {
+    background: linear-gradient(135deg, #ffd8aa, #f3a762) !important;
+}
+
+.dsl_kpi_green {
+    background: linear-gradient(135deg, #b8ead3, #58be86);
+}
+
+.dsl_kpi_green:hover,
+.dsl_kpi_green:focus {
+    background: linear-gradient(135deg, #b8ead3, #58be86) !important;
+}
+
+.dsl_split_grid {
+    grid-template-columns: minmax(280px, 1fr) minmax(280px, 1fr);
+    margin-bottom: 16px;
+}
+
+.dsl_panel {
+    min-height: 300px;
+    border: 1px solid #e4e7ec;
+    border-radius: 10px;
+    padding: 18px;
+    background: #ffffff;
+    box-shadow: 0 8px 20px rgba(16, 24, 40, 0.06);
+}
+
+.dsl_panel h2 {
+    margin: 0 0 14px;
+    color: #f04438;
+    font-size: 15px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.dsl_metric_rows {
+    display: grid;
+    gap: 12px;
+}
+
+.dsl_metric_row {
+    display: flex;
+    min-height: 52px;
+    align-items: center;
+    justify-content: space-between;
+    border: 1px solid #d0d5dd;
+    border-radius: 8px;
+    padding: 0 14px;
+    background: #f8fbff;
+    color: #344054;
+}
+
+.dsl_metric_row:hover,
+.dsl_metric_row:focus {
+    background: #f8fbff !important;
+    color: #344054 !important;
+}
+
+.dsl_metric_row span,
+.dsl_status_bar span {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.dsl_metric_row strong,
+.dsl_status_bar strong {
+    color: #101828;
+    font-size: 18px;
+}
+
+.dsl_status_bars {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.dsl_status_bar {
+    min-height: 74px;
+    border-radius: 10px;
+    padding: 14px;
+    background: linear-gradient(135deg, #e4f0ff, #88b8ee);
+}
+
+.dsl_status_bar:hover,
+.dsl_status_bar:focus {
+    background: linear-gradient(135deg, #e4f0ff, #88b8ee) !important;
+}
+
+.dsl_status_bar strong {
+    display: block;
+    margin-top: 10px;
+}
+
+.dsl_status_muted {
+    background: linear-gradient(135deg, #fff3e6, #f8c48b);
+}
+
+.dsl_status_muted:hover,
+.dsl_status_muted:focus {
+    background: linear-gradient(135deg, #fff3e6, #f8c48b) !important;
+}
+
+.dsl_pie_chart_grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 18px;
+}
+
+.dsl_pie_chart_grid .o_field_html {
+    display: block;
+}
+
+.dsl_pie_chart_card {
+    border: 1px solid #e4e7ec;
+    border-radius: 10px;
+    background: #ffffff;
+    padding: 14px;
+    min-height: 168px;
+}
+
+.dsl_pie_chart_title {
+    color: #101828;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.dsl_pie_chart_body {
+    display: grid;
+    grid-template-columns: 86px minmax(0, 1fr);
+    align-items: center;
+    gap: 14px;
+}
+
+.dsl_pie_chart {
+    width: 86px;
+    height: 86px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    position: relative;
+}
+
+.dsl_pie_chart::after {
+    content: "";
+    position: absolute;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #ffffff;
+}
+
+.dsl_pie_chart span {
+    position: relative;
+    z-index: 1;
+    color: #101828;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.dsl_pie_legend {
+    display: grid;
+    gap: 9px;
+    min-width: 0;
+}
+
+.dsl_pie_legend_row {
+    display: grid;
+    grid-template-columns: 10px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    color: #475467;
+    font-size: 12px;
+}
+
+.dsl_pie_legend_row strong {
+    color: #101828;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.dsl_pie_dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.dsl_action_grid {
+    grid-template-columns: repeat(4, minmax(140px, 1fr));
+}
+
+.dsl_action_card {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    min-height: 76px;
+    align-items: center;
+    gap: 12px;
+    border: 1px solid #e4e7ec;
+    border-radius: 10px;
+    padding: 16px;
+    background: #ffffff;
+    color: #344054;
+    box-shadow: 0 8px 20px rgba(16, 24, 40, 0.05);
+}
+
+.dsl_action_card:hover,
+.dsl_action_card:focus {
+    background: #ffffff !important;
+    color: #344054 !important;
+}
+
+.dsl_action_card i {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #e8f2ff;
+    color: #2f80ed;
+    line-height: 36px;
+    text-align: center;
+}
+
+.dsl_action_card span {
+    font-weight: 700;
+}
+
+.dsl_action_card strong {
+    color: #101828;
+    font-size: 22px;
+    line-height: 1;
+}
+
+@media (max-width: 992px) {
+    .dsl_kpi_grid,
+    .dsl_split_grid,
+    .dsl_action_grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .dsl_security_dashboard_sheet {
+        padding: 14px !important;
+    }
+
+    .dsl_dashboard_header {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .dsl_kpi_grid,
+    .dsl_split_grid,
+    .dsl_action_grid,
+    .dsl_pie_chart_grid,
+    .dsl_status_bars {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =========================================================
+   Universal Compact Access Rights Styling for User Roles
+   ========================================================= */
+.dsl_security_access_rights_page {
+    padding: 8px 12px !important;
+}
+
+.dsl_security_access_rights_page .o_group {
+    margin-bottom: 8px !important;
+}
+
+.dsl_security_access_rights_page .o_horizontal_separator {
+    margin-top: 14px !important;
+    margin-bottom: 6px !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    color: #1e293b !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.5px !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    padding-bottom: 4px !important;
+}
+
+.dsl_security_access_rights_page .o_inner_group {
+    padding: 0 8px !important;
+}
+
+.dsl_security_access_rights_page .o_wrap_field {
+    margin-bottom: 4px !important;
+}
+
+.dsl_security_access_rights_page .o_cell {
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
+}
+
+.dsl_security_access_rights_page .o_field_radio .form-check {
+    margin-bottom: 4px !important;
+}
+
+/* =========================================================
+   Employee Onboarding Wizard / Multi-Step Form Styling
+   ========================================================= */
+.dsl_onboarding_stepper {
+    margin-bottom: 20px;
+    padding: 12px 16px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.dsl_step_item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.dsl_step_pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #64748b;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+}
+
+.dsl_step_pill.dsl_step_active {
+    color: #ffffff;
+    background: #714b67;
+    border-color: #714b67;
+    box-shadow: 0 2px 6px rgba(113, 75, 103, 0.25);
+}
+
+.dsl_step_pill.dsl_step_done {
+    color: #047857;
+    background: #ecfdf5;
+    border-color: #6ee7b7;
+}
+
+.dsl_step_sep {
+    color: #94a3b8;
+    font-weight: 700;
+}
+
+.dsl_onboarding_section {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 18px 20px 10px 20px;
+    margin-bottom: 16px;
+}
+
+.dsl_onboarding_section_title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1e293b;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.dsl_onboarding_emp_header {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+.dsl_onboarding_emp_avatar {
+    flex-shrink: 0;
+}
+
+.dsl_onboarding_emp_avatar .oe_avatar {
+    margin: 0 !important;
+    float: none !important;
+}
+
+.dsl_onboarding_emp_main {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(220px, 1.4fr) minmax(200px, 1fr);
+    gap: 20px;
+    max-width: 680px;
+    align-items: end;
+}
+
+.dsl_onboarding_emp_field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.dsl_onboarding_mini_label {
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.45px;
+    color: #64748b !important;
+    margin: 0 !important;
+}
+
+.dsl_onboarding_emp_name_input,
+.dsl_onboarding_emp_name_input input {
+    font-size: 18px !important;
+    font-weight: 700 !important;
+    color: #0f172a !important;
+}
+
+.dsl_onboarding_emp_type_input {
+    font-size: 14px !important;
+    font-weight: 500 !important;
+}
+
+@media (max-width: 768px) {
+    .dsl_onboarding_emp_header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .dsl_onboarding_emp_main {
+        grid-template-columns: 1fr;
+        width: 100%;
+        max-width: 100%;
+    }
+}
+
+.dsl_onboarding_nav_bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 14px;
+    margin-top: 8px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.dsl_onboarding_nav_bar .btn {
+    min-width: 130px;
+    font-weight: 600;
+}
+
+/* =========================================================
+   Dashboard: Employee Onboarding Summary Panel
+   ========================================================= */
+.dsl_onboarding_summary_panel {
+    margin-top: 18px;
+    margin-bottom: 18px;
+}
+
+.dsl_onboarding_panel_header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.dsl_onboarding_panel_header h2 {
+    margin: 0 !important;
+    text-align: left !important;
+}
+
+.dsl_onboarding_panel_sub {
+    margin: 2px 0 0 0;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.dsl_onboarding_stat_row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.dsl_ob_stat {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    text-align: left;
+}
+
+.dsl_ob_stat:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08);
+}
+
+.dsl_ob_stat:has(.dsl_ob_active_dot:not(.o_invisible_modifier)) {
+    border-width: 2px;
+    box-shadow: 0 0 0 3px rgba(113, 75, 103, 0.14);
+}
+
+.dsl_ob_active_dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    margin-right: 6px;
+    vertical-align: middle;
+}
+
+.dsl_ob_stat span {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: #475569;
+}
+
+.dsl_ob_stat strong {
+    font-size: 18px;
+    font-weight: 800;
+    color: #0f172a;
+}
+
+.dsl_ob_stat_total {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+}
+
+.dsl_ob_stat_draft {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+}
+.dsl_ob_stat_draft span, .dsl_ob_stat_draft strong {
+    color: #1d4ed8;
+}
+
+.dsl_ob_stat_overview {
+    background: #fffbeb;
+    border-color: #fde68a;
+}
+.dsl_ob_stat_overview span, .dsl_ob_stat_overview strong {
+    color: #b45309;
+}
+
+.dsl_ob_stat_validated {
+    background: #ecfdf5;
+    border-color: #a7f3d0;
+}
+.dsl_ob_stat_validated span, .dsl_ob_stat_validated strong {
+    color: #047857;
+}
+
+.dsl_onboarding_table_wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.dsl_onboarding_table_wrap .o_field_many2many {
+    width: 100%;
+    display: block;
+}
+
+@media (max-width: 768px) {
+    .dsl_onboarding_stat_row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

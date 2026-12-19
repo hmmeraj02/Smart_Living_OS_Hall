@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_hr_employee_basic_user,hr.employee.basic.user,hr.model_hr_employee,dsl_employee_only.group_basic_user,1,0,0,0
+access_hr_employee_public_basic_user,hr.employee.public.basic.user,hr.model_hr_employee_public,dsl_employee_only.group_basic_user,1,0,0,0

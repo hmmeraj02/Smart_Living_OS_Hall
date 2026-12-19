@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_dsl_sl_report_wizard_form" model="ir.ui.view">
+        <field name="name">dsl.sl.report.wizard.form</field>
+        <field name="model">dsl.sl.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Smart Living Consolidated Reports">
+                <sheet>
+                    <group>
+                        <group string="Report Configuration">
+                            <field name="report_type" widget="radio"/>
+                        </group>
+                        <group string="Date Range">
+                            <field name="from_date"/>
+                            <field name="to_date"/>
+                        </group>
+                    </group>
+                    
+                    <group string="Filters">
+                        <group>
+                            <field name="student_ids" widget="many2many_tags" 
+                                   invisible="report_type == 'availability'" 
+                                   placeholder="Leave empty for all students..."/>
+                            <field name="sl_ids" widget="many2many_tags" 
+                                   placeholder="Leave empty for all Smart Livings..."/>
+                            <field name="level_ids" widget="many2many_tags" 
+                                   placeholder="Leave empty for all levels..."/>
+                        </group>
+                        <group>
+                            <field name="room_ids" widget="many2many_tags" 
+                                   placeholder="Leave empty for all rooms..."/>
+                            <field name="booking_type" 
+                                   invisible="report_type != 'payment'"/>
+                        </group>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_print_report" string="🖨 Print PDF" type="object" class="btn-primary"/>
+                    <button name="action_download_excel" string="⬇ Download Excel" type="object" class="btn-success"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Specific Window Actions to open the wizard with defaults -->
+    <record id="action_sl_consolidated_report_wizard" model="ir.actions.act_window">
+        <field name="name">Smart Living Consolidated Report</field>
+        <field name="res_model">dsl.sl.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

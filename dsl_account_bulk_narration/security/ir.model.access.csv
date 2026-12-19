@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_dsl_account_bulk_narration_wizard_user,dsl.account.bulk.narration.wizard.user,model_dsl_account_bulk_narration_wizard,account.group_account_invoice,1,1,1,1

@@ -1,0 +1,15 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_dsl_sl_utility_incentive_hall_mgr,dsl.sl.utility.incentive.hall_manager,model_dsl_sl_utility_incentive,dsl_sl_utility.group_utility_hall_manager,1,0,0,0
+access_dsl_sl_utility_incentive_accountant,dsl.sl.utility.incentive.accountant,model_dsl_sl_utility_incentive,dsl_sl_utility.group_utility_accountant,1,1,1,0
+access_dsl_sl_utility_incentive_system,dsl.sl.utility.incentive.system,model_dsl_sl_utility_incentive,base.group_system,1,1,1,1
+access_dsl_sl_utility_bill_hall_mgr,dsl.sl.utility.bill.hall_manager,model_dsl_sl_utility_bill,dsl_sl_utility.group_utility_hall_manager,1,1,0,0
+access_dsl_sl_utility_bill_accountant,dsl.sl.utility.bill.accountant,model_dsl_sl_utility_bill,dsl_sl_utility.group_utility_accountant,1,1,1,0
+access_dsl_sl_utility_bill_system,dsl.sl.utility.bill.system,model_dsl_sl_utility_bill,base.group_system,1,1,1,1
+access_dsl_sl_utility_bill_line_hall_mgr,dsl.sl.utility.bill.line.hall_manager,model_dsl_sl_utility_bill_line,dsl_sl_utility.group_utility_hall_manager,1,0,0,0
+access_dsl_sl_utility_bill_line_accountant,dsl.sl.utility.bill.line.accountant,model_dsl_sl_utility_bill_line,dsl_sl_utility.group_utility_accountant,1,1,1,1
+access_dsl_sl_utility_sl_hall_mgr,dsl.sl.utility.hall_manager,dsl_sl_core.model_dsl_sl,dsl_sl_utility.group_utility_hall_manager,1,0,0,0
+access_dsl_sl_utility_sl_accountant,dsl.sl.utility.accountant,dsl_sl_core.model_dsl_sl,dsl_sl_utility.group_utility_accountant,1,0,0,0
+access_dsl_sl_utility_level_hall_mgr,dsl.level.utility.hall_manager,dsl_sl_core.model_dsl_level,dsl_sl_utility.group_utility_hall_manager,1,0,0,0
+access_dsl_sl_utility_level_accountant,dsl.level.utility.accountant,dsl_sl_core.model_dsl_level,dsl_sl_utility.group_utility_accountant,1,0,0,0
+
+

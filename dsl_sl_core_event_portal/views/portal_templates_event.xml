@@ -1,0 +1,640 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     1. SIDEBAR — inject "My Events" after "My Venues" (before Profile)
+        priority="20" ensures we are applied AFTER the venue module
+        (default priority 16), so Events appears between Venues and Profile.
+══════════════════════════════════════════════════════════════════ -->
+<template id="portal_event_sidebar_block"
+          name="Events Sidebar Block"
+          inherit_id="dsl_sl_core_portal.portal_user_sidebar"
+          priority="20">
+    <xpath expr="//a[contains(@href,'/my/sl/profile')]" position="before">
+        <a href="/my/sl/events"
+           t-attf-class="#{page_name == 'sl_events' and 'active' or ''}">
+            <i class="fa fa-calendar nav-icon"/> Events
+            <t t-if="event_count">
+                <span style="background:#7c3aed;color:#fff;border-radius:20px;
+                             padding:1px 7px;font-size:10px;font-weight:700;
+                             margin-left:auto;">
+                    <t t-esc="event_count"/>
+                </span>
+            </t>
+        </a>
+    </xpath>
+</template>
+
+
+<!-- ══════════════════════════════════════════════════════════════════
+     2. EVENT LIST  /my/sl/events
+══════════════════════════════════════════════════════════════════ -->
+<template id="portal_event_list" name="Events">
+    <t t-call="portal.portal_layout">
+        <t t-set="no_breadcrumbs" t-value="True"/>
+        <t t-set="o_portal_fullwidth_alert" t-value="False"/>
+
+        <!-- Sidebar -->
+        <t t-set="aside">
+            <t t-call="dsl_sl_core_portal.portal_user_sidebar"/>
+        </t>
+
+        <div class="portal-content-area">
+            <!-- Premium Breadcrumb -->
+            <div style="background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(10px); padding: 12px 20px; border-radius: 12px; margin-bottom: 24px; box-shadow: 0 2px 10px rgba(0,0,0,0.03); border: 1px solid rgba(229, 231, 235, 0.5); display: flex; align-items: center; gap: 8px; font-size: 14px;">
+                <a href="/my/sl/events" style="color: #6366f1; font-weight: 600; text-decoration: none; display: flex; align-items: center; gap: 6px; transition: color 0.2s;">
+                    <i class="fa fa-calendar"/> Events
+                </a>
+            </div>
+
+            <!-- Header -->
+            <div style="display:flex;align-items:center;justify-content:space-between;
+                        margin-bottom:20px;">
+                <div>
+                    <h4 style="margin:0;font-weight:700;color:#1e3a5f;">
+                        <i class="fa fa-calendar" style="color:#7c3aed;margin-right:8px;"/>
+                        Available Events
+                    </h4>
+                    <p style="color:#6b7280;font-size:13px;margin:4px 0 0;">
+                        Browse and register for Smart Living events.
+                    </p>
+                </div>
+                <t t-if="event_count">
+                    <span style="background:#f3e8ff;color:#7c3aed;border:1px solid #d8b4fe;
+                                 border-radius:20px;padding:4px 14px;font-size:12px;font-weight:700;">
+                        <t t-esc="event_count"/> Event(s)
+                    </span>
+                </t>
+            </div>
+
+            <!-- Empty state -->
+            <t t-if="not events">
+                <div style="text-align:center;padding:60px 20px;background:#f9fafb;
+                            border-radius:14px;border:1.5px dashed #e5e7eb;">
+                    <i class="fa fa-calendar-times-o" style="font-size:48px;color:#d1d5db;"/>
+                    <h5 style="color:#6b7280;margin-top:16px;">No Events Available</h5>
+                    <p style="color:#9ca3af;font-size:13px;">
+                        There are no events open for registration at this time.
+                    </p>
+                </div>
+            </t>
+
+            <!-- Event Cards -->
+            <div class="row" t-if="events">
+                <style>
+                    .sl-event-card {
+                        background: rgba(255, 255, 255, 0.9);
+                        backdrop-filter: blur(10px);
+                        border: 1px solid rgba(229, 231, 235, 0.5);
+                        border-radius: 16px;
+                        overflow: hidden;
+                        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+                        height: 100%;
+                        display: flex;
+                        flex-direction: column;
+                        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                        position: relative;
+                    }
+                    .sl-event-card:hover {
+                        transform: translateY(-5px);
+                        box-shadow: 0 15px 30px rgba(124, 58, 237, 0.1);
+                        border-color: rgba(124, 58, 237, 0.2);
+                    }
+                    .sl-event-card-top-bar {
+                        height: 5px;
+                        background: linear-gradient(90deg, #7c3aed, #3b82f6, #06b6d4);
+                        background-size: 200% 100%;
+                        transition: all 0.5s ease;
+                    }
+                    .sl-event-card:hover .sl-event-card-top-bar {
+                        background-position: 100% 0;
+                    }
+                    .sl-event-title {
+                        font-size: 18px;
+                        font-weight: 800;
+                        color: #0f172a;
+                        margin-bottom: 12px;
+                        line-height: 1.3;
+                        display: -webkit-box;
+                        -webkit-line-clamp: 2;
+                        -webkit-box-orient: vertical;
+                        overflow: hidden;
+                    }
+                    .sl-event-btn {
+                        display: block;
+                        text-align: center;
+                        background: linear-gradient(135deg, #7c3aed, #4f46e5);
+                        color: #ffffff;
+                        border-radius: 10px;
+                        padding: 10px 16px;
+                        font-size: 14px;
+                        font-weight: 600;
+                        text-decoration: none;
+                        transition: all 0.2s ease;
+                        border: none;
+                    }
+                    .sl-event-btn:hover {
+                        background: linear-gradient(135deg, #6d28d9, #4338ca);
+                        color: #ffffff;
+                        transform: scale(1.02);
+                        box-shadow: 0 5px 15px rgba(124, 58, 237, 0.3);
+                    }
+                    .sl-event-meta-item {
+                        display: flex;
+                        align-items: center;
+                        margin-bottom: 8px;
+                        font-size: 13px;
+                        color: #475569;
+                    }
+                    .sl-event-meta-item i {
+                        width: 20px;
+                        color: #6366f1;
+                        font-size: 14px;
+                    }
+                </style>
+                <t t-foreach="events" t-as="event">
+                    <div class="col-md-6 col-lg-4 mb-4">
+                        <div class="sl-event-card">
+                            <div class="sl-event-card-top-bar"/>
+                            <div style="padding: 24px; flex: 1;">
+                                <h5 class="sl-event-title"><t t-esc="event.name"/></h5>
+                                
+                                <t t-if="'event_type' in event._fields">
+                                    <div style="margin-bottom: 16px;">
+                                        <span t-if="event.event_type == 'public'"
+                                              style="background: linear-gradient(135deg, #dcfce7, #bbf7d0); color: #166534; border-radius: 20px; padding: 4px 12px; font-size: 12px; font-weight: 700; box-shadow: 0 2px 5px rgba(22, 101, 52, 0.1);">
+                                            <i class="fa fa-globe" style="margin-right:4px;"/> Public
+                                        </span>
+                                        <span t-elif="event.event_type == 'restricted'"
+                                              style="background: linear-gradient(135deg, #fef3c7, #fde68a); color: #92400e; border-radius: 20px; padding: 4px 12px; font-size: 12px; font-weight: 700; box-shadow: 0 2px 5px rgba(146, 64, 14, 0.1);">
+                                            <i class="fa fa-lock" style="margin-right:4px;"/> Restricted
+                                        </span>
+                                    </div>
+                                </t>
+                                
+                                <div class="sl-event-meta-item">
+                                    <i class="fa fa-clock-o"/>
+                                    <t t-esc="event.date_begin" t-options='{"widget":"datetime","format":"MMM d, yyyy HH:mm"}'/>
+                                </div>
+                                <div class="sl-event-meta-item" t-if="event.date_end">
+                                    <i class="fa fa-flag-checkered"/>
+                                    <t t-esc="event.date_end" t-options='{"widget":"datetime","format":"MMM d, yyyy HH:mm"}'/>
+                                </div>
+                                <div class="sl-event-meta-item" t-if="event.sl_venue_id">
+                                    <i class="fa fa-map-marker"/>
+                                    <t t-esc="event.sl_venue_id.name"/>
+                                </div>
+                            </div>
+                            
+                            <div style="padding: 16px 24px 24px; background: transparent;">
+                                <a t-attf-href="/my/sl/events/#{event.id}" class="sl-event-btn">
+                                    View Details <i class="fa fa-arrow-right" style="margin-left:4px; font-size:12px;"/>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </div>
+        </div>
+    </t>
+</template>
+
+
+<!-- ══════════════════════════════════════════════════════════════════
+     3. EVENT DETAIL  /my/sl/events/<id>
+══════════════════════════════════════════════════════════════════ -->
+<template id="portal_event_detail" name="Event Detail">
+    <t t-call="portal.portal_layout">
+        <t t-set="no_breadcrumbs" t-value="True"/>
+        <t t-set="aside">
+            <t t-call="dsl_sl_core_portal.portal_user_sidebar"/>
+        </t>
+
+        <div class="portal-content-area">
+            <!-- Premium Breadcrumb -->
+            <div style="background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(10px); padding: 12px 20px; border-radius: 12px; margin-bottom: 24px; box-shadow: 0 2px 10px rgba(0,0,0,0.03); border: 1px solid rgba(229, 231, 235, 0.5); display: flex; align-items: center; gap: 8px; font-size: 14px;">
+                <a href="/my/sl/events" style="color: #6366f1; font-weight: 600; text-decoration: none; display: flex; align-items: center; gap: 6px; transition: color 0.2s;">
+                    <i class="fa fa-calendar"/> Events
+                </a>
+                <i class="fa fa-chevron-right" style="color: #cbd5e1; font-size: 12px; margin: 0 4px;"/>
+                <span style="color: #475569; font-weight: 500;"><t t-esc="event.name"/></span>
+            </div>
+
+            <!-- Flash messages -->
+            <div t-if="registered"
+                 style="background:#f0fdf4;border:1px solid #86efac;border-radius:10px;
+                        padding:12px 18px;margin-bottom:18px;color:#166534;font-size:13px;">
+                <i class="fa fa-check-circle"/> Registration successful! We look forward to seeing you.
+            </div>
+            <div t-if="cancelled"
+                 style="background:#eff6ff;border:1px solid #93c5fd;border-radius:10px;
+                        padding:12px 18px;margin-bottom:18px;color:#1e40af;font-size:13px;">
+                <i class="fa fa-info-circle"/> Your registration has been cancelled.
+            </div>
+            <div t-if="cancel_blocked"
+                 style="background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;
+                        padding:12px 18px;margin-bottom:18px;color:#92400e;font-size:13px;">
+                <i class="fa fa-exclamation-triangle"/>
+                Cancellation is no longer available — the deadline has passed.
+            </div>
+            <div t-if="registration_error"
+                 style="background:#fef2f2;border:1px solid #fca5a5;border-radius:10px;
+                        padding:12px 18px;margin-bottom:18px;color:#991b1b;font-size:13px;">
+                <i class="fa fa-times-circle"/> <t t-esc="registration_error"/>
+            </div>
+
+            <div class="row">
+                <style>
+                    .sl-detail-card {
+                        background: rgba(255, 255, 255, 0.95);
+                        backdrop-filter: blur(10px);
+                        border: 1px solid rgba(229, 231, 235, 0.5);
+                        border-radius: 16px;
+                        overflow: hidden;
+                        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
+                        position: relative;
+                        transition: all 0.3s ease;
+                    }
+                    .sl-detail-card:hover {
+                        box-shadow: 0 12px 40px rgba(124, 58, 237, 0.08);
+                    }
+                    .sl-detail-card-top {
+                        height: 5px;
+                        background: linear-gradient(90deg, #7c3aed, #3b82f6, #06b6d4);
+                        background-size: 200% 100%;
+                        transition: all 0.5s ease;
+                    }
+                    .sl-detail-card:hover .sl-detail-card-top {
+                        background-position: 100% 0;
+                    }
+                    .sl-submit-btn {
+                        width: 100%;
+                        padding: 12px;
+                        border-radius: 10px;
+                        background: linear-gradient(135deg, #7c3aed, #4f46e5);
+                        color: #fff;
+                        border: none;
+                        font-size: 14px;
+                        font-weight: 700;
+                        cursor: pointer;
+                        margin-top: 8px;
+                        transition: all 0.2s ease;
+                    }
+                    .sl-submit-btn:hover {
+                        background: linear-gradient(135deg, #6d28d9, #4338ca);
+                        transform: scale(1.02);
+                        box-shadow: 0 5px 15px rgba(124, 58, 237, 0.3);
+                    }
+                </style>
+                <!-- ── Left: Event Information ── -->
+                <div class="col-lg-7 mb-4">
+                    <div class="sl-detail-card">
+                        <div class="sl-detail-card-top"/>
+                        <div style="padding:28px;">
+                            <h3 style="font-size:24px;font-weight:800;color:#0f172a;margin-bottom:12px;line-height:1.3;">
+                                <t t-esc="event.name"/>
+                            </h3>
+                            <t t-if="'event_type' in event._fields">
+                                <span t-if="event.event_type == 'public'"
+                                      style="background: linear-gradient(135deg, #dcfce7, #bbf7d0); color: #166534; border-radius: 20px; padding: 4px 12px; font-size: 12px; font-weight: 700; box-shadow: 0 2px 5px rgba(22, 101, 52, 0.1); display: inline-block;">
+                                    <i class="fa fa-globe" style="margin-right:4px;"/> Public Event
+                                </span>
+                                <span t-elif="event.event_type == 'restricted'"
+                                      style="background: linear-gradient(135deg, #fef3c7, #fde68a); color: #92400e; border-radius: 20px; padding: 4px 12px; font-size: 12px; font-weight: 700; box-shadow: 0 2px 5px rgba(146, 64, 14, 0.1); display: inline-block;">
+                                    <i class="fa fa-lock" style="margin-right:4px;"/> Restricted Event
+                                </span>
+                            </t>
+
+                            <hr style="margin:16px 0;border-color:#f3f4f6;"/>
+
+                            <!-- Event details table -->
+                            <table style="width:100%;font-size:13px;border-collapse:collapse;">
+                                <tr style="vertical-align:top;">
+                                    <td style="color:#6b7280;font-weight:600;padding:6px 0;width:130px;">
+                                        <i class="fa fa-play-circle" style="color:#7c3aed;margin-right:6px;"/>
+                                        Start Date
+                                    </td>
+                                    <td style="padding:6px 0;color:#111827;">
+                                        <t t-esc="event.date_begin"
+                                           t-options='{"widget":"datetime","format":"EEEE, MMM d yyyy • HH:mm"}'/>
+                                    </td>
+                                </tr>
+                                <tr style="vertical-align:top;">
+                                    <td style="color:#6b7280;font-weight:600;padding:6px 0;">
+                                        <i class="fa fa-stop-circle" style="color:#7c3aed;margin-right:6px;"/>
+                                        End Date
+                                    </td>
+                                    <td style="padding:6px 0;color:#111827;">
+                                        <t t-esc="event.date_end"
+                                           t-options='{"widget":"datetime","format":"EEEE, MMM d yyyy • HH:mm"}'/>
+                                    </td>
+                                </tr>
+                                <tr t-if="event.sl_venue_id" style="vertical-align:top;">
+                                    <td style="color:#6b7280;font-weight:600;padding:6px 0;">
+                                        <i class="fa fa-map-marker" style="color:#7c3aed;margin-right:6px;"/>
+                                        Venue
+                                    </td>
+                                    <td style="padding:6px 0;color:#111827;">
+                                        <t t-esc="event.sl_venue_id.name"/>
+                                    </td>
+                                </tr>
+                                <tr t-if="event.sl_type_id" style="vertical-align:top;">
+                                    <td style="color:#6b7280;font-weight:600;padding:6px 0;">
+                                        <i class="fa fa-tag" style="color:#7c3aed;margin-right:6px;"/>
+                                        SL Type
+                                    </td>
+                                    <td style="padding:6px 0;color:#111827;">
+                                        <t t-esc="event.sl_type_id.name"/>
+                                    </td>
+                                </tr>
+                                <tr t-if="event.organizer_id" style="vertical-align:top;">
+                                    <td style="color:#6b7280;font-weight:600;padding:6px 0;">
+                                        <i class="fa fa-user" style="color:#7c3aed;margin-right:6px;"/>
+                                        Organizer
+                                    </td>
+                                    <td style="padding:6px 0;color:#111827;">
+                                        <t t-esc="event.organizer_id.name"/>
+                                    </td>
+                                </tr>
+                                <tr t-if="event.seats_limited" style="vertical-align:top;">
+                                    <td style="color:#6b7280;font-weight:600;padding:6px 0;">
+                                        <i class="fa fa-users" style="color:#7c3aed;margin-right:6px;"/>
+                                        Seats
+                                    </td>
+                                    <td style="padding:6px 0;color:#111827;">
+                                        <t t-esc="event.seats_available"/> / <t t-esc="event.seats_max"/> available
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- Description -->
+                            <t t-if="event.sl_portal_description">
+                                <div style="margin-top:20px;padding-top:16px;border-top:1px solid #f3f4f6;">
+                                    <h6 style="font-weight:700;color:#374151;margin-bottom:10px;">
+                                        <i class="fa fa-align-left" style="color:#7c3aed;margin-right:6px;"/>
+                                        About This Event
+                                    </h6>
+                                    <div style="font-size:13px;color:#4b5563;line-height:1.6;">
+                                        <t t-out="event.sl_portal_description"/>
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── Right: Registration Panel ── -->
+                <div class="col-lg-5 mb-4">
+
+                    <!-- Already registered -->
+                    <t t-if="my_registration">
+                        <div class="sl-detail-card">
+                            <div style="background:linear-gradient(135deg,#166534,#15803d);
+                                        padding:16px 20px;color:#fff;font-size:15px;">
+                                <strong>
+                                    <i class="fa fa-check-circle" style="margin-right:6px;"/> You Are Registered
+                                </strong>
+                            </div>
+                            <div style="padding:20px;">
+                                <table style="width:100%;font-size:13px;border-collapse:collapse;">
+                                    <tr>
+                                        <td style="color:#6b7280;font-weight:600;padding:5px 0;width:100px;">Status</td>
+                                        <td style="padding:5px 0;">
+                                            <span style="background:#dcfce7;color:#166534;border-radius:8px;
+                                                         padding:2px 10px;font-size:11px;font-weight:700;">
+                                                <t t-esc="my_registration.state"/>
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="my_registration.event_ticket_id">
+                                        <td style="color:#6b7280;font-weight:600;padding:5px 0;">Ticket</td>
+                                        <td style="padding:5px 0;">
+                                            <t t-esc="my_registration.event_ticket_id.name"/>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="my_registration.sl_payment_state">
+                                        <td style="color:#6b7280;font-weight:600;padding:5px 0;">Payment</td>
+                                        <td style="padding:5px 0;">
+                                            <span t-if="my_registration.sl_payment_state == 'paid'"
+                                                  style="background:#dcfce7;color:#166534;border-radius:8px;
+                                                         padding:2px 10px;font-size:11px;font-weight:700;">Paid</span>
+                                            <span t-elif="my_registration.sl_payment_state == 'pending'"
+                                                  style="background:#fffbeb;color:#92400e;border-radius:8px;
+                                                         padding:2px 10px;font-size:11px;font-weight:700;">Pending</span>
+                                            <span t-else=""
+                                                  style="background:#f3f4f6;color:#6b7280;border-radius:8px;
+                                                         padding:2px 10px;font-size:11px;font-weight:700;">—</span>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="my_registration.sl_invoice_id">
+                                        <td style="color:#6b7280;font-weight:600;padding:5px 0;">Invoice</td>
+                                        <td style="padding:5px 0;">
+                                            <a t-attf-href="/my/invoices/#{my_registration.sl_invoice_id.id}"
+                                               style="color:#7c3aed;font-size:12px;">
+                                                View Invoice <i class="fa fa-external-link" style="font-size:10px;"/>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                </table>
+
+                                <!-- ── Pay Now button (when invoice is pending) ── -->
+                                <t t-if="my_registration.sl_invoice_id and my_registration.sl_payment_state == 'pending'">
+                                    <div style="margin-top:16px;padding-top:14px;border-top:1px solid #f3f4f6;">
+                                        <div style="background:#f5f3ff;border:1.5px solid #c4b5fd;border-radius:10px;
+                                                    padding:14px 16px;text-align:center;">
+                                            <p style="font-size:12px;color:#6b7280;margin-bottom:10px;">
+                                                <i class="fa fa-info-circle" style="color:#7c3aed;"/>
+                                                Your registration requires payment to be confirmed.
+                                            </p>
+                                            <a t-attf-href="/my/invoices/#{my_registration.sl_invoice_id.id}"
+                                               style="display:block;padding:11px 16px;border-radius:10px;
+                                                      background:linear-gradient(135deg,#7c3aed,#a855f7);
+                                                      color:#fff;font-size:13px;font-weight:700;
+                                                      text-decoration:none;text-align:center;">
+                                                <i class="fa fa-credit-card"/> Pay Now
+                                            </a>
+                                        </div>
+                                    </div>
+                                </t>
+
+                                <!-- ── Paid confirmation ── -->
+                                <t t-if="my_registration.sl_payment_state == 'paid'">
+                                    <div style="margin-top:14px;padding:10px 14px;background:#f0fdf4;
+                                                border:1px solid #86efac;border-radius:8px;text-align:center;
+                                                font-size:12px;color:#166534;">
+                                        <i class="fa fa-check-circle"/> Payment confirmed. Your spot is secured!
+                                    </div>
+                                </t>
+
+                                <!-- Cancellation -->
+                                <t t-if="event.is_cancel_allowed">
+                                    <div style="margin-top:16px;padding-top:14px;border-top:1px solid #f3f4f6;">
+                                        <t t-if="event.sl_cancel_open">
+                                            <form t-attf-action="/my/sl/events/registration/#{my_registration.id}/cancel"
+                                                  method="post">
+                                                <input type="hidden" name="csrf_token"
+                                                       t-att-value="request.csrf_token()"/>
+                                                <button type="submit"
+                                                        style="width:100%;padding:10px;border-radius:8px;
+                                                               background:#fef2f2;border:1.5px solid #fca5a5;
+                                                               color:#991b1b;font-size:13px;font-weight:600;cursor:pointer;"
+                                                        onclick="return confirm('Are you sure you want to cancel your registration?')">
+                                                    <i class="fa fa-times-circle"/> Cancel Registration
+                                                </button>
+                                            </form>
+                                            <t t-if="event.cancel_deadline">
+                                                <p style="font-size:11px;color:#9ca3af;margin-top:8px;text-align:center;">
+                                                    Cancellation deadline:
+                                                    <t t-esc="event.cancel_deadline"
+                                                       t-options='{"widget":"date","format":"MMM d, yyyy"}'/>
+                                                </p>
+                                            </t>
+                                        </t>
+                                        <t t-else="">
+                                            <div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;
+                                                        padding:10px 14px;font-size:12px;color:#92400e;text-align:center;">
+                                                <i class="fa fa-lock"/> Cancellation deadline has passed
+                                            </div>
+                                        </t>
+                                    </div>
+                                </t>
+                            </div>
+                        </div>
+                    </t>
+
+                    <!-- Registration Form -->
+                    <t t-else="">
+                        <div class="sl-detail-card">
+                            <div style="background:linear-gradient(135deg,#7c3aed,#4f46e5);
+                                        padding:16px 20px;color:#fff;font-size:15px;">
+                                <strong>
+                                    <i class="fa fa-ticket" style="margin-right:6px;"/> Register for This Event
+                                </strong>
+                            </div>
+                            <div style="padding:20px;">
+                                <form t-attf-action="/my/sl/events/#{event.id}/register" method="post">
+                                    <input type="hidden" name="csrf_token"
+                                           t-att-value="request.csrf_token()"/>
+
+                                    <!-- ── Ticket Selection ── -->
+                                    <t t-if="tickets">
+                                        <div style="margin-bottom:18px;">
+                                            <label style="font-size:13px;font-weight:700;color:#374151;
+                                                          display:block;margin-bottom:10px;">
+                                                <i class="fa fa-ticket" style="color:#7c3aed;margin-right:6px;"/>
+                                                Select Ticket
+                                                <span style="color:#dc2626;"> *</span>
+                                            </label>
+                                            <t t-foreach="tickets" t-as="ticket">
+                                                <label style="display:flex;align-items:center;gap:10px;
+                                                              padding:10px 14px;border:1.5px solid #e5e7eb;
+                                                              border-radius:10px;margin-bottom:8px;cursor:pointer;
+                                                              font-size:13px;transition:border-color .15s;"
+                                                       t-att-for="'ticket_' + str(ticket.id)">
+                                                    <input type="radio" name="ticket_id"
+                                                           t-att-id="'ticket_' + str(ticket.id)"
+                                                           t-att-value="ticket.id"
+                                                           style="accent-color:#7c3aed;"
+                                                           t-att-required="ticket_first and 'required' or None"/>
+                                                    <span>
+                                                        <strong><t t-esc="ticket.name"/></strong>
+                                                        <span t-if="ticket.price"
+                                                              style="margin-left:8px;color:#7c3aed;font-weight:700;">
+                                                            <t t-esc="ticket.price"
+                                                               t-options='{"widget":"monetary","display_currency":ticket.currency_id}'/>
+                                                        </span>
+                                                        <span t-if="not ticket.price"
+                                                              style="margin-left:8px;color:#16a34a;font-weight:600;">
+                                                            Free
+                                                        </span>
+                                                        <span t-if="ticket.seats_limited and ticket.seats_available is not None"
+                                                              style="font-size:11px;color:#9ca3af;margin-left:6px;">
+                                                            (<t t-esc="ticket.seats_available"/> left)
+                                                        </span>
+                                                    </span>
+                                                </label>
+                                            </t>
+                                        </div>
+                                    </t>
+
+                                    <!-- ── Questions ── -->
+                                    <t t-if="questions">
+                                        <div style="margin-bottom:16px;padding-top:14px;
+                                                    border-top:1px solid #f3f4f6;">
+                                            <h6 style="font-size:13px;font-weight:700;color:#374151;
+                                                       margin-bottom:12px;">
+                                                <i class="fa fa-question-circle" style="color:#7c3aed;margin-right:6px;"/>
+                                                Registration Questions
+                                            </h6>
+                                            <t t-foreach="questions" t-as="question">
+                                                <div style="margin-bottom:14px;">
+                                                    <label t-att-for="'question_' + str(question.id)"
+                                                           style="font-size:12px;font-weight:600;color:#374151;
+                                                                  display:block;margin-bottom:5px;">
+                                                        <t t-esc="question.title or question.name"/>
+                                                        <span t-if="question.is_mandatory_answer"
+                                                              style="color:#dc2626;"> *</span>
+                                                    </label>
+
+                                                    <!-- Text box -->
+                                                    <t t-if="question.question_type == 'text_box'">
+                                                        <textarea t-att-id="'question_' + str(question.id)"
+                                                                  t-att-name="'question_' + str(question.id)"
+                                                                  rows="3"
+                                                                  t-attf-style="width:100%;border:1.5px solid #{question.id in error_fields and '#fca5a5' or '#e5e7eb'};border-radius:8px;padding:8px 12px;font-size:12px;resize:vertical;outline:none;"
+                                                                  t-att-required="question.is_mandatory_answer and 'required' or None"><t t-esc="form_data.get('question_' + str(question.id), '')"/></textarea>
+                                                    </t>
+
+                                                    <!-- Simple/Multiple choice -->
+                                                    <t t-elif="question.question_type in ('simple_choice', 'multiple_choice')">
+                                                        <select t-att-id="'question_' + str(question.id)"
+                                                                t-att-name="'question_' + str(question.id)"
+                                                                t-attf-style="width:100%;border:1.5px solid #{question.id in error_fields and '#fca5a5' or '#e5e7eb'};border-radius:8px;padding:8px 12px;font-size:12px;outline:none;"
+                                                                t-att-required="question.is_mandatory_answer and 'required' or None">
+                                                            <option value="">— Select an answer —</option>
+                                                            <t t-foreach="question.answer_ids" t-as="ans">
+                                                                <option t-att-value="ans.id"
+                                                                        t-att-selected="str(ans.id) == form_data.get('question_' + str(question.id), '') and 'selected' or None">
+                                                                    <t t-esc="ans.name"/>
+                                                                </option>
+                                                            </t>
+                                                        </select>
+                                                    </t>
+
+                                                    <!-- Default: text input -->
+                                                    <t t-else="">
+                                                        <input type="text"
+                                                               t-att-id="'question_' + str(question.id)"
+                                                               t-att-name="'question_' + str(question.id)"
+                                                               t-att-value="form_data.get('question_' + str(question.id), '')"
+                                                               t-attf-style="width:100%;border:1.5px solid #{question.id in error_fields and '#fca5a5' or '#e5e7eb'};border-radius:8px;padding:8px 12px;font-size:12px;outline:none;"
+                                                               t-att-required="question.is_mandatory_answer and 'required' or None"/>
+                                                    </t>
+
+                                                    <!-- Inline error -->
+                                                    <div t-if="question.id in error_fields"
+                                                         style="color:#dc2626;font-size:11px;margin-top:4px;">
+                                                        <i class="fa fa-exclamation-circle"/> This field is required.
+                                                    </div>
+                                                </div>
+                                            </t>
+                                        </div>
+                                    </t>
+
+                                    <!-- ── Submit ── -->
+                                    <button type="submit" class="sl-submit-btn">
+                                        <i class="fa fa-check" style="margin-right:4px;"/> Confirm Registration
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+                <!-- end right col -->
+            </div>
+            <!-- end row -->
+        </div>
+    </t>
+</template>
+
+</odoo>

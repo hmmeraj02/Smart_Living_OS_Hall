@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        
+        <!-- tree view -->
+        <record id="view_payment_report_data_tree" model="ir.ui.view">
+            <field name="name">payment.report.data.meta.tree</field>
+            <field name="model">payment.report.data.meta</field>
+            <field name="priority" eval="8" />
+            <field name="arch" type="xml">
+                <list string="payment report Data">
+                    <field name="date" />
+                    <field name="communication" />
+                    <field name='customer_id'/>
+                    <field name="cash" />
+                    <field name="bank" />
+                    <field name="inv_amount" />
+                    <field name="due" />
+                </list>
+            </field>
+        </record>
+    </data>
+</odoo>

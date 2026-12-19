@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_invoice_document_inherit_hall_core" inherit_id="account.report_invoice_document">
+        <!-- Semester Type, Semester, Semester Year in top metadata block (#informations) -->
+        <xpath expr="//div[@id='informations']" position="inside">
+            <t t-set="sem_type" t-value="o.semester_type_id or (o.sl_allocation_id and o.sl_allocation_id.semester_type_id) or (o.sl_allocation_renew_id and o.sl_allocation_renew_id.semester_type_id)"/>
+            <t t-set="sem" t-value="o.semester_id or (o.sl_allocation_id and o.sl_allocation_id.semester_id) or (o.sl_allocation_renew_id and o.sl_allocation_renew_id.semester_id)"/>
+            <t t-set="sem_year" t-value="o.semester_year or (o.sl_allocation_id and o.sl_allocation_id.semester_year) or (o.sl_allocation_renew_id and o.sl_allocation_renew_id.semester_year)"/>
+            <div class="col" t-if="sem_type" name="semester_type">
+                <strong>Semester Type</strong>
+                <div t-if="o.semester_type_id" t-field="o.semester_type_id.name"/>
+                <div t-else="" t-out="sem_type.name"/>
+            </div>
+            <div class="col" t-if="sem" name="semester">
+                <strong>Semester</strong>
+                <div t-if="o.semester_id" t-field="o.semester_id.name"/>
+                <div t-else="" t-out="sem.name"/>
+            </div>
+            <div class="col" t-if="sem_year" name="semester_year">
+                <strong>Semester Year</strong>
+                <div t-if="o.semester_year" t-field="o.semester_year"/>
+                <div t-else="" t-out="sem_year"/>
+            </div>
+        </xpath>
+
+        <!-- Duration displayed after Payment Communication -->
+        <xpath expr="//div[p[@name='payment_communication']]" position="after">
+            <t t-set="dur_start" t-value="o.start_date or (o.sl_allocation_id and o.sl_allocation_id.start_date) or (o.sl_allocation_renew_id and o.sl_allocation_renew_id.start_date)"/>
+            <t t-set="dur_end" t-value="o.end_date or (o.sl_allocation_id and o.sl_allocation_id.end_date) or (o.sl_allocation_renew_id and o.sl_allocation_renew_id.end_date)"/>
+            <div class="mb-2" t-if="dur_start or dur_end" name="invoice_semester_duration">
+                <p class="mb-0">
+                    <strong>Duration: </strong>
+                    <span t-if="o.start_date" t-field="o.start_date" t-options='{"format": "d MMMM yyyy"}'/>
+                    <span t-elif="dur_start" t-out="dur_start" t-options='{"widget": "date", "format": "d MMMM yyyy"}'/>
+                    <t t-if="dur_start and dur_end"> - </t>
+                    <span t-if="o.end_date" t-field="o.end_date" t-options='{"format": "d MMMM yyyy"}'/>
+                    <span t-elif="dur_end" t-out="dur_end" t-options='{"widget": "date", "format": "d MMMM yyyy"}'/>
+                </p>
+            </div>
+        </xpath>
+    </template>
+</odoo>

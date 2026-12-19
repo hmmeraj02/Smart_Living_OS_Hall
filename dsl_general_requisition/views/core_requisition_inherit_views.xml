@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Inherit dsl.sl.core.requisition Form View to show General Requisition -->
+    <record id="view_dsl_sl_core_requisition_form_inherit" model="ir.ui.view">
+        <field name="name">dsl.sl.core.requisition.form.inherit.general.req</field>
+        <field name="model">dsl.sl.core.requisition</field>
+        <field name="inherit_id" ref="dsl_sl_core_requisition.view_dsl_sl_core_requisition_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='responsible_user_ids']" position="after">
+                <field name="general_requisition_id" readonly="1" invisible="not general_requisition_id"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Inherit dsl.sl.core.requisition List View to show General Requisition -->
+    <record id="view_dsl_sl_core_requisition_list_inherit" model="ir.ui.view">
+        <field name="name">dsl.sl.core.requisition.list.inherit.general.req</field>
+        <field name="model">dsl.sl.core.requisition</field>
+        <field name="inherit_id" ref="dsl_sl_core_requisition.view_dsl_sl_core_requisition_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='state']" position="before">
+                <field name="general_requisition_id" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Inherit dsl.sl.core.requisition Search View to filter/group by General Requisition -->
+    <record id="view_dsl_sl_core_requisition_search_inherit" model="ir.ui.view">
+        <field name="name">dsl.sl.core.requisition.search.inherit.general.req</field>
+        <field name="model">dsl.sl.core.requisition</field>
+        <field name="inherit_id" ref="dsl_sl_core_requisition.view_dsl_sl_core_requisition_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='room_id']" position="after">
+                <field name="general_requisition_id"/>
+            </xpath>
+            <xpath expr="//filter[@name='filter_completed']" position="after">
+                <separator/>
+                <filter string="Not in General Requisition" name="filter_not_in_general"
+                        domain="[('general_requisition_id', '=', False)]"/>
+                <filter string="In General Requisition" name="filter_in_general"
+                        domain="[('general_requisition_id', '!=', False)]"/>
+            </xpath>
+            <xpath expr="//filter[@name='group_user']" position="after">
+                <filter string="General Requisition" name="group_general_requisition"
+                        context="{'group_by': 'general_requisition_id'}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

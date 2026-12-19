@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ══════════════════════════════════════════════════════
+         ROOT — new top-level "Guardians" app menu
+    ══════════════════════════════════════════════════════ -->
+    <menuitem id="menu_dsl_sl_guardian_app"
+              name="Guardians"
+              sequence="105"
+              web_icon="dsl_sl_guardian,static/description/icon.png"/>
+
+    <!-- ── Main ── -->
+    <menuitem id="menu_dsl_sl_guardian_main"
+              name="Guardians"
+              parent="menu_dsl_sl_guardian_app"
+              sequence="10"/>
+
+    <menuitem id="menu_dsl_sl_guardian_all"
+              name="All Guardians"
+              parent="menu_dsl_sl_guardian_main"
+              action="action_dsl_sl_guardian"
+              sequence="10"/>
+
+    <!-- ── Configuration ── -->
+    <menuitem id="menu_dsl_sl_guardian_config"
+              name="Configuration"
+              parent="menu_dsl_sl_guardian_app"
+              sequence="90"/>
+
+    <menuitem id="menu_dsl_sl_relationship"
+              name="Relationship Types"
+              parent="menu_dsl_sl_guardian_config"
+              action="action_dsl_sl_relationship"
+              sequence="10"/>
+</odoo>

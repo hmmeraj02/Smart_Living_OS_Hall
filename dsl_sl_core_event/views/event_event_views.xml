@@ -1,0 +1,446 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         STANDALONE FORM VIEW — event.event (SL Core)
+         Does NOT inherit event.view_event_form.
+    ══════════════════════════════════════════════════════════════ -->
+    <record id="view_event_event_form_sl_core" model="ir.ui.view">
+        <field name="name">event.event.form.sl.core</field>
+        <field name="model">event.event</field>
+        <field name="inherit_id" eval="False"/>
+        <field name="arch" type="xml">
+            <form string="SL Event">
+                <header>
+                    <!-- Invite — uses mass_mailing_event action (gated by mailing group) -->
+                    <button name="action_invite_contacts"
+                            type="object"
+                            string="Invite"
+                            class="btn btn-primary"
+                            groups="mass_mailing.group_mass_mailing_user"
+                            invisible="not id"/>
+                    <field name="stage_id" widget="statusbar"
+                           options="{'clickable': True}"/>
+                </header>
+                <sheet>
+                    <!-- Smart buttons -->
+                    <div class="oe_button_box" name="button_box" groups="base.group_user">
+                        <!-- Registration: opens stats/pipeline view -->
+                        <button name="%(event.event_registration_action_stats_from_event)d"
+                                type="action"
+                                class="oe_stat_button"
+                                icon="fa-line-chart">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Registration</span>
+                            </div>
+                        </button>
+                        <!-- Attendees: opens registration list with count -->
+                        <button name="%(event.act_event_registration_from_event)d"
+                                type="action"
+                                context="{'search_default_expected': True}"
+                                class="oe_stat_button"
+                                icon="fa-users"
+                                help="Total Registrations for this Event">
+                            <field name="seats_taken" widget="statinfo" string="Attendees"/>
+                        </button>
+                    </div>
+
+                    <!-- Title -->
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Event Name" required="1"/>
+                        </h1>
+                    </div>
+
+                    <!-- ── Row 1: Date & Info ── -->
+                    <group>
+                        <group string="Date">
+                            <field name="date_begin" string="Start Date" required="1"/>
+                            <field name="date_end" string="End Date" required="1"/>
+                            <field name="date_tz" string="Timezone"/>
+                            <field name="event_type"/>
+
+                        </group>
+                        <group string="Info">
+                            <field name="sl_type_id"
+                                   string="SL Type"
+                                   options="{'no_create': True}"/>
+                            <field name="event_type_id"
+                                   string="Event Template"
+                                   options="{'no_create': True}"/>
+                            <field name="organizer_id"/>
+                            <field name="tag_ids" widget="many2many_tags"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+
+                    <!-- ── Row 2: Smart Living ── -->
+                    <group>
+                        <group string="Venue">
+                            <field name="sl_venue_id"
+                                   string="Room"
+                                   domain="[('event_venue', '=', True)]"
+                                   options="{'no_create': True}"
+                                   required="1"/>
+                        </group>
+                        <group string="Cancellation Policy">
+                            <field name="is_cancel_allowed"/>
+                            <field name="cancel_deadline"
+                                   invisible="not is_cancel_allowed"
+                                   placeholder="Leave empty = no deadline"/>
+                        </group>
+                    </group>
+
+                    <!-- ── Row 3: Allowed Users (restricted registration) ── -->
+                    <group string="Registration Access"
+                           invisible="event_type != 'restricted'">
+                        <group>
+                            <field name="is_restricted"
+                                   string="Restricted"
+                                   readonly="1"
+                                   widget="boolean_toggle"
+                                   help="Automatically set when Allowed Users list is non-empty."/>
+                            <field name="allowed_partner_ids"
+                                   widget="many2many_tags"
+                                   string="Allowed Users"
+                                   placeholder="Leave empty to allow everyone…"
+                                   options="{'no_create': True}"
+                                   help="Only these users/partners may register. Leave empty for open registration."/>
+                        </group>
+                        <group>
+                            <field name="is_allow_guest" widget="boolean_toggle"/>
+                            <field name="guest_capacity" invisible="not is_allow_guest"/>
+                        </group>
+                    </group>
+
+                    <group string="Seats">
+                        <group>
+                            <field name="seats_limited" string="Limit Attendees"/>
+                            <field name="seats_max"
+                                   string="Max Seats"
+                                   invisible="not seats_limited"/>
+                        </group>
+                        <group>
+                            <field name="seats_reserved" string="Registrations" readonly="1"/>
+                            <field name="seats_available" string="Available"
+                                   invisible="not seats_limited" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <!-- ── Notebook ── -->
+                    <notebook>
+                        <page string="Description" name="description">
+                            <field name="description" placeholder="Event description..."/>
+                        </page>
+                        <page string="Portal Description" name="portal_description">
+                            <field name="sl_portal_description"
+                                   placeholder="Description shown to students in the portal..."/>
+                        </page>
+                        <page string="Tickets" name="tickets">
+                            <field name="event_ticket_ids" mode="list">
+                                <list editable="bottom">
+                                    <field name="name"/>
+                                    <field name="price"/>
+                                    <field name="currency_id" optional="hide"/>
+                                    <field name="seats_max" optional="show"/>
+                                    <field name="seats_reserved" readonly="1"/>
+                                    <field name="seats_available" readonly="1"/>
+                                    <field name="sale_available" readonly="1" optional="show"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Communication" name="communication">
+                            <field name="event_mail_ids" mode="list">
+                                <list editable="bottom">
+                                    <field name="interval_nbr"/>
+                                    <field name="interval_unit"/>
+                                    <field name="interval_type"/>
+                                    <field name="template_ref"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Questions" name="questions">
+                            <field name="question_ids" mode="list">
+                                <list editable="bottom">
+                                    <field name="title"/>
+                                    <field name="question_type"/>
+                                    <field name="is_mandatory_answer"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         STANDALONE LIST VIEW — event.event (SL Core)
+    ══════════════════════════════════════════════════════════════ -->
+    <record id="view_event_event_list_sl_core" model="ir.ui.view">
+        <field name="name">event.event.list.sl.core</field>
+        <field name="model">event.event</field>
+        <field name="arch" type="xml">
+            <list string="SL Events"
+                  decoration-muted="date_end &lt; current_date">
+                <field name="name"/>
+                <field name="sl_type_id" string="SL Type"/>
+                <field name="date_begin" string="Start"/>
+                <field name="date_end" string="End"/>
+                <field name="sl_venue_id" string="Venue Room"/>
+                <field name="seats_reserved" string="Registered"/>
+                <field name="seats_max" string="Capacity" optional="show"/>
+                <field name="seats_available" string="Available" optional="show"/>
+                <field name="stage_id"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         STANDALONE KANBAN VIEW — event.event (SL Core)
+    ══════════════════════════════════════════════════════════════ -->
+    <record id="view_event_event_kanban_sl_core" model="ir.ui.view">
+        <field name="name">event.event.kanban.sl.core</field>
+        <field name="model">event.event</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="stage_id"
+                    class="o_event_kanban_view"
+                    quick_create="false">
+                <field name="id"/>
+                <field name="name"/>
+                <field name="sl_type_id"/>
+                <field name="sl_venue_id"/>
+                <field name="date_begin"/>
+                <field name="date_end"/>
+                <field name="seats_max"/>
+                <field name="seats_reserved"/>
+                <field name="seats_limited"/>
+                <field name="stage_id"/>
+                <templates>
+                    <t t-name="card" class="flex-row">
+                        <aside class="o_kanban_image">
+                            <i class="fa fa-calendar fa-2x text-muted"/>
+                        </aside>
+                        <main>
+                            <field name="name" class="fw-bold fs-5"/>
+                            <div class="text-muted small">
+                                <span t-if="record.sl_type_id.value">
+                                    <i class="fa fa-tag me-1"/>
+                                    <t t-esc="record.sl_type_id.value"/>
+                                </span>
+                            </div>
+                            <div class="text-muted small mt-1">
+                                <i class="fa fa-calendar me-1"/>
+                                <field name="date_begin" widget="date"/>
+                                —
+                                <field name="date_end" widget="date"/>
+                            </div>
+                            <div t-if="record.sl_venue_id.value" class="text-muted small">
+                                <i class="fa fa-map-marker me-1"/>
+                                <t t-esc="record.sl_venue_id.value"/>
+                            </div>
+                            <!-- Seat progress bar -->
+                            <div t-if="record.seats_limited.raw_value and record.seats_max.raw_value"
+                                 class="mt-2">
+                                <div class="o_kanban_counter_progress progress"
+                                     title="Seats filled">
+                                    <div class="progress-bar"
+                                         t-attf-style="width: #{Math.min(100, Math.round(record.seats_reserved.raw_value * 100 / record.seats_max.raw_value))}%">
+                                    </div>
+                                </div>
+                                <small class="text-muted">
+                                    <t t-esc="record.seats_reserved.raw_value"/>
+                                    /
+                                    <t t-esc="record.seats_max.raw_value"/>
+                                    seats
+                                </small>
+                            </div>
+                            <div t-else="" class="text-muted small mt-1">
+                                <t t-esc="record.seats_reserved.raw_value"/>
+                                registered
+                            </div>
+                        </main>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         STANDALONE SEARCH VIEW — event.event (SL Core)
+    ══════════════════════════════════════════════════════════════ -->
+    <record id="view_event_event_search_sl_core" model="ir.ui.view">
+        <field name="name">event.event.search.sl.core</field>
+        <field name="model">event.event</field>
+        <field name="arch" type="xml">
+            <search string="Search SL Events">
+                <field name="name" string="Event"/>
+                <field name="sl_type_id" string="SL Type"/>
+                <field name="sl_venue_id" string="Venue Room"/>
+                <field name="stage_id"/>
+                <filter string="Upcoming" name="filter_upcoming"
+                        domain="[('date_end', '&gt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter string="Past" name="filter_past"
+                        domain="[('date_end', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <filter string="Cancellation Allowed" name="filter_cancel_allowed"
+                        domain="[('is_cancel_allowed', '=', True)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="SL Type" name="group_sl_type"
+                            context="{'group_by': 'sl_type_id'}"/>
+                    <filter string="Stage" name="group_stage"
+                            context="{'group_by': 'stage_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         WINDOW ACTION — SL Events
+    ══════════════════════════════════════════════════════════════ -->
+    <record id="action_sl_core_events" model="ir.actions.act_window">
+        <field name="name">Events</field>
+        <field name="res_model">event.event</field>
+        <field name="view_mode">kanban,list,form,calendar</field>
+        <field name="domain">[('sl_type_id', '!=', False)]</field>
+        <field name="context">{'default_website_published': False}</field>
+        <field name="search_view_id" ref="view_event_event_search_sl_core"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('dsl_sl_core_event.view_event_event_kanban_sl_core')}),
+            (0, 0, {'view_mode': 'list',   'view_id': ref('dsl_sl_core_event.view_event_event_list_sl_core')}),
+            (0, 0, {'view_mode': 'form',   'view_id': ref('dsl_sl_core_event.view_event_event_form_sl_core')}),
+        ]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Smart Living Event!
+            </p>
+            <p>Smart Living events are linked to an SL Type and accessible to students via the Smart Living portal.</p>
+        </field>
+    </record>
+
+
+    <!-- ══════════════════════════════════════════════════════════════
+         Attendees (registration) List — add sl_room_id + sl_payment_state
+         Inherits event.view_event_registration_tree (registration list)
+    ══════════════════════════════════════════════════════════════ -->
+    <record id="view_event_registration_list_sl_core" model="ir.ui.view">
+        <field name="name">event.registration.list.sl.core</field>
+        <field name="model">event.registration</field>
+        <field name="inherit_id" ref="event.view_event_registration_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="sl_room_id" string="Room" optional="show"/>
+                <field name="sl_payment_state" string="Payment" optional="show"
+                       decoration-success="sl_payment_state == 'paid'"
+                       decoration-warning="sl_payment_state == 'pending'"
+                       decoration-muted="sl_payment_state == 'not_required'"/>
+                <field name="sl_invoice_id" string="Invoice" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         Attendee Form — Payment section + invoice smart button
+         Inherits event.view_event_registration_form
+    ══════════════════════════════════════════════════════════════ -->
+    <record id="view_event_registration_form_sl_core" model="ir.ui.view">
+        <field name="name">event.registration.form.sl.core</field>
+        <field name="model">event.registration</field>
+        <field name="inherit_id" ref="event.view_event_registration_form"/>
+        <field name="arch" type="xml">
+            <!-- Smart button for invoice -->
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button type="object" name="action_open_sl_invoice"
+                        class="oe_stat_button"
+                        icon="fa-file-text-o"
+                        invisible="not sl_invoice_id">
+                    <div class="o_field_widget o_stat_info">
+                        <span class="o_stat_text">Invoice</span>
+                        <span class="o_stat_value">
+                            <field name="sl_payment_state" widget="badge"
+                                   decoration-success="sl_payment_state == 'paid'"
+                                   decoration-warning="sl_payment_state == 'pending'"/>
+                        </span>
+                    </div>
+                </button>
+            </xpath>
+            <!-- Payment section in form body -->
+            <xpath expr="//sheet" position="inside">
+                <group string="Payment" invisible="not sl_invoice_id" name="sl_payment_group">
+                    <field name="sl_room_id" readonly="1"/>
+                    <field name="sl_payment_state" widget="badge"
+                           decoration-success="sl_payment_state == 'paid'"
+                           decoration-warning="sl_payment_state == 'pending'"/>
+                    <field name="sl_invoice_id" readonly="1"/>
+                </group>
+                <!-- Guests section — shown only when event is restricted + allow_guest is on -->
+                <group string="Guests" name="sl_guest_group"
+                       invisible="event_id.event_type != 'restricted' or not event_id.is_allow_guest">
+                    <field name="sl_guest_count" string="Guest Count" readonly="1"/>
+                    <field name="sl_guest_ids" nolabel="1" colspan="2">
+                        <list editable="bottom">
+                            <field name="name" string="Guest Name" required="1"/>
+                            <field name="email" string="Email"/>
+                            <field name="phone" string="Phone"/>
+                            <field name="note" string="Note"/>
+                        </list>
+                    </field>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         Room Type Form — inject Event Venue toggle
+    ══════════════════════════════════════════════════════════════ -->
+    <record id="view_dsl_room_type_form_event_venue_sl_core" model="ir.ui.view">
+        <field name="name">dsl.room.type.form.event.venue.sl.core</field>
+        <field name="model">dsl.room.type</field>
+        <field name="inherit_id" ref="dsl_sl_core.view_dsl_room_type_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='room_count']" position="after">
+                <field name="event_venue"
+                       string="Event Venue"
+                       widget="boolean_toggle"
+                       help="Enable to use this room type as an event venue. Rooms of this type will appear in the Venue Room selector on SL Events and will be hidden from facility allocation and the student portal."/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         Room Form — inject Event Venue toggle
+    ══════════════════════════════════════════════════════════════ -->
+    <record id="view_dsl_room_form_event_venue_sl_core" model="ir.ui.view">
+        <field name="name">dsl.room.form.event.venue.sl.core</field>
+        <field name="model">dsl.room</field>
+        <field name="inherit_id" ref="dsl_sl_core.view_dsl_room_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='capacity']" position="after">
+                <field name="event_venue"
+                       string="Event Venue"
+                       widget="boolean_toggle"
+                       help="Enable to use this room as an event venue. It will appear in the Venue Room selector on SL Events and will be hidden from facility allocation and the student portal."/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         Room Search — add Event Venue filter
+    ══════════════════════════════════════════════════════════════ -->
+    <record id="view_dsl_room_search_event_venue_sl_core" model="ir.ui.view">
+        <field name="name">dsl.room.search.event.venue.sl.core</field>
+        <field name="model">dsl.room</field>
+        <field name="inherit_id" ref="dsl_sl_core.view_dsl_room_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='room_type_id']" position="after">
+                <filter string="Event Venues" name="filter_event_venue"
+                        domain="[('event_venue', '=', True)]"/>
+                <filter string="Non-Venue Rooms" name="filter_non_venue"
+                        domain="[('event_venue', '=', False)]"/>
+                <separator/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

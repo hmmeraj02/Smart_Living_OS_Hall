@@ -1,0 +1,149 @@
+<?xml version="1.0"?>
+<odoo>
+    <record id="security_role_view_search" model="ir.ui.view">
+        <field name="name">security.role.search</field>
+        <field name="model">security.role</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" />
+                <field name="user_ids" />
+                <filter string="Archived"
+                    name="inactive"
+                    domain="[('active', '=', False)]"
+                />
+            </search>
+        </field>
+    </record>
+    <record id="security_role_view_form" model="ir.ui.view">
+        <field name="name">security.role.form</field>
+        <field name="model">security.role</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_access_profile"
+                            type="object"
+                            class="oe_stat_button"
+                            icon="fa-sliders"
+                            string="Access Profile"
+                            groups="dsl_security_user_roles.group_user_role_manager"
+                        />
+                        <button name="action_create_user"
+                            type="object"
+                            class="oe_stat_button"
+                            icon="fa-user"
+                            groups="dsl_security_user_roles.group_user_role_manager"
+                        >
+                            New user
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Role" class="oe_inline" />
+                        </h1>
+                    </div>
+                    <group>
+                        <field name="active" invisible="1" />
+                    </group>
+                    <notebook colspan="4">
+                        <page name="access_rights" string="Access Rights" class="dsl_security_access_rights_page">
+                            <div class="d-flex align-items-center gap-2 mb-2 dsl_rights_display">
+                                <span class="fw-bold">Show</span>
+                                <field name="rights_display" widget="dsl_display_radio" options="{'horizontal': true}" nolabel="1"/>
+                                <span class="text-muted small">
+                                    Given: only what this role gives. All: every application, to give more.
+                                </span>
+                            </div>
+                            <field name="group_ids" />
+                        </page>
+                        <page string="Sub Access" name="sub_access" groups="dsl_security_user_roles.group_user_role_manager">
+                            <field name="access_profile_id" invisible="1"/>
+                            <field name="granted_group_ids" invisible="1"/>
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                <span class="text-muted">
+                                    The menus of the database. Untick a menu to hide it with
+                                    everything below it; click a menu to decide what its users may
+                                    do there.
+                                </span>
+                                <button name="action_restrict_app" type="object" string="Restrict an App"
+                                        class="btn-link" icon="fa-th"/>
+                            </div>
+                            <field name="hidden_menu_ids" nolabel="1" widget="om_access_menu_tree"/>
+                        </page>
+                        <page name="hide_apps" string="Hide Apps">
+                            <field name="menu_ids" options="{'no_create': True}">
+                                <list editable="bottom">
+                                    <field name="complete_name" string="Hide Apps" />
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="security_role_view_tree" model="ir.ui.view">
+        <field name="name">security.role.tree</field>
+        <field name="model">security.role</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name" />
+                <field name="menu_ids" widget="many2many_tags" string="Hide Apps" />
+            </list>
+        </field>
+    </record>
+    <record id="security_role_action" model="ir.actions.act_window">
+        <field name="name">User Roles</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">security.role</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" eval="security_role_view_search" />
+        <field name="help" type="html">
+            <p class="oe_view_nocontent_create">
+                Click to add a new security role
+            </p>
+        </field>
+    </record>
+    <record id="security_role_action_form_only" model="ir.actions.act_window">
+        <field name="name">User Role</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">security.role</field>
+        <field name="view_mode">form</field>
+    </record>
+    <record id="action_res_users_only_form" model="ir.actions.act_window">
+        <field name="name">User</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">res.users</field>
+        <field name="view_mode">form</field>
+    </record>
+    <menuitem name="User Roles"
+        id="menu_security_roles"
+        parent="dsl_security_user_roles.menu_dsl_security_root"
+        sequence="20"
+        action="security_role_action"
+        groups="dsl_security_user_roles.group_access_control_hr"
+    />
+
+    <menuitem name="Access Profiles"
+        id="menu_access_profiles_root"
+        parent="dsl_security_user_roles.menu_dsl_security_root"
+        sequence="4"
+        action="om_access_manager.om_access_profile_action"
+        groups="dsl_security_user_roles.group_user_role_manager"
+        active="False"
+    />
+
+
+    <record id="security_groups_view" model="ir.ui.view">
+        <field name="name">security.role.groups</field>
+        <field name="model">security.role</field>
+        <field name="inherit_id" ref="dsl_security_user_roles.security_role_view_form" />
+        <field name="arch" type="xml">
+            <!-- dummy, will be modified by groups -->
+            <field name="group_ids" position="after" />
+        </field>
+    </record>
+    <!-- dummy update on group, to force the view above to be updated -->
+    <record model="res.groups" id="base.group_no_one"/>
+
+</odoo>

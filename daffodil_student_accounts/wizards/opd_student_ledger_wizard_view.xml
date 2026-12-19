@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <!-- Form View -->
+        <record id="opd_student_ledger_wizard_form_view" model="ir.ui.view">
+            <field name="name">opd.student.ledger.wizard.form.view</field>
+            <field name="model">opd.student.ledger.wizard</field>
+            <field name="priority" eval="7"/>
+            <field name="arch" type="xml">
+                <form string="Payment Collection Form">
+                    <sheet>
+                        <field name="student_photo" widget="image" class="oe_avatar oe_right" nolabel="1"/>
+                        <div class="oe_title" style="max-width: 855px">
+                            <h1>
+                                <label for="student ID " string="Student: "></label>
+                                <field name="student" required="True"
+                                       options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True}"
+                                       style="width: auto;"/>
+                                <button type="object"
+                                        class="btn-primary"
+                                        string="Search"
+                                        name="search_student_by_id"
+                                        style="font-size: small; margin: 0 5px;"/>
+                            </h1>
+                            <h5>
+                                <label for="student_id" string="Student Name: "></label>
+                                <field name="student_id"
+                                       options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True, 'no_open': True}"
+                                       readonly="True"/>
+                            </h5>
+
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <label for="semester_id" string="Semester: "></label>
+                                    <field name="semester_id"
+                                           options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True, 'no_open': True}"/>
+                                    <br/>
+                                    <label for="semester_type_id" string="Semester Type: "></label>
+                                    <field name="semester_type_id"
+                                           options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True, 'no_open': True}"
+                                           readonly="True"/>
+                                    <br/>
+                                    <button type="object"
+                                            class="btn-danger"
+                                            string="Clear Semester"
+                                            name="clear_all_semesters"
+                                            default_focus="1"/>
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="semester_year" string="Year: "></label>
+                                    <field name="semester_year" autocomplete="off"
+                                           options="{'datepicker': {'showType': 'years'}}"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <h3>
+                                        <label for="total_payable_amount" string="Total Payable Amount: "></label>
+                                        <field name="total_payable_amount" readonly="True"/>
+                                        <br/>
+                                        <label for="total_paid_amount" string="Total Paid Amount: "></label>
+                                        <field name="total_paid_amount" readonly="True"/>
+                                        <br/>
+                                        <label for="total_due_balance" string="Balance: "></label>
+                                        <field name="total_due_balance" readonly="True"/>
+                                        <!--                                        <br/>-->
+                                        <!--                                        <label for="total_other_balance" string="Total Other Amount: "></label>-->
+                                        <!--                                        <field name="total_other_balance" readonly="True"/>-->
+                                    </h3>
+                                </div>
+                            </div>
+
+                        </div>
+                        <newline/>
+                        <notebook>
+                            <!-- Ledger -->
+                            <page name="ledger_tab" string="Ledger">
+                                <button type="object"
+                                                class="btn-success oe_right"
+                                                string="Print Ledger"
+                                                name="print_student_ledger"
+                                                default_focus="1"
+                                                invisible="is_student_ledger_details == False"/>
+
+                                <field name="student_ledger_details" nolabel="1">
+                                    <tree string="Lines" create="false" edit="false" delete="false"
+                                          default_order="transactionDate" class="tree_no_open">
+                                        <field name="transactionDate"/>
+                                        <field name="collectedBy"/>
+                                        <field name="semesterId"/>
+                                        <field name="headDescription"/>
+                                        <field name="debit" sum="Debit"/>
+                                        <field name="credit" sum="Credit"/>
+                                        <field name="others" sum="Others"/>
+                                    </tree>
+                                </field>
+                                <field name="is_student_ledger_details" invisible="1"/>
+                            </page>
+
+                            <!-- Result -->
+                            <page name="result_tab" string="Result">
+                                <field name="student_ledger_result_details">
+                                    <tree string="Lines" create="false" edit="false" delete="false"
+                                          default_order="semesterId" class="tree_no_open">
+                                        <field name="semesterId" width="6"/>
+                                        <field name="semesterCreditTaken" width="8"/>
+                                        <field name="semesterCreditEarned" width="8"/>
+                                        <field name="sGPA" width="8"/>
+                                        <field name="cumCreditTaken" width="8"/>
+                                        <field name="sigCreditTaken" width="8"/>
+                                        <field name="creditCompleted" width="8"/>
+                                        <field name="cGPA" width="8"/>
+                                        <field name="semesterRetakeCredit" width="8"/>
+                                        <field name="semesterImproveCredit" width="8"/>
+                                        <field name="cumRetakeCredit" width="8"/>
+                                        <field name="cumImproveCredit" width="8"/>
+                                        <field name="cumDropSemester" width="6"/>
+                                    </tree>
+                                </field>
+                            </page>
+
+                            <!-- Clearance History -->
+                            <page name="clearance_history_tab" string="Clearance History">
+                                <field name="is_clearance_button" invisible="1"/>
+                                <button type="object"
+                                        class="btn-primary"
+                                        string="Load Clearance"
+                                        name="action_student_clearance"
+                                        default_focus="1"
+                                        invisible="is_clearance_button == False"/>
+
+                                <button type="object"
+                                        class="btn-primary oe_right"
+                                        string="New Clearance"
+                                        name="action_opd_student_give_clearance_wizard"
+                                        default_focus="1"
+                                        invisible="is_clearance_button == False"/>
+
+                                <field name="student_clearance_details">
+                                    <tree string="Lines" create="false" delete="false"
+                                          default_order="semesterId desc">
+                                        <field name="semesterId"/>
+                                        <field name="semesterName"/>
+                                        <field name="regClearanceIcon"/>
+                                        <field name="midClearanceIcon"/>
+                                        <field name="finalClearanceIcon"/>
+                                        <field name="midClearance" invisible="1"/>
+                                        <field name="finalClearance" invisible="1"/>
+                                        <field name="regClearance" invisible="1"/>
+                                    </tree>
+                                </field>
+
+                            </page>
+
+                            <page name="student_course_credit_amount" string="Course Credit Amount">
+                                <button type="object"
+                                        class="btn-primary"
+                                        string="Load Course Credit"
+                                        name="action_student_course_credit"
+                                        default_focus="1"/>
+                                <field name="student_course_credit_details">
+                                    <tree string="Lines" edit="false" create="false" delete="false" default_order="semesterId desc"  class="tree_no_open">
+                                        <field name="semesterId"/>
+                                        <field name="courseRegType"/>
+                                        <field name="courseId"/>
+                                        <field name="courseTitle"/>
+                                        <field name="courseType"/>
+                                        <field name="credit" sum="Credit"/>
+                                        <field name="amount"/>
+                                        <field name="totalAmount" sum="Total Amount"/>
+                                    </tree>
+                                </field>
+                            </page>
+
+                            <!-- Personal -->
+                            <page name="personal_tab" string="Personal">
+                                <group name="personal_information" string="Personal Information" col="4">
+                                    <field name="student_gender" readonly="True"/>
+                                    <field name="student_blood_group" readonly="True"/>
+                                    <field name="student_email" readonly="True"/>
+                                    <field name="student_mobile" readonly="True"/>
+                                    <field name="student_emergency_contact_info" readonly="True"/>
+                                </group>
+                                <group name="educational_information" string="Educational Information">
+                                    <group>
+                                        <field name="program_name" readonly="True"/>
+                                        <field name="batch_no" readonly="True"/>
+                                        <field name="department_name" readonly="True"/>
+                                        <field name="student_semester_type"
+                                               options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True, 'no_open': True}"
+                                               readonly="True"/>
+                                    </group>
+                                    <group>
+                                        <field name="student_student_type_id"
+                                               options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True, 'no_open': True}"
+                                               readonly="True"/>
+                                        <field name="student_education_shift" readonly="True"/>
+                                        <field name="faculty_name" readonly="True"/>
+                                    </group>
+                                </group>
+                                <group name="related_information" col="4">
+                                    <field name="student_user_id" readonly="True" invisible="1"/>
+                                    <field name="student_partner_id" readonly="True" invisible="1"/>
+                                </group>
+                            </page>
+
+                        </notebook>
+
+                        <div align="center" style="margin-top: 10px;">
+                            <field name="result" readonly="True" style="color: #3498db; font-size: large; font-weight: bold;"/>
+                        </div>
+
+                        <hr/>
+
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+
+        <!-- Action -->
+        <record id="action_opd_student_ledger_wizard_form_view_wizard" model="ir.actions.act_window">
+            <field name="name">Collection</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">opd.student.ledger.wizard</field>
+            <field name="domain">[]</field>
+            <field name="view_mode">form</field>
+            <field name="target">inline</field>
+            <field name="view_id" ref="opd_student_ledger_wizard_form_view"/>
+        </record>
+
+    </data>
+</odoo>

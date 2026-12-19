@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="sl_hostel" name="Smart Living - Hostel">
+        <t t-call="dsl_sl_website.sl_layout">
+
+            <section class="sl-fac-hero">
+                <div class="sl-fac-hero-inner">
+                    <div class="sl-fac-breadcrumb"><a href="/smart-living">Home</a><span>›</span><span>Hostel</span></div>
+                    <div class="sl-fac-hero-badge">Affordable Living</div>
+                    <h1 class="sl-fac-hero-title">Smart <span class="sl-gradient-text">Hostel</span></h1>
+                    <p class="sl-fac-hero-sub">Budget-friendly dormitory accommodation with modern shared facilities, smart meal plans and digital complaint management — built for students and young residents.</p>
+                    <div class="sl-fac-hero-stats">
+                        <div class="sl-fac-stat"><span class="sl-fac-stat-num">4</span><span class="sl-fac-stat-lbl">Dorm Types</span></div>
+                        <div class="sl-fac-stat"><span class="sl-fac-stat-num">600+</span><span class="sl-fac-stat-lbl">Bed Capacity</span></div>
+                        <div class="sl-fac-stat"><span class="sl-fac-stat-num">7</span><span class="sl-fac-stat-lbl">Smart Modules</span></div>
+                        <div class="sl-fac-stat"><span class="sl-fac-stat-num">24/7</span><span class="sl-fac-stat-lbl">Warden On Duty</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="sl-section">
+                <div class="sl-section-header">
+                    <div class="sl-section-badge">DORM TYPES</div>
+                    <h2 class="sl-section-title">Choose Your Bed</h2>
+                </div>
+                <div class="sl-room-grid">
+                    <div class="sl-room-card">
+                        <div class="sl-room-icon sl-room-icon-single">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9V19a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V9"/><rect x="1" y="4" width="22" height="5" rx="1"/></svg>
+                        </div>
+                        <div class="sl-room-name">Single Dorm Bed</div>
+                        <div class="sl-room-desc">One bed in a 6-person shared dormitory with individual locker, reading light and power socket. Shared bathroom and kitchen on the same floor.</div>
+                        <div class="sl-room-tags"><span>Shared 6-bed</span><span>Locker</span><span>Budget</span></div>
+                    </div>
+                    <div class="sl-room-card">
+                        <div class="sl-room-icon sl-room-icon-double">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="7" width="20" height="13" rx="2"/><path d="M2 13h20M12 7v13"/></svg>
+                        </div>
+                        <div class="sl-room-name">4-Bed Dorm</div>
+                        <div class="sl-room-desc">Four-bed room with individual study nook, curtained sleeping area for privacy, shared wardrobe section and in-room ceiling fan. Shared floor bathroom.</div>
+                        <div class="sl-room-tags"><span>4-bed room</span><span>Study nook</span><span>Privacy curtain</span></div>
+                    </div>
+                    <div class="sl-room-card">
+                        <div class="sl-room-icon sl-room-icon-triple">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 12h20M8 5v14M16 5v14"/></svg>
+                        </div>
+                        <div class="sl-room-name">Bunk Bed Room</div>
+                        <div class="sl-room-desc">Economical bunk-bed arrangement for up to 8 residents per room. Each resident gets a personal locker, USB charging point and shared in-room desk space.</div>
+                        <div class="sl-room-tags"><span>8-bed bunk</span><span>USB charging</span><span>Economy</span></div>
+                    </div>
+                    <div class="sl-room-card">
+                        <div class="sl-room-icon sl-room-icon-suite">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+                        </div>
+                        <div class="sl-room-name">Premium 2-Bed Room</div>
+                        <div class="sl-room-desc">Semi-private two-bed room with attached bathroom, individual study desk and wardrobe. Best for residents who want more privacy at a budget-friendly rate.</div>
+                        <div class="sl-room-tags"><span>2-bed</span><span>Attached Bath</span><span>Semi-private</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="sl-section sl-fac-modules-section">
+                <div class="sl-section-header">
+                    <div class="sl-section-badge">SMART SYSTEMS</div>
+                    <h2 class="sl-section-title">Hostel Management Modules</h2>
+                    <p class="sl-section-desc">Every hostel process from bed booking to daily meals is handled digitally — fast, transparent and accessible from any device.</p>
+                </div>
+                <div class="sl-modules-grid">
+                    <div class="sl-module-card sl-mod-alloc">
+                        <div class="sl-mod-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+                        <div class="sl-mod-title">Bed Allocation</div>
+                        <p class="sl-mod-desc">Apply for a hostel bed online, select preferred dorm type and floor. The system assigns the next available bed and sends a digital confirmation with check-in instructions.</p>
+                        <ul class="sl-mod-list"><li>Online bed application</li><li>Dorm type preference</li><li>Real-time availability check</li><li>Digital check-in pass</li></ul>
+                    </div>
+                    <div class="sl-module-card sl-mod-complaint">
+                        <div class="sl-mod-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+                        <div class="sl-mod-title">Complaint Management</div>
+                        <p class="sl-mod-desc">File complaints for cleanliness, broken facilities, plumbing or security issues. Every complaint is tracked, assigned and resolved within a defined SLA with warden escalation if needed.</p>
+                        <ul class="sl-mod-list"><li>Cleanliness and maintenance complaints</li><li>Warden escalation path</li><li>SLA-tracked resolution</li><li>Anonymous option available</li></ul>
+                    </div>
+                    <div class="sl-module-card sl-mod-req">
+                        <div class="sl-mod-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg></div>
+                        <div class="sl-mod-title">Requisition</div>
+                        <p class="sl-mod-desc">Request bedding, extra pillows, stationery or minor furniture from hostel management. Requests are approved and delivered within the stated turnaround, with a full digital history.</p>
+                        <ul class="sl-mod-list"><li>Bedding and furniture requests</li><li>Admin approval workflow</li><li>Delivery confirmation</li><li>Reorder from history</li></ul>
+                    </div>
+                    <div class="sl-module-card sl-mod-notice">
+                        <div class="sl-mod-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+                        <div class="sl-mod-title">Notice Board</div>
+                        <p class="sl-mod-desc">Wardens publish curfew updates, event notices, rule changes and emergency alerts digitally. All residents receive push notifications and can acknowledge or respond through the portal.</p>
+                        <ul class="sl-mod-list"><li>Curfew and rules notices</li><li>Emergency alert broadcast</li><li>Push notification delivery</li><li>Acknowledgement tracking</li></ul>
+                    </div>
+                    <div class="sl-module-card sl-mod-dining">
+                        <div class="sl-mod-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg></div>
+                        <div class="sl-mod-title">Smart Dining</div>
+                        <p class="sl-mod-desc">Subscribe to weekly or monthly mess meal plans. View daily menus, pre-order food, report quality issues and manage dining credits — all from the resident portal.</p>
+                        <ul class="sl-mod-list"><li>Mess meal plan subscription</li><li>Daily menu and pre-order</li><li>Food quality complaint</li><li>Dining credit tracker</li></ul>
+                    </div>
+                    <div class="sl-module-card sl-mod-report">
+                        <div class="sl-mod-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+                        <div class="sl-mod-title">Smart Reporting</div>
+                        <p class="sl-mod-desc">Hostel managers access real-time dashboards showing bed occupancy, complaint resolution rates, dining usage and revenue — with monthly exportable reports for administration.</p>
+                        <ul class="sl-mod-list"><li>Bed occupancy dashboard</li><li>Complaint resolution metrics</li><li>Dining utilisation stats</li><li>Monthly PDF report</li></ul>
+                    </div>
+                    <div class="sl-module-card sl-mod-ai">
+                        <div class="sl-mod-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2 2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M12 16a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2z"/><path d="M4 10a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2 2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 10a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2z"/></svg></div>
+                        <div class="sl-mod-title">AI Assistant</div>
+                        <p class="sl-mod-desc">AI predicts peak demand periods to pre-allocate beds, flags residents approaching stay-end for renewal, detects repeated complaints for proactive fixes and powers the 24/7 chatbot.</p>
+                        <ul class="sl-mod-list"><li>Demand-based bed pre-allocation</li><li>Stay-end renewal alerts</li><li>Recurring complaint detection</li><li>24/7 AI chatbot</li></ul>
+                    </div>
+                </div>
+            </section>
+
+            <section class="sl-section">
+                <div class="sl-section-header"><div class="sl-section-badge">AMENITIES</div><h2 class="sl-section-title">Hostel Facilities</h2></div>
+                <div class="sl-amenity-grid">
+                    <div class="sl-amenity-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><span>Free Wi-Fi</span></div>
+                    <div class="sl-amenity-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>24/7 Security</span></div>
+                    <div class="sl-amenity-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>Common Study Room</span></div>
+                    <div class="sl-amenity-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg><span>Laundry Services</span></div>
+                    <div class="sl-amenity-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/></svg><span>TV &amp; Recreation Room</span></div>
+                    <div class="sl-amenity-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/></svg><span>First Aid Room</span></div>
+                    <div class="sl-amenity-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg><span>Canteen / Mess Hall</span></div>
+                    <div class="sl-amenity-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span>Warden On-Site</span></div>
+                </div>
+            </section>
+
+            <section class="sl-cta-section">
+                <div class="sl-cta-content">
+                    <h2 class="sl-cta-title">Book Your Hostel Bed</h2>
+                    <p class="sl-cta-sub">Apply online, pick your dorm type and get confirmed within 24 hours.</p>
+                    <div class="sl-cta-actions">
+                        <a href="/web/login" class="sl-btn sl-btn-primary">Apply Now</a>
+                        <a href="/smart-living" class="sl-btn sl-btn-ghost">View All Facilities</a>
+                    </div>
+                </div>
+            </section>
+
+        </t>
+    </template>
+</odoo>

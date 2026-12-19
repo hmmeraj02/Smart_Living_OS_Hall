@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Extend Purchase Order Form View for Requisition PO Workflow -->
+        <record id="view_purchase_order_form_requisition_inherit" model="ir.ui.view">
+            <field name="name">purchase.order.form.requisition.inherit</field>
+            <field name="model">purchase.order</field>
+            <field name="inherit_id" ref="purchase.purchase_order_form"/>
+            <field name="priority">90</field>
+            <field name="arch" type="xml">
+                <!-- Hide standard direct Confirm Order, duplicate Email/RFQ Print & Reminder buttons on approval-enabled POs -->
+                <xpath expr="//button[@id='bid_confirm']" position="attributes">
+                    <attribute name="invisible">state != 'sent' or requires_po_approval</attribute>
+                </xpath>
+                <xpath expr="//button[@id='draft_confirm']" position="attributes">
+                    <attribute name="invisible">state != 'draft' or requires_po_approval</attribute>
+                </xpath>
+                <xpath expr="//header/button[@name='action_rfq_send'][1]" position="attributes">
+                    <attribute name="invisible">state != 'draft' or requires_po_approval</attribute>
+                </xpath>
+                <xpath expr="//header/button[@name='action_rfq_send'][2]" position="attributes">
+                    <attribute name="invisible">state != 'sent' or requires_po_approval</attribute>
+                </xpath>
+                <xpath expr="//header/button[@name='action_rfq_send'][3]" position="attributes">
+                    <attribute name="invisible">state != 'purchase' or requires_po_approval</attribute>
+                </xpath>
+                <xpath expr="//header/button[@name='print_quotation'][1]" position="attributes">
+                    <attribute name="invisible">state != 'draft' or requires_po_approval</attribute>
+                </xpath>
+                <xpath expr="//header/button[@name='print_quotation'][2]" position="attributes">
+                    <attribute name="invisible">state != 'sent' or requires_po_approval</attribute>
+                </xpath>
+                <xpath expr="//header/button[@name='confirm_reminder_mail']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+
+                <xpath expr="//header" position="inside">
+                    <field name="requires_po_approval" invisible="1"/>
+
+                    <!-- Generate Official PO Number & Prepare PO -->
+                    <button name="action_generate_and_prepare_po"
+                            string="Prepare PO"
+                            type="object"
+                            class="oe_highlight btn-primary"
+                            invisible="not requires_po_approval or state in ('purchase', 'done', 'cancel') or (requisition_po_stage and requisition_po_stage not in ('rfq', 'quotation_approved'))"
+                            groups="dsl_general_requisition.group_requisition_purchase_officer,dsl_general_requisition.group_requisition_manager"/>
+
+                    <!-- PO Approval Level 1 -->
+                    <button name="action_po_approve_level_1"
+                            string="Approve (Level 1)"
+                            type="object"
+                            class="oe_highlight"
+                            invisible="not requires_po_approval or state in ('purchase', 'done', 'cancel') or requisition_po_stage != 'po_prepared'"
+                            groups="dsl_general_requisition.group_requisition_po_approver_1,dsl_general_requisition.group_requisition_manager"/>
+
+                    <!-- PO Approval Level 2 (Final Approval & Confirm PO) -->
+                    <button name="action_po_approve_level_2"
+                            string="Approve &amp; Confirm (Level 2)"
+                            type="object"
+                            class="oe_highlight btn-success"
+                            invisible="not requires_po_approval or state in ('purchase', 'done', 'cancel') or requisition_po_stage not in ('po_level_1', 'po_level_2')"
+                            groups="dsl_general_requisition.group_requisition_po_approver_2,dsl_general_requisition.group_requisition_manager"/>
+
+                    <!-- Send Approved PO to Vendor -->
+                    <button name="action_email_signed_po"
+                            string="Send PO to Vendor"
+                            type="object"
+                            class="oe_highlight btn-info"
+                            invisible="not requires_po_approval or state == 'cancel' or requisition_po_stage not in ('po_signed', 'po_emailed')"
+                            groups="dsl_general_requisition.group_requisition_purchase_officer,dsl_general_requisition.group_requisition_po_approver_2,dsl_general_requisition.group_requisition_manager"/>
+                </xpath>
+
+                <!-- Left Column: Clean Vendor, Purchase Type, Requisition Team, Reason, Main Requisition -->
+                <xpath expr="//form[hasclass('o_purchase_order')]/sheet/group/group[1]" position="inside">
+                    <field name="requisition_team_id" options="{'no_create': True}"/>
+                    <field name="purchase_reason"
+                           readonly="state in ('purchase', 'done', 'cancel')"
+                           placeholder="Enter reason for creating this Purchase Order..."/>
+                    <field name="general_requisition_id" readonly="1" invisible="not general_requisition_id"/>
+                </xpath>
+
+                <!-- Hide Ask Confirmation reminder checkbox from top header -->
+                <xpath expr="//label[@for='receipt_reminder_email']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//div[@name='reminder']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+
+                <!-- Right Column: Dates, VAT (%), AIT (%), Official PO No., PO Approval Stage -->
+                <xpath expr="//div[@name='reminder']" position="after">
+                    <field name="vat_amount" invisible="1"/>
+                    <field name="ait_amount" invisible="1"/>
+                    <field name="vat_ait_extra_amount" invisible="1"/>
+                    <label for="vat_rate" string="VAT (%)"/>
+                    <div class="d-flex align-items-center gap-2">
+                        <field name="vat_rate"
+                               readonly="state in ('purchase', 'done', 'cancel')"
+                               class="oe_inline text-end"
+                               style="max-width: 80px;"
+                               nolabel="1"/>
+                        <field name="vat_type"
+                               widget="selection_badge"
+                               readonly="state in ('purchase', 'done', 'cancel')"
+                               class="dsl_po_tax_type_badge oe_inline mb-0"
+                               nolabel="1"/>
+                    </div>
+                    <label for="ait_rate" string="AIT (%)"/>
+                    <div class="d-flex align-items-center gap-2">
+                        <field name="ait_rate"
+                               readonly="state in ('purchase', 'done', 'cancel')"
+                               class="oe_inline text-end"
+                               style="max-width: 80px;"
+                               nolabel="1"/>
+                        <field name="ait_type"
+                               widget="selection_badge"
+                               readonly="state in ('purchase', 'done', 'cancel')"
+                               class="dsl_po_tax_type_badge oe_inline mb-0"
+                               nolabel="1"/>
+                    </div>
+                    <field name="po_ref_number"
+                           readonly="state in ('done', 'cancel')"
+                           placeholder="e.g. CI/P&amp;P/2026/WO - 049"/>
+                    <field name="po_official_number" readonly="1" invisible="not po_official_number"/>
+                    <field name="requisition_po_stage"
+                           widget="badge"
+                           invisible="not requires_po_approval"
+                           decoration-info="requisition_po_stage in ('rfq', 'quotation_approved', 'po_prepared')"
+                           decoration-warning="requisition_po_stage in ('po_level_1', 'po_level_2')"
+                           decoration-success="requisition_po_stage in ('po_signed', 'po_emailed')"
+                           decoration-danger="requisition_po_stage == 'rejected'"/>
+                </xpath>
+
+                <!-- Move rarely-used header fields cleanly into Other Information tab (zero data loss) -->
+                <xpath expr="//group[@name='other_info']" position="inside">
+                    <xpath expr="//form[hasclass('o_purchase_order')]/sheet/group/group[1]/field[@name='partner_ref']" position="move"/>
+                    <xpath expr="//form[hasclass('o_purchase_order')]/sheet/group/group[1]/field[@name='currency_id'][@groups='base.group_multi_currency']" position="move"/>
+                    <xpath expr="//form[hasclass('o_purchase_order')]/sheet/group/group[2]/field[@name='picking_type_id']" position="move"/>
+                </xpath>
+
+                <!-- Hide default line-level Taxes column by default (can still be toggled on) -->
+                <xpath expr="//field[@name='order_line']/list//field[@name='taxes_id']" position="attributes">
+                    <attribute name="optional">hide</attribute>
+                </xpath>
+
+                <!-- Show VAT & AIT Totals Breakdown when VAT or AIT rate is entered -->
+                <xpath expr="//field[@name='tax_totals']" position="attributes">
+                    <attribute name="invisible">vat_rate &gt; 0 or ait_rate &gt; 0</attribute>
+                </xpath>
+                <xpath expr="//field[@name='tax_totals']" position="after">
+                    <field name="vat_ait_summary_html"
+                           nolabel="1"
+                           readonly="1"
+                           colspan="2"
+                           invisible="vat_rate &lt;= 0 and ait_rate &lt;= 0"/>
+                </xpath>
+
+                <xpath expr="//notebook" position="inside">
+                    <page string="PO Approvals"
+                          name="requisition_po_approvals"
+                          invisible="not requires_po_approval">
+                        <group>
+                            <group string="Prepared By">
+                                <field name="po_official_number"/>
+                                <field name="po_prepared_by_id"/>
+                                <field name="po_prepared_date"/>
+                                <field name="quotation_approved_by_id" invisible="not quotation_approved_by_id"/>
+                                <field name="quotation_approved_date" invisible="not quotation_approved_date"/>
+                            </group>
+                            <group string="Checked &amp; Approved By">
+                                <field name="po_level1_approver_id" string="Checked By (Level 1)"/>
+                                <field name="po_level1_approval_date" string="Checked Date"/>
+                                <field name="po_level2_approver_id" string="Approved By (Level 2)"/>
+                                <field name="po_level2_approval_date" string="Approved Date"/>
+                                <field name="po_emailed_date"/>
+                            </group>
+                        </group>
+                    </page>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- Extend RFQ List View -->
+        <record id="view_purchase_order_kpis_tree_requisition_inherit" model="ir.ui.view">
+            <field name="name">purchase.order.kpis.tree.requisition.inherit</field>
+            <field name="model">purchase.order</field>
+            <field name="inherit_id" ref="purchase.purchase_order_kpis_tree"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='origin']" position="after">
+                    <field name="requisition_team_id" optional="show"/>
+                    <field name="po_ref_number" optional="show"/>
+                    <field name="general_requisition_id" optional="show"/>
+                    <field name="po_official_number" optional="show"/>
+                    <field name="requisition_po_stage"
+                           widget="badge"
+                           optional="show"
+                           decoration-info="requisition_po_stage in ('rfq', 'quotation_approved', 'po_prepared')"
+                           decoration-warning="requisition_po_stage in ('po_level_1', 'po_level_2')"
+                           decoration-success="requisition_po_stage in ('po_signed', 'po_emailed')"
+                           decoration-danger="requisition_po_stage == 'rejected'"/>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- Extend Purchase Order PDF Report with Official PO Number, Approvals & Authorized Signatory -->
+        <template id="report_purchaseorder_document_requisition_inherit" inherit_id="purchase.report_purchaseorder_document">
+            <xpath expr="//div[@id='informations']" position="inside">
+                <div t-if="o.general_requisition_id" class="col">
+                    <strong>Main Requisition</strong>
+                    <div t-field="o.general_requisition_id.name"/>
+                </div>
+                <div t-if="o.po_ref_number or o.po_official_number" class="col">
+                    <strong>Ref</strong>
+                    <div t-esc="o.po_ref_number or o.po_official_number"/>
+                </div>
+                <div t-if="o.vat_rate or o.ait_rate" class="col">
+                    <strong>VAT / AIT</strong>
+                    <div>
+                        <t t-if="o.vat_rate">VAT <t t-esc="o._fmt_tax_rate(o.vat_rate)"/> (<t t-esc="'Inc.' if o.vat_type == 'included' else 'Extra'"/>)</t>
+                        <t t-if="o.vat_rate and o.ait_rate"> | </t>
+                        <t t-if="o.ait_rate">AIT <t t-esc="o._fmt_tax_rate(o.ait_rate)"/> (<t t-esc="'Inc.' if o.ait_type == 'included' else 'Extra'"/>)</t>
+                    </div>
+                </div>
+            </xpath>
+            <xpath expr="//div[@class='page']" position="inside">
+                <div t-if="o.vat_rate or o.ait_rate" class="mt-3" style="font-size: 12px; page-break-inside: avoid;">
+                    <t t-out="o.vat_ait_summary_html"/>
+                </div>
+                <div t-if="o.requires_po_approval"
+                     style="display: table; width: 100%; table-layout: fixed; margin-top: 55px; page-break-inside: avoid; font-size: 12px;">
+                    <div style="display: table-cell; width: 33.33%; text-align: center; vertical-align: bottom; padding: 0 14px;">
+                        <div style="width: 78%; margin: 0 auto; border-top: 1px solid #334155; padding-top: 6px;">
+                            <strong>Prepared By</strong><br/>
+                            <span t-esc="o.po_prepared_by_id.name or o.user_id.name or '-'"/>
+                        </div>
+                    </div>
+                    <div style="display: table-cell; width: 33.33%; text-align: center; vertical-align: bottom; padding: 0 14px;">
+                        <div style="width: 78%; margin: 0 auto; border-top: 1px solid #334155; padding-top: 6px;">
+                            <strong>Checked By</strong><br/>
+                            <span t-esc="o.po_level1_approver_id.name or '-'"/>
+                        </div>
+                    </div>
+                    <div style="display: table-cell; width: 33.33%; text-align: center; vertical-align: bottom; padding: 0 14px;">
+                        <t t-if="o.signatory_signature">
+                            <img t-att-src="image_data_uri(o.signatory_signature)" style="max-height: 45px; margin-bottom: 4px;" alt="Signature"/><br/>
+                        </t>
+                        <div style="width: 78%; margin: 0 auto; border-top: 1px solid #334155; padding-top: 6px;">
+                            <strong>Approved By</strong><br/>
+                            <span t-esc="o.po_level2_approver_id.name or o.authorized_signatory_id.name or '-'"/>
+                        </div>
+                    </div>
+                </div>
+            </xpath>
+        </template>
+    </data>
+</odoo>
+

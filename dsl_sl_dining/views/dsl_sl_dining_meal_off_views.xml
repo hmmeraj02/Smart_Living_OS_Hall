@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ══ LIST ═══════════════════════════════════════════════════ -->
+    <record id="view_dining_meal_off_list" model="ir.ui.view">
+        <field name="name">dsl.sl.dining.meal.off.list</field>
+        <field name="model">dsl.sl.dining.meal.off</field>
+        <field name="arch" type="xml">
+            <list string="Meal Off Requests" default_order="id desc"
+                  decoration-success="state == 'approve'"
+                  decoration-info="state == 'submit'"
+                  decoration-muted="state == 'cancel'">
+                <field name="name"/>
+                <field name="user_id"/>
+                <field name="application_id"/>
+                <field name="type_id"/>
+                <field name="session_id"/>
+                <field name="date"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'approve'"
+                       decoration-info="state == 'submit'"
+                       decoration-warning="state == 'draft'"
+                       decoration-danger="state == 'cancel'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ══ FORM ═══════════════════════════════════════════════════ -->
+    <record id="view_dining_meal_off_form" model="ir.ui.view">
+        <field name="name">dsl.sl.dining.meal.off.form</field>
+        <field name="model">dsl.sl.dining.meal.off</field>
+        <field name="arch" type="xml">
+            <form string="Meal Off Request">
+                <header>
+                    <button name="action_submit" string="Submit" type="object"
+                            class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_approve" string="Approve" type="object"
+                            class="oe_highlight" invisible="state != 'submit'"/>
+                    <button name="action_cancel" string="Cancel" type="object"
+                            class="btn-danger"
+                            invisible="state in ('cancel','approve')"/>
+                    <button name="action_reset_draft" string="Reset to Draft" type="object"
+                            invisible="state != 'cancel'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,submit,approve"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="User Details">
+                            <field name="user_id" options="{'no_create': True}"
+                                   domain="[('share','=',False)]"
+                                   readonly="state != 'draft'"/>
+                            <field name="application_id" options="{'no_create': True}"
+                                   readonly="state != 'draft'"/>
+                        </group>
+                        <group string="Dining Info">
+                            <field name="type_id" options="{'no_create': True}"
+                                   readonly="state != 'draft'"/>
+                            <field name="session_id" options="{'no_create': True}"
+                                   readonly="state != 'draft'"/>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="active" widget="boolean_toggle"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Note">
+                            <field name="note" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ══ SEARCH ═════════════════════════════════════════════════ -->
+    <record id="view_dining_meal_off_search" model="ir.ui.view">
+        <field name="name">dsl.sl.dining.meal.off.search</field>
+        <field name="model">dsl.sl.dining.meal.off</field>
+        <field name="arch" type="xml">
+            <search string="Search Meal Off Requests">
+                <field name="name"/>
+                <field name="user_id"/>
+                <field name="session_id"/>
+                <field name="date"/>
+                <filter string="Draft"    name="f_draft"   domain="[('state','=','draft')]"/>
+                <filter string="Submit"   name="f_submit"  domain="[('state','=','submit')]"/>
+                <filter string="Approved" name="f_approve" domain="[('state','=','approve')]"/>
+                <filter string="Cancelled" name="f_cancel" domain="[('state','=','cancel')]"/>
+                <separator/>
+                <filter string="My Requests" name="f_mine" domain="[('user_id','=',uid)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Status"  name="g_state" context="{'group_by':'state'}"/>
+                    <filter string="Session" name="g_sess"  context="{'group_by':'session_id'}"/>
+                    <filter string="Date"    name="g_date"  context="{'group_by':'date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ══ ACTION ═════════════════════════════════════════════════ -->
+    <record id="action_dining_meal_off" model="ir.actions.act_window">
+        <field name="name">Meal Off Requests</field>
+        <field name="res_model">dsl.sl.dining.meal.off</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

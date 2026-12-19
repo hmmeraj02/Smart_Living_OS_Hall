@@ -1,0 +1,17 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_hall_alloc_portal,portal.hall.alloc,dsl_hall_core.model_dsl_sl_allocation_request,base.group_portal,1,0,1,0
+access_hall_renew_portal,portal.hall.renew,dsl_hall_core.model_dsl_sl_allocation_renew,base.group_portal,1,0,1,0
+access_hall_cancel_portal,portal.hall.cancel,dsl_hall_core.model_dsl_sl_allocation_cancel,base.group_portal,1,0,1,0
+access_dsl_sl_portal,portal.dsl.sl,dsl_hall_core.model_dsl_sl,base.group_portal,1,0,0,0
+access_dsl_level_portal,portal.dsl.level,dsl_hall_core.model_dsl_level,base.group_portal,1,0,0,0
+access_dsl_room_portal,portal.dsl.room,dsl_hall_core.model_dsl_room,base.group_portal,1,0,0,0
+access_dsl_cancel_reason_portal,portal.dsl.cancel.reason,dsl_hall_core.model_dsl_cancel_reason,base.group_portal,1,0,0,0
+access_dsl_semester_type_portal,portal.dsl.semester.type,dsl_semester.model_dsl_semester_type,base.group_portal,1,0,0,0
+access_dsl_semester_portal,portal.dsl.semester,dsl_semester.model_dsl_semester,base.group_portal,1,0,0,0
+access_dsl_student_portal_hall,portal.dsl.student.hall,dsl_student.model_dsl_student,base.group_portal,1,0,0,0
+access_dsl_sl_terms_admin,dsl.sl.terms admin,model_dsl_sl_terms,dsl_hall_core.group_hall_admin,1,1,1,1
+access_dsl_sl_terms_provost,dsl.sl.terms provost,model_dsl_sl_terms,dsl_hall_core.group_hall_provost,1,1,1,1
+access_dsl_sl_terms_officer,dsl.sl.terms officer,model_dsl_sl_terms,dsl_hall_core.group_hall_officer,1,1,1,0
+access_dsl_sl_terms_portal,dsl.sl.terms portal,model_dsl_sl_terms,base.group_portal,1,0,0,0
+access_dsl_sl_terms_public,dsl.sl.terms public,model_dsl_sl_terms,base.group_public,1,0,0,0
+access_dsl_sl_room_transfer_portal,portal.dsl.sl.room.transfer,dsl_hall_core.model_dsl_sl_room_transfer,base.group_portal,1,0,1,0

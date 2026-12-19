@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="diu_salary_bank_disbursement_report">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.basic_layout">
+                    <div class="page">
+                        <div class="row">
+                            <div class="col-12 text-center">
+                                <t t-set="company" t-value="(o.company_id.sudo() if 'company_id' in o and o.company_id else False) or o.slip_ids[:1].company_id.sudo() or res_company"/>
+                                <h2>
+                                    <span t-field="company.name"></span>
+                                </h2>
+                                <h4>Bank Salary Disbursement Sheet</h4>
+                                <h6>Salary for the Month of
+                                    <span t-esc="o.date_start.strftime('%B %Y')"/>
+                                </h6>
+                            </div>
+                        </div>
+                        <br/>
+                        <div class="row">
+                            <table class="table table-sm table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>SN</th>
+                                        <th>Employee ID</th>
+                                        <th>Name of Employee</th>
+                                        <th>Account Number</th>
+                                        <th>Amount (BDT)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-set="total" t-value="0"/>
+                                    <tr t-foreach="o.slip_ids.filtered(lambda slip: slip.contract_id.payment_type == 'bank')"
+                                        t-as="slip">
+                                        <t t-set="net_lines" t-value="slip.line_ids.filtered(lambda l: l.code == 'NET' or l.salary_rule_id.category_id.code == 'NET')"/>
+                                        <t t-set="allow_lines" t-value="slip.line_ids.filtered(lambda l: l.salary_rule_id.category_id.code not in ('DED', 'NET', 'GROSS'))"/>
+                                        <t t-set="ded_lines" t-value="slip.line_ids.filtered(lambda l: l.salary_rule_id.category_id.code == 'DED')"/>
+                                        <t t-set="slip_net" t-value="sum(net_lines.mapped('total')) or (sum(allow_lines.mapped('total')) - sum(ded_lines.mapped('total')))"/>
+                                        <t t-set="total" t-value="total + slip_net"/>
+                                        <td>
+                                            <span t-esc="slip_index+1"/>
+                                        </td>
+                                        <td>
+                                            <span t-field="slip.employee_id.employee_id"/>
+                                        </td>
+                                        <td>
+                                            <span t-esc="slip.contract_id.bank_account_id.acc_holder_name or slip.employee_id.name"/>
+                                        </td>
+                                        <td>
+                                            <span t-esc="slip.contract_id.bank_account_id.acc_number or slip.employee_id.bank_account_id.acc_number or ''"/>
+                                        </td>
+                                        <td>
+                                            <span t-esc="int(slip_net)"/>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <th colspan="4" class="text-center">
+                                            Total
+                                        </th>
+                                        <th>
+                                            <span t-esc="int(total)"/>
+                                        </th>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="footer">
+                        <div style="border-top: 1px solid black;">
+                            <div class="row">
+                                <div class="col-8">
+                                    <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%B %d, %Y %I:%M %p')"/>
+                                </div>
+                                <div class="col-4 text-end" style="text-align: right;">
+                                    <span>Page</span>
+                                    <span class="page"/>
+                                    of
+                                    <span class="topage"/>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Kanban View -->
+    <record id="hr_department_kanban_view" model="ir.ui.view">
+        <field name="name">hr.department.kanban.view</field>
+        <field name="model">hr.department</field>
+        <field name="inherit_id" ref="hr.hr_department_view_kanban" />
+        <field name="arch" type="xml">
+            <xpath expr="//templates" position="before">
+                <field name="total_employees"/>
+            </xpath>
+            <xpath expr="//a[@type='open']" position="after">
+                <span class="badge rounded-pill text-bg-secondary ms-2" title="Total Employees">
+                    (<field name="total_employees"/>)
+                </span>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- List View -->
+    <record id="hr_department_tree_view" model="ir.ui.view">
+        <field name="name">hr.department.list.view</field>
+        <field name="model">hr.department</field>
+        <field name="inherit_id" ref="hr.view_department_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="total_employees"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

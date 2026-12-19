@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_hall_a4_portrait" model="report.paperformat">
+        <field name="name">Hall Cleaning A4 Portrait</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">8</field>
+        <field name="margin_bottom">8</field>
+        <field name="margin_left">8</field>
+        <field name="margin_right">8</field>
+        <field name="header_line" eval="False"/>
+        <field name="dpi">96</field>
+    </record>
+
+    <record id="paperformat_hall_a4_landscape" model="report.paperformat">
+        <field name="name">Hall Cleaning A4 Landscape</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">6</field>
+        <field name="margin_bottom">6</field>
+        <field name="margin_left">6</field>
+        <field name="margin_right">6</field>
+        <field name="header_line" eval="False"/>
+        <field name="dpi">96</field>
+    </record>
+
+    <record id="action_report_master_roster" model="ir.actions.report">
+        <field name="name">Master Cleaning Roster (A4 Landscape)</field>
+        <field name="model">dsl.hall.cleaning.config</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">dsl_hall_cleaning_roster.report_master_roster</field>
+        <field name="report_file">dsl_hall_cleaning_roster.report_master_roster</field>
+        <field name="paperformat_id" ref="paperformat_hall_a4_landscape"/>
+        <field name="binding_model_id" ref="model_dsl_hall_cleaning_config"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="action_report_supervisor_plan" model="ir.actions.report">
+        <field name="name">Supervisor Daily Routine &amp; Inspection Plan (A4)</field>
+        <field name="model">dsl.hall.cleaning.config</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">dsl_hall_cleaning_roster.report_supervisor_plan</field>
+        <field name="report_file">dsl_hall_cleaning_roster.report_supervisor_plan</field>
+        <field name="paperformat_id" ref="paperformat_hall_a4_portrait"/>
+        <field name="binding_model_id" ref="model_dsl_hall_cleaning_config"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="action_report_worker_schedules" model="ir.actions.report">
+        <field name="name">All Cleaners Personal Schedules (2-Sided A4)</field>
+        <field name="model">dsl.hall.cleaning.config</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">dsl_hall_cleaning_roster.report_worker_schedules</field>
+        <field name="report_file">dsl_hall_cleaning_roster.report_worker_schedules</field>
+        <field name="paperformat_id" ref="paperformat_hall_a4_portrait"/>
+        <field name="binding_model_id" ref="model_dsl_hall_cleaning_config"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="action_report_door_cards" model="ir.actions.report">
+        <field name="name">All Room Door Cards (A4)</field>
+        <field name="model">dsl.hall.cleaning.config</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">dsl_hall_cleaning_roster.report_door_cards</field>
+        <field name="report_file">dsl_hall_cleaning_roster.report_door_cards</field>
+        <field name="paperformat_id" ref="paperformat_hall_a4_portrait"/>
+        <field name="binding_model_id" ref="model_dsl_hall_cleaning_config"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <template id="report_sl_seat_confirmation_document">
+        <t t-call="web.external_layout">
+            <div class="page" style="font-size: 11px; line-height: 1.25;">
+                <div style="page-break-inside: avoid; max-height: 250mm; overflow: hidden;">
+
+                <p style="margin: 0 0 6px 0;">
+                    Please print this Application Form and bring it to the hall office with mentioned* document
+                </p>
+
+                <h3 class="text-center" style="margin: 0 0 4px 0; padding: 4px; font-size: 16px; font-weight: bold; background-color: #eef0f3;">
+                    HALL SEAT APPLICATION CONFIRMATION
+                </h3>
+                <p class="text-center" style="margin: 0 0 8px 0; text-decoration: underline; font-weight: bold;">
+                    Student Hall seat allocated info: <span t-esc="o.sl_id.name or ''"/>
+                </p>
+
+                <p style="margin: 0 0 4px 0; font-weight: bold;">PERSONAL DATA:</p>
+
+                <!-- Block 1 : allocation info + photo -->
+                <table style="width: 100%; margin-bottom: 8px;" cellpadding="0" cellspacing="0">
+                    <tr>
+                        <td style="width: 78%; vertical-align: top; padding-right: 8px;">
+                            <table style="width: 100%; border: 1px solid #444;" cellpadding="3" cellspacing="0">
+                                <tr>
+                                    <td style="width: 50%; vertical-align: top;">
+                                        <div><strong>Name:</strong> <span t-esc="o.student_id.name or ''"/></div>
+                                        <div><strong>ID:</strong> <span t-esc="o.student_id.student_id_string or ''"/></div>
+                                        <div><strong>Reg. no:</strong> <span t-esc="o.student_id.student_registration_no or ''"/></div>
+                                        <div><strong>Gender:</strong> <span t-esc="(o.student_id.gender or '').title()"/></div>
+                                        <div><strong>Dept:</strong></div>
+                                        <div><strong>Hall Name:</strong> <span t-esc="o.sl_id.name or ''"/></div>
+                                        <div><strong>Room No:</strong> <span t-esc="o.room_id.name or ''"/></div>
+                                    </td>
+                                    <td style="width: 50%; vertical-align: top;">
+                                        <div>
+                                            <strong>Date:</strong>
+                                            <t t-set="confirm_end_date" t-value="o._get_four_year_end_date()"/>
+                                            <t t-if="o.start_date"><span t-esc="o.start_date" t-options="{'widget': 'date', 'format': 'dd-MM-yyyy'}"/></t>
+                                            to
+                                            <t t-if="confirm_end_date"><span t-esc="confirm_end_date" t-options="{'widget': 'date', 'format': 'dd-MM-yyyy'}"/></t>
+                                        </div>
+                                        <div><strong>Semester Type:</strong> <span t-esc="o.semester_type_id.name or ''"/></div>
+                                        <t t-set="paid_moves" t-value="o.move_ids.filtered(lambda m: m.payment_state in ('paid', 'in_payment', 'partial') and m.invoice_date)"/>
+                                        <div><strong>Payment amount:</strong> <span t-esc="o.total_paid"/></div>
+                                        <div><strong>Payment Date:</strong>
+                                            <t t-if="paid_moves"><span t-esc="max(paid_moves.mapped('invoice_date'))" t-options="{'widget': 'date', 'format': 'dd-MM-yyyy'}"/></t>
+                                        </div>
+                                        <div><strong>Payment Media:</strong> <span t-esc="o.payment_medium or ''"/></div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                        <td style="width: 22%; vertical-align: top;">
+                            <div style="border: 1px solid #444; height: 110px; text-align: center; padding: 3px;">
+                                <t t-if="o.student_id.picture">
+                                    <img t-att-src="image_data_uri(o.student_id.picture)" style="max-height: 100px; max-width: 100%;"/>
+                                </t>
+                                <t t-else="">
+                                    Attach<br/>Passport<br/>Size Formal<br/>Photo
+                                </t>
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- Block 2 : contact / family -->
+                <table style="width: 100%; border: 1px solid #444; margin-bottom: 8px;" cellpadding="3" cellspacing="0">
+                    <tr>
+                        <td style="width: 50%; vertical-align: top;">
+                            <div><strong>Email:</strong> <span t-esc="o.student_id.email or ''"/></div>
+                            <div><strong>Mobile No:</strong> <span t-esc="o.student_id.mobile or o.student_id.phone or ''"/></div>
+                            <div><strong>Date of Birth:</strong>
+                                <t t-if="o.student_id.date_of_birth"><span t-esc="o.student_id.date_of_birth" t-options="{'widget': 'date', 'format': 'dd-MM-yyyy'}"/></t>
+                            </div>
+                            <div><strong>Nationality:</strong> <span t-esc="o.student_id.nationality or ''"/></div>
+                            <div><strong>Vill/Road/Street:</strong> <span t-esc="o.student_id.street or ''"/></div>
+                            <div><strong>District:</strong> <span t-esc="o.student_id.city or ''"/></div>
+                            <div><strong>Division:</strong> <span t-esc="o.student_id.state_id.name or ''"/></div>
+                        </td>
+                        <td style="width: 50%; vertical-align: top;">
+                            <t t-set="father" t-value="o.student_id.guardian_ids.filtered(lambda g: g.relationship_id and 'father' in (g.relationship_id.name or '').lower())[:1]"/>
+                            <t t-set="mother" t-value="o.student_id.guardian_ids.filtered(lambda g: g.relationship_id and 'mother' in (g.relationship_id.name or '').lower())[:1]"/>
+                            <div><strong>Father/Guardian Name:</strong> <span t-esc="father.name or ''"/></div>
+                            <div><strong>Mobile/Phone Number:</strong> <span t-esc="father.mobile or ''"/></div>
+                            <div style="margin-top: 6px;"><strong>Mother Name:</strong> <span t-esc="mother.name or ''"/></div>
+                            <div><strong>Mobile/Phone Number:</strong> <span t-esc="mother.mobile or ''"/></div>
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- Clearance block -->
+                <table style="width: 100%; border-collapse: collapse; margin-bottom: 8px;">
+                    <tr>
+                        <th style="border: 1px solid #444; padding: 3px; text-align: center; width: 33%;">Hall office Clearance</th>
+                        <th style="border: 1px solid #444; padding: 3px; text-align: center; width: 34%;">Accounts office Clearance</th>
+                        <th style="border: 1px solid #444; padding: 3px; text-align: center; width: 33%;">Provost Approved</th>
+                    </tr>
+                    <tr>
+                        <td style="border: 1px solid #444; padding: 3px; text-align: center; font-size: 14px; height: 22px;">
+                            <t t-if="o.sl_recommend_status == 'recommended'">&#10003;</t>
+                            <t t-else="">&#9744;</t>
+                        </td>
+                        <td style="border: 1px solid #444; padding: 3px; text-align: center; font-size: 14px;">
+                            <t t-if="o.accounts_recommend_status == 'recommended'">&#10003;</t>
+                            <t t-else="">&#9744;</t>
+                        </td>
+                        <td style="border: 1px solid #444; padding: 3px; text-align: center; font-size: 14px;">
+                            <t t-if="o.provost_approve_status == 'approved'">&#10003;</t>
+                            <t t-else="">&#9744;</t>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="border: 1px solid #444; padding: 3px;">Note: <span t-esc="o.sl_recommend_note or ''"/></td>
+                        <td style="border: 1px solid #444; padding: 3px;">Note: <span t-esc="o.accounts_recommend_note or ''"/></td>
+                        <td style="border: 1px solid #444; padding: 3px;">Note: <span t-esc="o.provost_approve_note or ''"/></td>
+                    </tr>
+                </table>
+
+                <p style="margin: 0 0 3px 0;"><em>*True copies of the following documents should be submitted along with the Hall Application Form (at Hall office).</em></p>
+                <div>1) Proof of residence (Parent and Nearest Local Guardian).</div>
+                <div>2) Medical Certificate from a Registered Medical Practitioner.</div>
+                <div>3) Three extra photographs in a small envelope. (Each photo should have your name / department name and ID No).</div>
+
+                <table style="width: 100%; margin-top: 18px;" cellpadding="0" cellspacing="0">
+                    <tr>
+                        <td style="width: 65%; vertical-align: top;">
+                            <div><strong>I have agreed all the terms and condition of DIU hall management.</strong></div>
+                            <div><strong>(This is a printable copy of hall seat online booking form)</strong></div>
+                            <div style="margin-top: 6px;"><strong>N:B: This hall is operated by creative International.</strong></div>
+                        </td>
+                        <td style="width: 35%; text-align: center; vertical-align: bottom;">
+                            <div style="border-top: 1px solid #333; margin-top: 30px; padding-top: 3px;"><strong>Signature and Date</strong></div>
+                        </td>
+                    </tr>
+                </table>
+                </div>
+
+                <!-- Page 2 : Allocation Terms & Conditions -->
+                <t t-set="allocation_terms" t-value="o._get_allocation_terms()"/>
+                <t t-if="allocation_terms">
+                    <style>
+                        body.o_body_pdf.container {
+                            max-width: 100% !important;
+                            width: 100% !important;
+                        }
+                        .allocation-terms-content,
+                        .allocation-terms-content p,
+                        .allocation-terms-content li,
+                        .allocation-terms-content span,
+                        .allocation-terms-content div {
+                            font-size: 9.5px !important;
+                            line-height: 1.18 !important;
+                        }
+                        .allocation-terms-content p {
+                            margin: 0 0 2px 0 !important;
+                        }
+                        .allocation-terms-content ul,
+                        .allocation-terms-content ol {
+                            margin: 2px 0 4px 0 !important;
+                            padding-left: 16px !important;
+                        }
+                        .allocation-terms-content li {
+                            margin: 0 0 1.5px 0 !important;
+                        }
+                        .allocation-terms-content h1,
+                        .allocation-terms-content h2,
+                        .allocation-terms-content h3,
+                        .allocation-terms-content h4,
+                        .allocation-terms-content h1 *,
+                        .allocation-terms-content h2 *,
+                        .allocation-terms-content h3 *,
+                        .allocation-terms-content h4 * {
+                            font-size: 13px !important;
+                            line-height: 1.2 !important;
+                        }
+                        .allocation-terms-content h1,
+                        .allocation-terms-content h2,
+                        .allocation-terms-content h3,
+                        .allocation-terms-content h4 {
+                            margin: 6px 0 4px 0 !important;
+                        }
+                    </style>
+                    <div style="page-break-before: always; page-break-inside: avoid; page-break-after: avoid; font-size: 9.5px; line-height: 1.18;">
+                        <h3 class="text-center" style="margin: 0 0 6px 0; padding: 3px; font-size: 14px; font-weight: bold; background-color: #eef0f3;">
+                            TERMS &amp; CONDITIONS
+                        </h3>
+                        <div class="allocation-terms-content">
+                            <t t-out="allocation_terms"/>
+                        </div>
+                    </div>
+                </t>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_sl_seat_confirmation">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="dsl_hall_core.report_sl_seat_confirmation_document"/>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_sl_seat_confirmation" model="ir.actions.report">
+        <field name="name">Hall Seat Application Confirmation</field>
+        <field name="model">dsl.sl.allocation.request</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">dsl_hall_core.report_sl_seat_confirmation</field>
+        <field name="report_file">dsl_hall_core.report_sl_seat_confirmation</field>
+        <field name="print_report_name">'Hall Seat Application - %s' % (object.name)</field>
+        <field name="paperformat_id" ref="paperformat_sl_cancel_gate_pass"/>
+        <field name="binding_model_id" ref="model_dsl_sl_allocation_request"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

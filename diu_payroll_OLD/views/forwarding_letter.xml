@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Letter Template Form View -->
+    <record id="view_forwarding_letter_form" model="ir.ui.view">
+        <field name="name">forwarding.letter.template.form</field>
+        <field name="model">forwarding.letter.template</field>
+        <field name="arch" type="xml">
+            <form string="Certificate Template">
+                <sheet>
+                    <group>
+                        <field name="name" required="True"/>
+                        <field name="letter_content" placeholder="Content"/>
+                    </group>
+                    <group>
+                        <field name="template_employee">
+                            <list>
+                                <field name="employee_id"/>
+                                <field name="name"/>
+                            </list>
+                        </field>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Letter Template List View -->
+    <record id="view_forwarding_letter_tree" model="ir.ui.view">
+        <field name="name">forwarding.letter.template.list</field>
+        <field name="model">forwarding.letter.template</field>
+        <field name="arch" type="xml">
+            <list string="Forwarding Letter Templates">
+                <field name="name"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Action for Letter Template -->
+    <record id="action_forwarding_letter_template" model="ir.actions.act_window">
+        <field name="name">Forwarding Letters</field>
+        <field name="res_model">forwarding.letter.template</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Sequence for Forwarding Letter -->
+    <record id="seq_forwarding_letter" model="ir.sequence">
+        <field name="name">Forwarding Letter Sequence</field>
+        <field name="code">forwarding.letter</field>
+        <field name="prefix">FLB</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <!-- Main Form View for Forwarding Letter -->
+    <record id="view_main_forwarding_letter_form" model="ir.ui.view">
+        <field name="name">forwarding.letter.form</field>
+        <field name="model">forwarding.letter</field>
+        <field name="arch" type="xml">
+            <form string="Forwarding Letter">
+                <header>
+                    <field name="hide_email_button" invisible="1"/>
+                    <button name="action_done" string="Done" class="oe_highlight" type="object"
+                            invisible="state != 'draft'"/>
+                    <button name="send_email" string="Send Mail" type="object" class="oe_highlight"
+                            invisible="state != 'done'"/>
+                    <button name="reset_to_draft" string="Reset to Draft" type="object"
+                            class="btn-secondary" invisible="state != 'done'"/>
+                    <button name="action_print_attachment" string="Print Report" type="object"
+                            class="btn-secondary"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box"/>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="partner_id" readonly="state != 'draft'"/>
+                            <field name="address_id"/>
+                            <field name="print_header_in_report" readonly="state != 'draft'"/>
+                            <field name="attachment_data" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="template_id" readonly="state != 'draft'"/>
+                            <field name="batch_number" readonly="state != 'draft'"/>
+                            <field name="email_id"/>
+                        </group>
+                        <field name="letter_content" placeholder="ADD YOUR LETTER TEXT HERE..........................."
+                               readonly="state != 'draft'"/>
+                    </group>
+                    <notebook>
+                        <page string="Add Employee Information">
+                            <group>
+                                <field name="employee_ids" readonly="state != 'draft'">
+                                    <list editable="bottom">
+                                        <field name="employee" string="Employee" options="{'no_create': True}"/>
+                                        <field name="account_number"/>
+                                        <field name="salary_amount"/>
+                                    </list>
+                                </field>
+                                <field name="subtotal" readonly="1"/>
+                                <field name="amount_in_words"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- List View for Forwarding Letter -->
+    <record id="view_main_forwarding_letter_tree" model="ir.ui.view">
+        <field name="name">forwarding.letter.list</field>
+        <field name="model">forwarding.letter</field>
+        <field name="arch" type="xml">
+            <list string="Forwarding Letters">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="partner_id"/>
+                <field name="email_id"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Action for Forwarding Letter -->
+    <record id="action_forwarding_letter" model="ir.actions.act_window">
+        <field name="name">Forwarding Letters</field>
+        <field name="res_model">forwarding.letter</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Salary Invoice Items List & Form View -->
+    <record id="view_salary_invoice_items_tree" model="ir.ui.view">
+        <field name="name">salary.invoice.items.list</field>
+        <field name="model">salary.invoice.items</field>
+        <field name="arch" type="xml">
+            <list string="Salary Invoice Items">
+                <field name="partner_id"/>
+                <field name="invoice_items"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_salary_invoice_items_form" model="ir.ui.view">
+        <field name="name">salary.invoice.items.form</field>
+        <field name="model">salary.invoice.items</field>
+        <field name="arch" type="xml">
+            <form string="Salary Invoice Items">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="partner_id"/>
+                        </group>
+                        <group>
+                            <field name="invoice_items" widget="many2many_tags"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_salary_invoice_items" model="ir.actions.act_window">
+        <field name="name">Salary Invoice Items</field>
+        <field name="res_model">salary.invoice.items</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Menu Items -->
+    <menuitem sequence="100" name="Forwarding Letter Template" id="menu_forwarding_letter_template"
+              parent="hr_payroll_community.menu_hr_payroll_community_configuration"
+              action="action_forwarding_letter_template"
+              groups="hr_payroll_community.group_hr_payroll_community_manager"/>
+
+    <menuitem sequence="15" name="Forwarding Letter" id="menu_forwarding_letter"
+              parent="hr_payroll_community.menu_hr_payroll_community_root"
+              action="action_forwarding_letter"
+              groups="hr_payroll_community.group_hr_payroll_community_manager"/>
+</odoo>
+

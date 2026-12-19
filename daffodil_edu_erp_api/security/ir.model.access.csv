@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+
+access_daffodil_edu_erp_api_hall_payment_information_wizard,daffodil_edu_erp_api,model_hall_payment_information_wizard,base.group_user,1,1,1,1
+access_daffodil_edu_erp_api_hall_payment_information_wizard_line,daffodil_edu_erp_api,model_hall_payment_information_wizard_line,base.group_user,1,1,1,1

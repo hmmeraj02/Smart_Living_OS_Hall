@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_dsl_request_type_form" model="ir.ui.view">
+        <field name="name">amount.approval.form</field>
+        <field name="model">amount.approval</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group colspan="2">
+                        <group>
+                            <field name="user_id"/>
+                        </group>
+                        <group>
+                            <field name="amount"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_amount_limit_tree" model="ir.ui.view">
+        <field name="name">amount.approval.list</field>
+        <field name="model">amount.approval</field>
+        <field name="arch" type="xml">
+            <list default_order="id desc">
+                <field name="user_id"/>
+                <field name="amount"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_amount_limit_search" model="ir.ui.view">
+        <field name="name">amount.approval.search</field>
+        <field name="model">amount.approval</field>
+        <field name="arch" type="xml">
+            <search string="Search Amount Limits">
+                <field name="user_id"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_job_advance_form" model="ir.ui.view">
+        <field name="name">approve.advance.summary.form</field>
+        <field name="model">approve.advance.summary</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="state" widget="statusbar" options="{'statusbar_visible': 'draft,paid'}"/>
+
+                    <button string="Generate Advance" type="object" class="oe_highlight"
+                            name="open_bill_form"
+                            invisible="state == 'paid'"/>
+
+                    <button string="Paid" type="object" class="oe_highlight"
+                            name="action_mark_paid"
+                            invisible="state == 'paid'"/>
+                </header>
+                <sheet>
+                    <group colspan="2">
+                        <group>
+                            <field name="name" placeholder="Advance Name"
+                                   readonly="state != 'draft'"/>
+                            <field name="name_job_create" placeholder="Job Name"
+                                   readonly="state != 'draft'" options="{'no_create': True, 'no_create_edit': True}"/>
+                            <field name="user_id" placeholder="Assign To"
+                                   readonly="state != 'draft'"/>
+                            <field name="total_advance_approve"
+                                   readonly="state != 'draft'"/>
+                            <field name="advance_amount"
+                                   readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="vendor_name" placeholder="Vendor Name"
+                                   readonly="state != 'draft'"/>
+                            <field name="name_job_center" placeholder="Cost Name"
+                                   readonly="state != 'draft'" options="{'no_create': True, 'no_create_edit': True}"/>
+                            <field name="work_order_number" placeholder="Work Order Name"
+                                   readonly="state != 'draft'" options="{'no_create': True, 'no_create_edit': True}"/>
+                            <field name="super_visor" placeholder="Supervisor" readonly="1"/>
+                            <field name="note" placeholder="Note"
+                                   readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_job_advance_tree" model="ir.ui.view">
+        <field name="name">approve.advance.summary.list</field>
+        <field name="model">approve.advance.summary</field>
+        <field name="arch" type="xml">
+            <list default_order="id desc">
+                <field name="name_job_center" placeholder="Cost Name" options="{'no_create': True, 'no_create_edit': True}"/>
+                <field name="name_job_create" placeholder="Job Name" options="{'no_create': True, 'no_create_edit': True}"/>
+                <field name="total_advance_approve"/>
+                <field name="advance_amount"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="approve_advance_summary" model="ir.actions.act_window">
+        <field name="name">Approve Advance Summary</field>
+        <field name="res_model">approve.advance.summary</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[]</field>
+        <field name="context">{"search_default_my_request": 1}</field>
+        <field name="view_id" eval="False"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Add a new approval request
+            </p>
+        </field>
+    </record>
+
+    <record id="amount_approver_limit_action" model="ir.actions.act_window">
+        <field name="name">Amount Limit</field>
+        <field name="res_model">amount.approval</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[]</field>
+        <field name="context">{}</field>
+        <field name="view_id" eval="False"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Add a new approval request
+            </p>
+        </field>
+    </record>
+
+</odoo>

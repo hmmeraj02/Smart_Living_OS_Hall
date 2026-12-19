@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_dsl_student_ledger_form" model="ir.ui.view">
+        <field name="name">dsl.student.ledger.form</field>
+        <field name="model">dsl.student.ledger</field>
+        <field name="arch" type="xml">
+            <form string="Student Ledger" create="0" edit="1">
+                <sheet>
+                    <group>
+                        <field name="student_id" string="Student" colspan="2" class="w-100"
+                               placeholder="Search by student name / ID / registration no..."
+                               options="{'no_create': True, 'no_open': True}"/>
+                    </group>
+                    <group>
+                        <group string="Student">
+                            <field name="student_id_string"/>
+                            <field name="student_registration_no"/>
+                            <field name="student_phone"/>
+                            <field name="student_email"/>
+                        </group>
+                        <group string="Academic Information">
+                            <field name="student_semester_type_id" options="{'no_open': True}"/>
+                            <field name="student_semester_id" options="{'no_open': True}"/>
+                            <field name="student_semester_year"/>
+                            <field name="student_department_id" options="{'no_open': True}"/>
+                            <field name="student_subject_ids" widget="many2many_tags"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Hall Information">
+                            <field name="allocation_id" options="{'no_open': True}"/>
+                            <field name="sl_id" string="Hall" options="{'no_open': True}"/>
+                            <field name="level_id" string="Level" options="{'no_open': True}"/>
+                            <field name="room_id" string="Room" options="{'no_open': True}"/>
+                        </group>
+                        <group string="Filter" groups="dsl_hall_core.group_hall_admin,dsl_hall_core.group_accounts_officer,dsl_hall_core.group_hall_provost">
+                            <field name="journal_ids" widget="many2many_tags" string="Payment Mode"
+                                   placeholder="All payment modes"
+                                   options="{'no_create': True, 'no_open': True}"/>
+                        </group>
+                    </group>
+                    <field name="ledger_html" nolabel="1" readonly="1" invisible="not student_id"/>
+                </sheet>
+                <footer>
+                    <button name="action_print_ledger" string="Print Ledger" type="object" class="btn-primary" icon="fa-print" invisible="not student_id" groups="dsl_hall_core.group_hall_admin,dsl_hall_core.group_accounts_officer,dsl_hall_core.group_hall_provost"/>
+                    <button string="Close" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_dsl_student_ledger" model="ir.actions.act_window">
+        <field name="name">Student Ledger</field>
+        <field name="res_model">dsl.student.ledger</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'dialog_size': 'extra-large'}</field>
+    </record>
+
+
+</odoo>

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.Hall</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="90"/>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Hall" string="Hall" name="dsl_hall_core" groups="dsl_hall_core.group_hall_admin">
+                    <block title="Invoicing Settings" name="sl_invoicing_setting_container">
+                        <setting id="sl_rent_product_setting" string="Hall Rent Product" help="Select the default product for Hall rent invoicing">
+                            <field name="sl_rent_product_id"/>
+                        </setting>
+                        <setting id="sl_registration_product_setting" string="Registration Product" help="Select the default product for Hall registration invoicing">
+                            <field name="sl_registration_product_id"/>
+                        </setting>
+                        <setting id="sl_transfer_fee_product_setting" string="Room Transfer Fee Product" help="Select the default product for room transfer fee invoicing">
+                            <field name="sl_transfer_fee_product_id"/>
+                        </setting>
+                        <setting id="sl_refund_product_setting" string="Hall Refund Product" help="Select the default product for Hall fee refund credit notes">
+                            <field name="sl_refund_product_id"/>
+                        </setting>
+                        <setting id="sl_late_fee_product_setting" string="Hall Late Fee Product" help="Select the default product for Hall late fee invoicing">
+                            <field name="late_fee_product_id"/>
+                        </setting>
+                        <setting id="sl_invoice_due_days_setting" string="Invoice Due Days" help="Days after Semester Start Date (Invoice Date) to set as Due Date for manual Allocation and Renewal invoices">
+                            <div class="content-group">
+                                <div class="mt8">
+                                    <field name="sl_invoice_due_days" class="oe_inline"/> days after Semester Start Date
+                                </div>
+                            </div>
+                        </setting>
+                        <setting id="sl_direct_late_fee_setting" string="Allocation &amp; Renewal Late Fee" help="Automatically apply late fees to overdue unpaid invoices created manually from Allocation &amp; Renewal for the configured target semester.">
+                            <field name="direct_late_fee_enable"/>
+                            <div class="content-group" invisible="not direct_late_fee_enable">
+                                <div class="text-muted small mb-2">
+                                    <i class="fa fa-info-circle"/> Configure the target Bi-Semester and/or Tri-Semester (with Year). Late fees will only apply to overdue unpaid manual Allocation &amp; Renewal invoices matching the configured semester &amp; year (excluding Smart Billing Fee Batch invoices).
+                                </div>
+                                <div class="mt16">
+                                    <div class="row mb-2">
+                                        <div class="col-12 col-lg-6 mb-2">
+                                            <label for="direct_late_fee_mode" style="min-width: 130px;"/>
+                                            <field name="direct_late_fee_mode" class="oe_inline"/>
+                                        </div>
+                                        <div class="col-12 col-lg-6 mb-2">
+                                            <label for="direct_late_fee_amount" style="min-width: 130px;"/>
+                                            <field name="direct_late_fee_amount" class="oe_inline"/>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-12 col-lg-6 mb-3">
+                                            <span class="fw-bold d-block mb-1">Bi-Semester Late Fee Target</span>
+                                            <div class="mt-1">
+                                                <label for="direct_late_fee_bi_semester_id" style="min-width: 120px;"/>
+                                                <field name="direct_late_fee_bi_semester_id" class="oe_inline"/>
+                                            </div>
+                                            <div class="mt-1">
+                                                <label for="direct_late_fee_bi_semester_year" style="min-width: 120px;"/>
+                                                <field name="direct_late_fee_bi_semester_year" class="oe_inline"/>
+                                            </div>
+                                        </div>
+                                        <div class="col-12 col-lg-6 mb-3">
+                                            <span class="fw-bold d-block mb-1">Tri-Semester Late Fee Target</span>
+                                            <div class="mt-1">
+                                                <label for="direct_late_fee_tri_semester_id" style="min-width: 120px;"/>
+                                                <field name="direct_late_fee_tri_semester_id" class="oe_inline"/>
+                                            </div>
+                                            <div class="mt-1">
+                                                <label for="direct_late_fee_tri_semester_year" style="min-width: 120px;"/>
+                                                <field name="direct_late_fee_tri_semester_year" class="oe_inline"/>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </setting>
+                    </block>
+                    <block title="Notifications" name="sl_notification_setting_container">
+                        <setting id="sl_renewal_reminder_setting" string="Renewal Reminder" help="Enable automatic reminders for upcoming renewals" company_dependent="1">
+                            <field name="enable_renewal_reminder"/>
+                            <div class="content-group" invisible="not enable_renewal_reminder">
+                                <div class="mt16">
+                                    <label for="renewal_reminder_days" class="o_light_label"/>
+                                    <field name="renewal_reminder_days" class="oe_inline"/> days before end date.
+                                </div>
+                            </div>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_dsl_sl_config_settings" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">inline</field>
+        <field name="context">{'module' : 'dsl_hall_core', 'bin_size': False}</field>
+    </record>
+</odoo>

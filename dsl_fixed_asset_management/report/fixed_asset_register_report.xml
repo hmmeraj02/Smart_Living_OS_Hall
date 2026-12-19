@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="report_fixed_asset_register1" model="ir.actions.report">
+            <field name="name">Fixed Asset Register Report</field>
+            <field name="model">fixed.asset.register.report</field>
+            <field name="report_type">qweb-html</field>
+            <field name="report_name">dsl_fixed_asset_management.fixed_asset_register_report_template1</field>
+            <field name="report_file">dsl_fixed_asset_management.fixed_asset_register_report_template1</field>
+            <field name="print_report_name">'Fixed Asset Register'</field>
+        </record>
+
+        <template id="fixed_asset_register_report_template1">
+            <t t-call="web.html_container">
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-size: 10px;">
+                        
+                        <!-- <div class="oe_structure"/> -->
+
+                        <!-- Report Title -->
+                        <div class="row">
+                            <div class="col-md-12 text-center">
+                                <h2 class="text-center" style="margin-bottom: 30px;">Fixed Asset Register</h2>
+                            </div>
+                        </div>
+
+                        <!-- Information Section -->
+                        <div class="row" style="margin-bottom: 30px !important;">
+                            <div class="col-md-12 text-center">
+                                <span>Fixed Asset Register for the month of
+                                    <!-- <t t-set='variable' t-value='True'/>
+                                    <span t-foreach="docs" t-as="line">
+                                        <t t-if='variable'>
+                                            <b><span t-field="line.month" /></b>
+                                            <t t-set='variable' t-value='False'/>
+                                        </t>
+                                    </span> -->
+                                    <b><span t-esc="docs[0].month" /></b>
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Report Content -->
+                        <table class="table table-condensed">
+                            <thead>
+                                <tr>
+                                    <!-- <th>Asset Category</th> -->
+                                    <th>Asset Code</th>
+                                    <th>Asset Name</th>
+                                    <th>Date of Purchase Approve</th>
+                                    <th>P.O No.</th>
+                                    <th>Challan No.</th>
+
+                                    <!-- <th>Manufacturer</th>
+                                    <th>Serial Number</th>
+                                    <th>Model Number</th> -->
+
+                                    <th>Name and Address of the Supplier</th>
+                                    <th>Warranty/Guarantee</th>
+                                    <th>Location</th>
+                                    <th>Date of Issue</th>
+                                    <th class="text-center">Rate of Depn. (%)</th>
+
+                                    <!-- <th>Date of Purchase</th> -->
+                                    <th class="text-right">Cost</th>
+                                    <th class="text-right">Accumulated Depreciation</th>
+                                    <th class="text-right">Net Book</th>
+                                    <th>Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="docs" t-as="line">
+                                    <td>
+                                        <span t-field="line.asset_code" />
+                                    </td>
+                                    <td>
+                                        <span t-field="line.asset_id" />
+                                    </td>
+                                    <td>
+                                        <span t-field="line.purchase_approve_date" />
+                                    </td>
+                                    <td>
+                                        <span t-field="line.purchase_order_number" />
+                                    </td>
+                                    <td>
+                                        <span t-field="line.challan_number" />
+                                    </td>
+
+                                    <td>
+                                        <span t-field="line.partner_id" />
+                                        <span>;</span><br/>
+                                        <span t-field="line.partner_id.street" />
+                                    </td>
+                                    <td>
+                                        <span t-field="line.warranty_guarantee_date" t-options='{"widget": "date", "format": "dd/MM/yyyy"}' />
+                                    </td>
+                                    <td>
+                                        <span t-field="line.location" />
+                                    </td>
+                                    <td>
+                                        <span t-field="line.issue_date" t-options='{"widget": "date", "format": "dd/MM/yyyy"}' />
+                                    </td>
+                                    <td class="text-center">
+                                        <span t-field="line.rate_of_depreciation" />
+                                    </td>
+                                    <td class="text-right">
+                                        <span t-field="line.cost" t-options="{'widget': 'monetary', 'display_currency': line.currency_id}" />
+                                    </td>
+                                    <td class="text-right">
+                                        <span t-field="line.accumulated_depreciation" t-options="{'widget': 'monetary', 'display_currency': line.currency_id}" />
+                                    </td>
+                                    <td class="text-right">
+                                        <span t-field="line.net_book" t-options="{'widget': 'monetary', 'display_currency': line.currency_id}" />
+                                    </td>
+                                    <td>
+                                        <span t-field="line.remarks" />
+                                    </td>
+                                </tr>
+                                <tr class="border-black">
+                                    <td colspan="10"><b>Total</b></td>
+                                    <td class="text-right">
+                                        <b><span t-esc="sum(l.cost for l in docs)" t-options="{'widget': 'monetary', 'display_currency': docs[0].currency_id}" /></b>
+                                    </td>
+                                    <td class="text-right">
+                                        <b><span t-esc="sum(l.accumulated_depreciation for l in docs)" t-options="{'widget': 'monetary', 'display_currency': docs[0].currency_id}" /></b>
+                                    </td>
+                                    <td class="text-right">
+                                        <b><span t-esc="sum(l.net_book for l in docs)" t-options="{'widget': 'monetary', 'display_currency': docs[0].currency_id}" /></b>
+                                    </td>
+                                    <td></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        
+                        <!-- <div class="oe_structure"/> -->
+
+                    </div>
+                </t>
+            </t>
+        </template>
+        
+    </data>
+</odoo>
+

@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="hall_application_form" name="Creative International Hall Application">
+        <t t-call="dsl_creative_website.creative_page_shell">
+            <t t-set="page_title">Apply for Hall</t>
+            <t t-set="page_description">Start a Creative International student hall application and receive an application reference.</t>
+
+            <section class="ci-page-hero ci-form-hero">
+                <div class="container ci-page-hero-grid">
+                    <div>
+                        <div class="ci-eyebrow">Hall Application</div>
+                        <h1>Start your Creative International hall allocation application.</h1>
+                        <p>Submit your hall allocation application from your authenticated account. Submission does not guarantee room allocation; availability, eligibility and authorized review still apply.</p>
+                    </div>
+                    <div class="ci-form-steps">
+                        <span class="active"><b>1</b> Submit</span>
+                        <span><b>2</b> Review</span>
+                        <span><b>3</b> Offer</span>
+                        <span><b>4</b> Allocation</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="ci-section ci-form-section">
+                <div class="container ci-form-layout">
+                    <div class="ci-form-main">
+                        <div t-if="submitted" class="ci-success-panel">
+                            <div class="ci-success-icon"><i class="fa fa-check"/></div>
+                            <div>
+                                <span>Application received</span>
+                                <h2>Thank you. Your application has been submitted.</h2>
+                                <p t-if="reference">Application reference: <strong t-esc="reference"/></p>
+                                <p>Keep your reference for follow-up. You can return to My Hall to view your linked application and resident services.</p>
+                                <div class="ci-success-actions">
+                                    <a href="/my/creative-hall" class="ci-btn ci-btn-primary">My Hall</a>
+                                    <a href="/" class="ci-btn ci-btn-outline">Back to Home</a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <form t-else="" action="/my/hall/allocation/new" method="post" enctype="multipart/form-data" class="ci-form-card">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <div class="ci-honeypot" aria-hidden="true">
+                                <label>Website</label><input type="text" name="website_url" tabindex="-1" autocomplete="off"/>
+                            </div>
+                            <div t-if="errors" class="alert alert-danger" role="alert">
+                                <div t-foreach="errors" t-as="error" t-esc="error"/>
+                            </div>
+
+                            <div class="ci-form-card-head">
+                                <span>Section 1</span>
+                                <h2>Applicant information</h2>
+                                <p>Fields marked with * are required.</p>
+                            </div>
+                            <div class="ci-form-grid">
+                                <div class="ci-field ci-col-2"><label for="app-name">Full name *</label><input id="app-name" type="text" name="name" t-att-value="form.get('name')" required="required" autocomplete="name"/></div>
+                                <div class="ci-field"><label for="student-id">Student ID</label><input id="student-id" type="text" name="student_id" t-att-value="form.get('student_id')"/></div>
+                                <div class="ci-field"><label for="app-phone">Phone *</label><input id="app-phone" type="tel" name="phone" t-att-value="form.get('phone')" required="required" autocomplete="tel"/></div>
+                                <div class="ci-field"><label for="app-email">Email *</label><input id="app-email" type="email" name="email" t-att-value="form.get('email')" required="required" autocomplete="email"/></div>
+                                <div class="ci-field"><label for="program">Program / Department</label><input id="program" type="text" name="program" t-att-value="form.get('program')"/></div>
+                                <div class="ci-field"><label for="semester">Semester / Intake</label><input id="semester" type="text" name="semester" t-att-value="form.get('semester')"/></div>
+                                <div class="ci-field"><label for="preferred-room">Preferred room</label>
+                                    <select id="preferred-room" name="preferred_room">
+                                        <option value="any" t-att-selected="form.get('preferred_room', 'any') == 'any'">Any available option</option>
+                                        <option value="single" t-att-selected="form.get('preferred_room') == 'single'">Single room</option>
+                                        <option value="shared_2" t-att-selected="form.get('preferred_room') == 'shared_2'">Shared - 2 students</option>
+                                        <option value="shared_3" t-att-selected="form.get('preferred_room') == 'shared_3'">Shared - 3 students</option>
+                                        <option value="shared_4" t-att-selected="form.get('preferred_room') == 'shared_4'">Shared - 4 students</option>
+                                    </select>
+                                    <small>Preference is not a guarantee of allocation.</small>
+                                </div>
+                                <div class="ci-field"><label for="emergency-contact">Emergency contact</label><input id="emergency-contact" type="text" name="emergency_contact" t-att-value="form.get('emergency_contact')"/></div>
+                                <div class="ci-field ci-col-2"><label for="accessibility-need">Accessibility / special support need</label><textarea id="accessibility-need" name="accessibility_need" rows="3"><t t-esc="form.get('accessibility_need')"/></textarea></div>
+                            </div>
+
+                            <div class="ci-form-divider"/>
+                            <div class="ci-form-card-head">
+                                <span>Section 2</span>
+                                <h2>Guardian information</h2>
+                                <p>Provide the applicable guardian contact details for the hall application.</p>
+                            </div>
+                            <div class="ci-form-grid">
+                                <div class="ci-field"><label for="guardian-name">Guardian name</label><input id="guardian-name" type="text" name="guardian_name" t-att-value="form.get('guardian_name')"/></div>
+                                <div class="ci-field"><label for="guardian-phone">Guardian phone</label><input id="guardian-phone" type="tel" name="guardian_phone" t-att-value="form.get('guardian_phone')"/></div>
+                                <div class="ci-field ci-col-2"><label for="guardian-email">Guardian email</label><input id="guardian-email" type="email" name="guardian_email" t-att-value="form.get('guardian_email')"/></div>
+                            </div>
+
+                            <div class="ci-form-divider"/>
+                            <div class="ci-form-card-head">
+                                <span>Section 3</span>
+                                <h2>Documents and notes</h2>
+                            </div>
+                            <div class="ci-form-grid">
+                                <div class="ci-field ci-col-2">
+                                    <label for="documents">Supporting documents</label>
+                                    <input id="documents" class="ci-file-input" type="file" name="documents" multiple="multiple" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"/>
+                                    <small>Up to 5 files. PDF, JPG or PNG; maximum 5 MB per file. Only submit documents you are authorized to provide.</small>
+                                </div>
+                                <div class="ci-field ci-col-2"><label for="app-note">Additional note</label><textarea id="app-note" name="note" rows="4"><t t-esc="form.get('note')"/></textarea></div>
+                            </div>
+
+                            <div class="ci-consent-box">
+                                <label><input type="checkbox" name="consent" required="required" t-att-checked="form.get('consent') == 'on'"/> <span>I confirm that the submitted information is accurate to the best of my knowledge and I consent to its use for the hall application and related authorized communication. *</span></label>
+                                <p>Review the <a href="/privacy" target="_blank">Privacy notice</a> and <a href="/policies" target="_blank">hall policies</a>.</p>
+                            </div>
+
+                            <div class="ci-form-submit-row">
+                                <p><i class="fa fa-lock"/> Your authenticated submission is sent through an Odoo CSRF-protected form.</p>
+                                <button type="submit" class="ci-btn ci-btn-primary ci-btn-lg">Submit Application <i class="fa fa-arrow-right"/></button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <aside class="ci-form-aside">
+                        <div class="ci-side-card">
+                            <span class="ci-side-icon"><i class="fa fa-info-circle"/></span>
+                            <h3>Before you submit</h3>
+                            <ul>
+                                <li>Review accommodation and hall policies.</li>
+                                <li>Use accurate applicant and guardian information.</li>
+                                <li>Upload only authorized supporting documents.</li>
+                                <li>Keep your application reference after submission.</li>
+                            </ul>
+                        </div>
+                        <div class="ci-side-card ci-side-card-help">
+                            <span class="ci-side-icon"><i class="fa fa-life-ring"/></span>
+                            <h3>Need help?</h3>
+                            <p>Use the support or contact route if you need assistance before submitting.</p>
+                            <a href="/support">Open Help &amp; Support <i class="fa fa-arrow-right"/></a>
+                        </div>
+                    </aside>
+                </div>
+            </section>
+        </t>
+    </template>
+
+    <template id="contact_page" name="Creative International Contact">
+        <t t-call="dsl_creative_website.creative_page_shell">
+            <t t-set="page_title">Contact Creative International</t>
+            <t t-set="page_description">Contact Creative International student hall or submit an online enquiry.</t>
+
+            <section class="ci-page-hero ci-contact-hero">
+                <div class="container ci-page-hero-grid">
+                    <div>
+                        <div class="ci-eyebrow">Contact</div>
+                        <h1>Talk to Creative International.</h1>
+                        <p>Ask about approved hall information, the application process, resident services or support. Emergency assistance should use the dedicated emergency route.</p>
+                    </div>
+                    <div class="ci-page-icon-panel"><span><i class="fa fa-envelope-o"/></span><div><small>Creative International</small><strong>Official enquiry route</strong></div></div>
+                </div>
+            </section>
+
+            <section class="ci-section ci-form-section">
+                <div class="container ci-contact-layout">
+                    <div class="ci-contact-info">
+                        <div class="ci-eyebrow">Official contact</div>
+                        <h2>How can we help?</h2>
+                        <p>Configured institutional contact details appear here. If a contact item is not configured, use the enquiry form.</p>
+                        <div class="ci-contact-cards">
+                            <a t-if="hall_phone" t-att-href="'tel:%s' % hall_phone" class="ci-contact-card"><i class="fa fa-phone"/><span><small>Phone</small><strong t-esc="hall_phone"/></span></a>
+                            <a t-if="hall_email" t-att-href="'mailto:%s' % hall_email" class="ci-contact-card"><i class="fa fa-envelope-o"/><span><small>Email</small><strong t-esc="hall_email"/></span></a>
+                            <div t-if="hall_address" class="ci-contact-card"><i class="fa fa-map-marker"/><span><small>Address</small><strong t-esc="hall_address"/></span></div>
+                            <a href="/emergency" class="ci-contact-card ci-contact-emergency"><i class="fa fa-exclamation-triangle"/><span><small>Urgent support</small><strong>Emergency Help</strong></span></a>
+                        </div>
+                    </div>
+
+                    <div class="ci-form-main">
+                        <div t-if="submitted" class="ci-success-panel">
+                            <div class="ci-success-icon"><i class="fa fa-check"/></div>
+                            <div><span>Enquiry received</span><h2>Thank you for contacting us.</h2><p t-if="reference">Reference: <strong t-esc="reference"/></p><p>Your enquiry has been recorded for follow-up.</p><a href="/" class="ci-btn ci-btn-primary">Back to Home</a></div>
+                        </div>
+                        <form t-else="" action="/contact/submit" method="post" class="ci-form-card">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <input type="hidden" name="source_url" t-att-value="request.httprequest.url"/>
+                            <div class="ci-honeypot" aria-hidden="true"><label>Website</label><input type="text" name="website_url" tabindex="-1" autocomplete="off"/></div>
+                            <div t-if="errors" class="alert alert-danger" role="alert"><div t-foreach="errors" t-as="error" t-esc="error"/></div>
+                            <div class="ci-form-card-head"><span>Online enquiry</span><h2>Send a message</h2><p>Fields marked with * are required.</p></div>
+                            <div class="ci-form-grid">
+                                <div class="ci-field"><label for="contact-name">Full name *</label><input id="contact-name" type="text" name="name" t-att-value="form.get('name')" required="required" autocomplete="name"/></div>
+                                <div class="ci-field"><label for="contact-phone">Phone</label><input id="contact-phone" type="tel" name="phone" t-att-value="form.get('phone')" autocomplete="tel"/></div>
+                                <div class="ci-field ci-col-2"><label for="contact-email">Email *</label><input id="contact-email" type="email" name="email" t-att-value="form.get('email')" required="required" autocomplete="email"/></div>
+                                <div class="ci-field ci-col-2"><label for="contact-subject">Subject *</label><input id="contact-subject" type="text" name="subject" t-att-value="form.get('subject')" required="required"/></div>
+                                <div class="ci-field ci-col-2"><label for="contact-message">Message *</label><textarea id="contact-message" name="message" rows="6" required="required"><t t-esc="form.get('message')"/></textarea></div>
+                            </div>
+                            <div class="ci-consent-box"><label><input type="checkbox" name="consent" required="required" t-att-checked="form.get('consent') == 'on'"/> <span>I consent to the use of this information for responding to my enquiry and related authorized communication. *</span></label><p>See the <a href="/privacy" target="_blank">Privacy notice</a>.</p></div>
+                            <div class="ci-form-submit-row"><p><i class="fa fa-lock"/> Secure Odoo website form.</p><button type="submit" class="ci-btn ci-btn-primary ci-btn-lg">Send Enquiry <i class="fa fa-arrow-right"/></button></div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </t>
+    </template>
+</odoo>

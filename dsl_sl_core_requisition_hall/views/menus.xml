@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ── Action: Core Requisitions (Hall-scoped) ────────────────── -->
+    <!-- Action defined in dsl_sl_core_requisition_hall_views.xml -->
+
+    <!-- ── Menu: Hall → Requisitions ──────────────────────────────── -->
+    <menuitem id="menu_hall_core_requisition"
+              name="Requisitions"
+              parent="dsl_hall_core.menu_dsl_sl_operation"
+              action="action_hall_core_requisition"
+              sequence="25"/>
+
+    <!-- ── Action: Requisition Report Wizard ─────────────────────── -->
+    <menuitem id="menu_hall_core_requisition_summary_report"
+              name="Requisition Summary"
+              parent="dsl_hall_core.menu_dsl_all_reports"
+              action="dsl_sl_core_requisition.action_sl_core_requisition_report_wizard"
+              sequence="6"/>
+
+    <!-- ── Action: Core Requisition Email Templates ───────────────── -->
+    <record id="action_hall_core_requisition_mail_templates" model="ir.actions.act_window">
+        <field name="name">Requisition Email Templates</field>
+        <field name="res_model">mail.template</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('model', '=', 'dsl.sl.core.requisition')]</field>
+        <field name="context">{'default_model': 'dsl.sl.core.requisition'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No requisition email templates found.
+            </p>
+        </field>
+    </record>
+
+    <!-- ── Menu: Hall → Configuration → Requisition Email Templates ─ -->
+    <menuitem id="menu_hall_core_requisition_mail_templates"
+              name="Requisition Email Templates"
+              parent="dsl_hall_core.menu_dsl_sl_config"
+              action="action_hall_core_requisition_mail_templates"
+              sequence="7"
+              groups="dsl_hall_core.group_hall_admin,dsl_hall_core.group_hall_provost"/>
+
+</odoo>

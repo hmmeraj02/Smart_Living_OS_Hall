@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="dsl_sl_accountant_dashboard.AccountsMis">
+        <div class="mis-root">
+            <!-- Header -->
+            <div class="mis-header">
+                <div>
+                    <h1 class="mis-title">Accounts MIS</h1>
+                    <div class="mis-sub" t-if="state.data">
+                        <t t-esc="state.data.today_str"/> • <t t-esc="state.data.company_name"/>
+                    </div>
+                </div>
+                <div class="mis-filters">
+                    <div class="mis-hall" t-ref="hallBox">
+                        <button type="button" class="mis-select mis-hall-btn" t-on-click.stop="toggleHallMenu">
+                            <i class="fa fa-building-o"/>
+                            <span t-esc="hallLabel"/>
+                            <i class="fa fa-caret-down"/>
+                        </button>
+                        <div class="mis-hall-menu" t-if="state.hallMenuOpen" t-on-click.stop="() => {}">
+                            <div class="mis-hall-search">
+                                <i class="fa fa-search"/>
+                                <input type="search" placeholder="Search residences…" t-model="state.hallSearch"/>
+                            </div>
+                            <div class="mis-hall-tools">
+                                <button type="button" class="mis-link" t-on-click="selectVisibleHalls">Select all<t t-if="state.hallSearch"> shown</t></button>
+                                <button type="button" class="mis-link" t-on-click="clearHallDraft">Clear</button>
+                            </div>
+                            <div class="mis-hall-list">
+                                <t t-foreach="filteredHalls" t-as="h" t-key="h.id">
+                                    <label class="mis-hall-item">
+                                        <input type="checkbox" t-att-checked="state.hallDraft.includes(h.id)" t-on-change="() => this.toggleHall(h.id)"/>
+                                        <span t-esc="h.name"/>
+                                    </label>
+                                </t>
+                                <div class="mis-empty" t-if="!filteredHalls.length">No residence matches.</div>
+                            </div>
+                            <div class="mis-hall-foot">
+                                <span><t t-esc="state.hallDraft.length or 'All'"/> selected</span>
+                                <button type="button" class="mis-apply" t-on-click="applyHalls">Apply</button>
+                            </div>
+                        </div>
+                    </div>
+                    <select class="mis-select" t-on-change="onPeriodChange">
+                        <option value="today" t-att-selected="state.period === 'today'">Today</option>
+                        <option value="this_week" t-att-selected="state.period === 'this_week'">This Week</option>
+                        <option value="this_month" t-att-selected="state.period === 'this_month'">This Month</option>
+                        <option value="last_month" t-att-selected="state.period === 'last_month'">Last Month</option>
+                        <option value="this_year" t-att-selected="state.period === 'this_year'">This Year</option>
+                    </select>
+                    <button class="mis-btn" title="Refresh" t-on-click="load"><i class="fa fa-refresh" t-att-class="{'fa-spin': state.loading}"/></button>
+                </div>
+            </div>
+
+            <div t-if="state.loading and !state.data" class="mis-state"><i class="fa fa-circle-o-notch fa-spin"/> Loading Accounts MIS…</div>
+            <div t-elif="state.failed and !state.data" class="mis-state mis-state-err">
+                Could not load data. <button class="mis-btn" t-on-click="load">Retry</button>
+            </div>
+
+            <t t-if="state.data">
+                <div t-att-class="{'mis-dim': state.loading}">
+                    <!-- Hero: total liquidity -->
+                    <div class="mis-hero">
+                        <div class="mis-hero-main">
+                            <div class="mis-hero-label"><i class="fa fa-university"/> Total Cash &amp; Bank Balance</div>
+                            <div class="mis-hero-value" t-esc="fmt(state.data.liquidity.total)"/>
+                            <div class="mis-hero-meta">
+                                <span>Free to use: <b t-esc="fmt(state.data.liquidity.free)"/></span>
+                                <span t-if="state.data.liquidity.escrow">Held as deposits: <b t-esc="fmt(state.data.liquidity.escrow)"/></span>
+                            </div>
+                        </div>
+                        <div class="mis-hero-split">
+                            <t t-foreach="state.data.liquidity.by_method" t-as="m" t-key="m.label">
+                                <div class="mis-split-item">
+                                    <i t-att-class="'fa ' + methodIcon(m.label)"/>
+                                    <span class="mis-split-label" t-esc="m.label"/>
+                                    <b t-esc="fmt(m.value)"/>
+                                    <div class="mis-bar"><div class="mis-bar-fill" t-attf-style="width: #{pct(m.value, state.data.liquidity.total)}%"/></div>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+
+                    <!-- Account balances -->
+                    <section class="mis-card">
+                        <div class="mis-card-head">
+                            <h2><i class="fa fa-bank"/> Account Balances <span class="mis-scope" t-if="hallScoped" title="Bank and cash ledgers are shared by the whole company, so they are not split by residence.">company-wide</span></h2>
+                            <div class="mis-chips">
+                                <t t-foreach="methods" t-as="m" t-key="m">
+                                    <button t-att-class="'mis-chip' + (state.method === m ? ' active' : '')" t-on-click="() => state.method = m">
+                                        <t t-esc="m === 'all' ? 'All' : m"/>
+                                    </button>
+                                </t>
+                            </div>
+                        </div>
+                        <div class="mis-acc-grid">
+                            <t t-foreach="visibleAccounts" t-as="a" t-key="a.id">
+                                <button class="mis-acc" t-on-click="() => this.openAccount(a)">
+                                    <div class="mis-acc-top">
+                                        <span class="mis-acc-icon"><i t-att-class="'fa ' + methodIcon(a.method)"/></span>
+                                        <span class="mis-acc-tag" t-esc="a.method"/>
+                                    </div>
+                                    <div class="mis-acc-name" t-esc="a.name"/>
+                                    <div class="mis-acc-code" t-esc="a.code"/>
+                                    <div t-att-class="'mis-acc-bal' + (a.balance &lt; 0 ? ' neg' : '')" t-esc="fmt(a.balance)"/>
+                                    <div class="mis-bar"><div class="mis-bar-fill" t-attf-style="width: #{pct(a.balance, methodTotal)}%"/></div>
+                                    <div class="mis-acc-share"><t t-esc="pct(a.balance, methodTotal)"/>% of <t t-esc="state.method === 'all' ? 'total' : state.method"/></div>
+                                </button>
+                            </t>
+                        </div>
+                        <div t-if="!visibleAccounts.length" class="mis-empty">No accounts with balance.</div>
+                        <div class="mis-acc-foot">
+                            <span>Shown total: <b t-esc="fmt(methodTotal)"/></span>
+                            <button t-if="emptyAccountCount" class="mis-link" t-on-click="() => state.showEmpty = !state.showEmpty">
+                                <t t-if="state.showEmpty">Hide</t><t t-else="">Show</t> <t t-esc="emptyAccountCount"/> zero-balance accounts
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- Charts -->
+                    <div class="mis-grid-3">
+                        <section class="mis-card mis-span-2">
+                            <div class="mis-card-head"><h2><i class="fa fa-line-chart"/> Income vs Expense — last 6 months</h2></div>
+                            <div class="mis-chart"><canvas t-ref="trendCanvas"/></div>
+                        </section>
+                        <section class="mis-card">
+                            <div class="mis-card-head"><h2><i class="fa fa-pie-chart"/> Expense by category</h2></div>
+                            <div class="mis-chart" t-if="state.data.expense_cats.length"><canvas t-ref="expenseCanvas"/></div>
+                            <div t-else="" class="mis-empty">No expenses in this period.</div>
+                        </section>
+                    </div>
+
+                    <div class="mis-grid-2">
+                        <section class="mis-card">
+                            <div class="mis-card-head"><h2><i class="fa fa-calendar-check-o"/> Daily collection — last 14 days</h2></div>
+                            <div class="mis-chart"><canvas t-ref="dailyCanvas"/></div>
+                        </section>
+                        <section class="mis-card">
+                            <div class="mis-card-head"><h2><i class="fa fa-tasks"/> Budget used (top cost centers)</h2></div>
+                            <t t-foreach="state.data.budget" t-as="b" t-key="b.id">
+                                <button class="mis-budget" t-on-click="() => this.openCostCenter(b)">
+                                    <div class="mis-budget-row"><span t-esc="b.name"/><b><t t-esc="Math.round(b.used_pct || 0)"/>%</b></div>
+                                    <div class="mis-bar"><div t-att-class="'mis-bar-fill' + (b.used_pct &gt; 100 ? ' over' : b.used_pct &gt; 80 ? ' warn' : '')" t-attf-style="width: #{Math.min(100, b.used_pct || 0)}%"/></div>
+                                </button>
+                            </t>
+                            <div t-if="!state.data.budget.length" class="mis-empty">No budget data.</div>
+                        </section>
+                    </div>
+
+                    <!-- Lists -->
+                    <div class="mis-grid-3">
+                        <section class="mis-card">
+                            <div class="mis-card-head"><h2><i class="fa fa-users"/> Top debtors</h2></div>
+                            <t t-foreach="state.data.top_debtors" t-as="d" t-key="d.partner_id">
+                                <button class="mis-row" t-on-click="() => this.openDebtor(d)"><span t-esc="d.name"/><b t-esc="fmt(d.due)"/></button>
+                            </t>
+                            <div t-if="!state.data.top_debtors.length" class="mis-empty">No outstanding dues.</div>
+                        </section>
+                        <section class="mis-card">
+                            <div class="mis-card-head"><h2><i class="fa fa-arrow-down text-success"/> Recent receipts</h2></div>
+                            <t t-foreach="state.data.recent_in" t-as="p" t-key="p.id">
+                                <button class="mis-row" t-on-click="() => this.openPayment(p.id)">
+                                    <span><t t-esc="p.partner"/><small t-esc="p.journal + ' • ' + p.date"/></span>
+                                    <b class="pos" t-esc="fmt(p.amount)"/>
+                                </button>
+                            </t>
+                            <div t-if="!state.data.recent_in.length" class="mis-empty">No receipts in this period.</div>
+                        </section>
+                        <section class="mis-card">
+                            <div class="mis-card-head"><h2><i class="fa fa-arrow-up text-danger"/> Recent payments</h2></div>
+                            <t t-foreach="state.data.recent_out" t-as="p" t-key="p.id">
+                                <button class="mis-row" t-on-click="() => this.openPayment(p.id)">
+                                    <span><t t-esc="p.partner"/><small t-esc="p.journal + ' • ' + p.date"/></span>
+                                    <b class="neg" t-esc="fmt(p.amount)"/>
+                                </button>
+                            </t>
+                            <div t-if="!state.data.recent_out.length" class="mis-empty">No payments in this period.</div>
+                        </section>
+                    </div>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>

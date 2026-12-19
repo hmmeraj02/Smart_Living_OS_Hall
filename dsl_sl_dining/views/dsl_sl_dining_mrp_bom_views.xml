@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ══ Inherit mrp.bom form → add is_dining field ═══════════════ -->
+    <record id="view_mrp_bom_form_dining_inherit" model="ir.ui.view">
+        <field name="name">mrp.bom.form.dining.inherit</field>
+        <field name="model">mrp.bom</field>
+        <field name="inherit_id" ref="mrp.mrp_bom_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='active']" position="after">
+                <field name="is_dining" widget="boolean_toggle"
+                       string="Show in Kitchen"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ══ Filtered action: Kitchen → Bill of Materials (is_dining=True) ═ -->
+    <record id="action_kitchen_dining_bom" model="ir.actions.act_window">
+        <field name="name">Kitchen — Bill of Materials</field>
+        <field name="res_model">mrp.bom</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_dining', '=', True)]</field>
+        <field name="context">{'default_is_dining': True}</field>
+    </record>
+
+    <!-- ══ Inherit mrp.production form → add Complete button ════════ -->
+    <record id="view_mrp_production_form_dining_inherit" model="ir.ui.view">
+        <field name="name">mrp.production.form.dining.inherit</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_order_complete"
+                        string="Complete"
+                        type="object"
+                        class="btn-success"
+                        invisible="state in ('done', 'cancel')"
+                        confirm="This will confirm and fully produce this Manufacturing Order. Continue?"/>
+            </xpath>
+        </field>
+    </record>
+
+
+    <!-- ══ Server Action: "Order Complete" from list Actions menu ═══ -->
+    <record id="action_mrp_production_order_complete" model="ir.actions.server">
+        <field name="name">Order Complete</field>
+        <field name="model_id" ref="mrp.model_mrp_production"/>
+        <field name="binding_model_id" ref="mrp.model_mrp_production"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">
+records.action_order_complete()
+        </field>
+    </record>
+
+</odoo>

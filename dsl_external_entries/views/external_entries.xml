@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_extranal_entries" name="Operations" parent="dsl_accounting.menu_accounting" sequence="10"/>
+
+    <!-- Expense Entries List View -->
+    <record id="view_expense_entries_tree" model="ir.ui.view">
+        <field name="name">expense.entries.list</field>
+        <field name="model">expense.entries</field>
+        <field name="priority" eval="8" />
+        <field name="arch" type="xml">
+            <list string="Expense Entries">
+                <field name="name" />
+                <field name="memo" />
+                <field name="entry_date" />
+                <field name="employee_id"/>
+                <field name="journal_id"/>
+                <field name="expense_account" />
+                <field name="payment_journal" />
+                <field name="amount" />
+                <field name="state" />
+            </list>
+        </field>
+    </record>
+
+    <!-- Expense Entries Form View -->
+    <record id="view_expense_entries_form" model="ir.ui.view">
+        <field name="name">expense.entries.form</field>
+        <field name="model">expense.entries</field>
+        <field name="priority" eval="8" />
+        <field name="arch" type="xml">
+            <form string="Expense Entries">
+                <header>
+                    <button string="Request Approval" type="object" name="request_approval_expense_entries" class="oe_highlight" invisible="state != 'new'"/>
+                    <button string="Approve" type="object" name="approve_expense_entries" class="oe_highlight" invisible="state != 'request'" groups="dsl_external_entries.group_expense_approver_user_1st"/>
+                    <button string="Approve" type="object" name="approve_expense_entries" class="oe_highlight" invisible="state != '2nd'" groups="dsl_external_entries.group_expense_approver_user_2nd"/>
+                    <button string="Approve" type="object" name="approve_expense_entries" class="oe_highlight" invisible="state != '3rd'" groups="dsl_external_entries.group_expense_approver_user_3rd"/>
+                    <button string="Post" type="object" name="validate_expense_entries" class="oe_highlight" invisible="state != 'approved'"/>
+                    <button string="Re-draft" type="object" name="action_re_draft" invisible="state not in ('request', '2nd', '3rd')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="new,request,2nd,3rd,approved,done"/>
+                </header>
+                <sheet string="Expense Entries">
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" name="action_journal_entries"
+                                string="Journal Entries" type="object"
+                                invisible="not journal_entry_id"
+                                icon="fa-bars"/>
+                    </div>
+                    <h3><b>Expense Entries</b></h3>
+                    <group>
+                        <field name="is_payment_bank" invisible="1"/>
+                        <field name="journal_entry_id" invisible="1"/>
+                        <group>
+                            <field name="expense_account" domain="[('company_ids', 'parent_of', company_id), ('account_type', 'in', ['expense', 'expense_depreciation', 'expense_direct_cost'])]" invisible="add_multiple"/>
+                            <field name="payment_journal" domain="[('company_id','=',company_id),('type','in',['bank','cash'])]"/>
+                            <field name="cheque" invisible="not is_payment_bank"/>
+                            <field name="cheque_date" invisible="not is_payment_bank"/>
+                            <field name="bank" invisible="not is_payment_bank"/>
+                            <field name="amount" />
+                            <field name="add_multiple" invisible="not expense_account"/>
+                        </group>
+                        <group>
+                            <field name="company_id"/>
+                            <field name="journal_id" domain="[('company_id','=',company_id)]"/>
+                            <field name="memo" />
+                            <field name="entry_date" />
+                            <field name="approval_layer" />
+                            <field name="employee_id" invisible="have_employee_wise_expense"/>
+                            <field name="have_employee_wise_expense" invisible="add_multiple"/>
+                        </group>
+                    </group>
+                    <field name="line_ids" invisible="not have_employee_wise_expense">
+                        <list editable="bottom">
+                            <field name="employee_id"/>
+                            <field name="cost"/>
+                        </list>
+                    </field>
+                    <field name="expense_line_ids" invisible="not add_multiple">
+                        <list editable="bottom">
+                            <field name="account_id" domain="[('company_ids', 'parent_of', parent.company_id), ('account_type', 'in', ['expense', 'expense_depreciation', 'expense_direct_cost'])]"/>
+                            <field name="cost"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="action_view_expense_entries">
+        <field name="name">Expense Entries</field>
+        <field name="res_model">expense.entries</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a new Expense Entry</p>
+        </field>
+    </record>
+    <menuitem id="menu_expense_entries" name="Expense Entries" parent="menu_extranal_entries" action="action_view_expense_entries" sequence="10"/>
+
+    <!-- Income Entries List View -->
+    <record id="view_income_entries_tree" model="ir.ui.view">
+        <field name="name">income.entries.list</field>
+        <field name="model">income.entries</field>
+        <field name="priority" eval="8" />
+        <field name="arch" type="xml">
+            <list string="Income Entries">
+                <field name="name" />
+                <field name="employee_id"/>
+                <field name="memo" />
+                <field name="entry_date" />
+                <field name="income_account" />
+                <field name="payment_journal" />
+                <field name="amount" />
+                <field name="state" />
+            </list>
+        </field>
+    </record>
+
+    <!-- Income Entries Form View -->
+    <record id="view_income_entries_form" model="ir.ui.view">
+        <field name="name">income.entries.form</field>
+        <field name="model">income.entries</field>
+        <field name="priority" eval="8" />
+        <field name="arch" type="xml">
+            <form string="Income Entries">
+                <header>
+                    <field name="state" invisible="1"/>
+                    <button string="Validate" type="object" name="validate_income_entries" class="oe_highlight" invisible="state != 'new'"/>
+                </header>
+                <sheet string="Income Entries">
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" name="action_journal_entries"
+                                string="Journal Entries" type="object"
+                                invisible="not journal_entry_id" icon="fa-bars"/>
+                    </div>
+                    <h3><b>Miscellaneous Income Entries</b></h3>
+                    <group>
+                        <group>
+                            <field name="company_id" invisible="1"/>
+                            <field name="is_payment_bank" invisible="1"/>
+                            <field name="journal_entry_id" invisible="1"/>
+                            <field name="income_account" invisible="add_multiple" domain="[('company_ids', 'parent_of', company_id), ('account_type', 'in', ['income', 'income_other'])]"/>
+                            <field name="payment_journal" domain="[('company_id','=',company_id),('type','in',('bank', 'cash'))]"/>
+                            <field name="cheque" invisible="not is_payment_bank"/>
+                            <field name="cheque_date" invisible="not is_payment_bank"/>
+                            <field name="bank" invisible="not is_payment_bank"/>
+                            <field name="amount" />
+                            <field name="add_multiple" invisible="not income_account"/>
+                        </group>
+                        <group>
+                            <field name="memo" />
+                            <field name="entry_date" />
+                            <field name="employee_id"/>
+                        </group>
+                    </group>
+                    <field name="income_line_ids" invisible="not add_multiple">
+                        <list editable="bottom">
+                            <field name="account_id" domain="[('company_ids', 'parent_of', parent.company_id), ('account_type', 'in', ['income', 'income_other'])]"/>
+                            <field name="amount"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="action_view_income_entries">
+        <field name="name">Income Entries</field>
+        <field name="res_model">income.entries</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a new Income Entry</p>
+        </field>
+    </record>
+    <menuitem id="menu_income_entries" name="Miscellaneous Income" parent="menu_extranal_entries" action="action_view_income_entries" sequence="20"/>
+
+    <!-- Internal Transfer List View -->
+    <record id="view_internal_transfer_tree" model="ir.ui.view">
+        <field name="name">internal.transfer.list</field>
+        <field name="model">internal.transfer</field>
+        <field name="priority" eval="8" />
+        <field name="arch" type="xml">
+            <list string="Internal Transfer">
+                <field name="name" />
+                <field name="memo" />
+                <field name="entry_date" />
+                <field name="expense_journal" />
+                <field name="payment_journal" />
+                <field name="amount" />
+                <field name="state" />
+            </list>
+        </field>
+    </record>
+
+    <!-- Internal Transfer Form View -->
+    <record id="view_internal_transfer_form" model="ir.ui.view">
+        <field name="name">internal.transfer.form</field>
+        <field name="model">internal.transfer</field>
+        <field name="priority" eval="8" />
+        <field name="arch" type="xml">
+            <form string="Internal Transfer">
+                <header>
+                    <field name="state" invisible="1"/>
+                    <button string="Validate" type="object" name="validate_expense_entries" class="oe_highlight" invisible="state != 'new'"/>
+                </header>
+                <sheet string="Internal Transfer">
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" name="action_journal_entries"
+                                string="Journal Entries" type="object"
+                                invisible="not journal_entry_id" icon="fa-bars"/>
+                    </div>
+                    <h3><b>Internal Transfer</b></h3>
+                    <group>
+                        <group>
+                            <field name="company_id" invisible="1"/>
+                            <field name="expense_journal" domain="[('company_id','=',company_id),('type','in',('bank', 'cash'))]"/>
+                            <field name="account_type" invisible="1"/>
+                            <field name="journal_entry_id" invisible="1"/>
+                            <field name="cheque" invisible="account_type != 'bank'"/>
+                            <field name="cheque_date" invisible="account_type != 'bank'"/>
+                            <field name="payment_journal" domain="[('company_id','=',company_id),('type','in',('bank', 'cash'))]"/>
+                            <field name="amount" />
+                        </group>
+                        <group>
+                            <field name="memo" />
+                            <field name="entry_date" />
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="action_view_internal_transfer">
+        <field name="name">Internal Transfer</field>
+        <field name="res_model">internal.transfer</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a new Internal Transfer</p>
+        </field>
+    </record>
+    <menuitem id="menu_internal_transfer" name="Internal Transfer" parent="menu_extranal_entries" action="action_view_internal_transfer" sequence="30"/>
+
+</odoo>

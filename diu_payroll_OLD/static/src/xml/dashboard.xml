@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<template id="template" xml:space="preserve">
+    <t t-extend="LoginEmployeeDetails">
+        <t t-jquery='.hr_payslip' t-operation='replace'>
+                <div class="col-md-2 col-sm-6 hr_salary_request oh-payslip" >
+                    <div class="oh-card">
+                        <div class="oh-card-body">
+                            <div class="stat-widget-one">
+                                <div class="stat-icon"><i class="fa fa-money"/></div>
+                                <div class="stat-content">
+                                    <div class="stat-text">Salary Request</div>
+                                    <div class="stat-digit"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+        </t>
+    </t>
+</template>
+

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ════════════════════════════════════════════════════════════════════════
+         Program — Form View
+    ════════════════════════════════════════════════════════════════════════ -->
+    <record id="view_dsl_subject_form" model="ir.ui.view">
+        <field name="name">dsl.subject.form</field>
+        <field name="model">dsl.subject</field>
+        <field name="arch" type="xml">
+            <form string="Program">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1>
+                            <field name="name" placeholder="Program Name…"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group string="Identification">
+                            <field name="code" readonly="1"/>
+                            <field name="subject_code"/>
+                            <field name="department_id"/>
+                            <field name="active"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+
+                    <group string="Description">
+                        <field name="note" nolabel="1" colspan="2"
+                               placeholder="Optional notes about this program…"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ════════════════════════════════════════════════════════════════════════
+         Program — List View
+    ════════════════════════════════════════════════════════════════════════ -->
+    <record id="view_dsl_subject_list" model="ir.ui.view">
+        <field name="name">dsl.subject.list</field>
+        <field name="model">dsl.subject</field>
+        <field name="arch" type="xml">
+            <list string="Programs" default_order="name asc">
+                <field name="code"/>
+                <field name="subject_code"/>
+                <field name="name"/>
+                <field name="department_id"/>
+                <field name="active" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ════════════════════════════════════════════════════════════════════════
+         Program — Search View
+    ════════════════════════════════════════════════════════════════════════ -->
+    <record id="view_dsl_subject_search" model="ir.ui.view">
+        <field name="name">dsl.subject.search</field>
+        <field name="model">dsl.subject</field>
+        <field name="arch" type="xml">
+            <search string="Search Programs">
+                <field name="name" string="Program"/>
+                <field name="subject_code"/>
+                <field name="code"/>
+                <field name="department_id"/>
+                <filter string="Active" name="active" domain="[('active','=',True)]"/>
+                <filter string="Archived" name="archived" domain="[('active','=',False)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Faculty" name="group_by_department"
+                            context="{'group_by': 'department_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ════════════════════════════════════════════════════════════════════════
+         Program — Action
+    ════════════════════════════════════════════════════════════════════════ -->
+    <record id="action_dsl_subject" model="ir.actions.act_window">
+        <field name="name">Programs</field>
+        <field name="res_model">dsl.subject</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_dsl_subject_search"/>
+        <field name="context">{'search_default_active': 1}</field>
+    </record>
+
+</odoo>

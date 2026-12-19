@@ -1,0 +1,1891 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ══ NAVIGATION INJECTIONS ════════════════════════════════════════ -->
+    <!-- 1. Top Navigation Bar Injection -->
+    <template id="portal_header_bar_leave_status" inherit_id="dsl_sl_core_portal.portal_header_bar" name="Leave Status Top Nav Item">
+        <xpath expr="//a[contains(@href, '/my/requisitions')]" position="before">
+            <a href="/my/leaves" t-attf-class="ci-nav-item #{page_name == 'sl_leave_status' and 'active' or ''}">
+                <i class="fa fa-plane ci-item-icon"/>
+                <span>Leave Status</span>
+            </a>
+        </xpath>
+    </template>
+
+    <!-- 2. Mobile Drawer / Sidebar Injection -->
+    <template id="portal_user_sidebar_leave_status" inherit_id="dsl_sl_core_portal.portal_user_sidebar" name="Leave Status Sidebar Item">
+        <xpath expr="//a[contains(@href, '/my/requisitions')]" position="before">
+            <a href="/my/leaves" t-attf-class="#{page_name == 'sl_leave_status' and 'active' or ''}">
+                <i class="fa fa-plane nav-icon"/>
+                <span class="nav-text">Leave Status</span>
+            </a>
+        </xpath>
+    </template>
+
+
+    <!-- ══ 1. LEAVE STATUS LIST VIEW ════════════════════════════════════ -->
+    <template id="portal_my_leaves" name="My Leave Status Records">
+        <t t-call="portal.portal_layout">
+            <t t-set="page_name" t-value="'sl_leave_status'"/>
+            <div class="sidebar-overlay"/>
+
+            <div class="ci-portal-container">
+                <t t-call="dsl_sl_core_portal.portal_header_bar"/>
+
+                <div class="sl-portal-wrapper">
+                    <t t-call="dsl_sl_core_portal.portal_user_sidebar"/>
+
+                    <div class="sl-portal-main">
+
+                        <t t-call="dsl_sl_core_portal.portal_user_breadcrumb_bar">
+                            <li class="active">Leave Status</li>
+                        </t>
+
+                        <!-- Alerts -->
+                        <t t-if="msg == 'submitted'">
+                            <div class="alert alert-success alert-dismissible fade show" role="alert" style="border-radius:12px;">
+                                <i class="fa fa-check-circle me-2"/> <strong>Leave Reported Successfully!</strong> Your departure and return schedule have been registered with the hall administration.
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"/>
+                            </div>
+                        </t>
+                        <t t-if="msg == 'returned'">
+                            <div class="alert alert-success alert-dismissible fade show" role="alert" style="border-radius:12px;">
+                                <i class="fa fa-check-circle me-2"/> <strong>Welcome Back!</strong> Your return to the hall has been confirmed.
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"/>
+                            </div>
+                        </t>
+                        <t t-if="msg == 'cancelled'">
+                            <div class="alert alert-info alert-dismissible fade show" role="alert" style="border-radius:12px;">
+                                <i class="fa fa-info-circle me-2"/> The leave record has been cancelled.
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"/>
+                            </div>
+                        </t>
+
+                        <!-- Page Header -->
+                        <div class="ci-page-header">
+                            <div>
+                                <h1 class="ci-page-title">
+                                    <i class="fa fa-plane text-primary me-2"/> Student Leave &amp; Out Pass
+                                </h1>
+                                <p class="ci-page-desc">Report your hometown visits, vacations, and track your active departure/arrival status</p>
+                            </div>
+                            <div class="ci-page-actions">
+                                <t t-if="has_hall_alloc">
+                                    <a href="/my/leave/new" class="btn btn-primary" style="display:inline-flex;align-items:center;gap:8px;padding:8px 20px;border-radius:10px;font-weight:600;font-size:13.5px;box-shadow:0 2px 8px rgba(11,93,181,0.25);">
+                                        <i class="fa fa-plus"/> Report Leave / Out Pass
+                                    </a>
+                                </t>
+                                <t t-else="">
+                                    <a href="/my/hall/allocation/new" class="btn" style="display:inline-flex;align-items:center;gap:8px;padding:8px 18px;border-radius:10px;font-weight:600;font-size:13.5px;background:#fffbeb;border:1px solid #fde68a;color:#b45309;" title="Provost-approved hall allocation required">
+                                        <i class="fa fa-bed me-1"/> Apply for Hall Allocation
+                                    </a>
+                                </t>
+                            </div>
+                        </div>
+
+                        <t t-if="error">
+                            <div class="alert alert-danger d-flex align-items-center gap-2 mb-4 p-3" style="border-radius:12px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;">
+                                <i class="fa fa-exclamation-triangle" style="font-size:18px;"/>
+                                <div><t t-esc="error"/></div>
+                            </div>
+                        </t>
+                        <t t-if="not has_hall_alloc">
+                            <div class="alert alert-warning d-flex align-items-center justify-content-between gap-3 mb-4 p-3" style="border-radius:12px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;">
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="fa fa-info-circle" style="font-size:20px;color:#d97706;"/>
+                                    <div>
+                                        <strong>Hall Allocation Required:</strong> You do not currently have a Provost-Approved hall allocation. Leave and out-pass requests can only be submitted by active hall residents.
+                                    </div>
+                                </div>
+                                <a href="/my/hall/allocation/new" class="btn btn-sm" style="background:#d97706;color:#fff;font-weight:600;padding:6px 14px;border-radius:8px;white-space:nowrap;">
+                                    <i class="fa fa-wpforms me-1"/> Apply Now
+                                </a>
+                            </div>
+                        </t>
+
+                        <!-- Summary Filter Cards -->
+                        <div class="ci-filter-grid">
+                            <!-- All Leaves -->
+                            <a href="/my/leaves" t-attf-class="ci-filter-card ci-filter-all #{current_filter == 'all' and 'active' or ''}">
+                                <div class="ci-filter-icon"><i class="fa fa-list"/></div>
+                                <div>
+                                    <div class="ci-filter-label">Total Leaves</div>
+                                    <div class="ci-filter-val"><t t-esc="count_all"/></div>
+                                </div>
+                            </a>
+
+                            <!-- Away / Active -->
+                            <a href="/my/leaves?filter=away" t-attf-class="ci-filter-card ci-filter-due #{current_filter == 'away' and 'active' or ''}">
+                                <div class="ci-filter-icon"><i class="fa fa-plane"/></div>
+                                <div>
+                                    <div class="ci-filter-label">Currently Away</div>
+                                    <div class="ci-filter-val"><t t-esc="count_away"/></div>
+                                </div>
+                            </a>
+
+                            <!-- Returned -->
+                            <a href="/my/leaves?filter=returned" t-attf-class="ci-filter-card ci-filter-paid #{current_filter == 'returned' and 'active' or ''}">
+                                <div class="ci-filter-icon"><i class="fa fa-check-circle"/></div>
+                                <div>
+                                    <div class="ci-filter-label">Returned to Hall</div>
+                                    <div class="ci-filter-val"><t t-esc="count_returned"/></div>
+                                </div>
+                            </a>
+                        </div>
+
+                        <!-- Leave Records Card -->
+                        <div class="ci-card">
+                            <div class="ci-card-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+                                <div class="ci-card-title-wrap">
+                                    <div class="ci-card-icon ci-icon-blue">
+                                        <i class="fa fa-suitcase"/>
+                                    </div>
+                                    <span class="ci-card-title">
+                                        <t t-if="current_filter == 'away'">Currently Away Records</t>
+                                        <t t-elif="current_filter == 'returned'">Returned Records</t>
+                                        <t t-else="">All Leave &amp; Out Pass History</t>
+                                    </span>
+                                </div>
+                                <div class="ci-billing-filter-pills">
+                                    <a href="/my/leaves" t-attf-class="ci-billing-filter-pill #{current_filter == 'all' and 'active' or ''}">
+                                        <span>All</span>
+                                        <span class="ci-billing-badge-count"><t t-esc="count_all"/></span>
+                                    </a>
+                                    <a href="/my/leaves?filter=away" t-attf-class="ci-billing-filter-pill #{current_filter == 'away' and 'active' or ''}">
+                                        <span>Away</span>
+                                        <span class="ci-billing-badge-count"><t t-esc="count_away"/></span>
+                                    </a>
+                                    <a href="/my/leaves?filter=returned" t-attf-class="ci-billing-filter-pill #{current_filter == 'returned' and 'active' or ''}">
+                                        <span>Returned</span>
+                                        <span class="ci-billing-badge-count"><t t-esc="count_returned"/></span>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <!-- Table -->
+                            <t t-if="leaves">
+                                <div class="table-responsive">
+                                    <table class="ci-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Reference #</th>
+                                                <th>Departure (Time AM/PM)</th>
+                                                <th>Expected Return (Time AM/PM)</th>
+                                                <th>Destination</th>
+                                                <th>Purpose</th>
+                                                <th style="text-align:center;">Status</th>
+                                                <th style="text-align:center;">Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <t t-foreach="leaves" t-as="l">
+                                                <tr>
+                                                    <td>
+                                                        <a t-attf-href="/my/leave/#{l.id}" class="ci-table-link">
+                                                            <i class="fa fa-id-badge me-1" style="color:var(--ci-primary);"/>
+                                                            <t t-esc="l.name"/>
+                                                        </a>
+                                                    </td>
+                                                    <td>
+                                                        <div style="font-weight:600;color:var(--ci-text-heading);">
+                                                            <t t-esc="l.departure_date" t-options='{"widget":"date"}'/>
+                                                        </div>
+                                                        <div style="font-size:12px;color:var(--ci-text-muted);">
+                                                            <i class="fa fa-clock-o me-1"/> <t t-esc="l.departure_time"/>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <div style="font-weight:600;color:var(--ci-text-heading);">
+                                                            <t t-esc="l.arrival_date" t-options='{"widget":"date"}'/>
+                                                        </div>
+                                                        <div style="font-size:12px;color:var(--ci-text-muted);">
+                                                            <i class="fa fa-clock-o me-1"/> <t t-esc="l.arrival_time"/>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <span t-if="l.destination" style="font-weight:500;">
+                                                            <i class="fa fa-map-marker text-danger me-1"/> <t t-esc="l.destination"/>
+                                                        </span>
+                                                        <span t-else="" style="color:var(--ci-text-muted);">-</span>
+                                                    </td>
+                                                    <td style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" t-att-title="l.purpose">
+                                                        <t t-esc="l.purpose"/>
+                                                    </td>
+                                                    <td style="text-align:center;">
+                                                        <span t-if="l.state == 'submitted'" class="ci-pill-amber">
+                                                            <i class="fa fa-clock-o"/> Submitted
+                                                        </span>
+                                                        <span t-elif="l.state == 'approved'" class="ci-pill-blue">
+                                                            <i class="fa fa-check-circle"/> Approved
+                                                        </span>
+                                                        <span t-elif="l.state == 'departed'" class="ci-pill-danger">
+                                                            <i class="fa fa-plane"/> Away
+                                                        </span>
+                                                        <span t-elif="l.state == 'returned'" class="ci-pill-success">
+                                                            <i class="fa fa-check"/> Returned
+                                                        </span>
+                                                        <span t-else="" class="ci-pill-gray">
+                                                            <t t-esc="l.state.title()"/>
+                                                        </span>
+                                                    </td>
+                                                    <td style="text-align:center;">
+                                                        <div class="d-inline-flex align-items-center gap-1">
+                                                            <a t-attf-href="/my/leave/#{l.id}" class="btn btn-sm btn-outline-primary" style="padding:3px 10px;font-size:12px;border-radius:6px;font-weight:600;">
+                                                                View
+                                                            </a>
+                                                            <t t-if="l.state in ('submitted', 'approved', 'departed')">
+                                                                <a t-attf-href="/my/leave/#{l.id}/return"
+                                                                   class="btn btn-sm btn-success"
+                                                                   onclick="return confirm('Confirm that you have returned safely to the hall?');"
+                                                                   style="padding:3px 10px;font-size:12px;border-radius:6px;font-weight:600;white-space:nowrap;">
+                                                                    <i class="fa fa-check me-1"/> Returned
+                                                                </a>
+                                                            </t>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </t>
+                            <t t-else="">
+                                <div class="ci-empty-state" style="padding:48px 24px;text-align:center;">
+                                    <div style="width:64px;height:64px;background:#f0f9ff;color:#0284c7;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:16px;">
+                                        <i class="fa fa-plane"/>
+                                    </div>
+                                    <h4 style="font-weight:700;color:var(--ci-text-heading);margin-bottom:6px;">No Leave Records Found</h4>
+                                    <p class="ci-empty-text" style="color:var(--ci-text-muted);max-width:400px;margin:0 auto 20px;">
+                                        You have not reported any departures or hometown visits. Click below whenever you plan to leave the hall.
+                                    </p>
+                                    <t t-if="has_hall_alloc">
+                                        <a href="/my/leave/new" class="btn btn-primary" style="border-radius:10px;padding:8px 20px;font-weight:600;">
+                                            <i class="fa fa-plus me-1"/> Report Leave / Out Pass
+                                        </a>
+                                    </t>
+                                </div>
+                            </t>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+
+    <!-- ══ 2. NEW LEAVE REPORT FORM ═════════════════════════════════════ -->
+    <template id="portal_leave_new" name="Report Student Leave">
+        <t t-call="portal.portal_layout">
+            <t t-set="page_name" t-value="'sl_leave_status'"/>
+            <div class="sidebar-overlay"/>
+
+            <!-- Scoped Page Styling -->
+            <style><![CDATA[
+                .ci-leave-page-wrap {
+                    max-width: 1280px;
+                    margin: 0 auto;
+                }
+                /* Resident Identity Banner */
+                .ci-resident-identity-card {
+                    background: linear-gradient(135deg, #071f3a 0%, #0d3b6f 55%, #0b5db5 100%);
+                    border-radius: 16px;
+                    padding: 22px 26px;
+                    color: #ffffff;
+                    margin-bottom: 24px;
+                    box-shadow: 0 8px 24px -4px rgba(7, 31, 58, 0.2);
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    flex-wrap: wrap;
+                    gap: 18px;
+                    position: relative;
+                    overflow: hidden;
+                }
+                .ci-resident-identity-card::after {
+                    content: "";
+                    position: absolute;
+                    right: -40px;
+                    top: -50px;
+                    width: 220px;
+                    height: 220px;
+                    border-radius: 50%;
+                    background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0) 70%);
+                    pointer-events: none;
+                }
+                .ci-resident-avatar-ring {
+                    width: 58px;
+                    height: 58px;
+                    border-radius: 50%;
+                    padding: 2px;
+                    background: linear-gradient(135deg, #38bdf8, #ffffff);
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    position: relative;
+                    flex-shrink: 0;
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+                }
+                .ci-resident-avatar-img {
+                    width: 100%;
+                    height: 100%;
+                    border-radius: 50%;
+                    object-fit: cover;
+                    background: #ffffff;
+                }
+                .ci-resident-pulse-dot {
+                    position: absolute;
+                    bottom: 2px;
+                    right: 2px;
+                    width: 12px;
+                    height: 12px;
+                    background: #10b981;
+                    border: 2px solid #071f3a;
+                    border-radius: 50%;
+                    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.4);
+                }
+                .ci-resident-info-block {
+                    display: flex;
+                    align-items: center;
+                    gap: 16px;
+                }
+                .ci-resident-title {
+                    font-size: 19px;
+                    font-weight: 700;
+                    letter-spacing: -0.2px;
+                    margin-bottom: 4px;
+                    color: #ffffff;
+                }
+                .ci-resident-meta-pills {
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                    flex-wrap: wrap;
+                }
+                .ci-resident-meta-chip {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 5px;
+                    background: rgba(255, 255, 255, 0.12);
+                    backdrop-filter: blur(8px);
+                    border: 1px solid rgba(255, 255, 255, 0.2);
+                    padding: 3px 10px;
+                    border-radius: 999px;
+                    font-size: 12px;
+                    font-weight: 500;
+                    color: #f1f5f9;
+                }
+                .ci-resident-alloc-grid {
+                    display: flex;
+                    align-items: center;
+                    gap: 20px;
+                    background: rgba(255, 255, 255, 0.08);
+                    border: 1px solid rgba(255, 255, 255, 0.16);
+                    backdrop-filter: blur(10px);
+                    padding: 10px 18px;
+                    border-radius: 12px;
+                }
+                .ci-alloc-cell-label {
+                    font-size: 10.5px;
+                    text-transform: uppercase;
+                    letter-spacing: 0.6px;
+                    color: #93c5fd;
+                    font-weight: 700;
+                    margin-bottom: 2px;
+                }
+                .ci-alloc-cell-val {
+                    font-size: 13.5px;
+                    font-weight: 700;
+                    color: #ffffff;
+                }
+
+                /* Schedule Section Cards */
+                .ci-schedule-panel {
+                    background: #ffffff;
+                    border: 1px solid var(--ci-line);
+                    border-radius: 16px;
+                    box-shadow: var(--ci-shadow-sm);
+                    margin-bottom: 24px;
+                    overflow: hidden;
+                    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+                }
+                .ci-schedule-panel-header {
+                    padding: 16px 22px;
+                    border-bottom: 1px solid #f1f5f9;
+                    background: #fafcff;
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                }
+                .ci-schedule-panel-title {
+                    font-size: 15px;
+                    font-weight: 700;
+                    color: var(--ci-navy);
+                    margin: 0;
+                    display: flex;
+                    align-items: center;
+                    gap: 9px;
+                }
+                .ci-schedule-body {
+                    padding: 22px;
+                }
+
+                /* Departure & Return Split Cards */
+                .ci-travel-split-card {
+                    border-radius: 14px;
+                    padding: 18px 20px;
+                    height: 100%;
+                    transition: all 0.2s ease;
+                }
+                .ci-dep-card {
+                    background: #f8fbff;
+                    border: 1.5px solid #bfdbfe;
+                }
+                .ci-dep-card:focus-within {
+                    border-color: #3b82f6;
+                    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
+                }
+                .ci-arr-card {
+                    background: #f8fdfa;
+                    border: 1.5px solid #bbf7d0;
+                }
+                .ci-arr-card:focus-within {
+                    border-color: #10b981;
+                    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12);
+                }
+
+                .ci-travel-card-badge {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 6px;
+                    padding: 4px 12px;
+                    border-radius: 8px;
+                    font-size: 11.5px;
+                    font-weight: 700;
+                    text-transform: uppercase;
+                    letter-spacing: 0.5px;
+                    margin-bottom: 14px;
+                }
+                .ci-dep-badge {
+                    background: #dbeafe;
+                    color: #1e40af;
+                }
+                .ci-arr-badge {
+                    background: #dcfce7;
+                    color: #166534;
+                }
+
+                /* Custom 12-Hour AM/PM Time Selector */
+                .ci-time-picker-wrap {
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                    background: #ffffff;
+                    border: 1.5px solid #cbd5e1;
+                    border-radius: 10px;
+                    padding: 4px 8px;
+                    transition: border-color 0.2s, box-shadow 0.2s;
+                }
+                .ci-time-picker-wrap:focus-within {
+                    border-color: var(--ci-primary);
+                    box-shadow: 0 0 0 3px rgba(11, 93, 181, 0.15);
+                }
+                .ci-time-select {
+                    border: none;
+                    background: transparent;
+                    font-size: 15px;
+                    font-weight: 700;
+                    color: var(--ci-text-heading);
+                    padding: 6px 4px;
+                    cursor: pointer;
+                    outline: none;
+                }
+                .ci-time-separator {
+                    font-weight: 800;
+                    font-size: 16px;
+                    color: #64748b;
+                    line-height: 1;
+                }
+                .ci-ampm-switch-group {
+                    display: inline-flex;
+                    background: #f1f5f9;
+                    border-radius: 8px;
+                    padding: 2px;
+                    margin-left: auto;
+                }
+                .ci-ampm-radio {
+                    display: none;
+                }
+                .ci-ampm-label {
+                    padding: 5px 12px;
+                    font-size: 12px;
+                    font-weight: 700;
+                    border-radius: 6px;
+                    cursor: pointer;
+                    margin: 0;
+                    color: #64748b;
+                    transition: all 0.18s ease;
+                    user-select: none;
+                }
+                .ci-ampm-radio:checked + .ci-ampm-label {
+                    background: #ffffff;
+                    color: var(--ci-primary);
+                    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+                }
+                .ci-ampm-green .ci-ampm-radio:checked + .ci-ampm-label {
+                    color: #059669;
+                }
+
+                /* Dynamic Journey Duration Strip */
+                .ci-trip-duration-strip {
+                    background: linear-gradient(90deg, #eff6ff 0%, #f0fdf4 100%);
+                    border: 1px dashed #93c5fd;
+                    border-radius: 12px;
+                    padding: 10px 18px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 12px;
+                    margin-top: 18px;
+                    font-size: 13px;
+                    font-weight: 600;
+                    color: #1e3a8a;
+                    text-align: center;
+                }
+                .ci-duration-pill {
+                    background: #ffffff;
+                    border: 1px solid #bfdbfe;
+                    padding: 3px 12px;
+                    border-radius: 999px;
+                    color: #0b5db5;
+                    font-weight: 700;
+                }
+
+                /* Purpose Quick Presets Chips */
+                .ci-purpose-presets-grid {
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 8px;
+                    margin-bottom: 12px;
+                }
+                .ci-purpose-chip {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 6px;
+                    background: #f8fafc;
+                    border: 1.5px solid #e2e8f0;
+                    border-radius: 999px;
+                    padding: 6px 14px;
+                    font-size: 12.5px;
+                    font-weight: 600;
+                    color: #475569;
+                    cursor: pointer;
+                    transition: all 0.2s ease;
+                    user-select: none;
+                }
+                .ci-purpose-chip:hover {
+                    background: #eff6ff;
+                    border-color: #bfdbfe;
+                    color: #0b5db5;
+                    transform: translateY(-1px);
+                }
+                .ci-purpose-chip.active {
+                    background: #0b5db5;
+                    border-color: #0b5db5;
+                    color: #ffffff;
+                    box-shadow: 0 2px 8px rgba(11, 93, 181, 0.28);
+                }
+
+                /* Live Digital Out-Pass Preview Card (Right Column) */
+                .ci-gatepass-ticket {
+                    background: #ffffff;
+                    border: 1px solid #e2e8f0;
+                    border-radius: 16px;
+                    overflow: hidden;
+                    box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+                    margin-bottom: 20px;
+                    position: sticky;
+                    top: 85px;
+                }
+                .ci-gatepass-header {
+                    background: #071f3a;
+                    color: #ffffff;
+                    padding: 16px 20px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                }
+                .ci-gatepass-title {
+                    font-size: 12px;
+                    font-weight: 800;
+                    letter-spacing: 1px;
+                    text-transform: uppercase;
+                    color: #38bdf8;
+                }
+                .ci-gatepass-route {
+                    padding: 20px;
+                    background: #fafcff;
+                    border-bottom: 1.5px dashed #cbd5e1;
+                    position: relative;
+                }
+                .ci-gatepass-route::before,
+                .ci-gatepass-route::after {
+                    content: "";
+                    position: absolute;
+                    bottom: -10px;
+                    width: 20px;
+                    height: 20px;
+                    background: #f8fafc;
+                    border-radius: 50%;
+                    border: 1px solid #e2e8f0;
+                }
+                .ci-gatepass-route::before {
+                    left: -11px;
+                }
+                .ci-gatepass-route::after {
+                    right: -11px;
+                }
+                .ci-route-endpoints {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 12px;
+                }
+                .ci-endpoint-box {
+                    flex: 1;
+                }
+                .ci-endpoint-label {
+                    font-size: 10.5px;
+                    text-transform: uppercase;
+                    letter-spacing: 0.5px;
+                    color: #64748b;
+                    font-weight: 700;
+                    margin-bottom: 2px;
+                }
+                .ci-endpoint-name {
+                    font-size: 14px;
+                    font-weight: 800;
+                    color: #0f172a;
+                    white-space: nowrap;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                }
+                .ci-route-plane-icon {
+                    width: 38px;
+                    height: 38px;
+                    background: #e0f2fe;
+                    color: #0284c7;
+                    border-radius: 50%;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 15px;
+                    flex-shrink: 0;
+                }
+                .ci-gatepass-body {
+                    padding: 18px 20px;
+                }
+                .ci-pass-meta-row {
+                    display: flex;
+                    justify-content: space-between;
+                    margin-bottom: 12px;
+                    font-size: 12.5px;
+                }
+                .ci-pass-meta-label {
+                    color: #64748b;
+                    font-weight: 500;
+                }
+                .ci-pass-meta-val {
+                    color: #0f172a;
+                    font-weight: 700;
+                    text-align: right;
+                }
+                .ci-gatepass-barcode {
+                    padding: 12px 20px 16px;
+                    background: #ffffff;
+                    text-align: center;
+                    border-top: 1px solid #f1f5f9;
+                }
+                .ci-barcode-lines {
+                    height: 28px;
+                    background: repeating-linear-gradient(90deg, #1e293b 0px, #1e293b 2px, transparent 2px, transparent 5px, #1e293b 5px, #1e293b 8px, transparent 8px, transparent 10px);
+                    opacity: 0.75;
+                    border-radius: 3px;
+                    margin-bottom: 6px;
+                }
+                .ci-barcode-code {
+                    font-family: monospace;
+                    font-size: 11px;
+                    letter-spacing: 2px;
+                    color: #64748b;
+                }
+
+                /* Policy & Rules Card */
+                .ci-guidelines-card {
+                    background: #ffffff;
+                    border: 1px solid var(--ci-line);
+                    border-radius: 14px;
+                    padding: 18px 20px;
+                    box-shadow: var(--ci-shadow-sm);
+                    margin-bottom: 20px;
+                }
+                .ci-rule-item {
+                    display: flex;
+                    gap: 12px;
+                    font-size: 12.5px;
+                    color: #475569;
+                    margin-bottom: 12px;
+                    line-height: 1.45;
+                }
+                .ci-rule-item:last-child {
+                    margin-bottom: 0;
+                }
+                .ci-rule-icon {
+                    width: 26px;
+                    height: 26px;
+                    border-radius: 50%;
+                    background: #f1f5f9;
+                    color: #0b5db5;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 12px;
+                    flex-shrink: 0;
+                }
+            ]]></style>
+
+            <div class="ci-portal-container">
+                <t t-call="dsl_sl_core_portal.portal_header_bar"/>
+
+                <div class="sl-portal-wrapper">
+                    <t t-call="dsl_sl_core_portal.portal_user_sidebar"/>
+
+                    <div class="sl-portal-main">
+                        <div class="ci-leave-page-wrap">
+
+                            <!-- Breadcrumbs -->
+                            <t t-call="dsl_sl_core_portal.portal_user_breadcrumb_bar">
+                                <li><a href="/my/leaves">Leave Status</a></li>
+                                <li class="separator"><i class="fa fa-chevron-right"/></li>
+                                <li class="active">Report Leave &amp; Out Pass</li>
+                            </t>
+
+                            <!-- Error Alert -->
+                            <t t-if="error">
+                                <div class="alert alert-danger mb-4 d-flex align-items-center gap-2" role="alert" style="border-radius:12px;box-shadow:0 2px 8px rgba(220,38,38,0.1);">
+                                    <i class="fa fa-exclamation-circle text-danger fs-5"/>
+                                    <div><strong>Notice:</strong> <t t-esc="error"/></div>
+                                </div>
+                            </t>
+
+                            <!-- Modern Resident Identity Hero Card -->
+                            <div class="ci-resident-identity-card">
+                                <div class="ci-resident-info-block">
+                                    <div class="ci-resident-avatar-ring">
+                                        <img t-att-src="image_data_uri(student.picture) if (student and student.picture) else (image_data_uri(partner.image_1920) if (partner and partner.image_1920) else (image_data_uri(request.env.user.image_1920) if (request.env.user and request.env.user.image_1920) else image_data_uri(request.env.user.avatar_128)))"
+                                             alt="Student Avatar"
+                                             class="ci-resident-avatar-img"/>
+                                        <span class="ci-resident-pulse-dot" title="Active Hall Resident"/>
+                                    </div>
+                                    <div>
+                                        <h2 class="ci-resident-title">
+                                            <t t-esc="student.name if student else partner.name"/>
+                                        </h2>
+                                        <div class="ci-resident-meta-pills">
+                                            <span class="ci-resident-meta-chip">
+                                                <i class="fa fa-id-card-o"/> ID: <t t-esc="student.student_id_string or student.code or 'N/A'"/>
+                                            </span>
+                                            <span t-if="partner and partner.email" class="ci-resident-meta-chip">
+                                                <i class="fa fa-envelope-o"/> <t t-esc="partner.email"/>
+                                            </span>
+                                            <t t-if="alloc">
+                                                <span class="ci-resident-meta-chip" style="background:rgba(16,185,129,0.2);border-color:rgba(16,185,129,0.4);color:#6ee7b7;">
+                                                    <i class="fa fa-check-circle"/> Active Resident
+                                                </span>
+                                            </t>
+                                            <t t-else="">
+                                                <span class="ci-resident-meta-chip" style="background:rgba(245,158,11,0.2);border-color:rgba(245,158,11,0.4);color:#fde68a;">
+                                                    <i class="fa fa-clock-o"/> Not Allocated
+                                                </span>
+                                            </t>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="ci-resident-alloc-grid">
+                                    <div>
+                                        <div class="ci-alloc-cell-label"><i class="fa fa-building-o me-1"/>Hall</div>
+                                        <div class="ci-alloc-cell-val"><t t-esc="alloc.sl_id.name if (alloc and alloc.sl_id) else 'Not Assigned'"/></div>
+                                    </div>
+                                    <div style="width:1px;height:28px;background:rgba(255,255,255,0.2);"/>
+                                    <div>
+                                        <div class="ci-alloc-cell-label"><i class="fa fa-layer-group me-1"/>Floor</div>
+                                        <div class="ci-alloc-cell-val"><t t-esc="alloc.level_id.name if (alloc and alloc.level_id) else 'Not Assigned'"/></div>
+                                    </div>
+                                    <div style="width:1px;height:28px;background:rgba(255,255,255,0.2);"/>
+                                    <div>
+                                        <div class="ci-alloc-cell-label"><i class="fa fa-key me-1"/>Room</div>
+                                        <div class="ci-alloc-cell-val"><t t-esc="alloc.room_id.name if (alloc and alloc.room_id) else 'Not Assigned'"/></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 2-Column Responsive Layout -->
+                            <div class="row g-4">
+
+                                <!-- LEFT COLUMN: Interactive Application Form (8 Cols) -->
+                                <div class="col-12 col-lg-8">
+                                    <form action="/my/leave/new/submit" method="post" id="leaveStatusForm">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                                        <!-- Hidden Inputs for normalized 12-Hour AM/PM times -->
+                                        <input type="hidden" name="departure_time" id="departureTimeHidden" value="10:00 AM"/>
+                                        <input type="hidden" name="arrival_time" id="arrivalTimeHidden" value="06:00 PM"/>
+
+                                        <!-- Section 1: Travel Schedule (Departure & Return) -->
+                                        <div class="ci-schedule-panel">
+                                            <div class="ci-schedule-panel-header">
+                                                <h3 class="ci-schedule-panel-title">
+                                                    <i class="fa fa-clock-o text-primary"/> Travel &amp; Attendance Schedule
+                                                </h3>
+                                                <span class="badge bg-light text-primary border" style="font-weight:600;font-size:12px;border-radius:6px;padding:5px 10px;">
+                                                    Strict 12h AM/PM Format
+                                                </span>
+                                            </div>
+
+                                            <div class="ci-schedule-body">
+                                                <div class="row g-3">
+                                                    <!-- Departure Split Card -->
+                                                    <div class="col-12 col-md-6">
+                                                        <div class="ci-travel-split-card ci-dep-card">
+                                                            <div class="ci-travel-card-badge ci-dep-badge">
+                                                                <i class="fa fa-plane"/> Departure from Hall
+                                                            </div>
+
+                                                            <!-- Date Input -->
+                                                            <div class="mb-3">
+                                                                <label class="ci-form-label" for="depDateInput">
+                                                                    Departure Date <span class="text-danger">*</span>
+                                                                </label>
+                                                                <div class="input-group">
+                                                                    <span class="input-group-text bg-white border-end-0" style="border-radius:10px 0 0 10px;border-color:#cbd5e1;">
+                                                                        <i class="fa fa-calendar text-primary"/>
+                                                                    </span>
+                                                                    <input type="date" name="departure_date" class="form-control border-start-0" required="required"
+                                                                           id="depDateInput" style="border-radius:0 10px 10px 0;font-weight:600;font-size:14px;border-color:#cbd5e1;"/>
+                                                                </div>
+                                                            </div>
+
+                                                            <!-- 12-Hour AM/PM Time Selector -->
+                                                            <div>
+                                                                <label class="ci-form-label">
+                                                                    Departure Time <span class="text-danger">*</span>
+                                                                </label>
+                                                                <div class="ci-time-picker-wrap">
+                                                                    <i class="fa fa-clock-o text-muted ms-1"/>
+                                                                    <select name="dep_hour" id="depHour" class="ci-time-select" aria-label="Departure Hour">
+                                                                        <option value="01">01</option>
+                                                                        <option value="02">02</option>
+                                                                        <option value="03">03</option>
+                                                                        <option value="04">04</option>
+                                                                        <option value="05">05</option>
+                                                                        <option value="06">06</option>
+                                                                        <option value="07">07</option>
+                                                                        <option value="08">08</option>
+                                                                        <option value="09">09</option>
+                                                                        <option value="10" selected="selected">10</option>
+                                                                        <option value="11">11</option>
+                                                                        <option value="12">12</option>
+                                                                    </select>
+                                                                    <span class="ci-time-separator">:</span>
+                                                                    <select name="dep_min" id="depMin" class="ci-time-select" aria-label="Departure Minute">
+                                                                        <option value="00" selected="selected">00</option>
+                                                                        <option value="15">15</option>
+                                                                        <option value="30">30</option>
+                                                                        <option value="45">45</option>
+                                                                    </select>
+
+                                                                    <div class="ci-ampm-switch-group">
+                                                                        <input type="radio" class="ci-ampm-radio" name="dep_ampm" id="depAm" value="AM" checked="checked"/>
+                                                                        <label class="ci-ampm-label" for="depAm">AM</label>
+                                                                        <input type="radio" class="ci-ampm-radio" name="dep_ampm" id="depPm" value="PM"/>
+                                                                        <label class="ci-ampm-label" for="depPm">PM</label>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <!-- Return Split Card -->
+                                                    <div class="col-12 col-md-6">
+                                                        <div class="ci-travel-split-card ci-arr-card">
+                                                            <div class="ci-travel-card-badge ci-arr-badge">
+                                                                <i class="fa fa-home"/> Expected Return to Hall
+                                                            </div>
+
+                                                            <!-- Date Input -->
+                                                            <div class="mb-3">
+                                                                <label class="ci-form-label" for="arrDateInput">
+                                                                    Return Date <span class="text-danger">*</span>
+                                                                </label>
+                                                                <div class="input-group">
+                                                                    <span class="input-group-text bg-white border-end-0" style="border-radius:10px 0 0 10px;border-color:#cbd5e1;">
+                                                                        <i class="fa fa-calendar text-success"/>
+                                                                    </span>
+                                                                    <input type="date" name="arrival_date" class="form-control border-start-0" required="required"
+                                                                           id="arrDateInput" style="border-radius:0 10px 10px 0;font-weight:600;font-size:14px;border-color:#cbd5e1;"/>
+                                                                </div>
+                                                            </div>
+
+                                                            <!-- 12-Hour AM/PM Time Selector -->
+                                                            <div>
+                                                                <label class="ci-form-label">
+                                                                    Return Time <span class="text-danger">*</span>
+                                                                </label>
+                                                                <div class="ci-time-picker-wrap">
+                                                                    <i class="fa fa-clock-o text-muted ms-1"/>
+                                                                    <select name="arr_hour" id="arrHour" class="ci-time-select" aria-label="Return Hour">
+                                                                        <option value="01">01</option>
+                                                                        <option value="02">02</option>
+                                                                        <option value="03">03</option>
+                                                                        <option value="04">04</option>
+                                                                        <option value="05">05</option>
+                                                                        <option value="06" selected="selected">06</option>
+                                                                        <option value="07">07</option>
+                                                                        <option value="08">08</option>
+                                                                        <option value="09">09</option>
+                                                                        <option value="10">10</option>
+                                                                        <option value="11">11</option>
+                                                                        <option value="12">12</option>
+                                                                    </select>
+                                                                    <span class="ci-time-separator">:</span>
+                                                                    <select name="arr_min" id="arrMin" class="ci-time-select" aria-label="Return Minute">
+                                                                        <option value="00" selected="selected">00</option>
+                                                                        <option value="15">15</option>
+                                                                        <option value="30">30</option>
+                                                                        <option value="45">45</option>
+                                                                    </select>
+
+                                                                    <div class="ci-ampm-switch-group ci-ampm-green">
+                                                                        <input type="radio" class="ci-ampm-radio" name="arr_ampm" id="arrAm" value="AM"/>
+                                                                        <label class="ci-ampm-label" for="arrAm">AM</label>
+                                                                        <input type="radio" class="ci-ampm-radio" name="arr_ampm" id="arrPm" value="PM" checked="checked"/>
+                                                                        <label class="ci-ampm-label" for="arrPm">PM</label>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Dynamic Duration Calculation Strip -->
+                                                <div class="ci-trip-duration-strip" id="tripDurationStrip">
+                                                    <i class="fa fa-hourglass-half text-primary"/>
+                                                    <span>Calculated Absence:</span>
+                                                    <span class="ci-duration-pill" id="calcDurationPill">Calculating duration...</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Section 2: Purpose of Leave & Smart Presets -->
+                                        <div class="ci-schedule-panel">
+                                            <div class="ci-schedule-panel-header">
+                                                <h3 class="ci-schedule-panel-title">
+                                                    <i class="fa fa-commenting-o text-primary"/> Reason &amp; Travel Purpose
+                                                </h3>
+                                                <span class="text-muted" style="font-size:12px;">Click a quick reason or type below</span>
+                                            </div>
+
+                                            <div class="ci-schedule-body">
+                                                <!-- Quick Preset Chips -->
+                                                <div class="ci-purpose-presets-grid">
+                                                    <div class="ci-purpose-chip" data-purpose="Visiting hometown to meet parents and family.">
+                                                        <span>🏡</span> Hometown Visit
+                                                    </div>
+                                                    <div class="ci-purpose-chip" data-purpose="Attending a family occasion / wedding program.">
+                                                        <span>🎉</span> Family Event / Wedding
+                                                    </div>
+                                                    <div class="ci-purpose-chip" data-purpose="Going for medical treatment / hospital checkup.">
+                                                        <span>🏥</span> Medical / Treatment
+                                                    </div>
+                                                    <div class="ci-purpose-chip" data-purpose="Attending external university academic exam / workshop.">
+                                                        <span>📚</span> Academic / Exam
+                                                    </div>
+                                                    <div class="ci-purpose-chip" data-purpose="Weekend vacation and personal holiday.">
+                                                        <span>🏖️</span> Weekend Vacation
+                                                    </div>
+                                                    <div class="ci-purpose-chip" data-purpose="Urgent personal family matter.">
+                                                        <span>💼</span> Urgent Personal
+                                                    </div>
+                                                </div>
+
+                                                <!-- Textarea Input -->
+                                                <div class="mb-3">
+                                                    <label class="ci-form-label" for="leavePurposeInput">
+                                                        Detailed Purpose Description <span class="text-danger">*</span>
+                                                    </label>
+                                                    <textarea name="purpose" class="form-control" rows="3" required="required"
+                                                              id="leavePurposeInput"
+                                                              placeholder="e.g. Traveling to my hometown (Sylhet) for semester break. Will return on Sunday evening before gate curfew."
+                                                              style="border-radius:10px;font-size:13.5px;border-color:#cbd5e1;padding:12px;"></textarea>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Section 3: Destination & Emergency Contact -->
+                                        <div class="ci-schedule-panel">
+                                            <div class="ci-schedule-panel-header">
+                                                <h3 class="ci-schedule-panel-title">
+                                                    <i class="fa fa-map-marker text-primary"/> Destination &amp; Emergency Contact
+                                                </h3>
+                                            </div>
+
+                                            <div class="ci-schedule-body">
+                                                <div class="row g-3">
+                                                    <div class="col-12 col-md-6">
+                                                        <label class="ci-form-label" for="leaveDestinationInput">
+                                                            Destination / Hometown City
+                                                        </label>
+                                                        <div class="input-group">
+                                                            <span class="input-group-text bg-white" style="border-radius:10px 0 0 10px;border-color:#cbd5e1;">
+                                                                <i class="fa fa-map-pin text-danger"/>
+                                                            </span>
+                                                            <input type="text" name="destination" class="form-control"
+                                                                   id="leaveDestinationInput"
+                                                                   placeholder="e.g. Chattogram, Rajshahi, Sylhet"
+                                                                   style="border-radius:0 10px 10px 0;font-size:13.5px;border-color:#cbd5e1;"/>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="col-12 col-md-6">
+                                                        <label class="ci-form-label" for="leaveContactInput">
+                                                            Emergency Contact Phone
+                                                        </label>
+                                                        <div class="input-group">
+                                                            <span class="input-group-text bg-white" style="border-radius:10px 0 0 10px;border-color:#cbd5e1;">
+                                                                <i class="fa fa-phone text-success"/>
+                                                            </span>
+                                                            <input type="text" name="emergency_contact" class="form-control"
+                                                                   id="leaveContactInput"
+                                                                   placeholder="e.g. +880 1712 345678"
+                                                                   style="border-radius:0 10px 10px 0;font-size:13.5px;border-color:#cbd5e1;"/>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Form Action Buttons -->
+                                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 pt-2 mb-5">
+                                            <a href="/my/leaves" class="btn btn-outline-secondary" style="border-radius:10px;padding:9px 20px;font-weight:600;font-size:13.5px;">
+                                                <i class="fa fa-arrow-left me-1"/> Discard &amp; Back
+                                            </a>
+                                            <button type="submit" class="btn btn-primary" id="submitLeaveBtn" style="border-radius:10px;padding:10px 28px;font-weight:700;font-size:14px;box-shadow:0 4px 14px rgba(11,93,181,0.3);background:linear-gradient(135deg, #0b5db5 0%, #074a94 100%);border:none;">
+                                                <i class="fa fa-paper-plane me-2"/> Submit Leave &amp; Out-Pass Request
+                                            </button>
+                                        </div>
+
+                                    </form>
+                                </div>
+
+                                <!-- RIGHT COLUMN: Live Gate Pass Preview & Hall Rules (4 Cols) -->
+                                <div class="col-12 col-lg-4">
+
+                                    <!-- 1. Live Digital Hall Out-Pass Ticket Preview -->
+                                    <div class="ci-gatepass-ticket">
+                                        <div class="ci-gatepass-header">
+                                            <div>
+                                                <div class="ci-gatepass-title">Student Hall Out-Pass</div>
+                                                <div style="font-size:13.5px;font-weight:700;color:#ffffff;line-height:1.2;">
+                                                    <t t-esc="student.name if student else partner.name"/>
+                                                </div>
+                                            </div>
+                                            <div style="text-align:right;">
+                                                <span class="badge bg-warning text-dark" style="font-size:10px;font-weight:700;text-transform:uppercase;">
+                                                    Preview
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        <!-- Route -->
+                                        <div class="ci-gatepass-route">
+                                            <div class="ci-route-endpoints">
+                                                <div class="ci-endpoint-box">
+                                                    <div class="ci-endpoint-label">Departing From</div>
+                                                    <div class="ci-endpoint-name" title="Hall Residence">
+                                                        <t t-esc="alloc.sl_id.name if (alloc and alloc.sl_id) else 'Hall Gate'"/>
+                                                    </div>
+                                                </div>
+
+                                                <div class="ci-route-plane-icon">
+                                                    <i class="fa fa-plane"/>
+                                                </div>
+
+                                                <div class="ci-endpoint-box text-end">
+                                                    <div class="ci-endpoint-label">Destination</div>
+                                                    <div class="ci-endpoint-name text-primary" id="prevDestText">
+                                                        Hometown / Travel
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Times & Meta -->
+                                        <div class="ci-gatepass-body">
+                                            <div class="ci-pass-meta-row">
+                                                <span class="ci-pass-meta-label"><i class="fa fa-sign-out text-primary me-1"/> Departure:</span>
+                                                <span class="ci-pass-meta-val" id="prevDepTime">--</span>
+                                            </div>
+                                            <div class="ci-pass-meta-row">
+                                                <span class="ci-pass-meta-label"><i class="fa fa-sign-in text-success me-1"/> Expected Return:</span>
+                                                <span class="ci-pass-meta-val" id="prevArrTime">--</span>
+                                            </div>
+                                            <div class="ci-pass-meta-row">
+                                                <span class="ci-pass-meta-label"><i class="fa fa-clock-o text-muted me-1"/> Duration:</span>
+                                                <span class="ci-pass-meta-val text-primary" id="prevDuration">--</span>
+                                            </div>
+                                            <div class="ci-pass-meta-row">
+                                                <span class="ci-pass-meta-label"><i class="fa fa-key text-muted me-1"/> Assigned Room:</span>
+                                                <span class="ci-pass-meta-val"><t t-esc="alloc.room_id.name if (alloc and alloc.room_id) else 'Room Assigned'"/></span>
+                                            </div>
+                                        </div>
+
+                                        <!-- Perforated Barcode Footer -->
+                                        <div class="ci-gatepass-barcode">
+                                            <div class="ci-barcode-lines"/>
+                                            <div class="ci-barcode-code">DIGITAL-HALL-PASS-VERIFY</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- 2. Hall Residence Leave Policy & Rules Card -->
+                                    <div class="ci-guidelines-card">
+                                        <h4 style="font-size:13.5px;font-weight:700;color:var(--ci-navy);margin-bottom:14px;display:flex;align-items:center;gap:8px;">
+                                            <i class="fa fa-shield text-primary"/> Hall Leave Guidelines
+                                        </h4>
+                                        <div class="ci-rule-item">
+                                            <div class="ci-rule-icon"><i class="fa fa-clock-o"/></div>
+                                            <div>
+                                                <strong>Gate Curfew 10:00 PM:</strong> Residents returning after 10:00 PM must report to the Security Office.
+                                            </div>
+                                        </div>
+                                        <div class="ci-rule-item">
+                                            <div class="ci-rule-icon"><i class="fa fa-check-square-o"/></div>
+                                            <div>
+                                                <strong>Self Check-in upon Return:</strong> Please click <em>"I Have Returned"</em> on the portal immediately upon arrival.
+                                            </div>
+                                        </div>
+                                        <div class="ci-rule-item">
+                                            <div class="ci-rule-icon"><i class="fa fa-phone"/></div>
+                                            <div>
+                                                <strong>Travel Delays:</strong> If unexpected transportation delays occur, notify the Hall Provost or Warden.
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- 3. Hall Helpdesk Hotline -->
+                                    <div class="ci-guidelines-card" style="background:#f8fafc;border-color:#e2e8f0;">
+                                        <div style="font-size:12.5px;font-weight:700;color:#0f172a;margin-bottom:6px;">
+                                            <i class="fa fa-headphones text-primary me-1"/> Need Emergency Assistance?
+                                        </div>
+                                        <div style="font-size:12px;color:#64748b;margin-bottom:10px;">
+                                            Hall Control Room is open 24/7 for urgent travel issues.
+                                        </div>
+                                        <div style="font-size:13px;font-weight:700;color:#0b5db5;">
+                                            <i class="fa fa-phone-square me-1"/> +880 1711 000000 / Ext: 104
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- Client-Side Reactive Interaction Script -->
+                        <script type="text/javascript"><![CDATA[
+                            document.addEventListener("DOMContentLoaded", function() {
+                                // 1. Pre-fill Default Dates (Today & Day After Tomorrow)
+                                var today = new Date();
+                                var yyyy = today.getFullYear();
+                                var mm = String(today.getMonth() + 1).padStart(2, '0');
+                                var dd = String(today.getDate()).padStart(2, '0');
+                                var minDateStr = yyyy + '-' + mm + '-' + dd;
+
+                                var depInput = document.getElementById('depDateInput');
+                                if (depInput) {
+                                    depInput.min = minDateStr;
+                                    if (!depInput.value) {
+                                        depInput.value = minDateStr;
+                                    }
+                                }
+
+                                var returnDefault = new Date(today);
+                                returnDefault.setDate(returnDefault.getDate() + 2);
+                                var ret_yyyy = returnDefault.getFullYear();
+                                var ret_mm = String(returnDefault.getMonth() + 1).padStart(2, '0');
+                                var ret_dd = String(returnDefault.getDate()).padStart(2, '0');
+
+                                var arrInput = document.getElementById('arrDateInput');
+                                if (arrInput) {
+                                    arrInput.min = minDateStr;
+                                    if (!arrInput.value) {
+                                        arrInput.value = ret_yyyy + '-' + ret_mm + '-' + ret_dd;
+                                    }
+                                }
+
+                                // 2. Time Synchronization (12h AM/PM)
+                                function updateTimes() {
+                                    var depH = document.getElementById('depHour').value;
+                                    var depM = document.getElementById('depMin').value;
+                                    var depAPEl = document.querySelector('input[name="dep_ampm"]:checked');
+                                    var depAP = depAPEl ? depAPEl.value : 'AM';
+                                    var depTimeStr = depH + ':' + depM + ' ' + depAP;
+                                    document.getElementById('departureTimeHidden').value = depTimeStr;
+
+                                    var arrH = document.getElementById('arrHour').value;
+                                    var arrM = document.getElementById('arrMin').value;
+                                    var arrAPEl = document.querySelector('input[name="arr_ampm"]:checked');
+                                    var arrAP = arrAPEl ? arrAPEl.value : 'PM';
+                                    var arrTimeStr = arrH + ':' + arrM + ' ' + arrAP;
+                                    document.getElementById('arrivalTimeHidden').value = arrTimeStr;
+
+                                    updateDurationAndPreview();
+                                }
+
+                                // 3. Dynamic Duration Calculation & Live Ticket Preview
+                                function updateDurationAndPreview() {
+                                    var dVal = depInput ? depInput.value : '';
+                                    var aVal = arrInput ? arrInput.value : '';
+                                    var depTimeStr = document.getElementById('departureTimeHidden').value;
+                                    var arrTimeStr = document.getElementById('arrivalTimeHidden').value;
+
+                                    var durationText = '--';
+                                    if (dVal &amp;&amp; aVal) {
+                                        var d1 = new Date(dVal);
+                                        var d2 = new Date(aVal);
+                                        var diffTime = d2.getTime() - d1.getTime();
+                                        var diffDays = Math.round(diffTime / (1000 * 3600 * 24));
+
+                                        if (diffDays &lt; 0) {
+                                            durationText = '⚠️ Return date cannot be earlier than departure';
+                                            document.getElementById('calcDurationPill').style.color = '#dc2626';
+                                            document.getElementById('calcDurationPill').textContent = durationText;
+                                        } else if (diffDays === 0) {
+                                            durationText = 'Same Day Out-Pass (0 Nights)';
+                                            document.getElementById('calcDurationPill').style.color = '#0b5db5';
+                                            document.getElementById('calcDurationPill').textContent = durationText;
+                                        } else if (diffDays === 1) {
+                                            durationText = '1 Day Leave (1 Night)';
+                                            document.getElementById('calcDurationPill').style.color = '#0b5db5';
+                                            document.getElementById('calcDurationPill').textContent = durationText;
+                                        } else {
+                                            durationText = diffDays + ' Days Leave (' + (diffDays - 1) + ' Nights)';
+                                            document.getElementById('calcDurationPill').style.color = '#0b5db5';
+                                            document.getElementById('calcDurationPill').textContent = durationText;
+                                        }
+                                    }
+
+                                    // Update preview ticket
+                                    var prevDep = document.getElementById('prevDepTime');
+                                    if (prevDep) prevDep.textContent = (dVal || '--') + ' • ' + depTimeStr;
+
+                                    var prevArr = document.getElementById('prevArrTime');
+                                    if (prevArr) prevArr.textContent = (aVal || '--') + ' • ' + arrTimeStr;
+
+                                    var prevDur = document.getElementById('prevDuration');
+                                    if (prevDur) prevDur.textContent = durationText;
+
+                                    var destInput = document.getElementById('leaveDestinationInput');
+                                    var prevDest = document.getElementById('prevDestText');
+                                    if (destInput &amp;&amp; prevDest) {
+                                        var val = destInput.value.trim();
+                                        prevDest.textContent = val ? val : 'Hometown / Travel';
+                                    }
+                                }
+
+                                // 4. Purpose Preset Chips Interaction
+                                var chips = document.querySelectorAll('.ci-purpose-chip');
+                                var purposeArea = document.getElementById('leavePurposeInput');
+                                chips.forEach(function(chip) {
+                                    chip.addEventListener('click', function() {
+                                        chips.forEach(function(c) { c.classList.remove('active'); });
+                                        this.classList.add('active');
+                                        var text = this.getAttribute('data-purpose');
+                                        if (purposeArea) {
+                                            purposeArea.value = text;
+                                            purposeArea.focus();
+                                        }
+                                    });
+                                });
+
+                                // 5. Event Listeners for Live Updates
+                                var triggers = document.querySelectorAll('#depHour, #depMin, input[name="dep_ampm"], #arrHour, #arrMin, input[name="arr_ampm"], #depDateInput, #arrDateInput, #leaveDestinationInput');
+                                triggers.forEach(function(el) {
+                                    el.addEventListener('change', updateTimes);
+                                    el.addEventListener('input', updateTimes);
+                                });
+
+                                // Initial Calculation
+                                updateTimes();
+                            });
+                        ]]></script>
+
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+
+    <!-- ══ 3. LEAVE STATUS DETAIL / OUT PASS ════════════════════════════ -->
+    <template id="portal_leave_detail" name="Student Leave Out Pass Detail">
+        <t t-call="portal.portal_layout">
+            <t t-set="page_name" t-value="'sl_leave_status'"/>
+            <div class="sidebar-overlay"/>
+
+            <!-- Scoped Detail Page Styles & Print Media -->
+            <style><![CDATA[
+                .ci-detail-container {
+                    max-width: 960px;
+                    margin: 0 auto;
+                }
+                /* Out-Pass Hero Ticket */
+                .ci-pass-ticket-card {
+                    background: #ffffff;
+                    border: 1px solid #e2e8f0;
+                    border-radius: 16px;
+                    overflow: hidden;
+                    box-shadow: 0 8px 24px -4px rgba(15, 23, 42, 0.08);
+                    margin-bottom: 24px;
+                }
+                .ci-pass-ticket-header {
+                    background: linear-gradient(135deg, #071f3a 0%, #0d3b6f 60%, #0b5db5 100%);
+                    color: #ffffff;
+                    padding: 20px 24px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    flex-wrap: wrap;
+                    gap: 16px;
+                }
+                .ci-ticket-badge-pill {
+                    font-size: 11px;
+                    font-weight: 800;
+                    letter-spacing: 0.8px;
+                    text-transform: uppercase;
+                    background: rgba(255, 255, 255, 0.15);
+                    border: 1px solid rgba(255, 255, 255, 0.25);
+                    color: #93c5fd;
+                    padding: 3px 10px;
+                    border-radius: 999px;
+                    display: inline-block;
+                    margin-bottom: 4px;
+                }
+                .ci-pass-ticket-title {
+                    font-size: 22px;
+                    font-weight: 800;
+                    color: #ffffff;
+                    margin: 0;
+                    letter-spacing: -0.3px;
+                }
+                /* Route and Timings Section */
+                .ci-ticket-route-box {
+                    padding: 24px;
+                    background: #fafcff;
+                    border-bottom: 1.5px dashed #cbd5e1;
+                    position: relative;
+                }
+                .ci-ticket-route-box::before,
+                .ci-ticket-route-box::after {
+                    content: "";
+                    position: absolute;
+                    bottom: -12px;
+                    width: 24px;
+                    height: 24px;
+                    background: #f8fafc;
+                    border-radius: 50%;
+                    border: 1.5px solid #cbd5e1;
+                }
+                .ci-ticket-route-box::before { left: -13px; }
+                .ci-ticket-route-box::after { right: -13px; }
+
+                .ci-route-endpoints-wrap {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    flex-wrap: wrap;
+                    gap: 20px;
+                }
+                .ci-route-node {
+                    flex: 1;
+                    min-width: 200px;
+                }
+                .ci-route-label {
+                    font-size: 11px;
+                    font-weight: 700;
+                    text-transform: uppercase;
+                    letter-spacing: 0.6px;
+                    color: #64748b;
+                    margin-bottom: 6px;
+                    display: flex;
+                    align-items: center;
+                    gap: 6px;
+                }
+                .ci-route-date {
+                    font-size: 17px;
+                    font-weight: 800;
+                    color: #0f172a;
+                    margin-bottom: 4px;
+                }
+                .ci-route-time-badge {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 6px;
+                    padding: 4px 12px;
+                    border-radius: 8px;
+                    font-size: 13.5px;
+                    font-weight: 700;
+                }
+                .ci-dep-time-badge {
+                    background: #eff6ff;
+                    color: #1d4ed8;
+                    border: 1px solid #bfdbfe;
+                }
+                .ci-arr-time-badge {
+                    background: #ecfdf5;
+                    color: #047857;
+                    border: 1px solid #a7f3d0;
+                }
+                .ci-route-loc {
+                    font-size: 13px;
+                    color: #475569;
+                    margin-top: 6px;
+                    font-weight: 500;
+                }
+
+                .ci-route-mid {
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    justify-content: center;
+                    padding: 0 16px;
+                    min-width: 140px;
+                }
+                .ci-mid-icon {
+                    width: 42px;
+                    height: 42px;
+                    border-radius: 50%;
+                    background: #e0f2fe;
+                    color: #0284c7;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 17px;
+                    margin-bottom: 6px;
+                    box-shadow: 0 2px 8px rgba(2, 132, 199, 0.15);
+                }
+                .ci-mid-duration-pill {
+                    background: #ffffff;
+                    border: 1px solid #cbd5e1;
+                    padding: 3px 12px;
+                    border-radius: 999px;
+                    font-size: 12px;
+                    font-weight: 700;
+                    color: #1e3a8a;
+                    white-space: nowrap;
+                }
+
+                /* Ticket Bottom Metadata */
+                .ci-ticket-meta-grid {
+                    padding: 20px 24px;
+                    display: grid;
+                    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+                    gap: 16px;
+                    background: #ffffff;
+                }
+                .ci-meta-item-label {
+                    font-size: 11px;
+                    font-weight: 700;
+                    text-transform: uppercase;
+                    letter-spacing: 0.5px;
+                    color: #64748b;
+                    margin-bottom: 3px;
+                }
+                .ci-meta-item-val {
+                    font-size: 13.5px;
+                    font-weight: 700;
+                    color: #0f172a;
+                }
+
+                /* Returned Confirmation Banner */
+                .ci-returned-badge-strip {
+                    background: #ecfdf5;
+                    border-top: 1px solid #a7f3d0;
+                    padding: 12px 24px;
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    font-size: 13px;
+                    color: #065f46;
+                    font-weight: 600;
+                }
+
+                /* Clean Content Panels */
+                .ci-detail-card {
+                    background: #ffffff;
+                    border: 1px solid #e2e8f0;
+                    border-radius: 14px;
+                    padding: 20px 22px;
+                    box-shadow: var(--ci-shadow-sm);
+                    margin-bottom: 20px;
+                    height: 100%;
+                }
+                .ci-detail-card-title {
+                    font-size: 13.5px;
+                    font-weight: 700;
+                    color: var(--ci-navy);
+                    margin-bottom: 14px;
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                    text-transform: uppercase;
+                    letter-spacing: 0.5px;
+                }
+
+                .ci-purpose-quote-box {
+                    background: #f8fafc;
+                    border-left: 3.5px solid #0b5db5;
+                    border-radius: 0 10px 10px 0;
+                    padding: 14px 18px;
+                    font-size: 14px;
+                    line-height: 1.6;
+                    color: #1e293b;
+                    white-space: pre-line;
+                }
+
+                /* Print Optimization */
+                @media print {
+                    .ci-portal-navbar,
+                    .sl-portal-sidebar,
+                    .ci-portal-breadcrumb-bar,
+                    .ci-page-header,
+                    .ci-hide-print,
+                    .btn,
+                    nav {
+                        display: none !important;
+                    }
+                    .ci-portal-container,
+                    .sl-portal-wrapper,
+                    .sl-portal-main,
+                    .ci-detail-container {
+                        max-width: 100% !important;
+                        padding: 0 !important;
+                        margin: 0 !important;
+                    }
+                    .ci-pass-ticket-card {
+                        box-shadow: none !important;
+                        border: 1.5px solid #334155 !important;
+                    }
+                    .ci-pass-ticket-header {
+                        background: #071f3a !important;
+                        color: #ffffff !important;
+                        -webkit-print-color-adjust: exact;
+                        print-color-adjust: exact;
+                    }
+                }
+            ]]></style>
+
+            <div class="ci-portal-container">
+                <t t-call="dsl_sl_core_portal.portal_header_bar"/>
+
+                <div class="sl-portal-wrapper">
+                    <t t-call="dsl_sl_core_portal.portal_user_sidebar"/>
+
+                    <div class="sl-portal-main">
+                        <div class="ci-detail-container">
+
+                            <!-- Breadcrumbs -->
+                            <t t-call="dsl_sl_core_portal.portal_user_breadcrumb_bar">
+                                <li><a href="/my/leaves">Leave Status</a></li>
+                                <li class="separator"><i class="fa fa-chevron-right"/></li>
+                                <li class="active"><t t-esc="leave.name"/></li>
+                            </t>
+
+                            <!-- Alerts -->
+                            <t t-if="msg == 'returned'">
+                                <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2 mb-4" role="alert" style="border-radius:12px;box-shadow:0 2px 8px rgba(16,185,129,0.15);">
+                                    <i class="fa fa-check-circle text-success fs-5"/>
+                                    <div><strong>Welcome Back!</strong> Your arrival has been recorded. Your hall status is now marked as <strong>Returned</strong>.</div>
+                                    <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"/>
+                                </div>
+                            </t>
+                            <t t-if="msg == 'cancelled'">
+                                <div class="alert alert-info alert-dismissible fade show d-flex align-items-center gap-2 mb-4" role="alert" style="border-radius:12px;">
+                                    <i class="fa fa-info-circle text-info fs-5"/>
+                                    <div>Leave report <t t-esc="leave.name"/> has been cancelled.</div>
+                                    <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"/>
+                                </div>
+                            </t>
+
+                            <!-- Clean Page Header with Actions -->
+                            <div class="ci-page-header mb-4">
+                                <div>
+                                    <div class="d-flex align-items-center gap-3 flex-wrap">
+                                        <h1 class="ci-page-title mb-0">
+                                            <i class="fa fa-id-badge text-primary me-2"/> <t t-esc="leave.name"/>
+                                        </h1>
+                                        <!-- Status Badge -->
+                                        <div>
+                                            <span t-if="leave.state == 'submitted'" class="badge bg-warning text-dark px-3 py-2" style="border-radius:20px;font-size:12.5px;font-weight:700;">
+                                                <i class="fa fa-clock-o me-1"/> Submitted
+                                            </span>
+                                            <span t-elif="leave.state == 'approved'" class="badge bg-primary px-3 py-2" style="border-radius:20px;font-size:12.5px;font-weight:700;">
+                                                <i class="fa fa-check-circle me-1"/> Approved
+                                            </span>
+                                            <span t-elif="leave.state == 'departed'" class="badge bg-danger px-3 py-2" style="border-radius:20px;font-size:12.5px;font-weight:700;">
+                                                <i class="fa fa-plane me-1"/> Currently Away
+                                            </span>
+                                            <span t-elif="leave.state == 'returned'" class="badge bg-success px-3 py-2" style="border-radius:20px;font-size:12.5px;font-weight:700;">
+                                                <i class="fa fa-check me-1"/> Returned to Hall
+                                            </span>
+                                            <span t-elif="leave.state == 'cancelled'" class="badge bg-secondary px-3 py-2" style="border-radius:20px;font-size:12.5px;font-weight:700;">
+                                                <i class="fa fa-times me-1"/> Cancelled
+                                            </span>
+                                            <span t-else="" class="badge bg-secondary px-3 py-2" style="border-radius:20px;font-size:12.5px;font-weight:700;">
+                                                <t t-esc="leave.state.title()"/>
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <p class="ci-page-desc mt-1 mb-0">Hall Resident Gate Out-Pass and Attendance Record</p>
+                                </div>
+
+                                <!-- Action Buttons -->
+                                <div class="ci-page-actions d-flex align-items-center gap-2 flex-wrap">
+                                    <t t-if="leave.state in ('submitted', 'approved', 'departed')">
+                                        <a t-attf-href="/my/leave/#{leave.id}/return"
+                                           class="btn btn-success"
+                                           onclick="return confirm('Confirm that you have safely arrived back at the hall?');"
+                                           style="border-radius:10px;padding:8px 18px;font-weight:700;font-size:13.5px;box-shadow:0 2px 8px rgba(16,185,129,0.3);">
+                                            <i class="fa fa-check me-1"/> I Have Returned
+                                        </a>
+                                    </t>
+                                    <button onclick="window.print();" class="btn btn-outline-secondary" style="border-radius:10px;padding:8px 16px;font-weight:600;font-size:13.5px;">
+                                        <i class="fa fa-print me-1"/> Print Pass
+                                    </button>
+                                    <t t-if="leave.state in ('draft', 'submitted')">
+                                        <a t-attf-href="/my/leave/#{leave.id}/cancel"
+                                           class="btn btn-outline-danger"
+                                           onclick="return confirm('Are you sure you want to cancel this leave record?');"
+                                           style="border-radius:10px;padding:8px 16px;font-weight:600;font-size:13.5px;">
+                                            <i class="fa fa-times me-1"/> Cancel
+                                        </a>
+                                    </t>
+                                    <a href="/my/leaves" class="btn btn-outline-secondary" style="border-radius:10px;padding:8px 16px;font-weight:600;font-size:13.5px;">
+                                        <i class="fa fa-arrow-left me-1"/> All Leaves
+                                    </a>
+                                </div>
+                            </div>
+
+                            <!-- 1. Out-Pass Hero Ticket Card -->
+                            <div class="ci-pass-ticket-card">
+                                <!-- Ticket Header -->
+                                <div class="ci-pass-ticket-header">
+                                    <div>
+                                        <div class="ci-ticket-badge-pill">
+                                            <i class="fa fa-shield me-1"/> Official Hall Out-Pass
+                                        </div>
+                                        <h2 class="ci-pass-ticket-title">
+                                            <t t-esc="leave.sl_id.name if leave.sl_id else 'Student Residence Hall'"/>
+                                        </h2>
+                                    </div>
+                                    <div class="text-end">
+                                        <div style="font-size:11px;color:rgba(255,255,255,0.7);text-transform:uppercase;letter-spacing:0.5px;">Pass Reference</div>
+                                        <div style="font-size:18px;font-weight:800;letter-spacing:1px;color:#38bdf8;">
+                                            <t t-esc="leave.name"/>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Route & Timings Bar -->
+                                <div class="ci-ticket-route-box">
+                                    <div class="ci-route-endpoints-wrap">
+                                        <!-- Departure Node -->
+                                        <div class="ci-route-node">
+                                            <div class="ci-route-label">
+                                                <i class="fa fa-plane text-primary"/> Departure from Hall
+                                            </div>
+                                            <div class="ci-route-date">
+                                                <t t-esc="leave.departure_date" t-options='{"widget":"date"}'/>
+                                            </div>
+                                            <div class="ci-route-time-badge ci-dep-time-badge">
+                                                <i class="fa fa-clock-o"/> <t t-esc="leave.departure_time"/>
+                                            </div>
+                                            <div class="ci-route-loc">
+                                                <i class="fa fa-building-o text-muted me-1"/>
+                                                <t t-esc="leave.sl_id.name if leave.sl_id else 'Hall Gate'"/>
+                                                <span t-if="leave.room_id"> (Room <t t-esc="leave.room_id.name"/>)</span>
+                                            </div>
+                                        </div>
+
+                                        <!-- Mid Airplane Connector & Duration -->
+                                        <div class="ci-route-mid">
+                                            <div class="ci-mid-icon">
+                                                <i class="fa fa-plane"/>
+                                            </div>
+                                            <div class="ci-mid-duration-pill">
+                                                <t t-if="duration_days and duration_days &gt; 1">
+                                                    <t t-esc="duration_days"/> Days Leave (<t t-esc="duration_days - 1"/> Nights)
+                                                </t>
+                                                <t t-elif="duration_days == 1">
+                                                    1 Day Leave (1 Night)
+                                                </t>
+                                                <t t-else="">
+                                                    Same Day Return
+                                                </t>
+                                            </div>
+                                        </div>
+
+                                        <!-- Return Node -->
+                                        <div class="ci-route-node text-md-end">
+                                            <div class="ci-route-label justify-content-md-end">
+                                                <i class="fa fa-home text-success"/> Expected Return
+                                            </div>
+                                            <div class="ci-route-date">
+                                                <t t-esc="leave.arrival_date" t-options='{"widget":"date"}'/>
+                                            </div>
+                                            <div class="ci-route-time-badge ci-arr-time-badge">
+                                                <i class="fa fa-clock-o"/> <t t-esc="leave.arrival_time"/>
+                                            </div>
+                                            <div class="ci-route-loc">
+                                                <i class="fa fa-map-marker text-danger me-1"/>
+                                                <t t-esc="leave.destination or 'Hometown'"/>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Resident & Pass Info Strip -->
+                                <div class="ci-ticket-meta-grid">
+                                    <div>
+                                        <div class="ci-meta-item-label">Student Resident</div>
+                                        <div class="ci-meta-item-val"><t t-esc="leave.student_id.name"/></div>
+                                    </div>
+                                    <div>
+                                        <div class="ci-meta-item-label">Student ID</div>
+                                        <div class="ci-meta-item-val"><t t-esc="leave.student_id.student_id_string or leave.student_id.code or 'N/A'"/></div>
+                                    </div>
+                                    <div>
+                                        <div class="ci-meta-item-label">Assigned Room</div>
+                                        <div class="ci-meta-item-val">
+                                            Room <t t-esc="leave.room_id.name if leave.room_id else '-'"/>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="ci-meta-item-label">Emergency Phone</div>
+                                        <div class="ci-meta-item-val">
+                                            <t t-if="leave.emergency_contact">
+                                                <a t-attf-href="tel:#{leave.emergency_contact}" style="color:var(--ci-primary);text-decoration:none;">
+                                                    <i class="fa fa-phone me-1"/> <t t-esc="leave.emergency_contact"/>
+                                                </a>
+                                            </t>
+                                            <t t-else="">
+                                                <span class="text-muted font-normal">Not Provided</span>
+                                            </t>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Return Confirmation Banner (If already returned) -->
+                                <t t-if="leave.state == 'returned'">
+                                    <div class="ci-returned-badge-strip">
+                                        <i class="fa fa-check-circle text-success fs-5"/>
+                                        <div>
+                                            <strong>Safe Arrival Confirmed:</strong> Resident returned to the hall on
+                                            <t t-if="leave.actual_return_date">
+                                                <t t-esc="leave.actual_return_date" t-options='{"widget":"date"}'/>.
+                                            </t>
+                                            <t t-else="">
+                                                record date.
+                                            </t>
+                                            Status updated to <strong>Returned</strong>.
+                                        </div>
+                                    </div>
+                                </t>
+                            </div>
+
+                            <!-- 2-Column Clean Details Grid -->
+                            <div class="row g-4 mb-4">
+                                <!-- Left Column: Stated Purpose of Leave -->
+                                <div class="col-12 col-md-7">
+                                    <div class="ci-detail-card">
+                                        <h3 class="ci-detail-card-title">
+                                            <i class="fa fa-commenting-o text-primary"/> Stated Purpose of Leave
+                                        </h3>
+                                        <div class="ci-purpose-quote-box">
+                                            <t t-esc="leave.purpose"/>
+                                        </div>
+                                        <div class="mt-3 text-muted" style="font-size:12px;">
+                                            <i class="fa fa-clock-o me-1"/> Submitted on: <t t-esc="leave.create_date" t-options='{"widget":"date"}'/>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Right Column: Quick Status & Return Confirmation -->
+                                <div class="col-12 col-md-5">
+                                    <div class="ci-detail-card">
+                                        <h3 class="ci-detail-card-title">
+                                            <i class="fa fa-check-square-o text-success"/> Residence Status
+                                        </h3>
+
+                                        <t t-if="leave.state in ('submitted', 'approved', 'departed')">
+                                            <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:14px;margin-bottom:14px;">
+                                                <div style="font-weight:700;color:#1e40af;font-size:13.5px;margin-bottom:4px;">
+                                                    <i class="fa fa-bell-o me-1"/> Currently on Leave
+                                                </div>
+                                                <div style="font-size:12.5px;color:#3b82f6;line-height:1.45;">
+                                                    When you return to the hall, click below to confirm your arrival with hall administration.
+                                                </div>
+                                            </div>
+                                            <a t-attf-href="/my/leave/#{leave.id}/return"
+                                               class="btn btn-success w-100"
+                                               onclick="return confirm('Confirm that you have safely arrived back at the hall?');"
+                                               style="border-radius:10px;padding:10px;font-weight:700;font-size:14px;">
+                                                <i class="fa fa-check-circle me-1"/> I Have Returned to Hall
+                                            </a>
+                                        </t>
+                                        <t t-elif="leave.state == 'returned'">
+                                            <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;padding:14px;">
+                                                <div style="font-weight:700;color:#065f46;font-size:13.5px;margin-bottom:4px;">
+                                                    <i class="fa fa-check-circle me-1"/> Checked In at Hall
+                                                </div>
+                                                <div style="font-size:12.5px;color:#047857;line-height:1.45;">
+                                                    Your residence status is active and verified as present in the hall.
+                                                </div>
+                                            </div>
+                                        </t>
+                                        <t t-else="">
+                                            <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px;">
+                                                <div style="font-weight:700;color:#475569;font-size:13.5px;">
+                                                    Status: <t t-esc="leave.state.title()"/>
+                                                </div>
+                                            </div>
+                                        </t>
+
+                                        <!-- Hall Gate Curfew Reminder -->
+                                        <div class="d-flex align-items-center gap-2 mt-3 pt-3" style="border-top:1px solid #f1f5f9;font-size:12px;color:#64748b;">
+                                            <i class="fa fa-info-circle text-primary"/>
+                                            <span><strong>Hall Gate Curfew:</strong> 10:00 PM Sharp</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+</odoo>
+

@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_job_summary_form" model="ir.ui.view">
+        <field name="name">job.summary.form</field>
+        <field name="model">job.summary</field>
+        <field name="arch" type="xml">
+            <form string="Job Summary">
+                <header>
+                    <field name="state" widget="statusbar" options="{'statusbar_visible': ['draft', 'forwarded', 'approved']}"/>
+                    <button name="toggle_additional_pages" string="Re-Budget" type="object" class="oe_highlight"
+                            invisible="state != 'approved'"/>
+                </header>
+
+                <sheet>
+                    <group colspan="2">
+                        <group string="Budget Information">
+                            <field name="cost_center_id" placeholder="Cost Center Name"
+                                   readonly="state != 'draft'" options="{'no_create': True, 'no_create_edit': True}"/>
+                            <field name="job_create_id" placeholder="Job Name"
+                                   readonly="state != 'draft'" options="{'no_create': True, 'no_create_edit': True}"/>
+                            <field name="budget_name" placeholder="Budget Name" required="1"
+                                   readonly="state != 'draft'"/>
+                            <field name="category_id" placeholder="Category" required="1"
+                                   readonly="state != 'draft'" options="{'no_create_edit': True}"/>
+                            <field name="ref_no" placeholder="Reference No:"
+                                   readonly="1" force_save="1"/>
+                        </group>
+                        <group string="Assignment &amp; Date">
+                            <field name="user_id" placeholder="Assign to"
+                                   readonly="state != 'draft'"/>
+                            <field name="super_visor" placeholder="Supervisor Name" readonly="1"/>
+                            <field name="date" placeholder="Start Date"
+                                   readonly="state != 'draft'"/>
+                            <field name="attachment" widget="attachment" filename="attachment_filename"
+                                   readonly="state != 'draft'"/>
+                            <field name="attachment_filename" invisible="1"/>
+                            <field name="note" placeholder="Note" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Budget Details" name="budget_details">
+                            <group string="Items" name="item_group">
+                                <field name="items" readonly="not can_approve_or_forward">
+                                    <list editable="bottom">
+                                        <field name="item_name"/>
+                                        <field name="unit"/>
+                                        <field name="quantity"/>
+                                        <field name="unit_price"/>
+                                        <field name="total" readonly="1"/>
+                                        <field name="approved_amount" column_invisible="1"/>
+                                    </list>
+                                </field>
+                                <field name="subtotal" readonly="1"/>
+                                <field name="app_total" readonly="not can_approve_or_forward"/>
+                            </group>
+                        
+                            <group string="Approver" name="approver_group">
+                                <field name="approver_ids" readonly="state == 'approved'">
+                                    <list create="false" edit="false" delete="false">
+                                        <field name="user_id"/>
+                                        <field name="option"/>
+                                        <field name="recommended_user_id"
+                                               invisible="option != 'recommendation'"/>
+                                        <field name="status_display"/>
+                                        <field name="b_note"/>
+                                        <field name="time_of_approval"/>
+                                        <field name="approved_amount"/>
+                                    </list>
+                                </field>
+                            </group>
+                            
+                            <div invisible="not can_approve_or_forward">
+                                <hr style="margin-top: 20px; margin-bottom: 20px; border: 0; border-top: 1px solid #eee;" />
+                                
+                                <group style="background-color: #f8f9fa; padding: 15px; border-radius: 5px;">
+                                    <group>
+                                        <field name="input_performance_type" options="{'no_create': True}"/>
+                                        <field name="input_forward_to_user_id"
+                                               invisible="input_performance_type != 'recommendation'"
+                                               required="input_performance_type == 'recommendation'"
+                                               options="{'no_create': True, 'no_create_edit': True}"/>
+                                    </group>
+                                    <group>
+                                        <field name="input_note"/>
+                                    </group>
+                                </group>
+                                <div style="text-align: center; margin-top: 10px;">
+                                    <button name="action_submit_approver" string="SUBMIT" type="object" class="btn-success" style="padding: 8px 40px; font-weight: bold; border-radius: 3px;"/>
+                                </div>
+                            </div>
+
+                        </page>
+
+                        <page string="Re-Budget Details" name="re_budget_details"
+                              invisible="not show_additional_pages">
+                            <group string="Re-Budget Items" name="additional_item_group">
+                                <field name="additional_item_ids" readonly="not can_re_approve_or_forward">
+                                    <list editable="bottom">
+                                        <field name="item_name"/>
+                                        <field name="unit"/>
+                                        <field name="quantity"/>
+                                        <field name="unit_price"/>
+                                        <field name="total" readonly="1"/>
+                                        <field name="approved_amount" column_invisible="1"/>
+                                    </list>
+                                </field>
+                                <field name="sub_total" readonly="1"/>
+                                <field name="apptotal" readonly="not can_re_approve_or_forward"/>
+                            </group>
+
+                            <group string="Re-Budget Approver" name="additional_approver_group">
+                                <field name="additional_approver_ids">
+                                    <list create="false" edit="false" delete="false">
+                                        <field name="user_id"/>
+                                        <field name="option"/>
+                                        <field name="recommended_user_id"
+                                               invisible="option != 'recommendation'"/>
+                                        <field name="status_display"/>
+                                        <field name="b_note"/>
+                                        <field name="time_of_approval"/>
+                                        <field name="approved_amount"/>
+                                    </list>
+                                </field>
+                            </group>
+
+                            <div invisible="not can_re_approve_or_forward">
+                                <hr style="margin-top: 20px; margin-bottom: 20px; border: 0; border-top: 1px solid #eee;" />
+
+                                <group style="background-color: #f8f9fa; padding: 15px; border-radius: 5px;">
+                                    <group>
+                                        <field name="input_re_performance_type" options="{'no_create': True}"/>
+                                        <field name="input_re_forward_to_user_id"
+                                               invisible="input_re_performance_type != 'recommendation'"
+                                               required="input_re_performance_type == 'recommendation'"
+                                               options="{'no_create': True, 'no_create_edit': True}"/>
+                                    </group>
+                                    <group>
+                                        <field name="input_re_note"/>
+                                    </group>
+                                </group>
+                                <div style="text-align: center; margin-top: 10px;">
+                                    <button name="action_submit_re_approver" string="SUBMIT" type="object" class="btn-success" style="padding: 8px 40px; font-weight: bold; border-radius: 3px;"/>
+                                </div>
+                            </div>
+                        </page>
+                    </notebook>
+
+                    <field name="show_additional_pages" invisible="1"/>
+                    <field name="can_approve_or_forward" invisible="1"/>
+                    <field name="can_re_approve_or_forward" invisible="1"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_job_summary_tree" model="ir.ui.view">
+        <field name="name">job.summary.list</field>
+        <field name="model">job.summary</field>
+        <field name="arch" type="xml">
+            <list default_order="id desc">
+                <field name="ref_no" string="Reference No" optional="show"/>
+                <field name="budget_name"/>
+                <field name="job_create_id" options="{'no_create': True, 'no_create_edit': True}"/>
+                <field name="cost_center_id" options="{'no_create': True, 'no_create_edit': True}"/>
+                <field name="category_id" options="{'no_create_edit': True}"/>
+                <field name="user_id" string="Assign To"/>
+                <field name="forward_to_user_id" string="Forward To"/>
+                <field name="summary_status" string="Status"/>
+                <field name="subtotal" string="Proposed Amount"/>
+                <field name="app_total" invisible="summary_status != 'Approved'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="job_summary_name" model="ir.actions.act_window">
+        <field name="name">Job Summary</field>
+        <field name="res_model">job.summary</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[]</field>
+        <field name="context">{"search_default_my_request": 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Add a new approval request
+            </p>
+        </field>
+    </record>
+
+    <record id="action_re_budget_job_summary" model="ir.actions.act_window">
+        <field name="name">Re-Budget</field>
+        <field name="res_model">job.summary</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

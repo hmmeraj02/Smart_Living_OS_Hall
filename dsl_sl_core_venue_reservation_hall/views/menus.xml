@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Hall Venue Reservations under Hall Management root menu -->
+    <menuitem id="menu_hall_venue_reservation"
+              name="Venue Reservations"
+              parent="dsl_hall_core.menu_dsl_sl_operation"
+              action="action_hall_venue_reservation"
+              sequence="20"
+              groups="dsl_hall_core.group_hall_officer,dsl_hall_core.group_hall_admin"/>
+</odoo>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_dsl_leave_approval_wizard_form" model="ir.ui.view">
+            <field name="name">dsl.leave.approval.wizard.form</field>
+            <field name="model">dsl.leave.approval.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Leave Approval">
+                    <group>
+                        <field name="leave_id" invisible="1"/>
+                        <field name="action_type" invisible="1"/>
+                        <field name="note" placeholder="Enter your comment or reason..."
+                               required="action_type == 'refuse'"/>
+                    </group>
+                    <footer>
+                        <button name="action_confirm" type="object"
+                                string="Approve" class="btn-primary"
+                                invisible="action_type != 'approve'"/>
+                        <button name="action_confirm" type="object"
+                                string="Refuse" class="btn-danger"
+                                invisible="action_type != 'refuse'"/>
+                        <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+    </data>
+</odoo>

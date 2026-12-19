@@ -1,0 +1,363 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Group: Manager (formerly Project Leader) -->
+    <record id="group_project_leader" model="res.groups">
+        <field name="name">Manager</field>
+        <field name="category_id" ref="base.module_category_services_project"/>
+        <field name="implied_ids" eval="[(4, ref('project.group_project_user'))]"/>
+        <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+
+    <!-- Project Administrator implies Manager and Create Task Stage -->
+    <record id="project.group_project_manager" model="res.groups">
+        <field name="name">Administrator</field>
+        <field name="implied_ids" eval="[(4, ref('daffodil_project_extension.group_project_leader')), (4, ref('dsl_task_timesheet.group_task_type_create'))]"/>
+    </record>
+
+    <data noupdate="0">
+
+        <!-- Unlock core project rules AND any legacy noupdate="1" daffodil_project_extension rules so upgrades always apply -->
+        <function name="write" model="ir.model.data">
+            <function name="search" model="ir.model.data">
+                <value eval="['|', '&amp;', ('module', '=', 'daffodil_project_extension'), ('model', '=', 'ir.rule'), '&amp;', ('module', '=', 'project'), ('name', 'in', [
+                    'project_public_members_rule',
+                    'task_visibility_rule',
+                    'task_visibility_rule_project_user',
+                    'ir_rule_private_task',
+                    'project_manager_all_project_tasks_rule',
+                    'report_project_task_user_rule'
+                ])]"/>
+            </function>
+            <value eval="{'noupdate': False}"/>
+        </function>
+
+        <!-- ==================== Project Request Rules ==================== -->
+        <record id="rule_project_request_user" model="ir.rule">
+            <field name="name">Project Request: User Access</field>
+            <field name="model_id" ref="model_project_request"/>
+            <field name="domain_force">['|','|','|','|','|','|','|','|','|',
+                ('create_uid', '=', user.id),
+                ('message_partner_ids', 'in', [user.partner_id.id]),
+                ('project_request_approver_line_ids.user_id', 'in', [user.id]),
+                ('manager_user_id', '=', user.id),
+                ('wk_team_id.manager', '=', user.id),
+                ('wk_team_id.members', 'in', [user.id]),
+                ('user_id', '=', user.id),
+                ('members', 'in', [user.id]),
+                ('wk_extra_team_ids.members', 'in', [user.id]),
+                ('wk_extra_team_ids.manager', 'in', [user.id])]</field>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+
+        <record id="rule_project_request_leader" model="ir.rule">
+            <field name="name">Project Request: Manager Access</field>
+            <field name="model_id" ref="model_project_request"/>
+            <field name="domain_force">['|','|','|','|','|','|','|','|','|','|',
+                ('create_uid', '=', user.id),
+                ('create_uid.employee_ids.parent_id.user_id', '=', user.id),
+                ('project_request_approver_line_ids.user_id', 'in', [user.id]),
+                ('manager_user_id', '=', user.id),
+                ('message_partner_ids', 'in', [user.partner_id.id]),
+                ('user_id', '=', user.id),
+                ('members', 'in', [user.id]),
+                ('wk_team_id.members', 'in', [user.id]),
+                ('wk_team_id.manager', '=', user.id),
+                ('wk_extra_team_ids.members', 'in', [user.id]),
+                ('wk_extra_team_ids.manager', 'in', [user.id])]</field>
+            <field name="groups" eval="[(4, ref('daffodil_project_extension.group_project_leader'))]"/>
+        </record>
+
+        <record id="rule_project_request_administrator" model="ir.rule">
+            <field name="name">Project Request: Administrator Access</field>
+            <field name="model_id" ref="model_project_request"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('project.group_project_manager'))]"/>
+        </record>
+
+        <!-- ==================== Project Request Approver Line Rules ==================== -->
+        <record id="rule_project_request_approver_line_user" model="ir.rule">
+            <field name="name">Project Request Approver Line: Involved Users Read Access</field>
+            <field name="model_id" ref="model_project_request_approver_line"/>
+            <field name="domain_force">['|','|','|','|','|','|','|','|','|',
+                ('user_id', '=', user.id),
+                ('project_request_id.create_uid', '=', user.id),
+                ('project_request_id.manager_user_id', '=', user.id),
+                ('project_request_id.user_id', '=', user.id),
+                ('project_request_id.members', 'in', [user.id]),
+                ('project_request_id.message_partner_ids', 'in', [user.partner_id.id]),
+                ('project_request_id.wk_team_id.manager', '=', user.id),
+                ('project_request_id.wk_team_id.members', 'in', [user.id]),
+                ('project_request_id.wk_extra_team_ids.manager', 'in', [user.id]),
+                ('project_request_id.wk_extra_team_ids.members', 'in', [user.id])]</field>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+
+        <record id="rule_project_request_approver_line_admin" model="ir.rule">
+            <field name="name">Project Request Approver Line: Administrator Access</field>
+            <field name="model_id" ref="model_project_request_approver_line"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('project.group_project_manager'))]"/>
+        </record>
+
+        <!-- ==================== Project (project.project) Visibility Rules ==================== -->
+        <!-- Override base Odoo public project rule so Users see assigned, team, follower, task-assigned, and general projects -->
+        <record id="project.project_public_members_rule" model="ir.rule">
+            <field name="name">Project: Assigned Projects Only (Base User)</field>
+            <field name="model_id" ref="project.model_project_project"/>
+            <field name="domain_force">['|','|','|','|','|','|','|','|','|',
+                ('genera_task_project', '=', True),
+                ('message_partner_ids', 'in', [user.partner_id.id]),
+                ('create_uid', '=', user.id),
+                ('user_id', '=', user.id),
+                ('members', 'in', [user.id]),
+                ('task_user_ids', 'in', [user.id]),
+                ('wk_team_id.manager', '=', user.id),
+                ('wk_team_id.members', 'in', [user.id]),
+                ('wk_extra_team_ids.manager', 'in', [user.id]),
+                ('wk_extra_team_ids.members', 'in', [user.id])]</field>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+
+        <record id="project_team_members_rule" model="ir.rule">
+            <field name="name">Project: User Assigned Projects (Group or Individual)</field>
+            <field name="model_id" ref="project.model_project_project"/>
+            <field name="domain_force">['|','|','|','|','|','|','|','|','|',
+                ('genera_task_project', '=', True),
+                ('message_partner_ids', 'in', [user.partner_id.id]),
+                ('create_uid', '=', user.id),
+                ('user_id', '=', user.id),
+                ('members', 'in', [user.id]),
+                ('task_user_ids', 'in', [user.id]),
+                ('wk_team_id.manager', '=', user.id),
+                ('wk_team_id.members', 'in', [user.id]),
+                ('wk_extra_team_ids.manager', 'in', [user.id]),
+                ('wk_extra_team_ids.members', 'in', [user.id])]</field>
+            <field name="groups" eval="[(4, ref('project.group_project_user'))]"/>
+        </record>
+
+        <record id="project_leader_manager_rule" model="ir.rule">
+            <field name="name">Project: Manager Access (Own, Team &amp; Subordinates)</field>
+            <field name="model_id" ref="project.model_project_project"/>
+            <field name="domain_force">['|','|','|','|','|','|','|','|','|','|','|','|',
+                ('genera_task_project', '=', True),
+                ('message_partner_ids', 'in', [user.partner_id.id]),
+                ('create_uid', '=', user.id),
+                ('user_id', '=', user.id),
+                ('members', 'in', [user.id]),
+                ('task_user_ids', 'in', [user.id]),
+                ('wk_team_id.manager', '=', user.id),
+                ('wk_team_id.members', 'in', [user.id]),
+                ('wk_extra_team_ids.manager', 'in', [user.id]),
+                ('wk_extra_team_ids.members', 'in', [user.id]),
+                ('user_id.employee_ids.parent_id.user_id', '=', user.id),
+                ('create_uid.employee_ids.parent_id.user_id', '=', user.id),
+                ('members.employee_ids.parent_id.user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('daffodil_project_extension.group_project_leader'))]"/>
+        </record>
+
+        <!-- ==================== Task (project.task) Visibility Rules ==================== -->
+        <!-- Regular Users only access their own created, assigned, followed, or managed-project tasks -->
+        <record id="project.task_visibility_rule" model="ir.rule">
+            <field name="name">Task: User Read Access (Own &amp; Assigned Tasks Only)</field>
+            <field name="model_id" ref="project.model_project_task"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+            <field name="domain_force">['|','|','|',
+                ('create_uid', '=', user.id),
+                ('user_ids', 'in', [user.id]),
+                ('message_partner_ids', 'in', [user.partner_id.id]),
+                ('project_id.user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+
+        <record id="project.task_visibility_rule_project_user" model="ir.rule">
+            <field name="name">Task: User Write Access (Own &amp; Assigned Tasks Only)</field>
+            <field name="model_id" ref="project.model_project_task"/>
+            <field name="perm_read" eval="False"/>
+            <field name="domain_force">['|','|','|',
+                ('create_uid', '=', user.id),
+                ('user_ids', 'in', [user.id]),
+                ('message_partner_ids', 'in', [user.partner_id.id]),
+                ('project_id.user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('project.group_project_user'))]"/>
+        </record>
+
+        <record id="project.ir_rule_private_task" model="ir.rule">
+            <field name="name">Task: User Private Task Access</field>
+            <field name="model_id" ref="project.model_project_task"/>
+            <field name="domain_force">['|','|','|',
+                ('create_uid', '=', user.id),
+                ('user_ids', 'in', [user.id]),
+                ('message_partner_ids', 'in', [user.partner_id.id]),
+                ('project_id.user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('project.group_project_user'))]"/>
+        </record>
+
+        <record id="project_user_team_tasks_rule" model="ir.rule">
+            <field name="name">Task: User Own &amp; Assigned Access</field>
+            <field name="model_id" ref="project.model_project_task"/>
+            <field name="domain_force">['|','|','|',
+                ('create_uid', '=', user.id),
+                ('user_ids', 'in', [user.id]),
+                ('message_partner_ids', 'in', [user.partner_id.id]),
+                ('project_id.user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('project.group_project_user'))]"/>
+        </record>
+
+        <record id="project_leader_all_project_tasks_rule" model="ir.rule">
+            <field name="name">Task: Manager Access (Own, Team &amp; Subordinates)</field>
+            <field name="model_id" ref="project.model_project_task"/>
+            <field name="domain_force">['|','|','|','|','|','|','|','|','|','|','|','|',
+                ('create_uid', '=', user.id),
+                ('user_ids', 'in', [user.id]),
+                ('message_partner_ids', 'in', [user.partner_id.id]),
+                ('project_id.message_partner_ids', 'in', [user.partner_id.id]),
+                ('project_id.create_uid', '=', user.id),
+                ('project_id.user_id', '=', user.id),
+                ('project_id.members', 'in', [user.id]),
+                ('project_id.wk_team_id.manager', '=', user.id),
+                ('project_id.wk_team_id.members', 'in', [user.id]),
+                ('project_id.wk_extra_team_ids.manager', 'in', [user.id]),
+                ('project_id.wk_extra_team_ids.members', 'in', [user.id]),
+                ('user_ids.employee_ids.parent_id.user_id', '=', user.id),
+                ('create_uid.employee_ids.parent_id.user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('daffodil_project_extension.group_project_leader'))]"/>
+        </record>
+
+        <record id="project.project_manager_all_project_tasks_rule" model="ir.rule">
+            <field name="name">Project/Task: Administrator Full Access</field>
+            <field name="model_id" ref="project.model_project_task"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('project.group_project_manager'))]"/>
+        </record>
+
+        <!-- ==================== Tasks Analysis Report (report.project.task.user) Rules ==================== -->
+        <record id="project.report_project_task_user_rule" model="ir.rule">
+            <field name="name">Tasks Analysis: User Own Tasks Only</field>
+            <field name="model_id" ref="project.model_report_project_task_user"/>
+            <field name="domain_force">['|','|','|',
+                ('user_ids', 'in', [user.id]),
+                ('task_id.create_uid', '=', user.id),
+                ('task_id.message_partner_ids', 'in', [user.partner_id.id]),
+                ('project_id.user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('project.group_project_user'))]"/>
+        </record>
+
+        <record id="report_project_task_leader_rule" model="ir.rule">
+            <field name="name">Tasks Analysis: Manager Access (Own, Team &amp; Subordinates)</field>
+            <field name="model_id" ref="project.model_report_project_task_user"/>
+            <field name="domain_force">['|','|','|','|','|','|','|','|','|','|','|','|',
+                ('user_ids', 'in', [user.id]),
+                ('task_id.create_uid', '=', user.id),
+                ('task_id.message_partner_ids', 'in', [user.partner_id.id]),
+                ('project_id.message_partner_ids', 'in', [user.partner_id.id]),
+                ('project_id.create_uid', '=', user.id),
+                ('project_id.user_id', '=', user.id),
+                ('project_id.members', 'in', [user.id]),
+                ('project_id.wk_team_id.manager', '=', user.id),
+                ('project_id.wk_team_id.members', 'in', [user.id]),
+                ('project_id.wk_extra_team_ids.manager', 'in', [user.id]),
+                ('project_id.wk_extra_team_ids.members', 'in', [user.id]),
+                ('user_ids.employee_ids.parent_id.user_id', '=', user.id),
+                ('task_id.create_uid.employee_ids.parent_id.user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('daffodil_project_extension.group_project_leader'))]"/>
+        </record>
+
+        <!-- Re-lock core rules as noupdate="1" so future core 'project' upgrades do not revert our overrides -->
+        <function name="write" model="ir.model.data">
+            <function name="search" model="ir.model.data">
+                <value eval="[('module', '=', 'project'), ('name', 'in', [
+                    'project_public_members_rule',
+                    'task_visibility_rule',
+                    'task_visibility_rule_project_user',
+                    'ir_rule_private_task',
+                    'project_manager_all_project_tasks_rule',
+                    'report_project_task_user_rule'
+                ])]"/>
+            </function>
+            <value eval="{'noupdate': True}"/>
+        </function>
+
+        <!-- ==================== Task Checklist (check.list) Rules ==================== -->
+        <record id="check_list_user_rule" model="ir.rule">
+            <field name="name">Task Checklist: User Access (Own &amp; Assigned Tasks Only)</field>
+            <field name="model_id" ref="model_check_list"/>
+            <field name="domain_force">['|','|','|',
+                ('task_id.create_uid', '=', user.id),
+                ('task_id.user_ids', 'in', [user.id]),
+                ('task_id.message_partner_ids', 'in', [user.partner_id.id]),
+                ('task_id.project_id.user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+
+        <record id="check_list_leader_rule" model="ir.rule">
+            <field name="name">Task Checklist: Manager Access (Team &amp; Subordinates)</field>
+            <field name="model_id" ref="model_check_list"/>
+            <field name="domain_force">['|','|','|','|','|','|','|','|',
+                ('task_id.project_id.message_partner_ids', 'in', [user.partner_id.id]),
+                ('task_id.project_id.create_uid', '=', user.id),
+                ('task_id.project_id.members', 'in', [user.id]),
+                ('task_id.project_id.wk_team_id.manager', '=', user.id),
+                ('task_id.project_id.wk_team_id.members', 'in', [user.id]),
+                ('task_id.project_id.wk_extra_team_ids.manager', 'in', [user.id]),
+                ('task_id.project_id.wk_extra_team_ids.members', 'in', [user.id]),
+                ('task_id.user_ids.employee_ids.parent_id.user_id', '=', user.id),
+                ('task_id.create_uid.employee_ids.parent_id.user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('daffodil_project_extension.group_project_leader'))]"/>
+        </record>
+
+        <record id="check_list_admin_rule" model="ir.rule">
+            <field name="name">Task Checklist: Administrator Full Access</field>
+            <field name="model_id" ref="model_check_list"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('project.group_project_manager'))]"/>
+        </record>
+
+        <!-- ==================== Team (wk.team) Rules ==================== -->
+        <record id="wk_team_project_user_rule" model="ir.rule">
+            <field name="name">Team: Own &amp; Department Team Read Visibility</field>
+            <field name="model_id" ref="model_wk_team"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+            <field name="domain_force">['|','|','|','|','|','|','|','|','|',
+                ('create_uid', '=', user.id),
+                ('manager', '=', user.id),
+                ('members', 'in', [user.id]),
+                ('department_id.member_ids.user_id', '=', user.id),
+                ('parent_id.create_uid', '=', user.id),
+                ('parent_id.manager', '=', user.id),
+                ('parent_id.members', 'in', [user.id]),
+                ('child_ids.create_uid', 'in', [user.id]),
+                ('child_ids.manager', 'in', [user.id]),
+                ('child_ids.members', 'in', [user.id])]</field>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+
+        <record id="wk_team_project_leader_write_rule" model="ir.rule">
+            <field name="name">Team: Manager Create &amp; Write Own Teams</field>
+            <field name="model_id" ref="model_wk_team"/>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+            <field name="domain_force">['|','|','|',
+                ('create_uid', '=', user.id),
+                ('manager', '=', user.id),
+                ('parent_id.manager', '=', user.id),
+                ('department_id.manager_id.user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('daffodil_project_extension.group_project_leader'))]"/>
+        </record>
+
+        <record id="wk_team_project_manager_rule" model="ir.rule">
+            <field name="name">Team: Project Manager Full Access</field>
+            <field name="model_id" ref="model_wk_team"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('project.group_project_manager'))]"/>
+        </record>
+
+    </data>
+</odoo>

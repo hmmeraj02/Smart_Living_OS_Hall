@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Executive Supply Chain Brief Template -->
+        <template id="report_supply_chain_overview">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="o">
+                    <div class="page" style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 11px; color: #1e293b;">
+                        <!-- Header -->
+                        <div style="border-bottom: 2px solid #2563eb; padding-bottom: 12px; margin-bottom: 18px;">
+                            <div style="float: right; text-align: right;">
+                                <h3 style="margin: 0; color: #2563eb; font-weight: 700;">SMART LIVING SUPPLY CHAIN</h3>
+                                <p style="margin: 4px 0 0 0; color: #64748b; font-size: 10px;">Executive Inventory &amp; Custody Brief</p>
+                                <p style="margin: 2px 0 0 0; color: #64748b; font-size: 10px;">Generated: <t t-esc="datetime.datetime.now().strftime('%d %B %Y, %I:%M %p')"/></p>
+                            </div>
+                            <h2 style="margin: 0; font-size: 20px; font-weight: 700; color: #0f172a;"><t t-esc="o.company_id.name"/></h2>
+                            <p style="margin: 4px 0 0 0; color: #475569;">Residence Halls Inventory &amp; Material Logistics Division</p>
+                            <div style="clear: both;"/>
+                        </div>
+
+                        <!-- Highlights Banner -->
+                        <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin-bottom: 20px;">
+                            <table style="width: 100%; text-align: center;">
+                                <tr>
+                                    <td style="width: 25%; border-right: 1px solid #e2e8f0;">
+                                        <div style="font-size: 9px; text-transform: uppercase; color: #64748b; font-weight: 600;">Central Store Stock</div>
+                                        <div style="font-size: 16px; font-weight: 700; color: #2563eb; margin-top: 4px;">WH/Stock Active</div>
+                                    </td>
+                                    <td style="width: 25%; border-right: 1px solid #e2e8f0;">
+                                        <div style="font-size: 9px; text-transform: uppercase; color: #64748b; font-weight: 600;">Demand Tracking</div>
+                                        <div style="font-size: 16px; font-weight: 700; color: #0891b2; margin-top: 4px;">Multi-Hall Synced</div>
+                                    </td>
+                                    <td style="width: 25%; border-right: 1px solid #e2e8f0;">
+                                        <div style="font-size: 9px; text-transform: uppercase; color: #64748b; font-weight: 600;">Logistics Pipeline</div>
+                                        <div style="font-size: 16px; font-weight: 700; color: #f59e0b; margin-top: 4px;">Gate Pass &amp; Challan</div>
+                                    </td>
+                                    <td style="width: 25%;">
+                                        <div style="font-size: 9px; text-transform: uppercase; color: #64748b; font-weight: 600;">Custody Verification</div>
+                                        <div style="font-size: 16px; font-weight: 700; color: #10b981; margin-top: 4px;">100% Signed GRN</div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <!-- Active Halls Demand & Handover Policy -->
+                        <h4 style="color: #0f172a; font-weight: 700; border-bottom: 1px solid #cbd5e1; padding-bottom: 6px; margin-top: 24px;">1. Operational Governance Notice</h4>
+                        <p style="line-height: 1.5; color: #334155;">
+                            All materials dispatched from Central Warehouse to university residence halls must be accompanied by an official Gate Pass / Challan. Upon physical delivery at the residence hall gate, the Hall Supervisor or authorized Floor Attendant must inspect package integrity, verify item quantities, and countersign the physical or digital Goods Received Note (GRN). No asset deployment to resident student rooms may occur without this verified custody log.
+                        </p>
+
+                        <!-- Sign-off Block -->
+                        <div style="margin-top: 50px;">
+                            <table style="width: 100%;">
+                                <tr>
+                                    <td style="width: 33%; text-align: center;">
+                                        <div style="border-top: 1px solid #94a3b8; width: 80%; margin: 0 auto; padding-top: 6px; font-size: 10px; font-weight: 600; color: #475569;">
+                                            Central Store Keeper
+                                        </div>
+                                    </td>
+                                    <td style="width: 33%; text-align: center;">
+                                        <div style="border-top: 1px solid #94a3b8; width: 80%; margin: 0 auto; padding-top: 6px; font-size: 10px; font-weight: 600; color: #475569;">
+                                            Logistics / Dispatcher
+                                        </div>
+                                    </td>
+                                    <td style="width: 33%; text-align: center;">
+                                        <div style="border-top: 1px solid #94a3b8; width: 80%; margin: 0 auto; padding-top: 6px; font-size: 10px; font-weight: 600; color: #475569;">
+                                            Hall Provost / Warden
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </template>
+
+        <!-- Handover Custody Receipt Document (GRN) -->
+        <template id="report_custody_receipt_document">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="o">
+                    <div class="page" style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 11px; color: #1e293b;">
+                        <!-- Header -->
+                        <div style="border-bottom: 2px solid #0f172a; padding-bottom: 12px; margin-bottom: 16px;">
+                            <div style="float: right; text-align: right;">
+                                <h3 style="margin: 0; color: #0f172a; font-weight: 800; font-size: 18px;"><t t-esc="o.name"/></h3>
+                                <p style="margin: 4px 0 0 0; color: #64748b; font-size: 10px;">Goods Received &amp; Custody Handover Note</p>
+                                <p style="margin: 2px 0 0 0; color: #64748b; font-size: 10px;">Handover Date: <t t-esc="o.handover_date"/></p>
+                            </div>
+                            <h2 style="margin: 0; font-size: 18px; font-weight: 700; color: #0f172a;"><t t-esc="o.hall_id.name"/></h2>
+                            <p style="margin: 4px 0 0 0; color: #475569;">Hall Inventory &amp; Room Asset Custody Record</p>
+                            <div style="clear: both;"/>
+                        </div>
+
+                        <!-- Logistics Details -->
+                        <table style="width: 100%; margin-bottom: 16px; border: 1px solid #e2e8f0; border-collapse: collapse;">
+                            <tr style="background-color: #f8fafc;">
+                                <td style="padding: 8px; border: 1px solid #e2e8f0; width: 25%; font-weight: 600; color: #475569;">Requisition Ref:</td>
+                                <td style="padding: 8px; border: 1px solid #e2e8f0; width: 25%;"><t t-esc="o.requisition_id.code or 'Direct Store Issue'"/></td>
+                                <td style="padding: 8px; border: 1px solid #e2e8f0; width: 25%; font-weight: 600; color: #475569;">Destination Room:</td>
+                                <td style="padding: 8px; border: 1px solid #e2e8f0; width: 25%;"><t t-esc="o.room_id.name or 'Hall Common Stock'"/></td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 8px; border: 1px solid #e2e8f0; font-weight: 600; color: #475569;">Recipient Full Name:</td>
+                                <td style="padding: 8px; border: 1px solid #e2e8f0; font-weight: 700; color: #0f172a;"><t t-esc="o.receiver_name"/></td>
+                                <td style="padding: 8px; border: 1px solid #e2e8f0; font-weight: 600; color: #475569;">Staff / Student ID:</td>
+                                <td style="padding: 8px; border: 1px solid #e2e8f0; font-weight: 700; color: #2563eb;"><t t-esc="o.receiver_id_card"/></td>
+                            </tr>
+                            <tr style="background-color: #f8fafc;">
+                                <td style="padding: 8px; border: 1px solid #e2e8f0; font-weight: 600; color: #475569;">Designation:</td>
+                                <td style="padding: 8px; border: 1px solid #e2e8f0;"><t t-esc="o.receiver_designation"/></td>
+                                <td style="padding: 8px; border: 1px solid #e2e8f0; font-weight: 600; color: #475569;">Contact Phone:</td>
+                                <td style="padding: 8px; border: 1px solid #e2e8f0;"><t t-esc="o.receiver_phone or '-'"/></td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 8px; border: 1px solid #e2e8f0; font-weight: 600; color: #475569;">Goods Condition:</td>
+                                <td style="padding: 8px; border: 1px solid #e2e8f0;">
+                                    <t t-if="o.goods_condition == 'intact'"><span style="color: #10b981; font-weight: 700;">✓ 100% Intact / Verified</span></t>
+                                    <t t-elif="o.goods_condition == 'minor_defect'"><span style="color: #f59e0b; font-weight: 700;">⚠ Minor Defect Accepted</span></t>
+                                    <t t-else=""><span style="color: #ef4444; font-weight: 700;">✗ Damaged / Discrepancy</span></t>
+                                </td>
+                                <td style="padding: 8px; border: 1px solid #e2e8f0; font-weight: 600; color: #475569;">Verification Method:</td>
+                                <td style="padding: 8px; border: 1px solid #e2e8f0;"><t t-esc="o.verification_method"/></td>
+                            </tr>
+                        </table>
+
+                        <!-- Items Table -->
+                        <h4 style="margin: 16px 0 8px 0; font-weight: 700; color: #0f172a;">Verified Items Delivered</h4>
+                        <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+                            <thead>
+                                <tr style="background-color: #1e293b; color: #ffffff; text-align: left;">
+                                    <th style="padding: 8px; border: 1px solid #1e293b; width: 8%;">Sl</th>
+                                    <th style="padding: 8px; border: 1px solid #1e293b; width: 45%;">Item / Product Name</th>
+                                    <th style="padding: 8px; border: 1px solid #1e293b; width: 15%; text-align: center;">Requested</th>
+                                    <th style="padding: 8px; border: 1px solid #1e293b; width: 15%; text-align: center;">Dispatched</th>
+                                    <th style="padding: 8px; border: 1px solid #1e293b; width: 17%; text-align: center;">Received Qty</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-set="idx" t-value="1"/>
+                                <t t-foreach="o.line_ids" t-as="l">
+                                    <tr style="border-bottom: 1px solid #e2e8f0;">
+                                        <td style="padding: 8px; text-align: center;"><t t-esc="idx"/></td>
+                                        <td style="padding: 8px;"><t t-esc="l.product_id.name"/></td>
+                                        <td style="padding: 8px; text-align: center;"><t t-esc="l.qty_requested"/></td>
+                                        <td style="padding: 8px; text-align: center;"><t t-esc="l.qty_dispatched"/></td>
+                                        <td style="padding: 8px; text-align: center; font-weight: 700; color: #2563eb;"><t t-esc="l.qty_received"/> <t t-esc="l.uom_id.name"/></td>
+                                    </tr>
+                                    <t t-set="idx" t-value="idx + 1"/>
+                                </t>
+                            </tbody>
+                        </table>
+
+                        <!-- Remarks -->
+                        <div style="background-color: #f1f5f9; padding: 10px; border-radius: 6px; margin-bottom: 30px;">
+                            <strong style="color: #475569;">Inspection Remarks:</strong>
+                            <p style="margin: 4px 0 0 0; color: #334155;"><t t-esc="o.notes or 'Goods verified and received in good order.'"/></p>
+                        </div>
+
+                        <!-- Formal Handover Signatures -->
+                        <table style="width: 100%; margin-top: 40px;">
+                            <tr>
+                                <td style="width: 50%; text-align: center;">
+                                    <div style="border-top: 1px solid #64748b; width: 75%; margin: 0 auto; padding-top: 6px;">
+                                        <strong>Delivered By (Logistics / Store)</strong><br/>
+                                        <span style="font-size: 10px; color: #64748b;">Signature &amp; Date</span>
+                                    </div>
+                                </td>
+                                <td style="width: 50%; text-align: center;">
+                                    <div style="border-top: 1px solid #64748b; width: 75%; margin: 0 auto; padding-top: 6px;">
+                                        <strong>Physically Received &amp; Verified By</strong><br/>
+                                        <span style="font-size: 11px; font-weight: 700; color: #0f172a;"><t t-esc="o.receiver_name"/> (<t t-esc="o.receiver_id_card"/>)</span><br/>
+                                        <span style="font-size: 10px; color: #64748b;"><t t-esc="o.receiver_designation"/></span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </template>
+    </data>
+</odoo>

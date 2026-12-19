@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Client Action for Utility Dashboard -->
+    <record id="action_dsl_sl_utility_dashboard" model="ir.actions.client">
+        <field name="name">Utility Dashboard</field>
+        <field name="tag">dsl_sl_utility.dashboard_action</field>
+    </record>
+</odoo>
+

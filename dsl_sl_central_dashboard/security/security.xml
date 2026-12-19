@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Application Category for Central Dashboard in User Access Rights -->
+        <record id="module_category_central_dashboard" model="ir.module.category">
+            <field name="name">Central Dashboard</field>
+            <field name="description">Access rights for Central Dashboard</field>
+            <field name="sequence">25</field>
+        </record>
+
+        <!-- Central Admin Access Group -->
+        <record id="group_central_dashboard_admin" model="res.groups">
+            <field name="name">Central Admin</field>
+            <field name="category_id" ref="dsl_sl_central_dashboard.module_category_central_dashboard"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+        </record>
+    </data>
+</odoo>

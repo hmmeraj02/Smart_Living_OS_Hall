@@ -1,0 +1,409 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="layer_100000" model="dsl.coa.layer">
+        <field name="code">100000</field>
+        <field name="name">Assets</field>
+        <field name="code_prefix">1</field>
+        <field name="nature_own">asset</field>
+        <field name="sequence" eval="10"/>
+    </record>
+    <record id="layer_200000" model="dsl.coa.layer">
+        <field name="code">200000</field>
+        <field name="name">Liabilities</field>
+        <field name="code_prefix">2</field>
+        <field name="nature_own">liability</field>
+        <field name="sequence" eval="20"/>
+    </record>
+    <record id="layer_300000" model="dsl.coa.layer">
+        <field name="code">300000</field>
+        <field name="name">Equity</field>
+        <field name="code_prefix">3</field>
+        <field name="nature_own">equity</field>
+        <field name="sequence" eval="30"/>
+    </record>
+    <record id="layer_400000" model="dsl.coa.layer">
+        <field name="code">400000</field>
+        <field name="name">Revenues</field>
+        <field name="code_prefix">4</field>
+        <field name="nature_own">income</field>
+        <field name="sequence" eval="40"/>
+    </record>
+    <record id="layer_500000" model="dsl.coa.layer">
+        <field name="code">500000</field>
+        <field name="name">Expenses</field>
+        <field name="code_prefix">5</field>
+        <field name="nature_own">expense</field>
+        <field name="sequence" eval="50"/>
+    </record>
+    <record id="layer_11" model="dsl.coa.layer">
+        <field name="code">11</field>
+        <field name="name">Non-Current Assets</field>
+        <field name="parent_id" ref="layer_100000"/>
+        <field name="cf_activity">investing</field>
+        <field name="pl_sequence" eval="0"/>
+        <field name="sequence" eval="10"/>
+    </record>
+    <record id="layer_13" model="dsl.coa.layer">
+        <field name="code">13</field>
+        <field name="name">Current Assets</field>
+        <field name="parent_id" ref="layer_100000"/>
+        <field name="cf_activity">operating</field>
+        <field name="pl_sequence" eval="0"/>
+        <field name="sequence" eval="20"/>
+    </record>
+    <record id="layer_21" model="dsl.coa.layer">
+        <field name="code">21</field>
+        <field name="name">Non-Current Liabilities</field>
+        <field name="parent_id" ref="layer_200000"/>
+        <field name="cf_activity">financing</field>
+        <field name="pl_sequence" eval="0"/>
+        <field name="sequence" eval="30"/>
+    </record>
+    <record id="layer_22" model="dsl.coa.layer">
+        <field name="code">22</field>
+        <field name="name">Current Liabilities</field>
+        <field name="parent_id" ref="layer_200000"/>
+        <field name="cf_activity">operating</field>
+        <field name="pl_sequence" eval="0"/>
+        <field name="sequence" eval="40"/>
+    </record>
+    <record id="layer_31" model="dsl.coa.layer">
+        <field name="code">31</field>
+        <field name="name">Owners' Equity</field>
+        <field name="parent_id" ref="layer_300000"/>
+        <field name="cf_activity">financing</field>
+        <field name="pl_sequence" eval="0"/>
+        <field name="sequence" eval="50"/>
+    </record>
+    <record id="layer_41" model="dsl.coa.layer">
+        <field name="code">41</field>
+        <field name="name">Operating Revenues</field>
+        <field name="parent_id" ref="layer_400000"/>
+        <field name="pl_sequence" eval="10"/>
+        <field name="sequence" eval="60"/>
+    </record>
+    <record id="layer_42" model="dsl.coa.layer">
+        <field name="code">42</field>
+        <field name="name">Other &amp; Non-Operating Income</field>
+        <field name="parent_id" ref="layer_400000"/>
+        <field name="pl_sequence" eval="50"/>
+        <field name="sequence" eval="70"/>
+    </record>
+    <record id="layer_51" model="dsl.coa.layer">
+        <field name="code">51</field>
+        <field name="name">Direct Hall Operating Costs</field>
+        <field name="parent_id" ref="layer_500000"/>
+        <field name="pl_sequence" eval="20"/>
+        <field name="pl_subtotal_label">Gross Surplus / (Deficit)</field>
+        <field name="sequence" eval="80"/>
+    </record>
+    <record id="layer_52" model="dsl.coa.layer">
+        <field name="code">52</field>
+        <field name="name">Administrative &amp; Operating Expenses</field>
+        <field name="parent_id" ref="layer_500000"/>
+        <field name="pl_sequence" eval="30"/>
+        <field name="sequence" eval="90"/>
+    </record>
+    <record id="layer_54" model="dsl.coa.layer">
+        <field name="code">54</field>
+        <field name="name">Depreciation &amp; Amortization</field>
+        <field name="parent_id" ref="layer_500000"/>
+        <field name="pl_sequence" eval="40"/>
+        <field name="pl_subtotal_label">Operating Surplus / (Deficit)</field>
+        <field name="sequence" eval="100"/>
+    </record>
+    <record id="layer_53" model="dsl.coa.layer">
+        <field name="code">53</field>
+        <field name="name">Finance, Tax &amp; Exchange Items</field>
+        <field name="parent_id" ref="layer_500000"/>
+        <field name="pl_sequence" eval="60"/>
+        <field name="sequence" eval="110"/>
+    </record>
+    <record id="layer_111000" model="dsl.coa.layer">
+        <field name="code">111000</field>
+        <field name="name">Property, Plant &amp; Equipment (Cost)</field>
+        <field name="code_prefix">111</field>
+        <field name="parent_id" ref="layer_11"/>
+        <field name="cf_activity">investing</field>
+        <field name="sequence" eval="10"/>
+    </record>
+    <record id="layer_112000" model="dsl.coa.layer">
+        <field name="code">112000</field>
+        <field name="name">Accumulated Depreciation</field>
+        <field name="code_prefix">112</field>
+        <field name="parent_id" ref="layer_11"/>
+        <field name="cf_activity">operating</field>
+        <field name="sequence" eval="20"/>
+    </record>
+    <record id="layer_113000" model="dsl.coa.layer">
+        <field name="code">113000</field>
+        <field name="name">Long-term Investments &amp; Inter-company Advances</field>
+        <field name="code_prefix">113</field>
+        <field name="parent_id" ref="layer_11"/>
+        <field name="cf_activity">investing</field>
+        <field name="sequence" eval="30"/>
+    </record>
+    <record id="layer_114000" model="dsl.coa.layer">
+        <field name="code">114000</field>
+        <field name="name">Fixed Deposits (FDR)</field>
+        <field name="code_prefix">114</field>
+        <field name="parent_id" ref="layer_13"/>
+        <field name="cf_activity">investing</field>
+        <field name="sequence" eval="40"/>
+    </record>
+    <record id="layer_131000" model="dsl.coa.layer">
+        <field name="code">131000</field>
+        <field name="name">Cash, Bank &amp; Petty Cash</field>
+        <field name="code_prefix">131</field>
+        <field name="parent_id" ref="layer_13"/>
+        <field name="cf_activity">cash</field>
+        <field name="sequence" eval="50"/>
+    </record>
+    <record id="layer_133000" model="dsl.coa.layer">
+        <field name="code">133000</field>
+        <field name="name">Receivables &amp; VAT</field>
+        <field name="code_prefix">133</field>
+        <field name="parent_id" ref="layer_13"/>
+        <field name="cf_activity">operating</field>
+        <field name="sequence" eval="60"/>
+    </record>
+    <record id="layer_134000" model="dsl.coa.layer">
+        <field name="code">134000</field>
+        <field name="name">Advances, Deposits, Prepayments &amp; Stock</field>
+        <field name="code_prefix">134</field>
+        <field name="parent_id" ref="layer_13"/>
+        <field name="cf_activity">operating</field>
+        <field name="sequence" eval="70"/>
+    </record>
+    <record id="layer_211000" model="dsl.coa.layer">
+        <field name="code">211000</field>
+        <field name="name">Bank Loans</field>
+        <field name="code_prefix">211</field>
+        <field name="parent_id" ref="layer_21"/>
+        <field name="cf_activity">financing</field>
+        <field name="sequence" eval="80"/>
+    </record>
+    <record id="layer_221000" model="dsl.coa.layer">
+        <field name="code">221000</field>
+        <field name="name">Related-party &amp; Long-term Loans</field>
+        <field name="code_prefix">221</field>
+        <field name="parent_id" ref="layer_21"/>
+        <field name="cf_activity">financing</field>
+        <field name="sequence" eval="90"/>
+    </record>
+    <record id="layer_222000" model="dsl.coa.layer">
+        <field name="code">222000</field>
+        <field name="name">Resident Security Deposits (Lease)</field>
+        <field name="code_prefix">22101100</field>
+        <field name="parent_id" ref="layer_22"/>
+        <field name="cf_activity">operating</field>
+        <field name="sequence" eval="100"/>
+    </record>
+    <record id="layer_231000" model="dsl.coa.layer">
+        <field name="code">231000</field>
+        <field name="name">Accounts Payable &amp; Supplier Security</field>
+        <field name="code_prefix">231</field>
+        <field name="parent_id" ref="layer_22"/>
+        <field name="cf_activity">operating</field>
+        <field name="sequence" eval="110"/>
+    </record>
+    <record id="layer_240000" model="dsl.coa.layer">
+        <field name="code">240000</field>
+        <field name="name">Employee &amp; Staff Payables</field>
+        <field name="code_prefix">24</field>
+        <field name="parent_id" ref="layer_22"/>
+        <field name="cf_activity">operating</field>
+        <field name="sequence" eval="120"/>
+    </record>
+    <record id="layer_252000" model="dsl.coa.layer">
+        <field name="code">252000</field>
+        <field name="name">Accrued Expenses &amp; Other Payables</field>
+        <field name="code_prefix">252</field>
+        <field name="parent_id" ref="layer_22"/>
+        <field name="cf_activity">operating</field>
+        <field name="sequence" eval="130"/>
+    </record>
+    <record id="layer_311000" model="dsl.coa.layer">
+        <field name="code">311000</field>
+        <field name="name">Owners' Capital &amp; Retained Earnings</field>
+        <field name="code_prefix">311</field>
+        <field name="parent_id" ref="layer_31"/>
+        <field name="cf_activity">financing</field>
+        <field name="sequence" eval="140"/>
+    </record>
+    <record id="layer_411000" model="dsl.coa.layer">
+        <field name="code">411000</field>
+        <field name="name">Hall Rent &amp; Fee Revenues</field>
+        <field name="code_prefix">411</field>
+        <field name="parent_id" ref="layer_41"/>
+        <field name="sequence" eval="150"/>
+    </record>
+    <record id="layer_412000" model="dsl.coa.layer">
+        <field name="code">412000</field>
+        <field name="name">Other Operating Revenues</field>
+        <field name="code_prefix">412</field>
+        <field name="parent_id" ref="layer_41"/>
+        <field name="sequence" eval="160"/>
+    </record>
+    <record id="layer_413000" model="dsl.coa.layer">
+        <field name="code">413000</field>
+        <field name="name">Academic &amp; Program Fees</field>
+        <field name="code_prefix">413</field>
+        <field name="parent_id" ref="layer_41"/>
+        <field name="sequence" eval="170"/>
+    </record>
+    <record id="layer_414000" model="dsl.coa.layer">
+        <field name="code">414000</field>
+        <field name="name">Interest &amp; Discounts</field>
+        <field name="code_prefix">414</field>
+        <field name="parent_id" ref="layer_42"/>
+        <field name="sequence" eval="180"/>
+    </record>
+    <record id="layer_415000" model="dsl.coa.layer">
+        <field name="code">415000</field>
+        <field name="name">Investment Interest Income</field>
+        <field name="code_prefix">415</field>
+        <field name="parent_id" ref="layer_42"/>
+        <field name="sequence" eval="190"/>
+    </record>
+    <record id="layer_416000" model="dsl.coa.layer">
+        <field name="code">416000</field>
+        <field name="name">Dividend Income</field>
+        <field name="code_prefix">416</field>
+        <field name="parent_id" ref="layer_42"/>
+        <field name="sequence" eval="200"/>
+    </record>
+    <record id="layer_417000" model="dsl.coa.layer">
+        <field name="code">417000</field>
+        <field name="name">Investment Gains / (Losses)</field>
+        <field name="code_prefix">417</field>
+        <field name="parent_id" ref="layer_42"/>
+        <field name="sequence" eval="210"/>
+    </record>
+    <record id="layer_418000" model="dsl.coa.layer">
+        <field name="code">418000</field>
+        <field name="name">Share of Profit from Associates</field>
+        <field name="code_prefix">418</field>
+        <field name="parent_id" ref="layer_42"/>
+        <field name="sequence" eval="220"/>
+    </record>
+    <record id="layer_511000" model="dsl.coa.layer">
+        <field name="code">511000</field>
+        <field name="name">Hall Operating Costs (Rent, Utilities, Security)</field>
+        <field name="code_prefix">511</field>
+        <field name="parent_id" ref="layer_51"/>
+        <field name="sequence" eval="230"/>
+    </record>
+    <record id="layer_512000" model="dsl.coa.layer">
+        <field name="code">512000</field>
+        <field name="name">Hall &amp; Staff Salaries</field>
+        <field name="code_prefix">512</field>
+        <field name="parent_id" ref="layer_51"/>
+        <field name="sequence" eval="240"/>
+    </record>
+    <record id="layer_513000" model="dsl.coa.layer">
+        <field name="code">513000</field>
+        <field name="name">Hall Staff Benefits (PF, Bonus)</field>
+        <field name="code_prefix">513</field>
+        <field name="parent_id" ref="layer_51"/>
+        <field name="sequence" eval="250"/>
+    </record>
+    <record id="layer_514000" model="dsl.coa.layer">
+        <field name="code">514000</field>
+        <field name="name">Student Supplies &amp; Activities</field>
+        <field name="code_prefix">514</field>
+        <field name="parent_id" ref="layer_51"/>
+        <field name="sequence" eval="260"/>
+    </record>
+    <record id="layer_515000" model="dsl.coa.layer">
+        <field name="code">515000</field>
+        <field name="name">Marketing &amp; Promotion</field>
+        <field name="code_prefix">515</field>
+        <field name="parent_id" ref="layer_52"/>
+        <field name="sequence" eval="270"/>
+    </record>
+    <record id="layer_516000" model="dsl.coa.layer">
+        <field name="code">516000</field>
+        <field name="name">Programs, Donations &amp; Bad Debts</field>
+        <field name="code_prefix">516</field>
+        <field name="parent_id" ref="layer_52"/>
+        <field name="sequence" eval="280"/>
+    </record>
+    <record id="layer_517000" model="dsl.coa.layer">
+        <field name="code">517000</field>
+        <field name="name">Administrative Staff Costs</field>
+        <field name="code_prefix">517</field>
+        <field name="parent_id" ref="layer_52"/>
+        <field name="sequence" eval="290"/>
+    </record>
+    <record id="layer_518000" model="dsl.coa.layer">
+        <field name="code">518000</field>
+        <field name="name">Employee Benefits &amp; Training</field>
+        <field name="code_prefix">518</field>
+        <field name="parent_id" ref="layer_52"/>
+        <field name="sequence" eval="300"/>
+    </record>
+    <record id="layer_519000" model="dsl.coa.layer">
+        <field name="code">519000</field>
+        <field name="name">Utilities, IT &amp; Vehicle</field>
+        <field name="code_prefix">519</field>
+        <field name="parent_id" ref="layer_52"/>
+        <field name="sequence" eval="310"/>
+    </record>
+    <record id="layer_520000" model="dsl.coa.layer">
+        <field name="code">520000</field>
+        <field name="name">Professional Fees, Insurance &amp; Licenses</field>
+        <field name="code_prefix">520</field>
+        <field name="parent_id" ref="layer_52"/>
+        <field name="sequence" eval="320"/>
+    </record>
+    <record id="layer_521000" model="dsl.coa.layer">
+        <field name="code">521000</field>
+        <field name="name">Office &amp; Facility Expenses</field>
+        <field name="code_prefix">521</field>
+        <field name="parent_id" ref="layer_52"/>
+        <field name="sequence" eval="330"/>
+    </record>
+    <record id="layer_522000" model="dsl.coa.layer">
+        <field name="code">522000</field>
+        <field name="name">Research &amp; Development</field>
+        <field name="code_prefix">522</field>
+        <field name="parent_id" ref="layer_52"/>
+        <field name="sequence" eval="340"/>
+    </record>
+    <record id="layer_523000" model="dsl.coa.layer">
+        <field name="code">523000</field>
+        <field name="name">Other Operating Expenses</field>
+        <field name="code_prefix">523</field>
+        <field name="parent_id" ref="layer_52"/>
+        <field name="sequence" eval="350"/>
+    </record>
+    <record id="layer_524000" model="dsl.coa.layer">
+        <field name="code">524000</field>
+        <field name="name">Bank Charges &amp; Interest</field>
+        <field name="code_prefix">524</field>
+        <field name="parent_id" ref="layer_53"/>
+        <field name="sequence" eval="360"/>
+    </record>
+    <record id="layer_525000" model="dsl.coa.layer">
+        <field name="code">525000</field>
+        <field name="name">Taxes, VAT &amp; Duties</field>
+        <field name="code_prefix">525</field>
+        <field name="parent_id" ref="layer_53"/>
+        <field name="sequence" eval="370"/>
+    </record>
+    <record id="layer_528000" model="dsl.coa.layer">
+        <field name="code">528000</field>
+        <field name="name">Exchange Gain / (Loss)</field>
+        <field name="code_prefix">528</field>
+        <field name="parent_id" ref="layer_53"/>
+        <field name="sequence" eval="380"/>
+    </record>
+    <record id="layer_526000" model="dsl.coa.layer">
+        <field name="code">526000</field>
+        <field name="name">Depreciation &amp; Amortization Expense</field>
+        <field name="code_prefix">526</field>
+        <field name="parent_id" ref="layer_54"/>
+        <field name="sequence" eval="390"/>
+    </record>
+</odoo>

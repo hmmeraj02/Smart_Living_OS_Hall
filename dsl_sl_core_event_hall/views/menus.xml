@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         Hall Management → Events menu
+         Parent: dsl_hall_core.menu_dsl_sl_operation
+    ═══════════════════════════════════════════════════════════════ -->
+    <menuitem id="menu_dsl_sl_core_event_hall"
+              name="Events"
+              parent="dsl_hall_core.menu_dsl_sl_operation"
+              action="dsl_sl_core_event_hall.action_hall_events"
+              sequence="15"/>
+
+</odoo>

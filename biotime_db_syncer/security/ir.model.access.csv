@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_biotime_connection_user,biotime.connection.user,model_biotime_connection,base.group_user,1,0,0,0
+access_biotime_connection_manager,biotime.connection.manager,model_biotime_connection,hr_attendance.group_hr_attendance_manager,1,1,1,1
+access_biotime_connection_admin,biotime.connection.admin,model_biotime_connection,base.group_system,1,1,1,1
+access_biotime_data_user,biotime.data.user,model_biotime_data,base.group_user,1,0,0,0
+access_biotime_data_manager,biotime.data.manager,model_biotime_data,hr_attendance.group_hr_attendance_manager,1,1,1,1
+access_biotime_data_admin,biotime.data.admin,model_biotime_data,base.group_system,1,1,1,1

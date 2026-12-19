@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Root App Menu -->
+    <menuitem id="menu_dsl_sl_core_complain_root"
+              name="Complaint"
+              web_icon="dsl_sl_core_complain,static/description/icon.png"
+              sequence="57"
+              groups="dsl_sl_core_complain.group_core_complain_user,dsl_sl_core_complain.group_core_complain_manager"/>
+
+    <!-- Complaints list -->
+    <menuitem id="menu_dsl_sl_core_complain"
+              name="Complaints"
+              parent="menu_dsl_sl_core_complain_root"
+              action="action_dsl_sl_core_complain"
+              sequence="10"
+              groups="dsl_sl_core_complain.group_core_complain_user,dsl_sl_core_complain.group_core_complain_manager"/>
+
+    <!-- Configuration sub-menu -->
+    <menuitem id="menu_dsl_sl_core_complain_config"
+              name="Configuration"
+              parent="menu_dsl_sl_core_complain_root"
+              sequence="100"
+              groups="dsl_sl_core_complain.group_core_complain_manager"/>
+
+    <!-- Complain Categories -->
+    <menuitem id="menu_dsl_sl_core_complain_category"
+              name="Complain Categories"
+              parent="menu_dsl_sl_core_complain_config"
+              action="action_dsl_sl_core_complain_category"
+              sequence="10"
+              groups="dsl_sl_core_complain.group_core_complain_manager"/>
+
+    <!-- Mail Templates -->
+    <record id="action_sl_core_complain_mail_templates" model="ir.actions.act_window">
+        <field name="name">Mail Templates</field>
+        <field name="res_model">mail.template</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('model', '=', 'dsl.sl.core.complain')]</field>
+        <field name="context">{'default_model': 'dsl.sl.core.complain'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No mail templates found for this module.
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_dsl_sl_core_complain_mail_templates"
+              name="Mail Templates"
+              parent="menu_dsl_sl_core_complain_config"
+              action="action_sl_core_complain_mail_templates"
+              sequence="20"
+              groups="dsl_sl_core_complain.group_core_complain_manager"/>
+</odoo>
+

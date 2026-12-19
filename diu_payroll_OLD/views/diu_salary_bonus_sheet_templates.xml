@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="diu_salary_bonus_sheet_report">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.basic_layout">
+                    <div class="page">
+                        <div class="row">
+                            <div class="col-12 text-center">
+                                <t t-set="company" t-value="(o.company_id.sudo() if 'company_id' in o and o.company_id else False) or o.slip_ids[:1].company_id.sudo() or res_company"/>
+                                <img t-if="company.logo" t-att-src="image_data_uri(company.logo)"
+                                     style="max-height: 45px;"
+                                     alt="Logo"/>
+                                <br/>
+
+                                <span t-field="company.street"/>
+                                <span t-field="company.street2"/>,
+                                <span t-field="company.city"/>-
+                                <span t-field="company.zip"/>
+                                <h3><span t-esc="o.name"/>
+                                </h3>
+                                Batch Number:
+                                <span t-field="o.batch_sequence"/>
+                            </div>
+                        </div>
+                       <style>
+
+                            .table-custom {
+                              border: 1px solid black;
+                              width: 100%;
+                              max-width: 100%;
+                              border-collapse: collapse;
+                              margin-bottom: 20px;
+                              border-spacing: 0;
+                              background-color: transparent;
+                            }
+
+                            .table-custom > thead > tr > th, .table-custom > tbody > tr > td , .table-custom > tfoot > tr > th {
+                              border: 1px solid black;
+                              padding: 5px;
+                            }
+
+                            .table-custom > thead > tr > th {
+                              border-bottom-width: 1px;
+                            }
+                        </style>
+
+
+                        <table class="table-custom" style="font-size: 11px;">
+                            <thead>
+                                <tr>
+                                    <th>SN</th>
+                                    <th>Employee ID</th>
+                                    <th>Employee Name</th>
+                                    <th>Designation</th>
+                                    <th>Joining Date</th>
+                                    <t t-if="o.slip_ids">
+                                        <t t-foreach="o.slip_ids[0].line_ids" t-as="line">
+                                            <th t-if="line.salary_rule_id.code == 'BASIC'">Basic/Gross</th>
+                                            <th t-elif="line.salary_rule_id.code == 'FA'">Percentage of Bonus</th>
+                                            <th t-elif="line.salary_rule_id.code == 'NET'">Festival Allowance</th>
+                                            <th t-else="" t-esc="line.salary_rule_id.code"></th>
+                                        </t>
+                                    </t>
+
+                                </tr>
+                            </thead>
+                            <tbody>
+
+                                <t t-set="netpay" t-value="0"/>
+
+                                <tr t-foreach="o.slip_ids" t-as="slip">
+
+                                    <td>
+                                        <span t-esc="slip_index+1"/>
+                                    </td>
+                                    <td>
+                                        <span t-field="slip.employee_id.employee_id"/>
+                                    </td>
+                                    <td>
+                                        <span t-field="slip.employee_id.name"/>
+                                    </td>
+                                    <td>
+                                        <span t-field="slip.employee_id.job_title"/>
+                                    </td>
+                                    <td>
+                                        <span t-field="slip.contract_id.date_start"/>
+                                    </td>
+                                    <t t-foreach="slip.line_ids" t-as="line">
+                                            <td t-esc="line.total"></td>
+                                        <t t-if="line.salary_rule_id.code == 'NET'" t-set="netpay" t-value="netpay + line.total"/>
+                                    </t>
+
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th colspan="5" class="text-center">
+                                        Grand Total
+                                    </th>
+                                    <t t-if="o.slip_ids">
+                                        <t t-foreach="o.slip_ids[0].line_ids" t-as="line">
+                                            <th t-if="line.salary_rule_id.code == 'NET'" t-esc="netpay"></th>
+                                            <th t-else=""></th>
+                                        </t>
+                                    </t>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        <div style="width: 100%; margin-top: 70px; text-align: center; page-break-inside: avoid;">
+                            <div style="width: 32%; display: inline-block; text-align: center;">
+                                <span style="display: inline-block; width: 75%; border-top: 1px solid #000; padding-top: 6px; font-weight: bold; font-size: 15px;">Prepared By</span>
+                            </div>
+                            <div style="width: 32%; display: inline-block; text-align: center;">
+                                <span style="display: inline-block; width: 75%; border-top: 1px solid #000; padding-top: 6px; font-weight: bold; font-size: 15px;">Checked By</span>
+                            </div>
+                            <div style="width: 32%; display: inline-block; text-align: center;">
+                                <span style="display: inline-block; width: 75%; border-top: 1px solid #000; padding-top: 6px; font-weight: bold; font-size: 15px;">Approved By</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="footer">
+                        <div style="border-top: 1px solid black;">
+                            <div class="row">
+                                <div class="col-8">
+                                    <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%B %d, %Y %I:%M %p')"/>
+                                </div>
+                                <div class="col-4 text-end" style="text-align: right;">
+                                    <span>Page</span>
+                                    <span class="page"/>
+                                    of
+                                    <span class="topage"/>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

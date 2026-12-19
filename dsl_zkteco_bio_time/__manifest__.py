@@ -1,0 +1,25 @@
+{
+    'name': 'DSL ZKTeco BioTime Attendance',
+    'version': '18.0.1.0.0',
+    'category': 'Human Resources/Attendances',
+    'summary': 'BioTime API raw attendance log with daily first/last HR attendance',
+    'author': 'DSL',
+    'website': '',
+    'depends': ['base', 'hr', 'hr_attendance'],
+    'data': [
+        'security/ir.model.access.csv',
+        'security/ir_rules.xml',
+        'views/zkteco_biotime_views.xml',
+        'views/biotime_attendance_log_views.xml',
+        'views/hr_employee_views.xml',
+        'views/menu_views.xml',
+        'data/ir_cron_biotime.xml',
+    ],
+    'installable': True,
+    'application': False,
+    'auto_install': False,
+    'license': 'LGPL-3',
+    'external_dependencies': {
+        'python': ['requests'],
+    },
+}

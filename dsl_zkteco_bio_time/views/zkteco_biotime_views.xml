@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_zkteco_biotime_config_tree" model="ir.ui.view">
+            <field name="name">zkteco.biotime.config.list</field>
+            <field name="model">zkteco.biotime.config</field>
+            <field name="arch" type="xml">
+                <list>
+                    <field name="name"/>
+                    <field name="server_url"/>
+                    <field name="username"/>
+                    <field name="last_sync_dhaka" string="Last Sync (Dhaka)"/>
+                    <field name="active" widget="boolean" optional="hide"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_zkteco_biotime_config_form" model="ir.ui.view">
+            <field name="name">zkteco.biotime.config.form</field>
+            <field name="model">zkteco.biotime.config</field>
+            <field name="arch" type="xml">
+                <form>
+                    <header>
+                        <button name="action_test_connection" type="object"
+                                string="Test Connection" class="btn-primary"/>
+                        <button name="action_sync_attendance" type="object"
+                                string="Sync Attendance Log" class="btn-success"/>
+                        <button name="action_rebuild_hr_attendance" type="object"
+                                string="Rebuild HR Attendance" class="btn-secondary"
+                                confirm="This will rebuild all stored BioTime attendance into one HR Attendance row per employee per day using the first and last punch. Continue?"/>
+                        <button name="action_open_attendance_logs" type="object"
+                                string="Open Attendance Log"/>
+                        <button name="action_sync_month" type="object"
+                                string="Download Selected Month" class="btn-warning"/>
+                    </header>
+                    <sheet>
+                        <group>
+                            <group string="Connection">
+                                <field name="name"/>
+                                <field name="server_url"/>
+                                <field name="username"/>
+                                <field name="password" password="True"/>
+                                <field name="active" widget="boolean"/>
+                            </group>
+                            <group string="Sync Status">
+                                <field name="last_sync_dhaka" string="Last Sync (Dhaka)" readonly="1"/>
+                                <field name="company_id"/>
+                            </group>
+                        </group>
+                        <group string="Download by Month">
+                            <group>
+                                <field name="sync_year" string="Year"/>
+                                <field name="sync_month" string="Month"/>
+                            </group>
+                        </group>
+                        <group string="Attendance Rule">
+                            <div class="text-muted">
+                                1. Every BioTime API punch is stored in Attendance Log.<br/>
+                                2. BioTime emp_code is matched only with Employee BioTime ID.<br/>
+                                3. For each Bangladesh calendar day, the first punch becomes Check In and the last punch becomes Check Out.<br/>
+                                4. Middle punches stay in Attendance Log but do not create HR Attendance rows.<br/>
+                                5. Rebuild HR Attendance can be used once after upgrade to clean old fragmented attendance rows.
+                            </div>
+                        </group>
+                        <group string="Last Sync Log">
+                            <field name="last_sync_log" nolabel="1" readonly="1"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_zkteco_biotime_config" model="ir.actions.act_window">
+            <field name="name">BioTime Server</field>
+            <field name="res_model">zkteco.biotime.config</field>
+            <field name="view_mode">list,form</field>
+            <field name="view_id" ref="view_zkteco_biotime_config_tree"/>
+        </record>
+    </data>
+</odoo>

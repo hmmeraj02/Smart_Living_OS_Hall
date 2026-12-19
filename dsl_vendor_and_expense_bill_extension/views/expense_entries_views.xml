@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Inherit Expense Entries Form View -->
+    <record id="view_expense_entries_form_inherit" model="ir.ui.view">
+        <field name="name">expense.entries.form.inherit.vendor.extension</field>
+        <field name="model">expense.entries</field>
+        <field name="inherit_id" ref="dsl_external_entries.view_expense_entries_form"/>
+        <field name="priority">25</field>
+        <field name="arch" type="xml">
+            <!-- 1. Hide Company field -->
+            <xpath expr="//field[@name='company_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <!-- 2. Move memo to left group and rename to Reference -->
+            <xpath expr="//field[@name='memo']" position="replace"/>
+            <xpath expr="//field[@name='add_multiple']" position="after">
+                <field name="memo" string="Reference"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Inherit Expense Entries Tree/List View to rename memo to Reference -->
+    <record id="view_expense_entries_tree_inherit" model="ir.ui.view">
+        <field name="name">expense.entries.tree.inherit.vendor.extension</field>
+        <field name="model">expense.entries</field>
+        <field name="inherit_id" ref="dsl_external_entries.view_expense_entries_tree"/>
+        <field name="priority">25</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='memo']" position="attributes">
+                <attribute name="string">Reference</attribute>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

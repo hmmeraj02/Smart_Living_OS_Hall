@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="salary_approve_all_wizard_form" model="ir.ui.view">
+        <field name="name">diu_payroll.salary_approve_all_wizard.form</field>
+        <field name="model">diu_payroll.salary_approve_all_wizard</field>
+        <field name="arch" type="xml">
+            <form string="Salary Approve All Upload">
+                <group>
+                    <group>
+                        <field name="payslip_run_id"/>
+                    </group>
+                    <group>
+                        <field name="file_data"/>
+                    </group>
+                </group>
+                <footer>
+                    <button class="btn-primary" name="generate" string="Generate" type="object"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_salary_approve_all_wizard" model="ir.actions.act_window">
+        <field name="name">Salary Approve All Import</field>
+        <field name="res_model">diu_payroll.salary_approve_all_wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem
+        id="menu_hr_payslip_view_salary_approve_all_wizard"
+        name="Salary Approve All Import"
+        action="action_salary_approve_all_wizard"
+        parent="menu_diu_payroll_tools"
+        groups="hr_payroll_community.group_hr_payroll_community_user"
+        sequence="5"/>
+</odoo>

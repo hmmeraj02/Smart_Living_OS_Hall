@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <record id="res_config_settings_view_form_ai_assistant" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.ai.assistant</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="30"/>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="AI Assistant" string="AI Assistant" name="ai_assistant">
+                    <block title="AI Assistant Configuration">
+                        <setting help="Enable AI Assistant in Discuss module">
+                            <field name="ai_enabled"/>
+                        </setting>
+                        <setting string="AI Provider" help="Select your AI service provider">
+                            <field name="ai_provider"/>
+                        </setting>
+                        <setting string="API Key" help="Enter your AI provider API key">
+                            <field name="ai_api_key" password="True"/>
+                        </setting>
+                        <setting string="Model" help="AI model to use (gemini-pro, gemini-1.5-flash, gpt-4, etc.)">
+                            <field name="ai_model"/>
+                        </setting>
+                        <setting string="Temperature" help="Controls response randomness (0-1)">
+                            <field name="ai_temperature"/>
+                        </setting>
+                        <setting string="Max Tokens" help="Maximum response length">
+                            <field name="ai_max_tokens"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+    
+    <record id="action_ai_assistant_configuration" model="ir.actions.act_window">
+        <field name="name">AI Assistant Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">inline</field>
+        <field name="context">{'module': 'ai_assistant'}</field>
+    </record>
+    
+    <menuitem id="menu_ai_assistant_settings" 
+              name="Settings" 
+              parent="menu_ai_configuration" 
+              action="action_ai_assistant_configuration" 
+              sequence="100"/>
+    
+</odoo>

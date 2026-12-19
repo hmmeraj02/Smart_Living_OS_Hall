@@ -1,0 +1,401 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ═══ Configuration: kanban (landing page, like the Biotime sync screen) ═══ -->
+    <record id="view_dsl_student_eduerp_sync_config_kanban" model="ir.ui.view">
+        <field name="name">dsl.student.eduerp.sync.config.kanban</field>
+        <field name="model">dsl.student.eduerp.sync.config</field>
+        <field name="arch" type="xml">
+            <kanban create="0">
+                <field name="sync_enabled"/>
+                <field name="last_run_state"/>
+                <field name="connector_state"/>
+                <field name="conflict_count"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <div class="fs-4 fw-bold"><field name="name"/></div>
+                                <div class="text-muted small"><i class="fa fa-moon-o me-1"/><field name="schedule_info"/></div>
+                            </div>
+                            <div class="d-flex flex-column align-items-end gap-1">
+                                <span t-if="record.sync_enabled.raw_value" class="badge text-bg-success">Auto Sync ON</span>
+                                <span t-else="" class="badge text-bg-secondary">Auto Sync OFF</span>
+                                <span t-if="record.connector_state.raw_value == 'ok'" class="badge text-bg-info">EduERP connected</span>
+                                <span t-else="" class="badge text-bg-danger">Connector problem</span>
+                            </div>
+                        </div>
+                        <div class="row text-center g-2 my-2">
+                            <div class="col-4 border rounded py-2">
+                                <div class="fs-3 fw-bold text-primary"><field name="total_students"/></div>
+                                <div class="text-muted small">Students</div>
+                            </div>
+                            <div class="col-4 border rounded py-2">
+                                <div class="fs-3 fw-bold text-success"><field name="auto_created_today"/></div>
+                                <div class="text-muted small">Created today</div>
+                            </div>
+                            <div class="col-4 border rounded py-2">
+                                <div class="fs-3 fw-bold text-warning"><field name="review_count"/></div>
+                                <div class="text-muted small">IDs to verify</div>
+                            </div>
+                        </div>
+                        <div class="small text-muted mb-2">
+                            <i class="fa fa-clock-o me-1"/>Last run:
+                            <field name="last_run_at" widget="datetime"/>
+                            <field name="last_run_state" widget="badge"
+                                   decoration-success="last_run_state == 'ok'"
+                                   decoration-info="last_run_state == 'partial'"
+                                   decoration-danger="last_run_state in ('failed', 'stopped')"/>
+                            <div><field name="last_run_summary"/></div>
+                            <div t-if="record.conflict_count.raw_value" class="text-warning fw-bold">
+                                <i class="fa fa-exclamation-triangle me-1"/><field name="conflict_count"/> conflict(s) need review
+                            </div>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="object" name="action_sync_now" class="btn btn-sm btn-primary">
+                                <i class="fa fa-refresh me-1"/>Sync Now
+                            </button>
+                            <button type="object" name="action_test_connection" class="btn btn-sm btn-outline-info">
+                                <i class="fa fa-plug me-1"/>Test Connection
+                            </button>
+                            <button type="object" name="action_open_manual" class="btn btn-sm btn-outline-secondary">
+                                <i class="fa fa-list-ol me-1"/>Manual Sync
+                            </button>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ═══ Configuration: form ═══ -->
+    <record id="view_dsl_student_eduerp_sync_config_form" model="ir.ui.view">
+        <field name="name">dsl.student.eduerp.sync.config.form</field>
+        <field name="model">dsl.student.eduerp.sync.config</field>
+        <field name="arch" type="xml">
+            <form string="Sync Student">
+                <header>
+                    <button name="action_test_connection" type="object" string="Test Connection"
+                            class="btn-info" icon="fa-plug"/>
+                    <button name="action_sync_now" type="object" string="Sync Now"
+                            class="btn-primary" icon="fa-refresh"
+                            confirm="Check EduERP now for new students and create them? (Runs up to ~100 seconds; click again to continue.)"/>
+                    <button name="action_rebuild_cursors" type="object" string="Rebuild Scan List"
+                            class="btn-warning" icon="fa-wrench"/>
+                    <button name="action_open_manual" type="object" string="Manual Sync"
+                            class="btn-secondary" icon="fa-list-ol"/>
+                    <field name="last_run_state" widget="badge" class="float-end"
+                           decoration-success="last_run_state == 'ok'"
+                           decoration-info="last_run_state == 'partial'"
+                           decoration-danger="last_run_state in ('failed', 'stopped')"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button type="object" name="action_view_all_students" class="oe_stat_button" icon="fa-users">
+                            <field name="total_students" widget="statinfo" string="Students"/>
+                        </button>
+                        <button type="object" name="action_view_auto_students" class="oe_stat_button" icon="fa-magic">
+                            <field name="auto_created_total" widget="statinfo" string="Auto-created"/>
+                        </button>
+                        <button type="object" name="action_view_review_students" class="oe_stat_button" icon="fa-id-card-o">
+                            <field name="review_count" widget="statinfo" string="IDs to verify"/>
+                        </button>
+                        <button type="object" name="action_view_conflicts" class="oe_stat_button" icon="fa-exclamation-triangle"
+                                invisible="conflict_count == 0">
+                            <field name="conflict_count" widget="statinfo" string="Conflicts"/>
+                        </button>
+                        <button type="object" name="action_view_cursors" class="oe_stat_button" icon="fa-crosshairs">
+                            <field name="cursor_count" widget="statinfo" string="Scan List"/>
+                        </button>
+                        <button type="object" name="action_view_logs" class="oe_stat_button" icon="fa-history">
+                            <field name="log_count" widget="statinfo" string="Run Logs"/>
+                        </button>
+                    </div>
+
+                    <div class="alert alert-warning" role="alert" invisible="sync_enabled">
+                        <i class="fa fa-power-off me-1"/> <strong>Auto Sync is OFF.</strong>
+                        The nightly job does nothing until you tick <em>Sync Enabled</em> and save.
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="connector_state == 'ok'">
+                        <i class="fa fa-exclamation-triangle me-1"/>
+                        The <em>EduERP - Student Profile Sync</em> connector is disabled or missing in Integration Hub.
+                    </div>
+
+                    <group>
+                        <group string="Configuration">
+                            <field name="name"/>
+                            <field name="sync_enabled" widget="boolean_toggle"/>
+                            <field name="fetch_photo"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Schedule">
+                            <label for="schedule_interval_number" string="Run Every" groups="base.group_system"/>
+                            <div class="o_row" groups="base.group_system">
+                                <field name="schedule_interval_number" class="oe_inline"/>
+                                <field name="schedule_interval_type" class="oe_inline"/>
+                            </div>
+                            <field name="schedule_nextcall" groups="base.group_system"/>
+                            <field name="schedule_info" string="Schedule" groups="!base.group_system"/>
+                            <field name="last_run_at"/>
+                            <field name="last_run_summary"/>
+                            <field name="connector_state" widget="badge"
+                                   decoration-success="connector_state == 'ok'"
+                                   decoration-danger="connector_state != 'ok'"/>
+                        </group>
+                    </group>
+                    <group string="Advanced Scan Settings" groups="base.group_no_one">
+                        <field name="scan_semesters"/>
+                        <field name="gap_tolerance"/>
+                        <field name="time_budget"/>
+                    </group>
+
+                    <notebook>
+                        <page string="Recent Runs" name="logs">
+                            <field name="log_ids" readonly="1" limit="15">
+                                <list decoration-danger="state in ('failed', 'stopped')"
+                                      decoration-info="state == 'partial'" decoration-success="state == 'ok'">
+                                    <field name="start_at"/>
+                                    <field name="trigger"/>
+                                    <field name="state" widget="badge"/>
+                                    <field name="probes"/>
+                                    <field name="created" sum="Created"/>
+                                    <field name="conflicts"/>
+                                    <field name="errors"/>
+                                    <field name="duration" widget="float_time" optional="show"/>
+                                    <field name="summary"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Conflicts" name="conflicts">
+                            <field name="conflict_ids" readonly="1" context="{'default_state': 'open'}">
+                                <list decoration-muted="state != 'open'" decoration-warning="state == 'open'">
+                                    <field name="reg_no"/>
+                                    <field name="eduerp_name"/>
+                                    <field name="eduerp_email"/>
+                                    <field name="matched_reg_no"/>
+                                    <field name="matched_name"/>
+                                    <field name="state" widget="badge"
+                                           decoration-warning="state == 'open'" decoration-success="state == 'created'"
+                                           decoration-muted="state == 'ignored'"/>
+                                    <button name="action_open_matched" type="object" icon="fa-user" title="Open existing student"
+                                            invisible="not matched_student_id"/>
+                                    <button name="action_create_without_email" type="object" icon="fa-plus-circle"
+                                            title="Create student without the clashing email" invisible="state != 'open'"
+                                            confirm="Create this student without the clashing email?"/>
+                                    <button name="action_ignore" type="object" icon="fa-ban" title="Ignore"
+                                            invisible="state != 'open'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Scan List" name="cursors">
+                            <field name="cursor_ids" readonly="1">
+                                <list>
+                                    <field name="sem_prefix"/>
+                                    <field name="program"/>
+                                    <field name="last_serial"/>
+                                    <field name="next_reg"/>
+                                    <field name="found_total"/>
+                                    <field name="last_checked"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_dsl_student_eduerp_sync_config_list" model="ir.ui.view">
+        <field name="name">dsl.student.eduerp.sync.config.list</field>
+        <field name="model">dsl.student.eduerp.sync.config</field>
+        <field name="arch" type="xml">
+            <list create="0">
+                <field name="name"/>
+                <field name="sync_enabled" widget="boolean_toggle"/>
+                <field name="last_run_at"/>
+                <field name="last_run_state" widget="badge"/>
+                <field name="last_run_summary"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_dsl_student_eduerp_sync_config" model="ir.actions.act_window">
+        <field name="name">Sync Student</field>
+        <field name="res_model">dsl.student.eduerp.sync.config</field>
+        <field name="view_mode">kanban,list,form</field>
+    </record>
+
+    <!-- ═══ Run logs ═══ -->
+    <record id="view_dsl_student_eduerp_sync_log_list" model="ir.ui.view">
+        <field name="name">dsl.student.eduerp.sync.log.list</field>
+        <field name="model">dsl.student.eduerp.sync.log</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" decoration-danger="state in ('failed', 'stopped')"
+                  decoration-info="state == 'partial'" decoration-success="state == 'ok'">
+                <field name="start_at"/>
+                <field name="trigger"/>
+                <field name="state" widget="badge"/>
+                <field name="probes" sum="Lookups"/>
+                <field name="created" sum="Created"/>
+                <field name="conflicts" sum="Conflicts"/>
+                <field name="errors" sum="Errors"/>
+                <field name="duration" widget="float_time"/>
+                <field name="summary"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_dsl_student_eduerp_sync_log_form" model="ir.ui.view">
+        <field name="name">dsl.student.eduerp.sync.log.form</field>
+        <field name="model">dsl.student.eduerp.sync.log</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="start_at"/>
+                            <field name="end_at"/>
+                            <field name="trigger"/>
+                            <field name="state" widget="badge"/>
+                        </group>
+                        <group>
+                            <field name="probes"/>
+                            <field name="created"/>
+                            <field name="conflicts"/>
+                            <field name="errors"/>
+                        </group>
+                    </group>
+                    <field name="summary" readonly="1"/>
+                    <separator string="Details"/>
+                    <field name="note" readonly="1"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_dsl_student_eduerp_sync_log" model="ir.actions.act_window">
+        <field name="name">Sync Logs</field>
+        <field name="res_model">dsl.student.eduerp.sync.log</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- ═══ Scan cursors ═══ -->
+    <record id="view_dsl_student_eduerp_sync_cursor_list" model="ir.ui.view">
+        <field name="name">dsl.student.eduerp.sync.cursor.list</field>
+        <field name="model">dsl.student.eduerp.sync.cursor</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" decoration-muted="state == 'archived'">
+                <field name="sem_prefix"/>
+                <field name="program"/>
+                <field name="last_serial"/>
+                <field name="next_reg"/>
+                <field name="found_total"/>
+                <field name="last_checked"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_dsl_student_eduerp_sync_cursor" model="ir.actions.act_window">
+        <field name="name">Scan List</field>
+        <field name="res_model">dsl.student.eduerp.sync.cursor</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- ═══ Conflicts ═══ -->
+    <record id="view_dsl_student_eduerp_sync_conflict_list" model="ir.ui.view">
+        <field name="name">dsl.student.eduerp.sync.conflict.list</field>
+        <field name="model">dsl.student.eduerp.sync.conflict</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0" decoration-muted="state != 'open'" decoration-warning="state == 'open'">
+                <field name="reg_no"/>
+                <field name="eduerp_name"/>
+                <field name="eduerp_email"/>
+                <field name="matched_reg_no"/>
+                <field name="matched_name"/>
+                <field name="reason" optional="hide"/>
+                <field name="first_seen" optional="show"/>
+                <field name="state" widget="badge" decoration-warning="state == 'open'"
+                       decoration-success="state == 'created'" decoration-muted="state == 'ignored'"/>
+                <button name="action_open_matched" type="object" icon="fa-user" title="Open existing student"
+                        invisible="not matched_student_id"/>
+                <button name="action_create_without_email" type="object" icon="fa-plus-circle"
+                        title="Create student without the clashing email" invisible="state != 'open'"
+                        confirm="Create this student without the clashing email?"/>
+                <button name="action_ignore" type="object" icon="fa-ban" title="Ignore" invisible="state != 'open'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_dsl_student_eduerp_sync_conflict_form" model="ir.ui.view">
+        <field name="name">dsl.student.eduerp.sync.conflict.form</field>
+        <field name="model">dsl.student.eduerp.sync.conflict</field>
+        <field name="arch" type="xml">
+            <form create="0" delete="0">
+                <header>
+                    <button name="action_create_without_email" type="object" string="Create Without Email"
+                            class="btn-primary" icon="fa-plus-circle" invisible="state != 'open'"
+                            confirm="Create this student without the clashing email?"/>
+                    <button name="action_open_matched" type="object" string="Open Existing Student"
+                            class="btn-secondary" icon="fa-user" invisible="not matched_student_id"/>
+                    <button name="action_ignore" type="object" string="Ignore" class="btn-secondary" invisible="state != 'open'"/>
+                    <button name="action_reopen" type="object" string="Reopen" class="btn-secondary" invisible="state != 'ignored'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="open,created,ignored"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="state != 'open'">
+                        <field name="reason" nolabel="1" readonly="1"/>
+                    </div>
+                    <group>
+                        <group string="In EduERP">
+                            <field name="reg_no"/>
+                            <field name="eduerp_name"/>
+                            <field name="eduerp_email"/>
+                            <field name="eduerp_mobile"/>
+                        </group>
+                        <group string="Existing student with the same email">
+                            <field name="matched_student_id"/>
+                            <field name="matched_reg_no"/>
+                            <field name="matched_name"/>
+                            <field name="created_student_id" invisible="not created_student_id"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_dsl_student_eduerp_sync_conflict" model="ir.actions.act_window">
+        <field name="name">Conflicts</field>
+        <field name="res_model">dsl.student.eduerp.sync.conflict</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- ═══ Students: filters + badge on the form ═══ -->
+    <record id="view_dsl_student_search_eduerp_sync" model="ir.ui.view">
+        <field name="name">dsl.student.search.eduerp.sync</field>
+        <field name="model">dsl.student</field>
+        <field name="inherit_id" ref="dsl_student.view_dsl_student_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <separator/>
+                <filter name="filter_eduerp_auto" string="Auto-created from EduERP"
+                        domain="[('eduerp_sync_source', '=', 'auto')]"/>
+                <filter name="filter_eduerp_any" string="Synced from EduERP"
+                        domain="[('eduerp_sync_source', '!=', False)]"/>
+                <filter name="filter_eduerp_review" string="Verify Student ID"
+                        domain="[('eduerp_id_review', '=', True)]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ═══ Menu: Students ▸ Sync Student (single item; logs / scan list / manual sync open from the form) ═══ -->
+    <menuitem id="menu_dsl_student_eduerp_sync_root"
+              name="Sync Student"
+              parent="dsl_student.menu_dsl_student_root"
+              action="action_dsl_student_eduerp_sync_config"
+              groups="dsl_student.group_dsl_student_manager"
+              sequence="21"/>
+
+</odoo>

@@ -1,0 +1,382 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         1. Inject "Hall Events" link into the SL Portal sidebar
+    ═══════════════════════════════════════════════════════════════════ -->
+    <template id="portal_sh_sidebar_events" inherit_id="dsl_sl_core_portal.portal_user_sidebar">
+        <xpath expr="//a[contains(@href,'/my/invoices')]" position="after">
+            <a t-attf-href="/my/sl/hall/events"
+               t-att-class="'active' if page_name == 'sh_events' else ''">
+                <span class="nav-icon"><i class="fa fa-calendar"/></span> Hall Events
+            </a>
+        </xpath>
+    </template>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         2. Breadcrumb entry for Hall Events pages
+    ═══════════════════════════════════════════════════════════════════ -->
+    <!-- breadcrumb for event pages is inlined per template below -->
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         3. Hall Events list page — /my/sl/hall/events
+    ═══════════════════════════════════════════════════════════════════ -->
+    <template id="portal_sh_events" name="Hall Events">
+        <t t-call="portal.portal_layout">
+            <div class="sl-portal-wrapper">
+                <t t-call="dsl_sl_core_portal.portal_user_sidebar"/>
+                <div class="sl-portal-main">
+                    <t t-call="dsl_sl_core_portal.portal_user_breadcrumb_bar">
+                        <li class="active"><i class="fa fa-calendar"/> Hall Events</li>
+                    </t>
+
+                    <div class="portal-page-header">
+                        <h1 class="portal-page-title">
+                            <i class="fa fa-calendar"/> Hall Events
+                        </h1>
+                        <t t-if="active_room">
+                            <span style="font-size:13px;color:#6b7280;">
+                                Showing events for room
+                                <strong><t t-esc="active_room.name"/></strong>
+                            </span>
+                        </t>
+                    </div>
+
+                    <!-- No active allocation warning -->
+                    <t t-if="not active_alloc">
+                        <div style="background:#fef9c3;border-left:4px solid #eab308;color:#92400e;padding:14px 20px;border-radius:8px;margin-bottom:20px;">
+                            <i class="fa fa-exclamation-triangle"/> You need an active Hall allocation to view events.
+                        </div>
+                    </t>
+
+                    <!-- Event cards grid -->
+                    <t t-if="events">
+                        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;margin-bottom:32px;">
+                            <t t-foreach="events" t-as="ev">
+                                <div class="portal-section-card" style="padding:0;overflow:hidden;display:flex;flex-direction:column;">
+                                    <!-- Card header -->
+                                    <div style="background:linear-gradient(135deg,#1e3a8a,#3b82f6);padding:16px 20px;">
+                                        <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:rgba(255,255,255,0.7);text-transform:uppercase;margin-bottom:4px;">
+                                            Hall Event
+                                        </div>
+                                        <div style="font-size:17px;font-weight:700;color:#fff;line-height:1.3;">
+                                            <t t-esc="ev.name"/>
+                                        </div>
+                                    </div>
+
+                                    <!-- Card body -->
+                                    <div style="padding:16px 20px;flex:1;display:flex;flex-direction:column;gap:10px;">
+                                        <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#374151;">
+                                            <i class="fa fa-calendar-o" style="color:#6b7280;width:14px;"/>
+                                            <span><t t-esc="ev.date_begin"/> — <t t-esc="ev.date_end"/></span>
+                                        </div>
+                                        <t t-if="ev.sl_venue_id">
+                                            <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#374151;">
+                                                <i class="fa fa-map-marker" style="color:#6b7280;width:14px;"/>
+                                                <span>Venue: <strong><t t-esc="ev.sl_venue_id.name"/></strong></span>
+                                            </div>
+                                        </t>
+                                        <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#374151;">
+                                            <i class="fa fa-users" style="color:#6b7280;width:14px;"/>
+                                            <span>
+                                                <t t-esc="ev.seats_reserved or 0"/> registered
+                                                <t t-if="ev.seats_max"> / <t t-esc="ev.seats_max"/> seats</t>
+                                            </span>
+                                        </div>
+
+                                        <!-- Status badge -->
+                                        <div style="margin-top:4px;">
+                                            <t t-if="ev.id in registered_event_ids">
+                                                <span style="background:#d1fae5;color:#065f46;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;">
+                                                    <i class="fa fa-check"/> Registered
+                                                </span>
+                                            </t>
+                                            <t t-elif="ev.event_registrations_sold_out">
+                                                <span style="background:#fee2e2;color:#991b1b;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;">Full</span>
+                                            </t>
+                                            <t t-else="">
+                                                <span style="background:#dbeafe;color:#1e40af;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;">Open</span>
+                                            </t>
+                                        </div>
+                                    </div>
+
+                                    <!-- Card footer -->
+                                    <div style="padding:12px 20px;border-top:1px solid #e5e7eb;background:#f9fafb;">
+                                        <a t-attf-href="/my/sl/hall/event/#{ev.id}"
+                                           class="portal-btn portal-btn-primary"
+                                           style="width:100%;text-align:center;padding:8px;font-size:13px;">
+                                            <i class="fa fa-arrow-right"/> View Details
+                                        </a>
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+                    </t>
+
+                    <!-- Empty state -->
+                    <t t-if="not events and active_alloc">
+                        <div class="portal-section-card">
+                            <div class="portal-section-body" style="padding:48px;text-align:center;color:#6b7280;">
+                                <i class="fa fa-calendar-o" style="font-size:48px;display:block;margin-bottom:16px;color:#d1d5db;"/>
+                                No Hall events are currently available.
+                            </div>
+                        </div>
+                    </t>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- ═══════════════════════════════════════════════════════════════
+         4. Hall Event detail page — /my/sl/hall/event/<id>
+    ═══════════════════════════════════════════════════════════════════ -->
+    <template id="portal_sh_event_detail" name="Hall Event Detail">
+        <t t-call="portal.portal_layout">
+            <div class="sl-portal-wrapper">
+                <t t-call="dsl_sl_core_portal.portal_user_sidebar"/>
+                <div class="sl-portal-main">
+                    <t t-call="dsl_sl_core_portal.portal_user_breadcrumb_bar">
+                        <li><a href="/my/sl/hall/events"><i class="fa fa-calendar"/> Hall Events</a></li>
+                        <li class="separator"><i class="fa fa-chevron-right"/></li>
+                        <li class="active"><t t-esc="event.name"/></li>
+                    </t>
+
+                    <div class="portal-page-header">
+                        <h1 class="portal-page-title">
+                            <i class="fa fa-calendar"/> <t t-esc="event.name"/>
+                        </h1>
+                        <a href="/my/sl/hall/events" class="portal-btn portal-btn-outline">
+                            <i class="fa fa-arrow-left"/> Back
+                        </a>
+                    </div>
+
+                    <!-- Alerts -->
+                    <t t-if="success == '1'">
+                        <div class="portal-alert portal-alert-success" style="margin-bottom:16px;">
+                            <i class="fa fa-check-circle"/> You have successfully registered for this event!
+                        </div>
+                    </t>
+                    <t t-elif="success == 'cancelled'">
+                        <div class="portal-alert" style="background:#fef9c3;border-left:4px solid #eab308;color:#92400e;padding:14px 20px;border-radius:8px;margin-bottom:16px;">
+                            <i class="fa fa-info-circle"/> Your registration has been cancelled.
+                        </div>
+                    </t>
+                    <t t-if="error">
+                        <div class="portal-alert portal-alert-danger" style="margin-bottom:16px;">
+                            <i class="fa fa-exclamation-circle"/> <t t-esc="error"/>
+                        </div>
+                    </t>
+
+                    <!-- Event Info Card -->
+                    <div class="portal-section-card" style="margin-bottom:24px;">
+                        <div class="portal-section-header">
+                            <div class="portal-section-title">
+                                <i class="fa fa-info-circle" style="color:#1e5fd4;"/> Event Information
+                            </div>
+                            <t t-if="registered">
+                                <span style="background:#d1fae5;color:#065f46;padding:4px 14px;border-radius:99px;font-size:13px;font-weight:600;">
+                                    <i class="fa fa-check"/> Registered
+                                </span>
+                            </t>
+                            <t t-elif="event.event_registrations_sold_out">
+                                <span style="background:#fee2e2;color:#991b1b;padding:4px 14px;border-radius:99px;font-size:13px;font-weight:600;">Full</span>
+                            </t>
+                            <t t-else="">
+                                <span style="background:#dbeafe;color:#1e40af;padding:4px 14px;border-radius:99px;font-size:13px;font-weight:600;">Open for Registration</span>
+                            </t>
+                        </div>
+                        <div class="portal-section-body" style="padding:24px;">
+                            <div class="portal-form-row" style="grid-template-columns:repeat(3,1fr);gap:24px;margin-bottom:20px;">
+                                <div>
+                                    <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:#6b7280;text-transform:uppercase;margin-bottom:6px;">Start Date</div>
+                                    <div style="font-size:15px;font-weight:600;color:#1e293b;"><t t-esc="event.date_begin"/></div>
+                                </div>
+                                <div>
+                                    <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:#6b7280;text-transform:uppercase;margin-bottom:6px;">End Date</div>
+                                    <div style="font-size:15px;font-weight:600;color:#1e293b;"><t t-esc="event.date_end"/></div>
+                                </div>
+                                <div>
+                                    <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:#6b7280;text-transform:uppercase;margin-bottom:6px;">Venue Room</div>
+                                    <div style="font-size:15px;font-weight:600;color:#1e293b;">
+                                        <t t-esc="event.sl_venue_id.name or 'TBA'"/>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="portal-form-row" style="grid-template-columns:repeat(3,1fr);gap:24px;">
+                                <div>
+                                    <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:#6b7280;text-transform:uppercase;margin-bottom:6px;">Total Capacity</div>
+                                    <div style="font-size:15px;font-weight:600;color:#1e293b;"><t t-esc="event.seats_max or 'Unlimited'"/></div>
+                                </div>
+                                <div>
+                                    <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:#6b7280;text-transform:uppercase;margin-bottom:6px;">Registered</div>
+                                    <div style="font-size:15px;font-weight:600;color:#1e293b;"><t t-esc="event.seats_reserved or 0"/></div>
+                                </div>
+                                <div>
+                                    <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:#6b7280;text-transform:uppercase;margin-bottom:6px;">Available Seats</div>
+                                    <div style="font-size:15px;font-weight:600;color:#1e293b;">
+                                        <t t-esc="event.seats_available if event.seats_max else 'Unlimited'"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Portal Description -->
+                    <t t-if="event.sl_portal_description">
+                        <div class="portal-section-card" style="margin-bottom:24px;">
+                            <div class="portal-section-header">
+                                <div class="portal-section-title">
+                                    <i class="fa fa-align-left" style="color:#0891b2;"/> About This Event
+                                </div>
+                            </div>
+                            <div class="portal-section-body" style="padding:24px;font-size:14px;color:#374151;line-height:1.8;">
+                                <t t-out="event.sl_portal_description"/>
+                            </div>
+                        </div>
+                    </t>
+
+                    <!-- Registration Action Card -->
+                    <div class="portal-section-card" style="margin-bottom:24px;">
+                        <div class="portal-section-header">
+                            <div class="portal-section-title">
+                                <i class="fa fa-ticket" style="color:#059669;"/> Registration
+                            </div>
+                        </div>
+                        <div class="portal-section-body" style="padding:24px;">
+
+                            <!-- Already registered -->
+                            <t t-if="registered">
+                                <div style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;">
+                                    <div style="flex:1;min-width:200px;">
+                                        <!-- Pending payment -->
+                                        <t t-if="registered.sl_payment_state == 'pending'">
+                                            <div style="background:#fef9c3;border:1px solid #fde047;border-radius:8px;padding:16px 20px;margin-bottom:12px;">
+                                                <div style="font-weight:700;color:#854d0e;font-size:15px;">
+                                                    <i class="fa fa-clock-o"/> Registration Pending Payment
+                                                </div>
+                                                <div style="font-size:13px;color:#92400e;margin-top:6px;">
+                                                    Ticket: <strong><t t-esc="registered.event_ticket_id.name"/></strong>&#160;|&#160;
+                                                    Room: <strong><t t-esc="registered.sh_room_id.name or '-'"/></strong>
+                                                </div>
+                                                <t t-if="registered.sl_invoice_id">
+                                                    <div style="margin-top:10px;">
+                                                        <a t-attf-href="/my/invoices/#{registered.sl_invoice_id.id}"
+                                                           target="_blank"
+                                                           class="portal-btn portal-btn-primary"
+                                                           style="background:#d97706;border-color:#d97706;padding:8px 18px;font-size:13px;">
+                                                            <i class="fa fa-file-text-o"/> View Invoice &amp; Pay
+                                                        </a>
+                                                    </div>
+                                                </t>
+                                            </div>
+                                        </t>
+                                        <!-- Confirmed / paid -->
+                                        <t t-else="">
+                                            <div style="background:#d1fae5;border:1px solid #6ee7b7;border-radius:8px;padding:16px 24px;">
+                                                <div style="font-weight:700;color:#065f46;font-size:15px;">
+                                                    <i class="fa fa-check-circle"/> Registration Confirmed
+                                                </div>
+                                                <div style="font-size:13px;color:#047857;margin-top:4px;">
+                                                    Room: <strong><t t-esc="registered.sh_room_id.name or (active_room.name if active_room else '-')"/></strong>
+                                                    <t t-if="registered.event_ticket_id">
+                                                        &#160;|&#160;Ticket: <strong><t t-esc="registered.event_ticket_id.name"/></strong>
+                                                    </t>
+                                                </div>
+                                            </div>
+                                        </t>
+                                    </div>
+                                    <!-- Cancel button — only allowed when not pending payment -->
+                                    <t t-if="can_cancel">
+                                        <form t-attf-action="/my/sl/hall/event/#{event.id}/cancel" method="post">
+                                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                            <button type="submit" class="portal-btn"
+                                                    style="background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;padding:10px 20px;"
+                                                    onclick="return confirm('Cancel your registration?')">
+                                                <i class="fa fa-times"/> Cancel Registration
+                                            </button>
+                                            <t t-if="event.cancel_deadline">
+                                                <div style="font-size:12px;color:#9ca3af;margin-top:6px;">
+                                                    <i class="fa fa-clock-o"/> Deadline: <strong><t t-esc="event.cancel_deadline"/></strong>
+                                                </div>
+                                            </t>
+                                        </form>
+                                    </t>
+                                </div>
+                            </t>
+
+                            <!-- Can register -->
+                            <t t-elif="can_register">
+                                <form t-attf-action="/my/sl/hall/event/#{event.id}/register" method="post">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <div style="margin-bottom:16px;color:#374151;font-size:14px;">
+                                        You are eligible to register.
+                                        <t t-if="active_room">
+                                            Room: <strong><t t-esc="active_room.name"/></strong>
+                                        </t>
+                                    </div>
+
+                                    <!-- Ticket selection -->
+                                    <t t-if="tickets">
+                                        <div style="margin-bottom:20px;">
+                                            <div style="font-weight:700;color:#1e293b;font-size:14px;margin-bottom:12px;">
+                                                <i class="fa fa-ticket" style="color:#7c3aed;"/> Select a Ticket <span style="color:#dc2626;">*</span>
+                                            </div>
+                                            <div style="display:flex;flex-direction:column;gap:10px;">
+                                                <t t-foreach="tickets" t-as="tkt">
+                                                    <label style="display:flex;align-items:center;gap:12px;padding:14px 18px;border:2px solid #e2e8f0;border-radius:10px;cursor:pointer;"
+                                                           t-attf-for="ticket_#{tkt.id}">
+                                                        <input type="radio" name="ticket_id"
+                                                               t-att-value="tkt.id"
+                                                               t-att-id="'ticket_' + str(tkt.id)"
+                                                               required="1"
+                                                               style="width:16px;height:16px;accent-color:#6366f1;"/>
+                                                        <div style="flex:1;">
+                                                            <div style="font-weight:600;color:#1e293b;font-size:14px;"><t t-esc="tkt.name"/></div>
+                                                            <t t-if="tkt.description">
+                                                                <div style="font-size:12px;color:#6b7280;"><t t-esc="tkt.description"/></div>
+                                                            </t>
+                                                        </div>
+                                                        <div style="text-align:right;min-width:80px;">
+                                                            <t t-if="tkt.price">
+                                                                <span style="font-size:16px;font-weight:800;color:#6366f1;">
+                                                                    <t t-esc="tkt.currency_id.symbol or 'Tk'"/>&#160;<t t-esc="'%.2f' % tkt.price"/>
+                                                                </span>
+                                                            </t>
+                                                            <t t-else="">
+                                                                <span style="font-size:13px;font-weight:700;color:#059669;background:#d1fae5;padding:3px 10px;border-radius:99px;">FREE</span>
+                                                            </t>
+                                                        </div>
+                                                    </label>
+                                                </t>
+                                            </div>
+                                        </div>
+                                    </t>
+
+                                    <button type="submit" class="portal-btn portal-btn-primary"
+                                            style="background:#059669;border-color:#059669;padding:10px 28px;font-size:14px;">
+                                        <i class="fa fa-user-plus"/>
+                                        <t t-if="tickets"> Continue to Registration</t>
+                                        <t t-else=""> Register for this Event</t>
+                                    </button>
+                                </form>
+                            </t>
+
+                            <!-- Not eligible -->
+                            <t t-else="">
+                                <div style="background:#fef9c3;border-left:4px solid #eab308;border-radius:8px;padding:16px 20px;color:#92400e;font-size:14px;">
+                                    <i class="fa fa-lock"/>
+                                    <t t-if="not active_alloc"> You need an active Hall allocation to register.</t>
+                                    <t t-elif="event.event_registrations_sold_out"> This event is fully booked.</t>
+                                    <t t-else=""> Registration is not available.</t>
+                                </div>
+                            </t>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </t>
+    </template>
+
+</odoo>

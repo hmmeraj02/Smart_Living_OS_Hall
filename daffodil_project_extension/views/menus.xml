@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <!-- Project Tasks Action -->
+        <record id="action_project_task_view" model="ir.actions.act_window">
+            <field name="name">Project Tasks</field>
+            <field name="res_model">project.task</field>
+            <field name="view_mode">kanban,list,form,calendar,pivot,graph,activity</field>
+            <field name="context">{'search_default_my_tasks': 1}</field>
+            <field name="search_view_id" ref="project.view_task_search_form"/>
+            <field name="domain">[('general_task', '=', 'project')]</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Create a new project task
+                </p>
+                <p>
+                    Manage the pipeline of your project tasks, track progress, log timesheets, and collaborate.
+                </p>
+            </field>
+        </record>
+
+        <!-- Top Level Menus on project.menu_main_pm -->
+
+        <!-- 1. Project Requests -->
+        <menuitem name="Project Requests"
+                  id="menu_action_project_request"
+                  action="action_project_request_view"
+                  parent="project.menu_main_pm"
+                  sequence="1"/>
+
+        <!-- 2. All Projects -->
+        <record model="ir.ui.menu" id="project.menu_projects">
+            <field name="name">All Projects</field>
+            <field name="sequence" eval="2"/>
+        </record>
+
+        <!-- 3. Unified Single "Tasks" Menu (Hosts all 5 task types cleanly) -->
+        <record model="ir.ui.menu" id="project.menu_project_management">
+            <field name="name">Tasks</field>
+            <field name="active" eval="True"/>
+            <field name="sequence" eval="3"/>
+        </record>
+
+        <!-- 3.1. My Tasks (Base sequence 1) -->
+        <!-- 3.2. All Tasks (Base sequence 2) -->
+
+        <!-- 3.3. Project Tasks -->
+        <menuitem name="Project Tasks"
+                  id="menu_action_project_task"
+                  action="action_project_task_view"
+                  parent="project.menu_project_management"
+                  sequence="3"/>
+
+        <!-- 3.4. General Tasks -->
+        <record model="ir.ui.menu" id="dsl_task_timesheet.create_general_task">
+            <field name="parent_id" ref="project.menu_project_management"/>
+            <field name="sequence" eval="4"/>
+        </record>
+
+        <!-- 3.5. Value Added Tasks -->
+        <record model="ir.ui.menu" id="dsl_task_timesheet.create_value_addition_task">
+            <field name="parent_id" ref="project.menu_project_management"/>
+            <field name="sequence" eval="5"/>
+        </record>
+
+        <!-- 4. Project Teams Menu -->
+        <menuitem id="wk_team_menu"
+                  name="Project Teams"
+                  action="wk_team_action_tree"
+                  parent="project.menu_main_pm"
+                  sequence="4"/>
+
+        <!-- Project Categories / Stage Groups Menu under Configuration -->
+        <menuitem id="wk_stage_group_menu"
+                  name="Project Categories"
+                  action="wk_project_stage_group_action_tree"
+                  parent="project.menu_project_config"
+                  sequence="2"/>
+
+        <!-- Show Task Stages under Configuration for Project Administrators -->
+        <record model="ir.ui.menu" id="project.menu_project_config_project">
+            <field name="groups_id" eval="[(6, 0, [ref('project.group_project_manager')])]"/>
+        </record>
+
+        <!-- Hide Activity Plans under Configuration -->
+        <record model="ir.ui.menu" id="project.mail_activity_plan_menu_config_project">
+            <field name="active" eval="False"/>
+        </record>
+
+    </data>
+</odoo>

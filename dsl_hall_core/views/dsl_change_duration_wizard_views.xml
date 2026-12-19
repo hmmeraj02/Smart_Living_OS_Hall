@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_dsl_change_duration_wizard_form" model="ir.ui.view">
+        <field name="name">dsl.change.duration.wizard.form</field>
+        <field name="model">dsl.change.duration.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Change Duration">
+                <group>
+                    <group>
+                        <field name="allocation_id" invisible="1"/>
+                        <field name="semester_type_id"/>
+                        <field name="semester_id"/>
+                        <field name="semester_year"/>
+                    </group>
+                    <group>
+                        <field name="start_date"/>
+                        <field name="end_date"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_confirm" string="Confirm" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

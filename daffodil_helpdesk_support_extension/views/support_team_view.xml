@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <!-- Tree View -->
+        <record id="support_team_tree_view" model="ir.ui.view">
+            <field name="name">support.team.tree.view</field>
+            <field name="model">support.team</field>
+            <field name="inherit_id" ref="bi_website_support_ticket.support_team_tree_view"/>
+            <field name="arch" type="xml">
+                <data>
+                    <xpath expr="//field[@name='name']" position="after">
+                        <field name="support_ticket_type_ids" widget="many2many_tags" options="{'no_quick_create': True, 'no_create_edit': True, 'no_create': True}"/>
+                    </xpath>
+                </data>
+            </field>
+        </record>
+
+
+        <!-- Form View -->
+        <record id="support_team_form_view" model="ir.ui.view">
+            <field name="name">support.team.form.view</field>
+            <field name="model">support.team</field>
+            <field name="priority" eval="7"/>
+            <field name="inherit_id" ref="bi_website_support_ticket.support_team_form_view"/>
+            <field name="arch" type="xml">
+                <data>
+                    <xpath expr="//group[1]" position="after">
+                        <group name="support_ticket_type">
+                            <field name="support_ticket_type_ids" widget="many2many_tags" options="{'no_quick_create': True, 'no_create_edit': True, 'no_create': True}"/>
+                            <field name="note"/>
+                        </group>
+                    </xpath>
+
+                    <xpath expr="//field[@name='name']" position="attributes">
+                        <attribute name="required">1</attribute>
+                    </xpath>
+
+                    <xpath expr="//field[@name='team_leader']" position="attributes">
+                        <attribute name="options">{'no_quick_create': True, 'no_create_edit': True, 'no_create': True}</attribute>
+                        <attribute name="can_create">false</attribute>
+                    </xpath>
+
+                    <xpath expr="//field[@name='user_id']" position="attributes">
+                        <attribute name="options">{'no_quick_create': True, 'no_create_edit': True, 'no_create': True}</attribute>
+                        <attribute name="can_create">false</attribute>
+                    </xpath>
+
+                    <xpath expr="//field[@name='team_member']" position="attributes">
+                        <attribute name="options">{'no_quick_create': True, 'no_create_edit': True, 'no_create': True, 'create': False}</attribute>
+                        <attribute name="can_create">false</attribute>
+                    </xpath>
+                </data>
+            </field>
+        </record>
+
+        <!-- Team Forward Wizard View -->
+        <record id="view_team_forward_wizard_form_inherit" model="ir.ui.view">
+            <field name="name">view.team.forward.wizard.form.inherit</field>
+            <field name="model">team.forward</field>
+            <field name="inherit_id" ref="bi_website_support_ticket.view_team_forward_wizard_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//form/group[1]" position="before">
+                    <field name="is_bulk" invisible="1"/>
+                    <div class="alert alert-info d-flex align-items-center mb-3" role="alert" invisible="not is_bulk">
+                        <i class="fa fa-info-circle fa-2x me-3" title="Info"/>
+                        <div>
+                            <span>You are about to forward </span>
+                            <strong><field name="ticket_count" readonly="1" class="d-inline"/></strong>
+                            <span> selected support ticket(s) to the chosen team.</span>
+                        </div>
+                    </div>
+                </xpath>
+                <xpath expr="//field[@name='team_id']" position="before">
+                    <field name="ticket_id" invisible="1" force_save="1"/>
+                </xpath>
+                <xpath expr="//field[@name='team_id']" position="attributes">
+                    <attribute name="force_save">1</attribute>
+                    <attribute name="invisible">is_bulk and not team_id</attribute>
+                    <attribute name="options">{'no_open': True}</attribute>
+                </xpath>
+                <xpath expr="//field[@name='new_team_id']" position="attributes">
+                    <attribute name="required">1</attribute>
+                    <attribute name="domain">[('id', '!=', team_id)]</attribute>
+                    <attribute name="options">{'no_quick_create': True, 'no_create_edit': True, 'no_create': True, 'no_open': True}</attribute>
+                </xpath>
+                <xpath expr="//field[@name='user_id']" position="attributes">
+                    <attribute name="force_save">1</attribute>
+                    <attribute name="options">{'no_open': True}</attribute>
+                </xpath>
+                <xpath expr="//form/group[1]" position="after">
+                    <notebook invisible="not is_bulk">
+                        <page string="Selected Tickets" name="selected_tickets">
+                            <field name="ticket_ids" force_save="1">
+                                <list create="false" edit="false">
+                                    <field name="sequence" string="Code"/>
+                                    <field name="name" string="Subject"/>
+                                    <field name="partner_id" string="Customer"/>
+                                    <field name="hall_name" string="Hall"/>
+                                    <field name="team_id" string="Current Team"/>
+                                    <field name="stage_id" string="Stage"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- Bind Team Forward Wizard to Support Ticket List Actions Menu (Bulk Forward) -->
+        <record id="bi_website_support_ticket.action_team_forward_wizard" model="ir.actions.act_window">
+            <field name="name">Forward Ticket(s)</field>
+            <field name="binding_model_id" ref="bi_website_support_ticket.model_support_ticket"/>
+            <field name="binding_view_types">list</field>
+            <field name="groups_id" eval="[(6, 0, [ref('bi_website_support_ticket.group_support_user'), ref('bi_website_support_ticket.group_support_manager'), ref('bi_website_support_ticket.group_support_admin')])]"/>
+        </record>
+        
+    </data>
+</odoo>

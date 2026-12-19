@@ -1,0 +1,1086 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ================================================================== -->
+    <!-- 1. SINGLE MAIN REQUISITION OFFICIAL PDF REPORT                     -->
+    <!-- ================================================================== -->
+    <template id="report_requisition_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-size: 12px; color: #1e293b; padding-top: 10px;">
+                        <div class="oe_structure"/>
+
+                        <!-- Clean Title & Status Header -->
+                        <table style="width: 100%; border-bottom: 2px solid #1e40af; padding-bottom: 8px; margin-bottom: 16px;">
+                            <tr>
+                                <td style="vertical-align: middle;">
+                                    <div style="font-size: 18px; font-weight: bold; color: #1e40af; letter-spacing: 0.3px;">
+                                        MAIN REQUISITION
+                                    </div>
+                                    <div style="font-size: 13px; color: #475569; margin-top: 2px;">
+                                        Requisition No: <strong style="color: #0f172a;"><span t-field="doc.name"/></strong>
+                                        <span style="margin: 0 6px; color: #cbd5e1;">|</span>
+                                        Date: <strong style="color: #0f172a;"><span t-field="doc.requisition_date"/></strong>
+                                    </div>
+                                </td>
+                                <td style="text-align: right; vertical-align: middle;">
+                                    <span style="display: inline-block; background-color: #dbeafe; color: #1e40af; font-weight: bold; padding: 5px 12px; border-radius: 4px; font-size: 12px; border: 1px solid #bfdbfe;">
+                                        <span t-esc="dict(doc._fields['state'].selection).get(doc.state, doc.state or '-')"/>
+                                    </span>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <!-- Simple 2-Column Info Card -->
+                        <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px; border: 1px solid #e2e8f0; background-color: #f8fafc;">
+                            <tr>
+                                <td style="width: 50%; vertical-align: top; padding: 10px 12px; border-right: 1px solid #e2e8f0;">
+                                    <table style="width: 100%; font-size: 11.5px;">
+                                        <tr>
+                                            <td style="width: 38%; padding: 3px 0; color: #64748b; font-weight: bold;">Requested By:</td>
+                                            <td style="padding: 3px 0; font-weight: bold; color: #0f172a;"><span t-field="doc.employee_id.name"/></td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding: 3px 0; color: #64748b; font-weight: bold;">Hall / Destination:</td>
+                                            <td style="padding: 3px 0;"><span t-field="doc.destination_location_id.display_name"/></td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding: 3px 0; color: #64748b; font-weight: bold;">Reason:</td>
+                                            <td style="padding: 3px 0;"><span t-esc="doc.reason or '-'"/></td>
+                                        </tr>
+                                    </table>
+                                </td>
+                                <td style="width: 50%; vertical-align: top; padding: 10px 12px;">
+                                    <table style="width: 100%; font-size: 11.5px;">
+                                        <tr>
+                                            <td style="width: 40%; padding: 3px 0; color: #64748b; font-weight: bold;">Central Store:</td>
+                                            <td style="padding: 3px 0;"><span t-field="doc.source_location_id.display_name"/></td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding: 3px 0; color: #64748b; font-weight: bold;">Requisition Team:</td>
+                                            <td style="padding: 3px 0;">
+                                                <span t-esc="doc.requisition_team_id.name or '-'"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding: 3px 0; color: #64748b; font-weight: bold;">Stock Status:</td>
+                                            <td style="padding: 3px 0;">
+                                                <strong><span t-esc="dict(doc._fields['stock_check_status'].selection).get(doc.stock_check_status, doc.stock_check_status or '-')"/></strong>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <!-- Clean Items Table -->
+                        <table style="width: 100%; border-collapse: collapse; font-size: 11.5px; margin-bottom: 18px;">
+                            <thead>
+                                <tr style="background-color: #1e40af; color: #ffffff;">
+                                    <th style="border: 1px solid #cbd5e1; padding: 7px 6px; text-align: center; width: 6%;">#</th>
+                                    <th style="border: 1px solid #cbd5e1; padding: 7px 8px; text-align: left; width: 38%;">Product / Item</th>
+                                    <th style="border: 1px solid #cbd5e1; padding: 7px 6px; text-align: center; width: 10%;">UoM</th>
+                                    <th style="border: 1px solid #cbd5e1; padding: 7px 8px; text-align: right; width: 12%;">Required</th>
+                                    <th style="border: 1px solid #cbd5e1; padding: 7px 8px; text-align: right; width: 12%;">Issued (SRF)</th>
+                                    <th style="border: 1px solid #cbd5e1; padding: 7px 8px; text-align: right; width: 11%;">Pending</th>
+                                    <th style="border: 1px solid #cbd5e1; padding: 7px 8px; text-align: right; width: 11%;">PO Recv.</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="doc.line_ids" t-as="line">
+                                    <tr t-att-style="'background-color: #f8fafc;' if line_index % 2 == 1 else ''">
+                                        <td style="border: 1px solid #e2e8f0; padding: 6px; text-align: center; color: #64748b;">
+                                            <span t-esc="line_index + 1"/>
+                                        </td>
+                                        <td style="border: 1px solid #e2e8f0; padding: 6px 8px;">
+                                            <strong style="color: #0f172a;"><span t-field="line.product_id.display_name"/></strong>
+                                            <t t-if="line.description and line.description != line.product_id.name and line.description != line.product_id.display_name">
+                                                <div style="font-size: 10.5px; color: #64748b;"><span t-field="line.description"/></div>
+                                            </t>
+                                        </td>
+                                        <td style="border: 1px solid #e2e8f0; padding: 6px; text-align: center;">
+                                            <span t-field="line.uom_id.name"/>
+                                        </td>
+                                        <td style="border: 1px solid #e2e8f0; padding: 6px 8px; text-align: right; font-weight: bold;">
+                                            <span t-esc="'{:,.2f}'.format(line.qty_required)"/>
+                                        </td>
+                                        <td style="border: 1px solid #e2e8f0; padding: 6px 8px; text-align: right; color: #15803d; font-weight: bold;">
+                                            <span t-esc="'{:,.2f}'.format(line.qty_issued)"/>
+                                        </td>
+                                        <td style="border: 1px solid #e2e8f0; padding: 6px 8px; text-align: right; color: #b91c1c; font-weight: bold;">
+                                            <span t-esc="'{:,.2f}'.format(line.qty_pending)"/>
+                                        </td>
+                                        <td style="border: 1px solid #e2e8f0; padding: 6px 8px; text-align: right;">
+                                            <span t-esc="'{:,.2f}'.format(line.qty_received)"/>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                            <tfoot>
+                                <tr style="background-color: #eff6ff; font-weight: bold; color: #1e3a8a;">
+                                    <td colspan="3" style="border: 1px solid #cbd5e1; padding: 7px 8px; text-align: right;">Total:</td>
+                                    <td style="border: 1px solid #cbd5e1; padding: 7px 8px; text-align: right;">
+                                        <span t-esc="'{:,.2f}'.format(doc.total_qty_required)"/>
+                                    </td>
+                                    <td style="border: 1px solid #cbd5e1; padding: 7px 8px; text-align: right; color: #15803d;">
+                                        <span t-esc="'{:,.2f}'.format(doc.total_qty_issued)"/>
+                                    </td>
+                                    <td style="border: 1px solid #cbd5e1; padding: 7px 8px; text-align: right; color: #b91c1c;">
+                                        <span t-esc="'{:,.2f}'.format(doc.total_qty_pending)"/>
+                                    </td>
+                                    <td style="border: 1px solid #cbd5e1; padding: 7px 8px; text-align: right;">
+                                        <span t-esc="'{:,.2f}'.format(doc.total_qty_received)"/>
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+
+                        <!-- 4-Column Signature Block (Div-based so Odoo table theme never adds extra borders) -->
+                        <div style="display: table; width: 100%; table-layout: fixed; margin-top: 60px; page-break-inside: avoid; font-size: 11px;">
+                            <div style="display: table-cell; width: 25%; text-align: center; vertical-align: bottom; padding: 0 8px;">
+                                <div style="width: 78%; margin: 0 auto; border-top: 1px solid #334155; padding-top: 5px;">
+                                    <strong>Requested By</strong><br/>
+                                    <span t-field="doc.employee_id.name"/>
+                                </div>
+                            </div>
+                            <div style="display: table-cell; width: 25%; text-align: center; vertical-align: bottom; padding: 0 8px;">
+                                <div style="width: 78%; margin: 0 auto; border-top: 1px solid #334155; padding-top: 5px;">
+                                    <strong>Dept. Approved By</strong><br/>
+                                    <span t-esc="doc.dept_manager_id.name or '-'"/>
+                                </div>
+                            </div>
+                            <div style="display: table-cell; width: 25%; text-align: center; vertical-align: bottom; padding: 0 8px;">
+                                <div style="width: 78%; margin: 0 auto; border-top: 1px solid #334155; padding-top: 5px;">
+                                    <strong>Verified By</strong><br/>
+                                    <span t-esc="doc.verified_by_id.name or '-'"/>
+                                </div>
+                            </div>
+                            <div style="display: table-cell; width: 25%; text-align: center; vertical-align: bottom; padding: 0 8px;">
+                                <div style="width: 78%; margin: 0 auto; border-top: 1px solid #334155; padding-top: 5px;">
+                                    <strong>Approved By (CI)</strong><br/>
+                                    <span t-esc="doc.approved_by_id.name or '-'"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- ================================================================== -->
+    <!-- 1B. OFFICIAL REQUISITION FORM (APPLICATION) PDF REPORT             -->
+    <!-- ================================================================== -->
+    <template id="report_requisition_application_form_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-family: Georgia, 'Times New Roman', Times, serif; font-size: 13.5px; color: #0f172a; padding-top: 6px; line-height: 1.5;">
+                        <div class="oe_structure"/>
+
+                        <!-- Centered Title -->
+                        <div style="text-align: center; margin-bottom: 16px;">
+                            <span style="font-size: 21px; font-weight: bold; text-decoration: underline; color: #0f172a; letter-spacing: 0.4px;">
+                                Requisition Form
+                            </span>
+                        </div>
+
+                        <!-- Requisition No & Date Row (Div-based so Odoo table theme never boxes it) -->
+                        <div style="display: table; width: 100%; margin-bottom: 18px; font-size: 13.5px;">
+                            <div style="display: table-cell; width: 50%; text-align: left; vertical-align: middle;">
+                                <strong>Requisition No:</strong>
+                                <span style="padding-left: 4px; font-weight: bold;" t-field="doc.name"/>
+                            </div>
+                            <div style="display: table-cell; width: 50%; text-align: right; vertical-align: middle;">
+                                <strong>Date:</strong>
+                                <span style="border-bottom: 1px dotted #334155; padding: 0 10px 2px 10px; margin-left: 4px; font-weight: bold;">
+                                    <t t-esc="doc.requisition_date.strftime('%d/%m/%Y') if doc.requisition_date else '-'"/>
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Addressee Block -->
+                        <div style="margin-bottom: 20px; line-height: 1.55; font-size: 13.5px; color: #0f172a;">
+                            <div style="font-weight: bold;">To</div>
+                            <div style="font-weight: bold;">Additional Director</div>
+                            <div>Creative International</div>
+                            <div>Daffodil Smart City, Birulia, Savar, Dhaka-1216</div>
+                        </div>
+
+                        <!-- Subject, Department/Building/Floor & Reason (Div-based full-width dotted lines) -->
+                        <div style="margin-bottom: 22px; font-size: 13.5px;">
+                            <!-- Subject -->
+                            <div style="display: table; width: 100%; margin-bottom: 12px;">
+                                <div style="display: table-cell; white-space: nowrap; padding-right: 6px; vertical-align: bottom;">
+                                    <strong>Subject:</strong>
+                                    <span style="font-weight: 600; margin-left: 4px;">Application for</span>
+                                </div>
+                                <div style="display: table-cell; width: 100%; border-bottom: 1px dotted #334155; padding: 0 8px 2px 8px; font-weight: bold; vertical-align: bottom;">
+                                    <span t-esc="doc._get_application_form_subject()"/>
+                                </div>
+                            </div>
+
+                            <!-- Name of Department/Campus/Building/Floor -->
+                            <div style="display: table; width: 100%; margin-bottom: 12px;">
+                                <div style="display: table-cell; white-space: nowrap; padding-right: 6px; vertical-align: bottom;">
+                                    <strong>Name of Department/Campus/Building/Floor:</strong>
+                                </div>
+                                <div style="display: table-cell; width: 100%; border-bottom: 1px dotted #334155; padding: 0 8px 2px 8px; font-weight: bold; vertical-align: bottom;">
+                                    <span t-esc="doc._get_application_form_department()"/>
+                                </div>
+                            </div>
+
+                            <!-- Reason for Development -->
+                            <div style="display: table; width: 100%; margin-bottom: 6px;">
+                                <div style="display: table-cell; white-space: nowrap; padding-right: 6px; vertical-align: bottom;">
+                                    <strong>Reason for Development:</strong>
+                                </div>
+                                <div style="display: table-cell; width: 100%; border-bottom: 1px dotted #334155; padding: 0 8px 2px 8px; font-weight: 500; vertical-align: bottom;">
+                                    <span t-esc="doc.reason or '-'"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Details Information Heading -->
+                        <div style="text-align: center; margin-bottom: 8px;">
+                            <span style="font-size: 15.5px; font-weight: bold; text-decoration: underline; color: #0f172a;">
+                                Details Information
+                            </span>
+                        </div>
+
+                        <!-- Details Information Table (Minimum 5 Rows) -->
+                        <t t-set="line_count" t-value="len(doc.line_ids)"/>
+                        <table style="width: 100%; border-collapse: collapse; border: 1px solid #1e293b; font-size: 13px; margin-bottom: 8px;">
+                            <thead>
+                                <tr style="background-color: #f1f5f9;">
+                                    <th style="border: 1px solid #1e293b; padding: 8px 10px; text-align: center; width: 12%; font-weight: bold; color: #0f172a; text-transform: none;">SL No</th>
+                                    <th style="border: 1px solid #1e293b; padding: 8px 12px; text-align: left; width: 66%; font-weight: bold; color: #0f172a; text-transform: none;">Item Details</th>
+                                    <th style="border: 1px solid #1e293b; padding: 8px 10px; text-align: center; width: 22%; font-weight: bold; color: #0f172a; text-transform: none;">Unit / Qty</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="doc.line_ids" t-as="line">
+                                    <tr>
+                                        <td style="border: 1px solid #1e293b; padding: 8px 10px; text-align: center; font-weight: bold; color: #0f172a;">
+                                            <t t-esc="'{:02d}'.format(line_index + 1)"/>
+                                        </td>
+                                        <td style="border: 1px solid #1e293b; padding: 8px 12px; color: #0f172a;">
+                                            <strong><span t-field="line.product_id.display_name"/></strong>
+                                            <t t-if="line.description and line.description != line.product_id.name and line.description != line.product_id.display_name">
+                                                <span> — <span t-field="line.description"/></span>
+                                            </t>
+                                        </td>
+                                        <td style="border: 1px solid #1e293b; padding: 8px 10px; text-align: center; font-weight: bold; color: #0f172a;">
+                                            <span t-esc="'{:,.2f}'.format(line.qty_required)"/>
+                                            <span t-field="line.uom_id.name"/>
+                                        </td>
+                                    </tr>
+                                </t>
+                                <t t-if="line_count &lt; 5">
+                                    <t t-foreach="range(line_count + 1, 6)" t-as="empty_idx">
+                                        <tr>
+                                            <td style="border: 1px solid #1e293b; padding: 9px 10px; text-align: center; color: #64748b;">
+                                                <t t-esc="'{:02d}'.format(empty_idx)"/>
+                                            </td>
+                                            <td style="border: 1px solid #1e293b; padding: 9px 12px;">&#160;</td>
+                                            <td style="border: 1px solid #1e293b; padding: 9px 10px; text-align: center;">&#160;</td>
+                                        </tr>
+                                    </t>
+                                </t>
+                            </tbody>
+                        </table>
+
+                        <!-- Note Below Table -->
+                        <div style="font-size: 12px; font-style: italic; color: #334155; margin-bottom: 55px;">
+                            <strong>Note:</strong> If needed more space please attached new page.
+                        </div>
+
+                        <!-- 5-Signature Block (Blank signature space above each line, only title below) -->
+                        <div style="page-break-inside: avoid; font-family: sans-serif;">
+                            <!-- Row 1: 3 Columns -->
+                            <div style="display: table; width: 100%; table-layout: fixed; margin-bottom: 60px; font-size: 12px;">
+                                <div style="display: table-cell; width: 33.33%; text-align: center; vertical-align: bottom; padding: 0 14px;">
+                                    <div style="min-height: 36px;">&#160;</div>
+                                    <div style="width: 82%; margin: 0 auto; border-top: 1px solid #0f172a; padding-top: 6px; font-weight: bold; color: #0f172a;">
+                                        Applicant Name
+                                    </div>
+                                </div>
+                                <div style="display: table-cell; width: 33.33%; text-align: center; vertical-align: bottom; padding: 0 14px;">
+                                    <div style="min-height: 36px;">&#160;</div>
+                                    <div style="width: 82%; margin: 0 auto; border-top: 1px solid #0f172a; padding-top: 6px; font-weight: bold; color: #0f172a;">
+                                        Checked By
+                                    </div>
+                                </div>
+                                <div style="display: table-cell; width: 33.33%; text-align: center; vertical-align: bottom; padding: 0 14px;">
+                                    <div style="min-height: 36px;">&#160;</div>
+                                    <div style="width: 82%; margin: 0 auto; border-top: 1px solid #0f172a; padding-top: 6px; font-weight: bold; color: #0f172a;">
+                                        Recommended By
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Row 2: 2 Columns -->
+                            <div style="display: table; width: 100%; table-layout: fixed; font-size: 12px;">
+                                <div style="display: table-cell; width: 50%; text-align: center; vertical-align: bottom; padding: 0 32px;">
+                                    <div style="min-height: 36px;">&#160;</div>
+                                    <div style="width: 68%; margin: 0 auto; border-top: 1px solid #0f172a; padding-top: 6px; font-weight: bold; color: #0f172a;">
+                                        Pre-Approved By
+                                    </div>
+                                </div>
+                                <div style="display: table-cell; width: 50%; text-align: center; vertical-align: bottom; padding: 0 32px;">
+                                    <div style="min-height: 36px;">&#160;</div>
+                                    <div style="width: 68%; margin: 0 auto; border-top: 1px solid #0f172a; padding-top: 6px; font-weight: bold; color: #0f172a;">
+                                        Final Approved By
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- ================================================================== -->
+    <!-- 2. SINGLE REQUISITION PURCHASE ORDER OFFICIAL PDF REPORT           -->
+    <!-- ================================================================== -->
+    <!-- Shared Body for Work Order / Purchase Order (WO - 049 Corporate Pad Layout) -->
+    <template id="report_requisition_po_body">
+        <div class="page" style="font-family: 'Times New Roman', Georgia, serif; font-size: 12.5px; color: #111111; line-height: 1.4;">
+            <div class="oe_structure"/>
+
+            <!-- Ref (Left) & Date (Right) — Div layout so Odoo report table CSS never draws a border -->
+            <div style="display: table; width: 100%; margin-bottom: 14px; border: none !important;">
+                <div style="display: table-cell; width: 65%; padding: 0; border: none !important; font-weight: bold; font-size: 13px; vertical-align: top;">
+                    Ref: <span t-esc="doc.po_ref_number or doc.po_official_number or doc.name"/>
+                </div>
+                <div style="display: table-cell; width: 35%; padding: 0; border: none !important; text-align: right; font-size: 13px; vertical-align: top;">
+                    <t t-set="po_dt" t-value="doc.date_approve or doc.date_order"/>
+                    Date: <span t-esc="po_dt.strftime('%B %d, %Y') if po_dt else ''"/>
+                </div>
+            </div>
+
+            <!-- Recipient ("To") Block -->
+            <div style="margin-bottom: 12px; line-height: 1.38;">
+                <div style="font-weight: bold;">To</div>
+                <t t-foreach="doc._get_vendor_recipient_lines()" t-as="rline">
+                    <div><span t-esc="rline"/></div>
+                </t>
+            </div>
+
+            <!-- Subject Line (Driven by PO Reason / Requisition Reason) -->
+            <t t-set="subj_text" t-value="(doc.purchase_reason or (doc.general_requisition_id and doc.general_requisition_id.reason) or '').strip()"/>
+            <div style="margin-bottom: 10px; font-weight: bold; font-size: 13px;">
+                <t t-if="subj_text">
+                    <t t-if="subj_text.lower().startswith('work order')">
+                        Subject: <span t-esc="subj_text"/>
+                    </t>
+                    <t t-else="">
+                        Subject: Work Order Confirmation for <span t-esc="subj_text"/>.
+                    </t>
+                </t>
+                <t t-else="">
+                    Subject: Work Order Confirmation (<span t-esc="doc.po_ref_number or doc.po_official_number or doc.name"/>).
+                </t>
+            </div>
+
+            <!-- Salutation & Intro -->
+            <div style="margin-bottom: 8px;">
+                <strong>Dear <span t-esc="doc._get_salutation_name()"/>,</strong>
+            </div>
+            <div style="margin-bottom: 6px;">
+                We would like to purchase the items listed below-
+            </div>
+
+            <!-- Compact Bordered Items & Totals Table -->
+            <table style="width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 12px;">
+                <thead style="display: table-header-group;">
+                    <tr style="background-color: #f8fafc;">
+                        <th style="border: 1px solid #222222; padding: 5px 6px; text-align: center; width: 7%; font-weight: bold;">SL.</th>
+                        <th style="border: 1px solid #222222; padding: 5px 8px; text-align: center; width: 49%; font-weight: bold;">Item Name</th>
+                        <th style="border: 1px solid #222222; padding: 5px 6px; text-align: center; width: 13%; font-weight: bold;">Qty</th>
+                        <th style="border: 1px solid #222222; padding: 5px 8px; text-align: center; width: 15%; font-weight: bold;">Unit Price</th>
+                        <th style="border: 1px solid #222222; padding: 5px 8px; text-align: center; width: 16%; font-weight: bold;">Price</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <t t-set="line_no" t-value="0"/>
+                    <t t-foreach="doc.order_line" t-as="line">
+                        <t t-if="line.display_type == 'line_section'">
+                            <tr style="page-break-inside: avoid; background-color: #f1f5f9;">
+                                <td colspan="5" style="border: 1px solid #222222; padding: 5px 8px; font-weight: bold;">
+                                    <span t-esc="line.name"/>
+                                </td>
+                            </tr>
+                        </t>
+                        <t t-elif="line.display_type == 'line_note'">
+                            <tr style="page-break-inside: avoid;">
+                                <td colspan="5" style="border: 1px solid #222222; padding: 4px 8px; font-style: italic; color: #333333;">
+                                    <span t-esc="line.name"/>
+                                </td>
+                            </tr>
+                        </t>
+                        <t t-else="">
+                            <t t-set="line_no" t-value="line_no + 1"/>
+                            <t t-set="parts" t-value="doc._get_line_display_parts(line)"/>
+                            <tr style="page-break-inside: avoid;">
+                                <td style="border: 1px solid #222222; padding: 5px 6px; text-align: center; vertical-align: top;">
+                                    <span t-esc="'%02d' % line_no"/>
+                                </td>
+                                <td style="border: 1px solid #222222; padding: 5px 8px; text-align: left; vertical-align: top;">
+                                    <strong style="color: #000000;"><span t-esc="parts[0]"/></strong>
+                                    <t t-if="parts[1]">
+                                        <div style="font-size: 11px; color: #333333; margin-top: 2px; white-space: pre-line;"><span t-esc="parts[1]"/></div>
+                                    </t>
+                                </td>
+                                <td style="border: 1px solid #222222; padding: 5px 6px; text-align: center; vertical-align: top; white-space: nowrap;">
+                                    <span t-esc="doc._fmt_wo_qty(line.product_qty, line.product_uom.name if line.product_uom else '')"/>
+                                </td>
+                                <td style="border: 1px solid #222222; padding: 5px 8px; text-align: right; vertical-align: top; white-space: nowrap;">
+                                    <span t-esc="doc._fmt_wo_amount(line.price_unit)"/>
+                                </td>
+                                <td style="border: 1px solid #222222; padding: 5px 8px; text-align: right; vertical-align: top; white-space: nowrap;">
+                                    <span t-esc="doc._fmt_wo_amount(line.price_subtotal)"/>
+                                </td>
+                            </tr>
+                        </t>
+                    </t>
+
+                    <!-- Integrated Totals Rows (Matching WO - 049.pdf) -->
+                    <t t-set="inc_parts" t-value="([] + ([('VAT ' + doc._fmt_tax_rate(doc.vat_rate))] if (doc.vat_rate and doc.vat_type == 'included') else []) + ([('AIT ' + doc._fmt_tax_rate(doc.ait_rate))] if (doc.ait_rate and doc.ait_type == 'included') else []))"/>
+                    <t t-set="has_vat_extra" t-value="bool(doc.vat_rate and doc.vat_type == 'excluded')"/>
+                    <t t-set="has_ait_extra" t-value="bool(doc.ait_rate and doc.ait_type == 'excluded')"/>
+                    <t t-set="line_tax_only" t-value="round((doc.amount_tax or 0.0) - (doc.vat_ait_extra_amount or 0.0), 2)"/>
+                    <t t-set="has_extra_tax" t-value="has_vat_extra or has_ait_extra or abs(line_tax_only) >= 0.01"/>
+
+                    <tr style="page-break-inside: avoid;">
+                        <td style="border: 1px solid #222222; padding: 5px 6px;"/>
+                        <td colspan="3" style="border: 1px solid #222222; padding: 5px 8px; text-align: right; font-weight: bold;">
+                            <t t-if="inc_parts">Total Amount (Including <t t-esc="' &amp; '.join(inc_parts)"/>):</t>
+                            <t t-else="">Total Amount:</t>
+                        </td>
+                        <td style="border: 1px solid #222222; padding: 5px 8px; text-align: right; font-weight: bold; white-space: nowrap;">
+                            <span t-esc="doc._fmt_wo_amount(doc.amount_untaxed)"/>
+                        </td>
+                    </tr>
+
+                    <tr t-if="abs(line_tax_only) >= 0.01" style="page-break-inside: avoid;">
+                        <td style="border: 1px solid #222222; padding: 5px 6px;"/>
+                        <td colspan="3" style="border: 1px solid #222222; padding: 5px 8px; text-align: right; font-weight: bold;">
+                            Add. Taxes:
+                        </td>
+                        <td style="border: 1px solid #222222; padding: 5px 8px; text-align: right; font-weight: bold; white-space: nowrap;">
+                            <span t-esc="doc._fmt_wo_amount(line_tax_only)"/>
+                        </td>
+                    </tr>
+
+                    <tr t-if="has_vat_extra" style="page-break-inside: avoid;">
+                        <td style="border: 1px solid #222222; padding: 5px 6px;"/>
+                        <td colspan="3" style="border: 1px solid #222222; padding: 5px 8px; text-align: right; font-weight: bold;">
+                            Add. VAT <t t-esc="doc._fmt_tax_rate(doc.vat_rate)"/>:
+                        </td>
+                        <td style="border: 1px solid #222222; padding: 5px 8px; text-align: right; font-weight: bold; white-space: nowrap;">
+                            <span t-esc="doc._fmt_wo_amount(doc.vat_amount)"/>
+                        </td>
+                    </tr>
+
+                    <tr t-if="has_ait_extra" style="page-break-inside: avoid;">
+                        <td style="border: 1px solid #222222; padding: 5px 6px;"/>
+                        <td colspan="3" style="border: 1px solid #222222; padding: 5px 8px; text-align: right; font-weight: bold;">
+                            Add. AIT <t t-esc="doc._fmt_tax_rate(doc.ait_rate)"/>:
+                        </td>
+                        <td style="border: 1px solid #222222; padding: 5px 8px; text-align: right; font-weight: bold; white-space: nowrap;">
+                            <span t-esc="doc._fmt_wo_amount(doc.ait_amount)"/>
+                        </td>
+                    </tr>
+
+                    <tr t-if="has_extra_tax" style="page-break-inside: avoid; background-color: #f8fafc;">
+                        <td style="border: 1px solid #222222; padding: 5px 6px;"/>
+                        <td colspan="3" style="border: 1px solid #222222; padding: 5px 8px; text-align: right; font-weight: bold;">
+                            Total Taka with Tax &amp; VAT:
+                        </td>
+                        <td style="border: 1px solid #222222; padding: 5px 8px; text-align: right; font-weight: bold; white-space: nowrap;">
+                            <span t-esc="doc._fmt_wo_amount(doc.amount_total)"/>
+                        </td>
+                    </tr>
+
+                    <!-- Amount in Words Row -->
+                    <tr style="page-break-inside: avoid;">
+                        <td style="border: 1px solid #222222; padding: 5px 6px;"/>
+                        <td colspan="4" style="border: 1px solid #222222; padding: 6px 8px; text-align: left; font-weight: bold;">
+                            In Word: <span t-esc="doc._get_amount_in_words(doc.amount_total)"/>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Terms and Conditions (from PO Notes field) -->
+            <t t-if="doc._has_terms_notes()">
+                <div style="margin-top: 10px; margin-bottom: 10px; page-break-inside: avoid;">
+                    <div style="font-weight: bold; text-decoration: underline; margin-bottom: 4px; font-size: 12.5px;">
+                        Terms and Conditions:
+                    </div>
+                    <div style="font-size: 11.5px; line-height: 1.42;" t-field="doc.notes"/>
+                </div>
+            </t>
+
+            <div style="margin-top: 8px; margin-bottom: 10px;">
+                With thanks,
+            </div>
+
+            <!-- 3-Column Boxed Signature Table: Prepared By | Checked By | Approved By -->
+            <t t-set="prep_user" t-value="doc.po_prepared_by_id or doc.user_id"/>
+            <t t-set="chk_user" t-value="doc.po_level1_approver_id"/>
+            <t t-set="appr_user" t-value="doc.po_level2_approver_id or doc.authorized_signatory_id"/>
+
+            <table style="width: 100%; border-collapse: collapse; table-layout: fixed; page-break-inside: avoid; margin-top: 6px; font-size: 11.5px;">
+                <tr>
+                    <!-- Box 1: Prepared By -->
+                    <td style="width: 33.33%; border: 1px solid #222222; padding: 8px 6px; text-align: center; vertical-align: bottom; height: 92px;">
+                        <div style="min-height: 38px;"/>
+                        <div style="font-weight: bold; color: #000000;">
+                            <span t-esc="prep_user.name if prep_user else ''"/>
+                        </div>
+                        <t t-set="prep_desig" t-value="doc._get_user_designation(prep_user)"/>
+                        <div t-if="prep_desig" style="font-size: 11px; color: #222222;">
+                            <span t-esc="prep_desig"/>
+                        </div>
+                        <div style="font-size: 10.5px; color: #555555; margin-top: 2px; border-top: 1px dotted #888888; padding-top: 2px;">
+                            Prepared By
+                        </div>
+                    </td>
+
+                    <!-- Box 2: Checked By -->
+                    <td style="width: 33.33%; border: 1px solid #222222; padding: 8px 6px; text-align: center; vertical-align: bottom; height: 92px;">
+                        <div style="min-height: 38px;"/>
+                        <div style="font-weight: bold; color: #000000;">
+                            <span t-esc="chk_user.name if chk_user else ''"/>
+                        </div>
+                        <t t-set="chk_desig" t-value="doc._get_user_designation(chk_user)"/>
+                        <div t-if="chk_desig" style="font-size: 11px; color: #222222;">
+                            <span t-esc="chk_desig"/>
+                        </div>
+                        <div style="font-size: 10.5px; color: #555555; margin-top: 2px; border-top: 1px dotted #888888; padding-top: 2px;">
+                            Checked By
+                        </div>
+                    </td>
+
+                    <!-- Box 3: Approved By -->
+                    <td style="width: 33.33%; border: 1px solid #222222; padding: 8px 6px; text-align: center; vertical-align: bottom; height: 92px;">
+                        <div style="min-height: 38px;">
+                            <t t-if="doc.signatory_signature">
+                                <img t-att-src="image_data_uri(doc.signatory_signature)" style="max-height: 36px;" alt="Signature"/>
+                            </t>
+                        </div>
+                        <div style="font-weight: bold; color: #000000;">
+                            <span t-esc="appr_user.name if appr_user else ''"/>
+                        </div>
+                        <t t-set="appr_desig" t-value="doc._get_user_designation(appr_user)"/>
+                        <div t-if="appr_desig" style="font-size: 11px; color: #222222;">
+                            <span t-esc="appr_desig"/>
+                        </div>
+                        <div style="font-size: 10.5px; color: #555555; margin-top: 2px; border-top: 1px dotted #888888; padding-top: 2px;">
+                            Approved By
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </template>
+
+    <!-- 2a. Pre-Printed Letterhead Pad Report (NO Header / NO Footer) -->
+    <template id="report_requisition_po_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.basic_layout">
+                    <t t-call="dsl_general_requisition.report_requisition_po_body"/>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- 2b. Digital Copy Report (WITH Company Letterhead Header & Footer) -->
+    <template id="report_requisition_po_digital_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <t t-call="dsl_general_requisition.report_requisition_po_body"/>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- ================================================================== -->
+    <!-- 3. CLEAN & SIMPLE MAIN REQUISITION REPORT (WIZARD)                 -->
+    <!-- ================================================================== -->
+    <template id="report_general_requisition_summary_document">
+        <t t-call="web.external_layout">
+            <div class="page" style="font-size: 11px; color: #1e293b; padding-top: 12px;">
+                <t t-set="grand_req" t-value="sum(docs.mapped('total_qty_required')) if docs else 0.0"/>
+                <t t-set="grand_issued" t-value="sum(docs.mapped('total_qty_issued')) if docs else 0.0"/>
+                <t t-set="grand_pending" t-value="sum(docs.mapped('total_qty_pending')) if docs else 0.0"/>
+
+                <!-- Clean Title & Date Banner -->
+                <div class="text-center" style="margin-bottom: 12px;">
+                    <h4 style="color: #1e40af; font-weight: bold; margin: 0 0 4px 0; letter-spacing: 0.4px;">
+                        MAIN REQUISITION REPORT
+                    </h4>
+                    <div style="font-size: 11.5px; color: #475569;">
+                        Period: <strong><span t-esc="data.get('from_date', '')"/></strong> to <strong><span t-esc="data.get('to_date', '')"/></strong>
+                        <span style="margin: 0 6px; color: #cbd5e1;">|</span>
+                        Status: <strong><span t-esc="data.get('state_label', 'All')"/></strong>
+                        <t t-if="data.get('team_names') and data.get('team_names') != 'All'">
+                            <span style="margin: 0 6px; color: #cbd5e1;">|</span>
+                            Team: <strong><span t-esc="data.get('team_names')"/></strong>
+                        </t>
+                    </div>
+                </div>
+
+                <!-- 4 KPI Summary Cards Row -->
+                <table style="width: 100%; border-collapse: separate; border-spacing: 8px 0; margin-bottom: 14px;">
+                    <tr>
+                        <td style="width: 25%; background-color: #f8fafc; border: 1px solid #cbd5e1; border-top: 3px solid #1e40af; padding: 8px 10px; text-align: center;">
+                            <div style="font-size: 10px; color: #64748b; text-transform: uppercase; font-weight: bold;">Total Requisitions</div>
+                            <div style="font-size: 16px; font-weight: bold; color: #1e40af; margin-top: 2px;"><span t-esc="len(docs)"/></div>
+                        </td>
+                        <td style="width: 25%; background-color: #f8fafc; border: 1px solid #cbd5e1; border-top: 3px solid #0284c7; padding: 8px 10px; text-align: center;">
+                            <div style="font-size: 10px; color: #64748b; text-transform: uppercase; font-weight: bold;">Total Required Qty</div>
+                            <div style="font-size: 16px; font-weight: bold; color: #0284c7; margin-top: 2px;"><span t-esc="'{:,.2f}'.format(grand_req)"/></div>
+                        </td>
+                        <td style="width: 25%; background-color: #f8fafc; border: 1px solid #cbd5e1; border-top: 3px solid #16a34a; padding: 8px 10px; text-align: center;">
+                            <div style="font-size: 10px; color: #64748b; text-transform: uppercase; font-weight: bold;">Total Issued (SRF)</div>
+                            <div style="font-size: 16px; font-weight: bold; color: #16a34a; margin-top: 2px;"><span t-esc="'{:,.2f}'.format(grand_issued)"/></div>
+                        </td>
+                        <td style="width: 25%; background-color: #f8fafc; border: 1px solid #cbd5e1; border-top: 3px solid #dc2626; padding: 8px 10px; text-align: center;">
+                            <div style="font-size: 10px; color: #64748b; text-transform: uppercase; font-weight: bold;">Total Pending Qty</div>
+                            <div style="font-size: 16px; font-weight: bold; color: #dc2626; margin-top: 2px;"><span t-esc="'{:,.2f}'.format(grand_pending)"/></div>
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- Single Clean Table (No Nested Sub-Tables!) -->
+                <table style="width: 100%; border-collapse: collapse; font-size: 10.5px;">
+                    <thead>
+                        <tr style="background-color: #1e40af; color: #ffffff;">
+                            <th style="border: 1px solid #cbd5e1; padding: 7px 5px; text-align: center; width: 4%;">#</th>
+                            <th style="border: 1px solid #cbd5e1; padding: 7px 6px; text-align: left; width: 12%;">Req. No &amp; Date</th>
+                            <th style="border: 1px solid #cbd5e1; padding: 7px 6px; text-align: left; width: 18%;">Requested By &amp; Hall</th>
+                            <th style="border: 1px solid #cbd5e1; padding: 7px 6px; text-align: left; width: 15%;">Reason &amp; Team</th>
+                            <th style="border: 1px solid #cbd5e1; padding: 7px 6px; text-align: left; width: 24%;">Requested Items</th>
+                            <th style="border: 1px solid #cbd5e1; padding: 7px 5px; text-align: right; width: 6%;">Req.</th>
+                            <th style="border: 1px solid #cbd5e1; padding: 7px 5px; text-align: right; width: 6%;">Issued</th>
+                            <th style="border: 1px solid #cbd5e1; padding: 7px 5px; text-align: right; width: 6%;">Pending</th>
+                            <th style="border: 1px solid #cbd5e1; padding: 7px 6px; text-align: center; width: 9%;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="docs" t-as="o">
+                            <tr t-att-style="'background-color: #f8fafc;' if o_index % 2 == 1 else ''">
+                                <td style="border: 1px solid #e2e8f0; padding: 6px 5px; text-align: center; vertical-align: top; color: #64748b;">
+                                    <span t-esc="o_index + 1"/>
+                                </td>
+                                <td style="border: 1px solid #e2e8f0; padding: 6px; vertical-align: top;">
+                                    <strong style="color: #1e40af;"><span t-field="o.name"/></strong>
+                                    <div style="font-size: 9.5px; color: #64748b; margin-top: 2px;">
+                                        <span t-field="o.requisition_date"/>
+                                    </div>
+                                </td>
+                                <td style="border: 1px solid #e2e8f0; padding: 6px; vertical-align: top;">
+                                    <strong style="color: #0f172a;"><span t-field="o.employee_id.name"/></strong>
+                                    <div style="font-size: 9.5px; color: #64748b; margin-top: 2px;">
+                                        <span t-field="o.destination_location_id.name"/>
+                                    </div>
+                                </td>
+                                <td style="border: 1px solid #e2e8f0; padding: 6px; vertical-align: top;">
+                                    <span t-esc="o.reason or '-'"/>
+                                    <t t-if="o.requisition_team_id">
+                                        <div style="font-size: 9.5px; color: #1e40af; font-weight: bold; margin-top: 2px;">
+                                            Team: <span t-field="o.requisition_team_id.name"/>
+                                        </div>
+                                    </t>
+                                </td>
+                                <td style="border: 1px solid #e2e8f0; padding: 6px; vertical-align: top;">
+                                    <t t-if="o.line_ids">
+                                        <t t-foreach="o.line_ids" t-as="l">
+                                            <div style="margin-bottom: 2px; line-height: 1.3;">
+                                                &#8226; <strong><span t-field="l.product_id.name"/></strong>
+                                                <span style="color: #475569; font-size: 9.5px;">
+                                                    (<span t-esc="'{:,.0f}'.format(l.qty_required)"/> <span t-field="l.uom_id.name"/>)
+                                                </span>
+                                            </div>
+                                        </t>
+                                    </t>
+                                    <t t-else="">-</t>
+                                </td>
+                                <td style="border: 1px solid #e2e8f0; padding: 6px 5px; text-align: right; vertical-align: top; font-weight: bold;">
+                                    <span t-esc="'{:,.2f}'.format(o.total_qty_required)"/>
+                                </td>
+                                <td style="border: 1px solid #e2e8f0; padding: 6px 5px; text-align: right; vertical-align: top; color: #15803d; font-weight: bold;">
+                                    <span t-esc="'{:,.2f}'.format(o.total_qty_issued)"/>
+                                </td>
+                                <td style="border: 1px solid #e2e8f0; padding: 6px 5px; text-align: right; vertical-align: top; color: #b91c1c; font-weight: bold;">
+                                    <span t-esc="'{:,.2f}'.format(o.total_qty_pending)"/>
+                                </td>
+                                <td style="border: 1px solid #e2e8f0; padding: 6px; text-align: center; vertical-align: top;">
+                                    <span style="display: inline-block; padding: 2px 6px; border-radius: 3px; font-size: 9.5px; font-weight: bold; background-color: #e0f2fe; color: #0369a1;">
+                                        <span t-esc="dict(o._fields['state'].selection).get(o.state, o.state or '-')"/>
+                                    </span>
+                                </td>
+                            </tr>
+                        </t>
+                        <t t-if="not docs">
+                            <tr>
+                                <td colspan="9" style="border: 1px solid #e2e8f0; padding: 16px; text-align: center; color: #64748b;">
+                                    No Main Requisition records found for the selected criteria.
+                                </td>
+                            </tr>
+                        </t>
+                    </tbody>
+                    <tfoot>
+                        <tr style="background-color: #eff6ff; font-weight: bold; color: #1e3a8a;">
+                            <td colspan="5" style="border: 1px solid #cbd5e1; padding: 7px 8px; text-align: right;">
+                                Grand Total (<span t-esc="len(docs)"/> Requisitions):
+                            </td>
+                            <td style="border: 1px solid #cbd5e1; padding: 7px 5px; text-align: right;">
+                                <span t-esc="'{:,.2f}'.format(grand_req)"/>
+                            </td>
+                            <td style="border: 1px solid #cbd5e1; padding: 7px 5px; text-align: right; color: #15803d;">
+                                <span t-esc="'{:,.2f}'.format(grand_issued)"/>
+                            </td>
+                            <td style="border: 1px solid #cbd5e1; padding: 7px 5px; text-align: right; color: #b91c1c;">
+                                <span t-esc="'{:,.2f}'.format(grand_pending)"/>
+                            </td>
+                            <td style="border: 1px solid #cbd5e1; padding: 7px 5px;"/>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_general_requisition_summary">
+        <t t-call="web.html_container">
+            <t t-call="dsl_general_requisition.report_general_requisition_summary_document"/>
+        </t>
+    </template>
+
+    <!-- ================================================================== -->
+    <!-- 4. CLEAN & SIMPLE REQUISITION PURCHASE REPORT (WIZARD)             -->
+    <!-- ================================================================== -->
+    <template id="report_requisition_purchase_summary_document">
+        <t t-call="web.external_layout">
+            <div class="page" style="font-size: 11px; color: #1e293b; padding-top: 12px;">
+                <t t-set="active_pos" t-value="docs.filtered(lambda p: p.requisition_po_stage != 'rejected' and p.state != 'cancel')"/>
+                <t t-set="grand_ordered_qty" t-value="sum(docs.mapped('order_line.product_qty')) if docs else 0.0"/>
+                <t t-set="grand_received_qty" t-value="sum(docs.mapped('order_line.qty_received')) if docs else 0.0"/>
+                <t t-set="grand_total" t-value="sum(active_pos.mapped('amount_total')) if active_pos else 0.0"/>
+
+                <!-- Clean Title & Date Banner -->
+                <div class="text-center" style="margin-bottom: 12px;">
+                    <h4 style="color: #1e40af; font-weight: bold; margin: 0 0 4px 0; letter-spacing: 0.4px;">
+                        REQUISITION PURCHASE REPORT
+                    </h4>
+                    <div style="font-size: 11.5px; color: #475569;">
+                        Period: <strong><span t-esc="data.get('from_date', '')"/></strong> to <strong><span t-esc="data.get('to_date', '')"/></strong>
+                        <span style="margin: 0 6px; color: #cbd5e1;">|</span>
+                        PO Stage: <strong><span t-esc="data.get('stage_label', 'All')"/></strong>
+                        <span style="margin: 0 6px; color: #cbd5e1;">|</span>
+                        Vendor: <strong><span t-esc="data.get('vendor_names', 'All')"/></strong>
+                    </div>
+                </div>
+
+                <!-- 4 KPI Summary Cards Row -->
+                <table style="width: 100%; border-collapse: separate; border-spacing: 8px 0; margin-bottom: 14px;">
+                    <tr>
+                        <td style="width: 25%; background-color: #f8fafc; border: 1px solid #cbd5e1; border-top: 3px solid #1e40af; padding: 8px 10px; text-align: center;">
+                            <div style="font-size: 10px; color: #64748b; text-transform: uppercase; font-weight: bold;">Total Purchase Orders</div>
+                            <div style="font-size: 16px; font-weight: bold; color: #1e40af; margin-top: 2px;"><span t-esc="len(docs)"/></div>
+                        </td>
+                        <td style="width: 25%; background-color: #f8fafc; border: 1px solid #cbd5e1; border-top: 3px solid #0284c7; padding: 8px 10px; text-align: center;">
+                            <div style="font-size: 10px; color: #64748b; text-transform: uppercase; font-weight: bold;">Total Ordered Qty</div>
+                            <div style="font-size: 16px; font-weight: bold; color: #0284c7; margin-top: 2px;"><span t-esc="'{:,.2f}'.format(grand_ordered_qty)"/></div>
+                        </td>
+                        <td style="width: 25%; background-color: #f8fafc; border: 1px solid #cbd5e1; border-top: 3px solid #16a34a; padding: 8px 10px; text-align: center;">
+                            <div style="font-size: 10px; color: #64748b; text-transform: uppercase; font-weight: bold;">Total Received Qty</div>
+                            <div style="font-size: 16px; font-weight: bold; color: #16a34a; margin-top: 2px;"><span t-esc="'{:,.2f}'.format(grand_received_qty)"/></div>
+                        </td>
+                        <td style="width: 25%; background-color: #f8fafc; border: 1px solid #cbd5e1; border-top: 3px solid #7c3aed; padding: 8px 10px; text-align: center;">
+                            <div style="font-size: 10px; color: #64748b; text-transform: uppercase; font-weight: bold;">Active Purchase Total</div>
+                            <div style="font-size: 16px; font-weight: bold; color: #7c3aed; margin-top: 2px;"><span t-esc="'{:,.2f}'.format(grand_total)"/></div>
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- Single Clean Flat Table (No Nested Sub-Tables!) -->
+                <table style="width: 100%; border-collapse: collapse; font-size: 10.5px;">
+                    <thead>
+                        <tr style="background-color: #1e40af; color: #ffffff;">
+                            <th style="border: 1px solid #cbd5e1; padding: 7px 5px; text-align: center; width: 4%;">#</th>
+                            <th style="border: 1px solid #cbd5e1; padding: 7px 6px; text-align: left; width: 14%;">PO Number &amp; Date</th>
+                            <th style="border: 1px solid #cbd5e1; padding: 7px 6px; text-align: left; width: 12%;">Main Req.</th>
+                            <th style="border: 1px solid #cbd5e1; padding: 7px 6px; text-align: left; width: 16%;">Vendor</th>
+                            <th style="border: 1px solid #cbd5e1; padding: 7px 6px; text-align: left; width: 28%;">Purchased Items (Qty &#215; Rate)</th>
+                            <th style="border: 1px solid #cbd5e1; padding: 7px 6px; text-align: center; width: 6%;">Recv.</th>
+                            <th style="border: 1px solid #cbd5e1; padding: 7px 6px; text-align: center; width: 10%;">Stage</th>
+                            <th style="border: 1px solid #cbd5e1; padding: 7px 6px; text-align: right; width: 10%;">Total Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="docs" t-as="po">
+                            <tr t-att-style="'background-color: #f8fafc;' if po_index % 2 == 1 else ''">
+                                <td style="border: 1px solid #e2e8f0; padding: 6px 5px; text-align: center; vertical-align: top; color: #64748b;">
+                                    <span t-esc="po_index + 1"/>
+                                </td>
+                                <td style="border: 1px solid #e2e8f0; padding: 6px; vertical-align: top;">
+                                    <strong style="color: #1e40af;"><span t-esc="po.po_official_number or po.name"/></strong>
+                                    <div style="font-size: 9.5px; color: #64748b; margin-top: 2px;">
+                                        <t t-if="po.po_official_number">Ref: <span t-field="po.name"/> | </t>
+                                        <span t-field="po.date_order" t-options="{'widget': 'date'}"/>
+                                    </div>
+                                </td>
+                                <td style="border: 1px solid #e2e8f0; padding: 6px; vertical-align: top;">
+                                    <strong style="color: #0f172a;"><span t-esc="(po.general_requisition_id and po.general_requisition_id.name) or '-'"/></strong>
+                                    <t t-if="po.general_requisition_id and po.general_requisition_id.destination_location_id">
+                                        <div style="font-size: 9.5px; color: #64748b; margin-top: 2px;">
+                                            <span t-field="po.general_requisition_id.destination_location_id.name"/>
+                                        </div>
+                                    </t>
+                                </td>
+                                <td style="border: 1px solid #e2e8f0; padding: 6px; vertical-align: top;">
+                                    <strong style="color: #0f172a;"><span t-field="po.partner_id.name"/></strong>
+                                    <div style="font-size: 9.5px; color: #64748b; margin-top: 2px;">
+                                        By: <span t-esc="po.authorized_signatory_id.name or po.po_prepared_by_id.name or po.user_id.name or '-'"/>
+                                    </div>
+                                </td>
+                                <td style="border: 1px solid #e2e8f0; padding: 6px; vertical-align: top;">
+                                    <t t-foreach="po.order_line" t-as="pl">
+                                        <t t-if="not pl.display_type">
+                                            <div style="margin-bottom: 2px; line-height: 1.35;">
+                                                &#8226; <strong><span t-field="pl.product_id.name"/></strong>
+                                                <span style="color: #475569; font-size: 9.5px;">
+                                                    — <span t-esc="'{:,.0f}'.format(pl.product_qty)"/> <span t-field="pl.product_uom.name"/>
+                                                    &#215; <span t-esc="'{:,.2f}'.format(pl.price_unit)"/>
+                                                </span>
+                                            </div>
+                                        </t>
+                                    </t>
+                                </td>
+                                <td style="border: 1px solid #e2e8f0; padding: 6px; text-align: center; vertical-align: top; color: #15803d; font-weight: bold;">
+                                    <span t-esc="'{:,.0f}'.format(sum(po.order_line.mapped('qty_received')))"/>
+                                </td>
+                                <td style="border: 1px solid #e2e8f0; padding: 6px; text-align: center; vertical-align: top;">
+                                    <t t-if="po.requisition_po_stage == 'rejected'">
+                                        <span style="display: inline-block; padding: 2px 6px; border-radius: 3px; font-size: 9.5px; font-weight: bold; background-color: #fee2e2; color: #b91c1c;">
+                                            Rejected
+                                        </span>
+                                    </t>
+                                    <t t-elif="po.requisition_po_stage in ('po_signed', 'po_emailed')">
+                                        <span style="display: inline-block; padding: 2px 6px; border-radius: 3px; font-size: 9.5px; font-weight: bold; background-color: #dcfce7; color: #15803d;">
+                                            <span t-esc="dict(po._fields['requisition_po_stage'].selection).get(po.requisition_po_stage, po.requisition_po_stage)"/>
+                                        </span>
+                                    </t>
+                                    <t t-else="">
+                                        <span style="display: inline-block; padding: 2px 6px; border-radius: 3px; font-size: 9.5px; font-weight: bold; background-color: #e0f2fe; color: #0369a1;">
+                                            <span t-esc="dict(po._fields['requisition_po_stage'].selection).get(po.requisition_po_stage, po.requisition_po_stage or '-')"/>
+                                        </span>
+                                    </t>
+                                </td>
+                                <td style="border: 1px solid #e2e8f0; padding: 6px; text-align: right; vertical-align: top; font-weight: bold;">
+                                    <span t-esc="'{:,.2f}'.format(po.amount_total)"/>
+                                </td>
+                            </tr>
+                        </t>
+                        <t t-if="not docs">
+                            <tr>
+                                <td colspan="8" style="border: 1px solid #e2e8f0; padding: 16px; text-align: center; color: #64748b;">
+                                    No Purchase Order records found for the selected criteria.
+                                </td>
+                            </tr>
+                        </t>
+                    </tbody>
+                    <tfoot>
+                        <tr style="background-color: #eff6ff; font-weight: bold; color: #1e3a8a;">
+                            <td colspan="7" style="border: 1px solid #cbd5e1; padding: 7px 8px; text-align: right;">
+                                Total Active Purchase Amount (<span t-esc="len(active_pos)"/> Active POs):
+                            </td>
+                            <td style="border: 1px solid #cbd5e1; padding: 7px 6px; text-align: right; font-size: 11.5px;">
+                                <span t-esc="'{:,.2f}'.format(grand_total)"/>
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_requisition_purchase_summary">
+        <t t-call="web.html_container">
+            <t t-call="dsl_general_requisition.report_requisition_purchase_summary_document"/>
+        </t>
+    </template>
+
+    <!-- ================================================================== -->
+    <!-- 5. STORE REQUISITION FORM (SRF) PDF REPORT TEMPLATE                -->
+    <!-- ================================================================== -->
+    <template id="report_srf_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <div class="oe_structure"/>
+                        <h2 class="text-center mb-4">Store Requisition Form (SRF)</h2>
+
+                        <div class="row mb-4">
+                            <div class="col-6">
+                                <strong>SRF Reference:</strong> <span t-field="doc.name"/><br/>
+                                <strong>SRF Type:</strong> <span t-field="doc.srf_type"/><br/>
+                                <strong>Main Requisition:</strong> <span t-field="doc.requisition_id.name"/><br/>
+                                <strong>Recipient Employee:</strong> <span t-field="doc.employee_id.name"/><br/>
+                            </div>
+                            <div class="col-6 text-end">
+                                <strong>Issue Date:</strong> <span t-field="doc.issue_date"/><br/>
+                                <strong>From Central Store:</strong> <span t-field="doc.source_location_id.display_name"/><br/>
+                                <strong>To Hall Location:</strong> <span t-field="doc.location_id.display_name"/><br/>
+                                <strong>Transfer Ref:</strong> <span t-field="doc.picking_id.name"/><br/>
+                            </div>
+                        </div>
+
+                        <table class="table table-sm table-bordered">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th>Product</th>
+                                    <th class="text-end">Total Requested</th>
+                                    <th class="text-end">Previously Issued</th>
+                                    <th class="text-end">Issued in this SRF</th>
+                                    <th>UoM</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="doc.line_ids" t-as="line">
+                                    <tr>
+                                        <td><span t-field="line.product_id.display_name"/></td>
+                                        <td class="text-end"><span t-field="line.qty_requested"/></td>
+                                        <td class="text-end"><span t-field="line.qty_previously_issued"/></td>
+                                        <td class="text-end"><strong><span t-field="line.qty_issue"/></strong></td>
+                                        <td><span t-field="line.uom_id.name"/></td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+
+                        <div t-if="doc.notes" class="mt-3">
+                            <strong>Remarks:</strong> <span t-field="doc.notes"/>
+                        </div>
+
+                        <div class="row mt-5 pt-5" style="page-break-inside: avoid;">
+                            <div class="col-4 text-center">
+                                _______________________<br/>
+                                <strong>Issued By (Store Keeper)</strong><br/>
+                                <span t-field="doc.issued_by_id.name"/>
+                            </div>
+                            <div class="col-4 text-center">
+                                _______________________<br/>
+                                <strong>Verified / Authorized By</strong><br/>
+                                <span t-field="doc.requisition_id.approved_by_id.name"/>
+                            </div>
+                            <div class="col-4 text-center">
+                                _______________________<br/>
+                                <strong>Received By (Hall)</strong><br/>
+                                <span t-field="doc.employee_id.name"/>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- ================================================================== -->
+    <!-- 6. HTML RECEIPT TEMPLATE (OFFICE & CLIENT COPY)                    -->
+    <!-- ================================================================== -->
+    <template id="report_requisition_receipt_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.basic_layout">
+                    <div class="page">
+                        <div class="row">
+                            <!-- Office Copy -->
+                            <div class="col-6" style="border-right: 1px dashed #000; padding-right: 20px;">
+                                <h3 class="text-center">Office Copy</h3>
+                                <div class="text-center mb-3">
+                                    <img t-if="doc.company_id.logo" t-att-src="image_data_uri(doc.company_id.logo)" style="max-height: 50px;" alt="Logo"/>
+                                    <h4><span t-field="doc.company_id.name"/></h4>
+                                </div>
+                                <div class="mb-3">
+                                    <strong>Req No:</strong> <span t-field="doc.name"/><br/>
+                                    <strong>Employee:</strong> <span t-field="doc.employee_id.name"/><br/>
+                                    <strong>Location:</strong> <span t-field="doc.destination_location_id.name"/><br/>
+                                    <strong>Date:</strong> <span t-field="doc.requisition_date"/>
+                                </div>
+                                <table class="table table-sm table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th>Product</th>
+                                            <th class="text-end">Qty</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="doc.line_ids" t-as="line">
+                                            <tr>
+                                                <td><span t-field="line.product_id.name"/></td>
+                                                <td class="text-end">
+                                                    <span t-field="line.qty_required"/> <span t-field="line.uom_id.name"/>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                                <div class="mt-5">
+                                    ___________________<br/>
+                                    <strong>Receiver Signature</strong>
+                                </div>
+                            </div>
+
+                            <!-- Client/Employee Copy -->
+                            <div class="col-6" style="padding-left: 20px;">
+                                <h3 class="text-center">Employee Copy</h3>
+                                <div class="text-center mb-3">
+                                    <img t-if="doc.company_id.logo" t-att-src="image_data_uri(doc.company_id.logo)" style="max-height: 50px;" alt="Logo"/>
+                                    <h4><span t-field="doc.company_id.name"/></h4>
+                                </div>
+                                <div class="mb-3">
+                                    <strong>Req No:</strong> <span t-field="doc.name"/><br/>
+                                    <strong>Employee:</strong> <span t-field="doc.employee_id.name"/><br/>
+                                    <strong>Location:</strong> <span t-field="doc.destination_location_id.name"/><br/>
+                                    <strong>Date:</strong> <span t-field="doc.requisition_date"/>
+                                </div>
+                                <table class="table table-sm table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th>Product</th>
+                                            <th class="text-end">Qty</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="doc.line_ids" t-as="line">
+                                            <tr>
+                                                <td><span t-field="line.product_id.name"/></td>
+                                                <td class="text-end">
+                                                    <span t-field="line.qty_required"/> <span t-field="line.uom_id.name"/>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                                <div class="mt-5">
+                                    ___________________<br/>
+                                    <strong>Issuer Signature</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

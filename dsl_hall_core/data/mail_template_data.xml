@@ -1,0 +1,561 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- ALLOCATION TEMPLATES -->
+        <!-- 1. Allocation Request Created - To Student -->
+        <record id="email_template_allocation_request_student" model="mail.template">
+            <field name="name">Allocation Request Created: Student</field>
+            <field name="model_id" ref="dsl_hall_core.model_dsl_sl_allocation_request"/>
+            <field name="subject">Hall Allocation Request Received - {{ object.name }}</field>
+            <field name="email_to">{{ object.student_id.email }}</field>
+            <field name="body_html" type="html">
+<div style="margin: 0px; padding: 20px; font-family: 'Inter', 'Segoe UI', Arial, sans-serif; background-color: #f4f6fa;">
+    <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+        <div style="background-color: #4a3c7c; padding: 20px; text-align: center;">
+            <h2 style="color: #ffffff; margin: 0; font-size: 20px;">Allocation Request Created</h2>
+        </div>
+        <div style="padding: 30px; color: #333333; font-size: 14px; line-height: 1.6;">
+            <p>Dear <strong><t t-out="object.student_id.name or ''"/></strong>,</p>
+            <p>Your Hall allocation request (<strong><t t-out="object.name or ''"/></strong>) has been successfully created and submitted to <strong><t t-out="object.sl_id.name or ''"/></strong>.</p>
+            
+            <div style="background-color: #f8f9fa; border-left: 4px solid #17a2b8; padding: 15px; margin: 20px 0;">
+                <strong>Status:</strong> Submitted &amp; Pending<br/>
+                <strong>Semester:</strong> <t t-out="object.semester_id.name or ''"/> <t t-out="object.semester_year or ''"/><br/>
+                <strong>Requested Room:</strong> <t t-out="object.room_id.name or 'Any'"/>
+            </div>
+            
+            <p>Please wait for the Hall and Provost recommendations. You will be notified once it is approved.</p>
+            
+            <div style="text-align: center; margin-top: 30px;">
+                <a t-attf-href="{{ object.get_base_url() }}/web#id={{ object.id }}&amp;model={{ object._name }}&amp;view_type=form" 
+                   style="background-color: #4a3c7c; color: #ffffff; padding: 12px 25px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block;">
+                   View Your Request
+                </a>
+            </div>
+        </div>
+        <div style="background-color: #f8f9fa; padding: 15px; text-align: center; font-size: 12px; color: #777777; border-top: 1px solid #eeeeee;">
+            <p style="margin: 0;">This is an automated message from the Hall System.</p>
+        </div>
+    </div>
+</div>
+            </field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+
+        <!-- 2. Allocation Request Created - To Hall Officer -->
+        <record id="email_template_allocation_request_officer" model="mail.template">
+            <field name="name">Allocation Request Created: Hall Officer</field>
+            <field name="model_id" ref="dsl_hall_core.model_dsl_sl_allocation_request"/>
+            <field name="subject">New Allocation Request - {{ object.name }}</field>
+            <field name="email_to">{{ ','.join(object.sl_id.responsible_sl_officer_ids.mapped('email')) }}</field>
+            <field name="body_html" type="html">
+<div style="margin: 0px; padding: 20px; font-family: 'Inter', 'Segoe UI', Arial, sans-serif; background-color: #f4f6fa;">
+    <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+        <div style="background-color: #ffc107; padding: 20px; text-align: center;">
+            <h2 style="color: #343a40; margin: 0; font-size: 20px;">Action Required: New Request</h2>
+        </div>
+        <div style="padding: 30px; color: #333333; font-size: 14px; line-height: 1.6;">
+            <p>Dear Hall Officer,</p>
+            <p>A new Hall allocation request has been submitted for your Hall by <strong><t t-out="object.student_id.name or ''"/></strong>.</p>
+            
+            <div style="background-color: #f8f9fa; border-left: 4px solid #ffc107; padding: 15px; margin: 20px 0;">
+                <strong>Request ID:</strong> <t t-out="object.name or ''"/><br/>
+                <strong>Student ID:</strong> <t t-out="object.student_id.student_id_string or ''"/><br/>
+                <strong>Semester:</strong> <t t-out="object.semester_id.name or ''"/> <t t-out="object.semester_year or ''"/>
+            </div>
+            
+            <p>Please review the application and provide your Hall recommendation at your earliest convenience.</p>
+            
+            <div style="text-align: center; margin-top: 30px;">
+                <a t-attf-href="{{ object.get_base_url() }}/web#id={{ object.id }}&amp;model={{ object._name }}&amp;view_type=form" 
+                   style="background-color: #ffc107; color: #343a40; padding: 12px 25px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block;">
+                   Review Request
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+            </field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+
+        <!-- 3. Allocation Request Approved - To Student -->
+        <record id="email_template_allocation_approve_student" model="mail.template">
+            <field name="name">Allocation Request Approved: Student</field>
+            <field name="model_id" ref="dsl_hall_core.model_dsl_sl_allocation_request"/>
+            <field name="subject">Hall Allocation Approved - {{ object.name }}</field>
+            <field name="email_to">{{ object.student_id.email }}</field>
+            <field name="body_html" type="html">
+<div style="margin: 0px; padding: 20px; font-family: 'Inter', 'Segoe UI', Arial, sans-serif; background-color: #f4f6fa;">
+    <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+        <div style="background-color: #28a745; padding: 20px; text-align: center;">
+            <h2 style="color: #ffffff; margin: 0; font-size: 20px;">Allocation Approved!</h2>
+        </div>
+        <div style="padding: 30px; color: #333333; font-size: 14px; line-height: 1.6;">
+            <p>Dear <strong><t t-out="object.student_id.name or ''"/></strong>,</p>
+            <p>Congratulations! Your Hall allocation request has been officially approved by the Provost.</p>
+            
+            <div style="background-color: #f8f9fa; border-left: 4px solid #28a745; padding: 15px; margin: 20px 0;">
+                <strong>Request ID:</strong> <t t-out="object.name or ''"/><br/>
+                <strong>Hall Allocated:</strong> <t t-out="object.sl_id.name or ''"/><br/>
+                <strong>Room Allocated:</strong> <t t-out="object.room_id.name or 'Any Room'"/><br/>
+                <strong>Start Date:</strong> <t t-out="object.start_date or ''"/>
+            </div>
+            
+            <p>Welcome to your new Hall! If you have any pending payments, please clear them to complete the process.</p>
+            
+            <div style="text-align: center; margin-top: 30px;">
+                <a t-attf-href="{{ object.get_base_url() }}/web#id={{ object.id }}&amp;model={{ object._name }}&amp;view_type=form" 
+                   style="background-color: #28a745; color: #ffffff; padding: 12px 25px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block;">
+                   View Allocation Details
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+            </field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+
+        <!-- RENEW TEMPLATES -->
+        <!-- 4. Renew Request Created - To Student -->
+        <record id="email_template_renew_request_student" model="mail.template">
+            <field name="name">Renew Request Created: Student</field>
+            <field name="model_id" ref="dsl_hall_core.model_dsl_sl_allocation_renew"/>
+            <field name="subject">Hall Renewal Request Received - {{ object.name }}</field>
+            <field name="email_to">{{ object.student_id.email }}</field>
+            <field name="body_html" type="html">
+<div style="margin: 0px; padding: 20px; font-family: 'Inter', 'Segoe UI', Arial, sans-serif; background-color: #f4f6fa;">
+    <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+        <div style="background-color: #4a3c7c; padding: 20px; text-align: center;">
+            <h2 style="color: #ffffff; margin: 0; font-size: 20px;">Renewal Request Submitted</h2>
+        </div>
+        <div style="padding: 30px; color: #333333; font-size: 14px; line-height: 1.6;">
+            <p>Dear <strong><t t-out="object.student_id.name or ''"/></strong>,</p>
+            <p>Your Hall renewal request (<strong><t t-out="object.name or ''"/></strong>) has been successfully submitted.</p>
+            
+            <div style="background-color: #f8f9fa; border-left: 4px solid #17a2b8; padding: 15px; margin: 20px 0;">
+                <strong>Renewing Semester:</strong> <t t-out="object.semester_id.name or ''"/> <t t-out="object.semester_year or ''"/><br/>
+                <strong>Original Allocation:</strong> <t t-out="object.allocation_id.name or ''"/>
+            </div>
+            
+            <p>We will notify you once the renewal process has been completed and approved by the administration.</p>
+            
+            <div style="text-align: center; margin-top: 30px;">
+                <a t-attf-href="{{ object.get_base_url() }}/web#id={{ object.id }}&amp;model={{ object._name }}&amp;view_type=form" 
+                   style="background-color: #4a3c7c; color: #ffffff; padding: 12px 25px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block;">
+                   View Renewal Request
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+            </field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+
+        <!-- 5. Renew Request Created - To Hall Officer -->
+        <record id="email_template_renew_request_officer" model="mail.template">
+            <field name="name">Renew Request Created: Hall Officer</field>
+            <field name="model_id" ref="dsl_hall_core.model_dsl_sl_allocation_renew"/>
+            <field name="subject">New Renewal Request - {{ object.name }}</field>
+            <field name="email_to">{{ ','.join(object.allocation_id.sl_id.responsible_sl_officer_ids.mapped('email')) }}</field>
+            <field name="body_html" type="html">
+<div style="margin: 0px; padding: 20px; font-family: 'Inter', 'Segoe UI', Arial, sans-serif; background-color: #f4f6fa;">
+    <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+        <div style="background-color: #17a2b8; padding: 20px; text-align: center;">
+            <h2 style="color: #ffffff; margin: 0; font-size: 20px;">Action Required: Renewal Request</h2>
+        </div>
+        <div style="padding: 30px; color: #333333; font-size: 14px; line-height: 1.6;">
+            <p>Dear Hall Officer,</p>
+            <p>A new Hall renewal request has been submitted by <strong><t t-out="object.student_id.name or ''"/></strong>.</p>
+            
+            <div style="background-color: #f8f9fa; border-left: 4px solid #17a2b8; padding: 15px; margin: 20px 0;">
+                <strong>Request ID:</strong> <t t-out="object.name or ''"/><br/>
+                <strong>Student ID:</strong> <t t-out="object.student_id.student_id_string or ''"/><br/>
+            </div>
+            
+            <p>Please review the application and provide your recommendation.</p>
+            
+            <div style="text-align: center; margin-top: 30px;">
+                <a t-attf-href="{{ object.get_base_url() }}/web#id={{ object.id }}&amp;model={{ object._name }}&amp;view_type=form" 
+                   style="background-color: #17a2b8; color: #ffffff; padding: 12px 25px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block;">
+                   Review Renewal
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+            </field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+
+        <!-- 6. Renew Request Approved - To Student -->
+        <record id="email_template_renew_approve_student" model="mail.template">
+            <field name="name">Renew Request Approved: Student</field>
+            <field name="model_id" ref="dsl_hall_core.model_dsl_sl_allocation_renew"/>
+            <field name="subject">Hall Renewal Approved - {{ object.name }}</field>
+            <field name="email_to">{{ object.student_id.email }}</field>
+            <field name="body_html" type="html">
+<div style="margin: 0px; padding: 20px; font-family: 'Inter', 'Segoe UI', Arial, sans-serif; background-color: #f4f6fa;">
+    <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+        <div style="background-color: #28a745; padding: 20px; text-align: center;">
+            <h2 style="color: #ffffff; margin: 0; font-size: 20px;">Renewal Approved!</h2>
+        </div>
+        <div style="padding: 30px; color: #333333; font-size: 14px; line-height: 1.6;">
+            <p>Dear <strong><t t-out="object.student_id.name or ''"/></strong>,</p>
+            <p>Great news! Your Hall renewal request has been approved by the Provost.</p>
+            
+            <div style="background-color: #f8f9fa; border-left: 4px solid #28a745; padding: 15px; margin: 20px 0;">
+                <strong>Request ID:</strong> <t t-out="object.name or ''"/><br/>
+                <strong>New End Date:</strong> <t t-out="object.end_date or ''"/>
+            </div>
+            
+            <p>Thank you for continuing your stay with us.</p>
+            
+            <div style="text-align: center; margin-top: 30px;">
+                <a t-attf-href="{{ object.get_base_url() }}/web#id={{ object.id }}&amp;model={{ object._name }}&amp;view_type=form" 
+                   style="background-color: #28a745; color: #ffffff; padding: 12px 25px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block;">
+                   View Approved Renewal
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+            </field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+
+        <!-- CANCEL TEMPLATES -->
+        <!-- 7. Cancel Request Created - To Student -->
+        <record id="email_template_cancel_request_student" model="mail.template">
+            <field name="name">Cancel Request Created: Student</field>
+            <field name="model_id" ref="dsl_hall_core.model_dsl_sl_allocation_cancel"/>
+            <field name="subject">Smart Living Cancellation Request Received - {{ object.name }}</field>
+            <field name="email_to">{{ object.student_id.email }}</field>
+            <field name="body_html" type="html">
+<div style="margin: 0px; padding: 20px; font-family: 'Inter', 'Segoe UI', Arial, sans-serif; background-color: #f4f6fa;">
+    <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+        <div style="background-color: #6c757d; padding: 20px; text-align: center;">
+            <h2 style="color: #ffffff; margin: 0; font-size: 20px;">Cancellation Request Submitted</h2>
+        </div>
+        <div style="padding: 30px; color: #333333; font-size: 14px; line-height: 1.6;">
+            <p>Dear <strong><t t-out="object.student_id.name or ''"/></strong>,</p>
+            <p>Your Smart Living cancellation request (<strong><t t-out="object.name or ''"/></strong>) has been successfully submitted.</p>
+            
+            <div style="background-color: #f8f9fa; border-left: 4px solid #6c757d; padding: 15px; margin: 20px 0;">
+                <strong>Reason:</strong> <t t-out="object.cancel_reason_id.name or 'Not Specified'"/><br/>
+                <strong>Original Allocation:</strong> <t t-out="object.allocation_id.name or ''"/>
+            </div>
+            
+            <p>We are processing your request and will notify you once it has been completed.</p>
+            
+            <div style="text-align: center; margin-top: 30px;">
+                <a t-attf-href="{{ object.get_base_url() }}/web#id={{ object.id }}&amp;model={{ object._name }}&amp;view_type=form" 
+                   style="background-color: #6c757d; color: #ffffff; padding: 12px 25px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block;">
+                   View Cancellation Status
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+            </field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+
+        <!-- 8. Cancel Request Created - To Smart Living Officer -->
+        <record id="email_template_cancel_request_officer" model="mail.template">
+            <field name="name">Cancel Request Created: Smart Living Officer</field>
+            <field name="model_id" ref="dsl_hall_core.model_dsl_sl_allocation_cancel"/>
+            <field name="subject">New Cancellation Request - {{ object.name }}</field>
+            <field name="email_to">{{ ','.join(object.allocation_id.sl_id.responsible_sl_officer_ids.mapped('email')) }}</field>
+            <field name="body_html" type="html">
+<div style="margin: 0px; padding: 20px; font-family: 'Inter', 'Segoe UI', Arial, sans-serif; background-color: #f4f6fa;">
+    <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+        <div style="background-color: #dc3545; padding: 20px; text-align: center;">
+            <h2 style="color: #ffffff; margin: 0; font-size: 20px;">Action Required: Cancellation Request</h2>
+        </div>
+        <div style="padding: 30px; color: #333333; font-size: 14px; line-height: 1.6;">
+            <p>Dear Smart Living Officer,</p>
+            <p>A new Smart Living cancellation request has been submitted by <strong><t t-out="object.student_id.name or ''"/></strong>.</p>
+            
+            <div style="background-color: #f8f9fa; border-left: 4px solid #dc3545; padding: 15px; margin: 20px 0;">
+                <strong>Request ID:</strong> <t t-out="object.name or ''"/><br/>
+                <strong>Student ID:</strong> <t t-out="object.student_id.student_id_string or ''"/><br/>
+                <strong>Reason:</strong> <t t-out="object.cancel_reason_id.name or 'Not Specified'"/>
+            </div>
+            
+            <p>Please review the request and proceed with the necessary administrative actions.</p>
+            
+            <div style="text-align: center; margin-top: 30px;">
+                <a t-attf-href="{{ object.get_base_url() }}/web#id={{ object.id }}&amp;model={{ object._name }}&amp;view_type=form" 
+                   style="background-color: #dc3545; color: #ffffff; padding: 12px 25px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block;">
+                   Review Cancellation
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+            </field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+
+        <!-- 9. Cancel Request Approved - To Student -->
+        <record id="email_template_cancel_approve_student" model="mail.template">
+            <field name="name">Cancel Request Approved: Student</field>
+            <field name="model_id" ref="dsl_hall_core.model_dsl_sl_allocation_cancel"/>
+            <field name="subject">Smart Living Cancellation Complete - {{ object.name }}</field>
+            <field name="email_to">{{ object.student_id.email }}</field>
+            <field name="body_html" type="html">
+<div style="margin: 0px; padding: 20px; font-family: 'Inter', 'Segoe UI', Arial, sans-serif; background-color: #f4f6fa;">
+    <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+        <div style="background-color: #343a40; padding: 20px; text-align: center;">
+            <h2 style="color: #ffffff; margin: 0; font-size: 20px;">Cancellation Complete</h2>
+        </div>
+        <div style="padding: 30px; color: #333333; font-size: 14px; line-height: 1.6;">
+            <p>Dear <strong><t t-out="object.student_id.name or ''"/></strong>,</p>
+            <p>Your Smart Living cancellation request has been approved and the cancellation process is now officially completed.</p>
+            
+            <div style="background-color: #f8f9fa; border-left: 4px solid #343a40; padding: 15px; margin: 20px 0;">
+                <strong>Request ID:</strong> <t t-out="object.name or ''"/><br/>
+                <strong>Deallocated Room:</strong> <t t-out="object.allocation_id.room_id.name or 'N/A'"/>
+            </div>
+            
+            <p>We wish you the best in your future endeavors!</p>
+            
+            <div style="text-align: center; margin-top: 30px;">
+                <a t-attf-href="{{ object.get_base_url() }}/web#id={{ object.id }}&amp;model={{ object._name }}&amp;view_type=form" 
+                   style="background-color: #343a40; color: #ffffff; padding: 12px 25px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block;">
+                   View Final Status
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+            </field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+
+    </data>
+
+    <data noupdate="0">
+        <!-- Unlock noupdate on greeting templates so existing DBs receive the updated body on module upgrade -->
+        <function name="write" model="ir.model.data">
+            <function name="search" model="ir.model.data">
+                <value eval="[('module', '=', 'dsl_hall_core'), ('name', 'in', ['email_template_cancel_greeting_degree', 'email_template_cancel_greeting_job'])]"/>
+            </function>
+            <value eval="{'noupdate': False}"/>
+        </function>
+
+        <!-- 10. Cancel Request Approved - Degree Completion Farewell Greeting (Bilingual) -->
+        <record id="email_template_cancel_greeting_degree" model="mail.template">
+            <field name="name">Cancel Request Approved: Degree Completion Farewell (Bilingual)</field>
+            <field name="model_id" ref="dsl_hall_core.model_dsl_sl_allocation_cancel"/>
+            <field name="subject">অভিনন্দন {{ object.student_id.name or '' }}, আপনার নতুন যাত্রার জন্য শুভকামনা! | Congratulations on Completing Your Degree!</field>
+            <field name="email_to">{{ object.student_id.email }}</field>
+            <field name="body_html" type="html">
+<div style="margin: 0px; padding: 24px; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; background-color: #f1f5f9;">
+    <div style="max-width: 650px; margin: 0 auto; background-color: #ffffff; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1); border: 1px solid #e2e8f0;">
+        
+        <!-- Header Banner -->
+        <div style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); padding: 28px 24px; text-align: center; border-bottom: 4px solid #d97706;">
+            <div style="font-size: 32px; margin-bottom: 8px;">🎓</div>
+            <h1 style="color: #ffffff; margin: 0 0 6px 0; font-size: 22px; font-weight: 700; letter-spacing: 0.3px;">
+                ডিগ্রি সমাপনী বিদায়ী শুভেচ্ছা
+            </h1>
+            <p style="color: #fbbf24; margin: 0; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">
+                Farewell &amp; Degree Completion Congratulations
+            </p>
+        </div>
+
+        <!-- Student & Hall Meta Pill -->
+        <div style="background-color: #f8fafc; border-bottom: 1px solid #e2e8f0; padding: 14px 24px; font-size: 13px; color: #475569;">
+            <table style="width: 100%; border-collapse: collapse;">
+                <tr>
+                    <td style="padding: 4px 0;"><strong>শিক্ষার্থী / Student:</strong> <span style="color: #0f172a;"><t t-out="object.student_id.name or ''"/></span> (<t t-out="object.student_id.student_id_string or ''"/>)</td>
+                    <td style="text-align: right; padding: 4px 0;"><strong>হল / Hall:</strong> <span style="color: #0f172a;"><t t-out="object.sl_id.name or (object.allocation_id and object.allocation_id.sl_id.name) or 'Hall'"/></span></td>
+                </tr>
+            </table>
+        </div>
+
+        <div style="padding: 30px 26px; color: #1e293b; line-height: 1.75;">
+
+            <!-- ================= BANGLA SECTION (শুরুতে) ================= -->
+            <div style="background-color: #ffffff; margin-bottom: 24px;">
+                <p style="font-size: 16px; font-weight: 600; color: #0f172a; margin-top: 0;">
+                    প্রিয় <t t-out="object.student_id.name or ''"/>,
+                </p>
+
+                <p style="font-size: 14.5px; text-align: justify; margin-bottom: 14px;">
+                    আপনি আমাদের হল পরিবারের একটি গুরুত্বপূর্ণ অংশ ছিলেন। পড়াশোনা, বন্ধুত্ব আর অসংখ্য স্মৃতির এই সময়ে আমাদের সঙ্গে থাকার জন্য ধন্যবাদ।
+                </p>
+
+                <p style="font-size: 14.5px; text-align: justify; margin-bottom: 14px;">
+                    ডিগ্রি সম্পন্ন করার এই বড় অর্জনে আপনাকে অভিনন্দন। জীবনের পরবর্তী ধাপে আপনার সব স্বপ্ন পূরণ হোক, ক্যারিয়ার হোক সফল ও আলোকিত। হল ছাড়লেও আপনি আমাদের পরিবারের সদস্যই থাকবেন।
+                </p>
+
+                <p style="font-size: 14.5px; margin-bottom: 18px;">
+                    আপনার জন্য রইল অনেক শুভকামনা ও ভালোবাসা।
+                </p>
+
+                <div style="font-size: 14px; color: #334155;">
+                    ধন্যবাদান্তে,<br/>
+                    <strong>প্রভোস্ট, <t t-out="object.sl_id.name or (object.allocation_id and object.allocation_id.sl_id.name) or 'হল প্রশাসন'"/></strong><br/>
+                    <span><t t-out="object.student_id.company_id.name or object.env.company.name"/></span>
+                </div>
+            </div>
+
+            <!-- ================= BILINGUAL DIVIDER ================= -->
+            <div style="text-align: center; margin: 28px 0; position: relative;">
+                <hr style="border: none; border-top: 1px solid #cbd5e1; margin: 0;"/>
+                <span style="position: relative; top: -11px; background: #ffffff; padding: 0 14px; font-size: 12px; color: #94a3b8; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">
+                    English Version Below
+                </span>
+            </div>
+
+            <!-- ================= ENGLISH SECTION (নিচে) ================= -->
+            <div style="background-color: #fafafa; border-radius: 10px; padding: 20px 22px; border: 1px solid #f1f5f9;">
+                <p style="font-size: 15px; font-weight: 600; color: #0f172a; margin-top: 0;">
+                    Dear <t t-out="object.student_id.name or ''"/>,
+                </p>
+
+                <p style="font-size: 13.5px; text-align: justify; margin-bottom: 12px; color: #334155;">
+                    You have been an integral part of our hall family. Thank you for sharing your education, friendships, and countless memories with us.
+                </p>
+
+                <p style="font-size: 13.5px; text-align: justify; margin-bottom: 12px; color: #334155;">
+                    Heartiest congratulations on successfully completing your degree! May your dreams come true and your future career be bright and prosperous. Even after leaving the hall, you will always remain a cherished member of our family.
+                </p>
+
+                <p style="font-size: 13.5px; margin-bottom: 16px; color: #334155;">
+                    Wishing you all the very best and warmest regards for your journey ahead.
+                </p>
+
+                <div style="font-size: 13px; color: #475569;">
+                    Warm regards,<br/>
+                    <strong>Provost, <t t-out="object.sl_id.name or (object.allocation_id and object.allocation_id.sl_id.name) or 'Hall Administration'"/></strong><br/>
+                    <span><t t-out="object.student_id.company_id.name or object.env.company.name"/></span>
+                </div>
+            </div>
+
+            <!-- Portal Status Link -->
+            <div style="text-align: center; margin-top: 30px;">
+                <a t-attf-href="{{ object.get_base_url() }}/my/hall/cancellation/{{ object.id }}" 
+                   style="background: linear-gradient(135deg, #1e3a8a, #0b5db5); color: #ffffff; padding: 12px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 13.5px; display: inline-block; box-shadow: 0 4px 10px rgba(30, 58, 138, 0.2);">
+                   View Clearance &amp; Greeting Card Online
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+            </field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+
+        <!-- 11. Cancel Request Approved - Career & Internship Greeting (Bilingual) -->
+        <record id="email_template_cancel_greeting_job" model="mail.template">
+            <field name="name">Cancel Request Approved: Career &amp; Internship Greeting (Bilingual)</field>
+            <field name="model_id" ref="dsl_hall_core.model_dsl_sl_allocation_cancel"/>
+            <field name="subject">অভিনন্দন {{ object.student_id.name or '' }}, নতুন কর্মজীবনে পদার্পণে শুভকামনা! | Best Wishes on your Career Journey!</field>
+            <field name="email_to">{{ object.student_id.email }}</field>
+            <field name="body_html" type="html">
+<div style="margin: 0px; padding: 24px; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; background-color: #f1f5f9;">
+    <div style="max-width: 650px; margin: 0 auto; background-color: #ffffff; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1); border: 1px solid #e2e8f0;">
+        
+        <!-- Header Banner -->
+        <div style="background: linear-gradient(135deg, #0f172a 0%, #0369a1 100%); padding: 28px 24px; text-align: center; border-bottom: 4px solid #38bdf8;">
+            <div style="font-size: 32px; margin-bottom: 8px;">💼</div>
+            <h1 style="color: #ffffff; margin: 0 0 6px 0; font-size: 22px; font-weight: 700; letter-spacing: 0.3px;">
+                নতুন কর্মজীবন ও ইন্টার্নশিপের শুভেচ্ছা
+            </h1>
+            <p style="color: #7dd3fc; margin: 0; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">
+                Career &amp; Internship Journey Best Wishes
+            </p>
+        </div>
+
+        <!-- Student & Hall Meta Pill -->
+        <div style="background-color: #f8fafc; border-bottom: 1px solid #e2e8f0; padding: 14px 24px; font-size: 13px; color: #475569;">
+            <table style="width: 100%; border-collapse: collapse;">
+                <tr>
+                    <td style="padding: 4px 0;"><strong>শিক্ষার্থী / Student:</strong> <span style="color: #0f172a;"><t t-out="object.student_id.name or ''"/></span> (<t t-out="object.student_id.student_id_string or ''"/>)</td>
+                    <td style="text-align: right; padding: 4px 0;"><strong>হল / Hall:</strong> <span style="color: #0f172a;"><t t-out="object.sl_id.name or (object.allocation_id and object.allocation_id.sl_id.name) or 'Hall'"/></span></td>
+                </tr>
+            </table>
+        </div>
+
+        <div style="padding: 30px 26px; color: #1e293b; line-height: 1.75;">
+
+            <!-- ================= BANGLA SECTION (শুরুতে) ================= -->
+            <div style="background-color: #ffffff; margin-bottom: 24px;">
+                <p style="font-size: 16px; font-weight: 600; color: #0f172a; margin-top: 0;">
+                    প্রিয় <t t-out="object.student_id.name or ''"/>,
+                </p>
+
+                <p style="font-size: 14.5px; text-align: justify; margin-bottom: 14px;">
+                    আপনি আমাদের হল পরিবারের একটি গুরুত্বপূর্ণ অংশ ছিলেন। পড়াশোনা, বন্ধুত্ব আর অসংখ্য স্মৃতির এই সময়ে আমাদের সঙ্গে থাকার জন্য ধন্যবাদ।
+                </p>
+
+                <p style="font-size: 14.5px; text-align: justify; margin-bottom: 14px;">
+                    নতুন কর্মজীবন ও ইন্টার্নশিপের এই গুরুত্বপূর্ণ ধাপে পদার্পণের জন্য আপনাকে আন্তরিক অভিনন্দন। আপনার নিষ্ঠা, মেধা ও পরিশ্রম আপনাকে সাফল্যের শীর্ষে নিয়ে যাক। হল ছাড়লেও আপনি সবসময় আমাদের পরিবারের সদস্যই থাকবেন।
+                </p>
+
+                <p style="font-size: 14.5px; margin-bottom: 18px;">
+                    আপনার জন্য রইল অনেক শুভকামনা ও ভালোবাসা।
+                </p>
+
+                <div style="font-size: 14px; color: #334155;">
+                    ধন্যবাদান্তে,<br/>
+                    <strong>প্রভোস্ট, <t t-out="object.sl_id.name or (object.allocation_id and object.allocation_id.sl_id.name) or 'হল প্রশাসন'"/></strong><br/>
+                    <span><t t-out="object.student_id.company_id.name or object.env.company.name"/></span>
+                </div>
+            </div>
+
+            <!-- ================= BILINGUAL DIVIDER ================= -->
+            <div style="text-align: center; margin: 28px 0; position: relative;">
+                <hr style="border: none; border-top: 1px solid #cbd5e1; margin: 0;"/>
+                <span style="position: relative; top: -11px; background: #ffffff; padding: 0 14px; font-size: 12px; color: #94a3b8; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">
+                    English Version Below
+                </span>
+            </div>
+
+            <!-- ================= ENGLISH SECTION (নিচে) ================= -->
+            <div style="background-color: #fafafa; border-radius: 10px; padding: 20px 22px; border: 1px solid #f1f5f9;">
+                <p style="font-size: 15px; font-weight: 600; color: #0f172a; margin-top: 0;">
+                    Dear <t t-out="object.student_id.name or ''"/>,
+                </p>
+
+                <p style="font-size: 13.5px; text-align: justify; margin-bottom: 12px; color: #334155;">
+                    You have been an integral part of our hall family. Thank you for sharing your education, friendships, and countless memories with us.
+                </p>
+
+                <p style="font-size: 13.5px; text-align: justify; margin-bottom: 12px; color: #334155;">
+                    Congratulations on stepping into your new professional career and internship journey! May your dedication, competence, and perseverance lead you to extraordinary success. You will always remain a valued member of our hall family.
+                </p>
+
+                <p style="font-size: 13.5px; margin-bottom: 16px; color: #334155;">
+                    Wishing you all the very best and warmest regards for your journey ahead.
+                </p>
+
+                <div style="font-size: 13px; color: #475569;">
+                    Warm regards,<br/>
+                    <strong>Provost, <t t-out="object.sl_id.name or (object.allocation_id and object.allocation_id.sl_id.name) or 'Hall Administration'"/></strong><br/>
+                    <span><t t-out="object.student_id.company_id.name or object.env.company.name"/></span>
+                </div>
+            </div>
+
+            <!-- Portal Status Link -->
+            <div style="text-align: center; margin-top: 30px;">
+                <a t-attf-href="{{ object.get_base_url() }}/my/hall/cancellation/{{ object.id }}" 
+                   style="background: linear-gradient(135deg, #0284c7, #0369a1); color: #ffffff; padding: 12px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 13.5px; display: inline-block; box-shadow: 0 4px 10px rgba(3, 105, 161, 0.2);">
+                   View Clearance &amp; Greeting Card Online
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+            </field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_bill_adjustment_form" model="ir.ui.view">
+        <field name="name">bill.adjustment.form</field>
+        <field name="model">bill.adjustment</field>
+        <field name="arch" type="xml">
+            <form class="o_bill_budget_form">
+                <header>
+                    <field name="state" widget="statusbar" options="{'statusbar_visible': 'draft,forwarded,approved,accounts,payment_ready,paid'}"/>
+
+                    <!-- Accounts button -->
+                    <button string="Accounts" type="object" class="oe_highlight" name="action_to_accounts"
+                            invisible="state != 'approved'"/>
+
+                    <!-- Generate Bill button -->
+                    <button string="Generate Bill" type="object" class="oe_highlight" name="open_invoice_form"
+                            invisible="state != 'accounts' or invoice_id"/>
+
+                    <!-- Payment Ready button -->
+                    <button string="Payment Ready" type="object" class="oe_highlight" name="action_payment_ready"
+                            invisible="state != 'accounts' or not invoice_id"/>
+
+                    <!-- Paid button -->
+                    <button string="Paid" type="object" class="oe_highlight" name="mark_as_paid"
+                            invisible="state != 'payment_ready'"/>
+
+                    <!-- Attach Files button -->
+                    <button string="Attach Files" type="object" name="action_attach_files" class="oe_highlight"/>
+                </header>
+
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="open_invoice_form" type="object" class="oe_stat_button" icon="fa-pencil-square-o" invisible="not invoice_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Vendor Bill</span>
+                            </div>
+                        </button>
+                    </div>
+                    <field name="invoice_id" invisible="1"/>
+                    <field name="can_approve_or_forward" invisible="1"/>
+                    <div class="oe_title">
+                        <span class="o_form_label" invisible="bill_type != 'adjustment'">Adjustment Name</span>
+                        <span class="o_form_label" invisible="bill_type == 'adjustment'">Bill Name</span>
+                        <h1>
+                            <field name="name" placeholder="e.g. Bill for Materials"
+                                   readonly="state != 'draft'"/>
+                        </h1>
+                    </div>
+
+                    <group colspan="2">
+                        <group string="Budget &amp; Job Information" style="grid-template-columns: fit-content(200px) 1fr;">
+                            <field name="bill_type" readonly="state != 'draft'"/>
+                            <field name="job_center_id" string="Cost Center" placeholder="Cost Center"
+                                   readonly="state != 'draft'" options="{'no_create': True, 'no_create_edit': True}"/>
+                            <field name="job_id" string="Job Name" placeholder="Job Name"
+                                   readonly="state != 'draft'" options="{'no_create': True, 'no_create_edit': True}"/>
+                            <field name="category_id" placeholder="Category" required="1"
+                                   readonly="state != 'draft'" options="{'no_create': True, 'no_create_edit': True}"/>
+                            <field name="user_id" placeholder="Assign to"
+                                   readonly="state != 'draft'"/>
+                            <field name="accounts_team_id" placeholder="Accounts Team"
+                                   readonly="state in ['accounts', 'payment_ready', 'paid', 'rejected']"
+                                   options="{'no_create': True, 'no_create_edit': True}"/>
+                        </group>
+                        <group string="Vendor &amp; Reference Information" style="grid-template-columns: fit-content(200px) 1fr;">
+                            <field name="vendor_name" placeholder="Vendor Name"
+                                   readonly="state != 'draft'"/>
+                            <field name="work_order_number" placeholder="Work Order Number"
+                                   readonly="state != 'draft'" options="{'no_create': True, 'no_create_edit': True}"/>
+                            <field name="ref_no" placeholder="Reference Number"
+                                   readonly="1" force_save="1"/>
+                            <field name="attachment" widget="attachment" filename="attachment_filename"
+                                   readonly="state != 'draft'"/>
+                            <field name="attachment_filename" invisible="1"/>
+                            <field name="invoice_id" string="Vendor Bill" readonly="1" invisible="not invoice_id"/>
+                            <field name="note" placeholder="Add internal notes or purpose..."
+                                   readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+
+                    <group string="Amount Information" colspan="2">
+                        <group style="grid-template-columns: fit-content(220px) 1fr;">
+                            <field name="app_amount" readonly="1"/>
+                            <field name="appamount" readonly="1"/>
+                            <field name="total_advance_taken" readonly="1"/>
+                            <field name="payable_amount" readonly="1"/>
+                            <field name="total_advance_approve" invisible="1"/>
+                        </group>
+                        <group style="grid-template-columns: fit-content(220px) 1fr;">
+                            <field name="is_percentage" readonly="not can_approve_or_forward"/>
+                            <field name="is_vat_excluded" invisible="1"/>
+                            <field name="is_ait_excluded" invisible="1"/>
+                            <label for="vat_rate" string="VAT (%)"/>
+                            <div class="d-flex align-items-center gap-2">
+                                <field name="vat_rate" readonly="not can_approve_or_forward" class="oe_inline text-end" style="max-width: 85px;" nolabel="1"/>
+                                <field name="vat_type" widget="selection_badge" options="{'size': 'sm'}" readonly="not can_approve_or_forward" class="tax_type_badge oe_inline mb-0" nolabel="1"/>
+                            </div>
+                            <label for="ait_rate" string="AIT (%)"/>
+                            <div class="d-flex align-items-center gap-2">
+                                <field name="ait_rate" readonly="not can_approve_or_forward" class="oe_inline text-end" style="max-width: 85px;" nolabel="1"/>
+                                <field name="ait_type" widget="selection_badge" options="{'size': 'sm'}" readonly="not can_approve_or_forward" class="tax_type_badge oe_inline mb-0" nolabel="1"/>
+                            </div>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Bill / Adjustment Details" name="bill_adjustment_details">
+                            <group string="Products" name="product_group">
+                                <field name="products" readonly="not can_approve_or_forward" nolabel="1" context="{'default_is_percentage': is_percentage}">
+                                    <list editable="bottom">
+                                        <field name="item_name"/>
+                                        <field name="unit"/>
+                                        <field name="quantity"/>
+                                        <field name="unit_price"/>
+                                        <field name="percentage" column_invisible="not parent.is_percentage"/>
+                                        <field name="total" readonly="1"/>
+                                        <field name="approved_amount"/>
+                                    </list>
+                                </field>
+                                <field name="subtotal" invisible="1"/>
+                                <field name="vat_amount" invisible="1"/>
+                                <field name="ait_amount" invisible="1"/>
+                                <field name="total_advance_taken" invisible="1"/>
+                                <div class="d-flex justify-content-between align-items-start w-100 mt-2" colspan="2">
+                                    <group style="min-width: 320px; margin-bottom: 0;">
+                                        <field name="approved_amount" placeholder="Approved Amount"
+                                               readonly="not can_approve_or_forward"/>
+                                    </group>
+                                    <field name="tax_totals_summary_html" nolabel="1" readonly="1"/>
+                                </div>
+                            </group>
+
+                            <group string="Approver" name="approver_group">
+                                <field name="approver" readonly="state in ['approved', 'accounts', 'payment_ready', 'paid']">
+                                    <list create="false" edit="false" delete="false">
+                                        <field name="user_id"/>
+                                        <field name="option"/>
+                                        <field name="recommended_user_id" invisible="option != 'recommendation'"/>
+                                        <field name="status_display"/>
+                                        <field name="ba_note"/>
+                                        <field name="time_of_approval"/>
+                                        <field name="approved_amount"/>
+                                    </list>
+                                </field>
+                            </group>
+
+                            <div invisible="not can_approve_or_forward">
+                                <hr style="margin-top: 20px; margin-bottom: 20px; border: 0; border-top: 1px solid #eee;" />
+
+                                <group style="background-color: #f8f9fa; padding: 15px; border-radius: 5px;">
+                                    <group>
+                                        <field name="input_performance_type" options="{'no_create': True}"/>
+                                        <field name="input_forward_to_user_id"
+                                               invisible="input_performance_type != 'recommendation'"
+                                               required="input_performance_type == 'recommendation'"
+                                               options="{'no_create': True, 'no_create_edit': True}"/>
+                                    </group>
+                                    <group>
+                                        <field name="input_note"/>
+                                    </group>
+                                </group>
+                                <div style="text-align: center; margin-top: 10px;">
+                                    <button name="action_submit_approver" string="SUBMIT" type="object" class="btn-success" style="padding: 8px 40px; font-weight: bold; border-radius: 3px;"/>
+                                </div>
+                            </div>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_bill_adjustment_tree" model="ir.ui.view">
+        <field name="name">bill.adjustment.list</field>
+        <field name="model">bill.adjustment</field>
+        <field name="arch" type="xml">
+            <list default_order="id desc">
+                <field name="bill_type" string="Type"/>
+                <field name="ref_no" string="Reference No" optional="show"/>
+                <field name="name" string="Name"/>
+                <field name="job_center_id" string="Cost Center" options="{'no_create': True, 'no_create_edit': True}"/>
+                <field name="category_id" string="Category" optional="show" options="{'no_create': True, 'no_create_edit': True}"/>
+                <field name="user_id" string="Assign To"/>
+                <field name="forward_to_user_id" string="Forward To"/>
+                <field name="accounts_team_id" string="Accounts Team" optional="show"/>
+                <field name="state" string="Status"/>
+                <field name="subtotal" string="Proposed Amount"/>
+                <field name="payable_amount" string="Payable Amount" optional="show"/>
+                <field name="approved_amount" string="Approved Amount"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_bill_adjustment_attachment_wizard_form" model="ir.ui.view">
+        <field name="name">bill.adjustment.attachment.wizard.form</field>
+        <field name="model">bill.adjustment.attachment.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Attach File">
+                <group>
+                    <field name="file" widget="binary"/>
+                    <field name="file_name"/>
+                </group>
+                <footer>
+                    <button string="Attach" type="object" name="action_upload_file" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_bill_adjustment_search" model="ir.ui.view">
+        <field name="name">bill.adjustment.search</field>
+        <field name="model">bill.adjustment</field>
+        <field name="arch" type="xml">
+            <search string="Search Bills and Adjustments">
+                <field name="name" string="Bill/Adjustment Name"/>
+                <field name="ref_no" string="Reference No"/>
+                <field name="job_id" string="Job Name"/>
+                <field name="job_center_id" string="Cost Center"/>
+                <field name="accounts_team_id" string="Accounts Team"/>
+                <field name="vendor_name"/>
+                <field name="user_id"/>
+                <filter string="My Requests" name="my_request" domain="[('user_id', '=', uid)]"/>
+                <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Forwarded" name="forwarded" domain="[('state', '=', 'forwarded')]"/>
+                <filter string="Approved" name="approved" domain="[('state', '=', 'approved')]"/>
+                <filter string="Accounts" name="accounts" domain="[('state', '=', 'accounts')]"/>
+                <filter string="Payment Ready" name="payment_ready" domain="[('state', '=', 'payment_ready')]"/>
+                <filter string="Paid" name="paid" domain="[('state', '=', 'paid')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Cost Center" name="group_cost_center" context="{'group_by': 'job_center_id'}"/>
+                    <filter string="Job" name="group_job" context="{'group_by': 'job_id'}"/>
+                    <filter string="Accounts Team" name="group_accounts_team" context="{'group_by': 'accounts_team_id'}"/>
+                    <filter string="Type" name="group_type" context="{'group_by': 'bill_type'}"/>
+                    <filter string="Status" name="group_status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="menu_bill_generate" model="ir.actions.act_window">
+        <field name="name">Bills &amp; Adjustments</field>
+        <field name="res_model">bill.adjustment</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[]</field>
+        <field name="context">{'search_default_my_request': 1}</field>
+        <field name="search_view_id" ref="view_bill_adjustment_search"/>
+        <field name="view_id" eval="False"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Add a new approval request
+            </p>
+        </field>
+    </record>
+
+</odoo>

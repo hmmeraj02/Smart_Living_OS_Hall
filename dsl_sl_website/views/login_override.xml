@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================
+         Override web.login to inject branding + CSS.
+         Branding goes INSIDE the form (before email field).
+         The .oe_login_form is the actual rendered element when
+         website module is active (the card div is not in the DOM).
+         ============================================================ -->
+    <template id="sl_login_brand" inherit_id="web.login" name="Smart Living Login Design">
+
+        <!-- Inject fonts + CSS before the form -->
+        <xpath expr="//form[@role='form']" position="before">
+            <link rel="preconnect" href="https://fonts.googleapis.com"/>
+            <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+            <link rel="stylesheet" href="/dsl_sl_website/static/src/css/login.css?v=7"/>
+        </xpath>
+
+        <!-- Inject branding inside the form, before the email field -->
+        <xpath expr="//form[@role='form']/div[hasclass('field-login')]" position="before">
+            <div class="sl-login-brand">
+                <div class="sl-login-logo-wrap">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                        <polyline points="9 22 9 12 15 12 15 22"/>
+                    </svg>
+                </div>
+                <p class="sl-login-brand-name">Smart <span>Living</span></p>
+                <p class="sl-login-brand-tag">Your Campus, Connected</p>
+            </div>
+        </xpath>
+
+    </template>
+
+</odoo>

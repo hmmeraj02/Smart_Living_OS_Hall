@@ -1,0 +1,40 @@
+{
+    "name": "Creative International Student Hall Website",
+    "summary": "Creative International public website, hall applications, resident portal and hall-service workflows",
+    "version": "18.0.1.1.0",
+    "category": "Website/Website",
+    "author": "Daffodil Software Ltd.",
+    "website": "https://daffodilweb.com",
+    "license": "LGPL-3",
+    "depends": [
+        "website",
+        "portal",
+        "mail",
+        "crm",
+        "dsl_hall_core",
+        "dsl_sl_core_portal_hall",
+        "dsl_sl_notice",
+    ],
+    "data": [
+        "views/layout.xml",
+        "views/login_templates.xml",
+        "views/home.xml",
+        "views/public_pages.xml",
+        "views/forms.xml",
+        "views/notices.xml",
+        "views/accommodation.xml",
+    ],
+    "demo": [],
+    "assets": {
+        "web.assets_frontend": [
+            "dsl_creative_website/static/src/scss/creative.scss",
+            "dsl_creative_website/static/src/js/creative.js",
+        ],
+    },
+    "images": [
+        "static/description/icon.png",
+    ],
+    "installable": True,
+    "application": True,
+    "auto_install": False,
+}

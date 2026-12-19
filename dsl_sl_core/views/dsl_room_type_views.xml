@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_dsl_room_type_form" model="ir.ui.view">
+        <field name="name">dsl.room.type.form</field>
+        <field name="model">dsl.room.type</field>
+        <field name="priority">1</field>
+        <field name="arch" type="xml">
+            <form string="Room Type">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only" string="Room Type Name"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. Single Room"/>
+                        </h1>
+                        <h2>
+                            <field name="code"/>
+                        </h2>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="capacity"/>
+                        </group>
+                        <group>
+                            <field name="room_count"/>
+                            <field name="sl_type_id"/>
+                            <field name="sl_type_code"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="notes" string="Notes">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_dsl_room_type_list" model="ir.ui.view">
+        <field name="name">dsl.room.type.list</field>
+        <field name="model">dsl.room.type</field>
+        <field name="priority">1</field>
+        <field name="arch" type="xml">
+            <list string="Room Types">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="capacity"/>
+                <field name="room_count"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_dsl_room_type" model="ir.actions.act_window">
+        <field name="name">Room Types</field>
+        <field name="res_model">dsl.room.type</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

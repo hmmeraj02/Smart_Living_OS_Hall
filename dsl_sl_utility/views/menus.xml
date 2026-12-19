@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ══ Root App Menu: Utility ══ -->
+    <menuitem id="menu_dsl_sl_utility_root"
+              name="Utility"
+              web_icon="dsl_sl_utility,static/description/icon.png"
+              action="action_dsl_sl_utility_dashboard"
+              sequence="58"
+              groups="dsl_sl_utility.group_utility_hall_manager,dsl_sl_utility.group_utility_accountant"/>
+
+    <!-- ══ Menu 0: Dashboard (Default Landing for all roles) ══ -->
+    <menuitem id="menu_dsl_sl_utility_dashboard"
+              name="Dashboard"
+              parent="menu_dsl_sl_utility_root"
+              action="action_dsl_sl_utility_dashboard"
+              sequence="1"/>
+
+    <!-- ══ Menu 1: Monthly Bill (Utility Accountant only) ══ -->
+    <menuitem id="menu_dsl_sl_utility_monthly_bill"
+              name="Monthly Bill"
+              parent="menu_dsl_sl_utility_root"
+              action="action_dsl_sl_utility_bill"
+              sequence="10"
+              groups="dsl_sl_utility.group_utility_accountant"/>
+
+    <!-- ══ Menu 2: Configuration (Utility Accountant only) ══ -->
+    <menuitem id="menu_dsl_sl_utility_config"
+              name="Configuration"
+              parent="menu_dsl_sl_utility_root"
+              sequence="100"
+              groups="dsl_sl_utility.group_utility_accountant"/>
+
+    <!-- ══ Submenu 2.1: Saving Incentive ══ -->
+    <menuitem id="menu_dsl_sl_utility_saving_incentive"
+              name="Saving Incentive"
+              parent="menu_dsl_sl_utility_config"
+              action="action_dsl_sl_utility_incentive"
+              sequence="10"/>
+
+</odoo>
+

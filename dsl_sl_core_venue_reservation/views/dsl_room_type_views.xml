@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Room Type — add is_venue flag after capacity field -->
+    <record id="view_dsl_room_type_core_venue_form_inherit" model="ir.ui.view">
+        <field name="name">dsl.room.type.form.core.venue.inherit</field>
+        <field name="model">dsl.room.type</field>
+        <field name="inherit_id" ref="dsl_sl_core.view_dsl_room_type_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='capacity']" position="after">
+                <field name="is_venue"/>
+                <field name="venue_amount"
+                       invisible="not is_venue"
+                       string="Venue Booking Amount"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

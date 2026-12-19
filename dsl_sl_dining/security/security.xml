@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ── Module Category ──────────────────────────────────────── -->
+    <record id="module_category_dining" model="ir.module.category">
+        <field name="name">Smart Living Dining</field>
+        <field name="description">Manage Smart Living Dining facilities.</field>
+        <field name="sequence">32</field>
+    </record>
+
+    <!-- ── Groups ───────────────────────────────────────────────── -->
+    <record id="group_dining_user" model="res.groups">
+        <field name="name">User</field>
+        <field name="category_id" ref="module_category_dining"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="group_dining_manager" model="res.groups">
+        <field name="name">Manager</field>
+        <field name="category_id" ref="module_category_dining"/>
+        <field name="implied_ids" eval="[(4, ref('group_dining_user'))]"/>
+    </record>
+
+    <record id="group_dining_admin" model="res.groups">
+        <field name="name">Admin</field>
+        <field name="category_id" ref="module_category_dining"/>
+        <field name="implied_ids" eval="[(4, ref('group_dining_manager'))]"/>
+        <field name="users" eval="[(4, ref('base.user_root'))]"/>
+    </record>
+
+</odoo>

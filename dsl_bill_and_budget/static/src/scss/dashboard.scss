@@ -1,0 +1,575 @@
+/* =========================================================
+   Bill & Budget Dashboard Styles
+   ========================================================= */
+
+.bill_kanban {
+  background-color: #f8f9fa !important;
+
+  .o_kanban_renderer {
+    padding: 0 !important;
+    display: block !important;
+    background: transparent !important;
+    border: none !important;
+  }
+
+  .o_kanban_record {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+}
+
+.approval_process_kanban {
+  background-color: #f8f9fa !important;
+
+  .o_kanban_renderer {
+    padding: 12px 16px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+    background: transparent !important;
+    border: none !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+
+    @media (max-width: 575.98px) {
+      padding: 8px 10px !important;
+      gap: 8px !important;
+    }
+
+    .o_kanban_record {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 100% !important;
+      flex: 0 0 auto !important;
+      height: auto !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: none !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+
+      &.o_kanban_ghost {
+        display: none !important;
+      }
+    }
+  }
+
+  // The Card Box
+  .approval_process_record {
+    width: 100%;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background-color: #ffffff;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+
+    &:hover {
+      background-color: #fcfcfc;
+      border-color: #bbb;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+  }
+
+  // Clickable link wrapping all content
+  .approval_record_link {
+    display: flex;
+    width: 100%;
+    text-decoration: none !important;
+    color: inherit !important;
+    box-sizing: border-box;
+  }
+
+  // Common Column Styles
+  .approval_col {
+    padding: 10px 14px;
+    box-sizing: border-box;
+    font-size: 13.5px;
+    line-height: 1.45;
+
+    .approval_field {
+      margin-bottom: 5px;
+      word-break: break-word;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+
+    .approval_field_sub {
+      color: #555;
+    }
+
+    .approval_badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 3px;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.25;
+      vertical-align: middle;
+    }
+
+    .approval_badge_budget {
+      background-color: #e9ecef;
+      color: #495057;
+    }
+
+    .approval_badge_advance {
+      background-color: #fff3cd;
+      color: #664d03;
+    }
+
+    .approval_badge_bill {
+      background-color: #cce5ff;
+      color: #004085;
+    }
+
+    .approval_status_text {
+      font-weight: bold;
+      margin-left: 4px;
+    }
+  }
+
+  // ==========================================
+  // 1. DESKTOP & WIDE SCREENS (>= 992px)
+  // ==========================================
+  @media (min-width: 992px) {
+    .approval_record_link {
+      flex-direction: row;
+      align-items: stretch;
+    }
+
+    .approval_col {
+      border-right: 1px solid #ddd;
+      border-bottom: none;
+
+      &:last-child {
+        border-right: none;
+      }
+    }
+
+    .approval_col_main {
+      flex: 2;
+      min-width: 0;
+    }
+
+    .approval_col_assign {
+      flex: 1.5;
+      min-width: 0;
+    }
+
+    .approval_col_status {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .approval_col_amount {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  // ==========================================
+  // 2. TABLET SCREENS (768px - 991.98px)
+  // ==========================================
+  @media (min-width: 768px) and (max-width: 991.98px) {
+    .approval_record_link {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: stretch;
+    }
+
+    .approval_col_main {
+      flex: 0 0 60%;
+      border-right: 1px solid #ddd;
+      border-bottom: 1px solid #ddd;
+    }
+
+    .approval_col_status {
+      flex: 0 0 40%;
+      border-right: none;
+      border-bottom: 1px solid #ddd;
+    }
+
+    .approval_col_assign {
+      flex: 0 0 60%;
+      border-right: 1px solid #ddd;
+      border-bottom: none;
+    }
+
+    .approval_col_amount {
+      flex: 0 0 40%;
+      border-right: none;
+      border-bottom: none;
+    }
+  }
+
+  // ==========================================
+  // 3. MOBILE SCREENS (< 768px: e.g. 320px, 375px, 480px, 576px)
+  // ==========================================
+  @media (max-width: 767.98px) {
+    .approval_record_link {
+      flex-direction: column;
+    }
+
+    .approval_col {
+      width: 100%;
+      border-right: none !important;
+      border-bottom: 1px solid #eee;
+      padding: 8px 12px;
+      font-size: 13px;
+
+      &:last-child {
+        border-bottom: none;
+      }
+    }
+
+    .approval_col_main {
+      padding-top: 10px;
+    }
+
+    .approval_col_status,
+    .approval_col_amount {
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+
+      .approval_field {
+        margin-bottom: 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        white-space: nowrap;
+      }
+    }
+
+    .approval_col_amount {
+      padding-bottom: 10px;
+      background-color: #fafbfc;
+    }
+  }
+}
+
+#bill_dashboard {
+  width: 100% !important;
+  max-width: 1560px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+/* Dashboard Header Title */
+.dashboard-title {
+  font-weight: 800;
+  color: #2c3e50;
+  font-size: clamp(1.4rem, 2.4vw, 2.2rem);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  margin-bottom: 0;
+}
+
+/* Base Card Styles */
+.card-bill {
+  border-radius: 12px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  min-height: 140px;
+  border-width: 4px !important;
+  border-style: solid !important;
+  overflow: hidden;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.1);
+  }
+
+  .card-body {
+    padding: 1.25rem;
+  }
+}
+
+/* Title text inside card */
+.title-text {
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: #2c3e50;
+  line-height: 1.3;
+  margin: 0;
+  word-break: normal;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+/* KPI Count Number */
+.number-text {
+  font-size: 2.2rem;
+  font-weight: 800;
+  line-height: 1;
+  margin: 0;
+}
+
+/* Card Icon Badge */
+.card-icon {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  flex-shrink: 0;
+  margin-left: 8px;
+}
+
+/* Action Button */
+.btn-custom {
+  border-radius: 6px;
+  padding: 7px 16px;
+  border: none;
+  font-size: 0.82rem;
+  font-weight: 700;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff !important;
+
+  &:hover {
+    filter: brightness(0.9);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    transform: translateY(-1px);
+    color: #ffffff !important;
+  }
+
+  &:active {
+    transform: translateY(0);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+  }
+}
+
+/* Quote Section */
+.quote-text {
+  font-style: italic;
+  color: #7f8c8d;
+  font-size: clamp(0.9rem, 1.1vw, 1.05rem);
+  margin: 0;
+}
+
+/* =========================================================
+   Theme Color Classes (Matching Mockup with Responsive Accents)
+   ========================================================= */
+
+/* 1. Red: Cost Centers */
+.card-bill-red {
+  border-color: #F44336 !important;
+  background-color: #FFF5F4 !important;
+  .number-text { color: #E53935; }
+  .card-icon { background-color: rgba(244, 67, 54, 0.14); color: #F44336; }
+  .btn-custom { background-color: #F44336 !important; }
+}
+
+/* 2. Orange: Job Centers */
+.card-bill-orange {
+  border-color: #FF9800 !important;
+  background-color: #FFF8F0 !important;
+  .number-text { color: #F57C00; }
+  .card-icon { background-color: rgba(255, 152, 0, 0.14); color: #FF9800; }
+  .btn-custom { background-color: #FF9800 !important; }
+}
+
+/* 3. Green: Budget Summary */
+.card-bill-green {
+  border-color: #4CAF50 !important;
+  background-color: #F2FAF4 !important;
+  .number-text { color: #388E3C; }
+  .card-icon { background-color: rgba(76, 175, 80, 0.14); color: #4CAF50; }
+  .btn-custom { background-color: #4CAF50 !important; }
+}
+
+/* 4. Blue: Work Orders */
+.card-bill-blue {
+  border-color: #4285F4 !important;
+  background-color: #F2F7FF !important;
+  .number-text { color: #1976D2; }
+  .card-icon { background-color: rgba(66, 133, 244, 0.14); color: #4285F4; }
+  .btn-custom { background-color: #4285F4 !important; }
+}
+
+/* 5. Yellow: Advance Requests */
+.card-bill-yellow {
+  border-color: #FFB300 !important;
+  background-color: #FFFDF0 !important;
+  .number-text { color: #F57F17; }
+  .card-icon { background-color: rgba(255, 179, 0, 0.18); color: #FF8F00; }
+  .btn-custom { background-color: #FFA000 !important; color: #ffffff !important; }
+}
+
+/* 6. Gray/Slate: Approved Advances */
+.card-bill-gray {
+  border-color: #78909C !important;
+  background-color: #F5F7F8 !important;
+  .number-text { color: #455A64; }
+  .card-icon { background-color: rgba(120, 144, 156, 0.16); color: #546E7A; }
+  .btn-custom { background-color: #78909C !important; }
+}
+
+/* 7. Crimson: Bills & Adjustments */
+.card-bill-crimson {
+  border-color: #E53935 !important;
+  background-color: #FFF4F4 !important;
+  .number-text { color: #D32F2F; }
+  .card-icon { background-color: rgba(229, 57, 53, 0.14); color: #E53935; }
+  .btn-custom { background-color: #E53935 !important; }
+}
+
+/* 8. Teal: Amount Limits */
+.card-bill-teal {
+  border-color: #00ACC1 !important;
+  background-color: #F0FBFC !important;
+  .number-text { color: #00838F; }
+  .card-icon { background-color: rgba(0, 172, 193, 0.14); color: #00ACC1; }
+  .btn-custom { background-color: #00ACC1 !important; }
+}
+
+/* Purple extra class */
+.card-bill-purple {
+  border-color: #9b59b6 !important;
+  background-color: #f5eef8 !important;
+  .number-text { color: #8e44ad; }
+  .card-icon { background-color: rgba(155, 89, 182, 0.14); color: #9b59b6; }
+  .btn-custom { background-color: #9b59b6 !important; }
+}
+
+/* Utility buttons */
+.my-pending-button {
+  background-color: #d9534f; color: white; padding: 8px; border-radius: 5px; margin-bottom: 6px; text-align: center; display: flex; justify-content: space-between; width: 100% !important;
+}
+
+.my-all-button {
+  background-color: #292b2c !important;
+  color: white !important;
+  padding: 8px !important;
+  border: none !important;
+  border-radius: 5px !important;
+  font-weight: bold !important;
+  width: 100%;
+  text-align: center;
+  display: flex;
+  justify-content: space-between;
+}
+
+.my-create-button {
+  background-color: #6f42c1 !important;
+  color: white !important;
+  padding: 8px !important;
+  border: none !important;
+  border-radius: 5px !important;
+  font-weight: bold !important;
+  width: 100%;
+  text-align: center;
+}
+
+/* Responsive Overrides */
+@media (max-width: 575.98px) {
+  .card-bill {
+    min-height: auto;
+    .card-body {
+      padding: 1rem;
+    }
+  }
+  .title-text {
+    font-size: 1.05rem;
+  }
+  .number-text {
+    font-size: 1.8rem;
+  }
+  .btn-custom {
+    padding: 6px 12px;
+    font-size: 0.78rem;
+  }
+}
+
+/* =========================================================
+   VAT & AIT Modern Pill Switch Styles
+   ========================================================= */
+.tax_type_badge {
+  margin-bottom: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+
+  .d-flex.flex-wrap {
+    margin-bottom: 0 !important;
+    gap: 4px !important;
+  }
+
+  .o_selection_badge {
+    margin-bottom: 0 !important;
+    font-size: 11px !important;
+    padding: 2px 10px !important;
+    border-radius: 12px !important;
+    font-weight: 500 !important;
+    background-color: #f1f3f5 !important;
+    border: 1px solid #ced4da !important;
+    color: #495057 !important;
+    cursor: pointer !important;
+    transition: all 0.15s ease-in-out !important;
+
+    &:hover {
+      background-color: #e9ecef !important;
+      border-color: #adb5bd !important;
+      color: #212529 !important;
+    }
+
+    &.active {
+      background-color: #0d6efd !important;
+      border-color: #0d6efd !important;
+      color: #ffffff !important;
+      font-weight: 600 !important;
+      box-shadow: 0 1px 3px rgba(13, 110, 253, 0.35) !important;
+    }
+  }
+
+  span[raw-value="included"] {
+    display: inline-block;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 10px;
+    background-color: #e8f5e9;
+    color: #2e7d32;
+    border: 1px solid #c8e6c9;
+  }
+
+  span[raw-value="excluded"] {
+    display: inline-block;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 10px;
+    background-color: #fff3e0;
+    color: #e65100;
+    border: 1px solid #ffe0b2;
+  }
+}
+

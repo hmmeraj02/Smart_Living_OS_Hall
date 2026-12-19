@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Sequence for Main Requisition (dsl.general.requisition) -->
+        <record id="seq_dsl_general_requisition" model="ir.sequence">
+            <field name="name">Main Requisition</field>
+            <field name="code">dsl.general.requisition</field>
+            <field name="prefix">MR/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <!-- Sequence for Store Requisition Form / Item Issue (dsl.product.issue) -->
+        <record id="seq_dsl_product_issue" model="ir.sequence">
+            <field name="name">Store Requisition Form (SRF)</field>
+            <field name="code">dsl.product.issue</field>
+            <field name="prefix">SRF/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <!-- Sequence for Central Requisition -->
+        <record id="seq_dsl_central_requisition" model="ir.sequence">
+            <field name="name">Central Requisition</field>
+            <field name="code">dsl.central.requisition</field>
+            <field name="prefix">CR/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <!-- Sequence for Official Requisition Purchase Order Number -->
+        <record id="seq_dsl_requisition_po_number" model="ir.sequence">
+            <field name="name">Requisition Official PO Number</field>
+            <field name="code">dsl.requisition.po.number</field>
+            <field name="prefix">PO/REQ/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <!-- Sequence for Asset & Inventory Disposal Approval -->
+        <record id="seq_dsl_disposal_approval" model="ir.sequence">
+            <field name="name">Disposal Approval Reference</field>
+            <field name="code">disposal.approval</field>
+            <field name="prefix">DISP/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+
+    <data noupdate="0">
+        <!-- Automatically reopen any partial-stock requisition that was closed while Pending Qty > 0 -->
+        <function model="dsl.general.requisition" name="_fix_prematurely_closed_partial_requisitions"/>
+    </data>
+</odoo>

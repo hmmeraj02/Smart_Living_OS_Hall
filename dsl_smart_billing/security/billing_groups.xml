@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_smart_billing" model="ir.module.category">
+        <field name="name">Smart Billing</field>
+        <field name="description">Hall fee generation, collections and reports</field>
+        <field name="sequence">31</field>
+    </record>
+    <record id="group_billing_officer" model="res.groups">
+        <field name="name">Officer</field>
+        <field name="category_id" ref="module_category_smart_billing"/>
+        <field name="implied_ids" eval="[(3, ref('dsl_hall_core.group_hall_officer'))]"/>
+    </record>
+    <record id="group_billing_admin" model="res.groups">
+        <field name="name">Admin</field>
+        <field name="category_id" ref="module_category_smart_billing"/>
+        <field name="implied_ids" eval="[(4, ref('group_billing_officer')), (3, ref('dsl_hall_core.group_hall_admin'))]"/>
+        <field name="users" eval="[(4, ref('base.user_admin'))]"/>
+    </record>
+</odoo>

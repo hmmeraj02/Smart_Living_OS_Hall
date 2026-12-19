@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <!-- 1. Requisition Created — To User/Requester -->
+    <record id="email_template_core_requisition_user" model="mail.template">
+        <field name="name">Core Requisition Created: Requester</field>
+        <field name="model_id" ref="dsl_sl_core_requisition.model_dsl_sl_core_requisition"/>
+        <field name="subject">Requisition Request Received - {{ object.name }}</field>
+        <field name="email_to">{{ object.user_id.email }}</field>
+        <field name="body_html" type="html">
+<div style="margin:0;padding:20px;font-family:'Inter','Segoe UI',Arial,sans-serif;background-color:#f4f6fa;">
+    <div style="max-width:600px;margin:0 auto;background-color:#ffffff;border-radius:8px;overflow:hidden;box-shadow:0 4px 6px rgba(0,0,0,0.05);">
+        <div style="background-color:#4a3c7c;padding:20px;text-align:center;">
+            <h2 style="color:#ffffff;margin:0;font-size:20px;">Requisition Submitted</h2>
+        </div>
+        <div style="padding:30px;color:#333333;font-size:14px;line-height:1.6;">
+            <p>Dear <strong><t t-out="object.user_id.name or ''"/></strong>,</p>
+            <p>Your requisition (<strong><t t-out="object.name or ''"/></strong>) has been successfully created and submitted.</p>
+            <div style="background-color:#f8f9fa;border-left:4px solid #17a2b8;padding:15px;margin:20px 0;">
+                <strong>Requisition ID:</strong> <t t-out="object.code or ''"/><br/>
+                <t t-if="object.room_id"><strong>Room:</strong> <t t-out="object.room_id.name or ''"/><br/></t>
+                <strong>Status:</strong> Submitted &amp; New
+            </div>
+            <p>We will review your request and process it accordingly. You will be notified once the status updates.</p>
+        </div>
+        <div style="background-color:#f8f9fa;padding:15px;text-align:center;font-size:12px;color:#777777;border-top:1px solid #eeeeee;">
+            <p style="margin:0;">This is an automated message from the Smart Living System.</p>
+        </div>
+    </div>
+</div>
+        </field>
+        <field name="auto_delete" eval="False"/>
+    </record>
+
+    <!-- 2. Requisition Created — To Responsible Officers -->
+    <record id="email_template_core_requisition_officer" model="mail.template">
+        <field name="name">Core Requisition Created: Responsible Users</field>
+        <field name="model_id" ref="dsl_sl_core_requisition.model_dsl_sl_core_requisition"/>
+        <field name="subject">New Requisition Request - {{ object.name }}</field>
+        <field name="email_to">{{ ','.join(object.responsible_user_ids.mapped('email') or []) }}</field>
+        <field name="body_html" type="html">
+<div style="margin:0;padding:20px;font-family:'Inter','Segoe UI',Arial,sans-serif;background-color:#f4f6fa;">
+    <div style="max-width:600px;margin:0 auto;background-color:#ffffff;border-radius:8px;overflow:hidden;box-shadow:0 4px 6px rgba(0,0,0,0.05);">
+        <div style="background-color:#ffc107;padding:20px;text-align:center;">
+            <h2 style="color:#343a40;margin:0;font-size:20px;">Action Required: New Requisition</h2>
+        </div>
+        <div style="padding:30px;color:#333333;font-size:14px;line-height:1.6;">
+            <p>Dear Responsible User,</p>
+            <p>A new requisition has been submitted by <strong><t t-out="object.user_id.name or 'N/A'"/></strong>.</p>
+            <div style="background-color:#f8f9fa;border-left:4px solid #ffc107;padding:15px;margin:20px 0;">
+                <strong>Requisition ID:</strong> <t t-out="object.code or ''"/><br/>
+                <t t-if="object.room_id"><strong>Room:</strong> <t t-out="object.room_id.name or ''"/></t>
+            </div>
+            <p>Please review the requested items and take necessary action.</p>
+        </div>
+    </div>
+</div>
+        </field>
+        <field name="auto_delete" eval="False"/>
+    </record>
+
+    <!-- 3. Requisition Status Updated — To User/Requester -->
+    <record id="email_template_core_requisition_status_user" model="mail.template">
+        <field name="name">Core Requisition Status Updated: Requester</field>
+        <field name="model_id" ref="dsl_sl_core_requisition.model_dsl_sl_core_requisition"/>
+        <field name="subject">Requisition Status Update - {{ object.code }}</field>
+        <field name="email_to">{{ object.user_id.email }}</field>
+        <field name="body_html" type="html">
+<div style="margin:0;padding:20px;font-family:'Inter','Segoe UI',Arial,sans-serif;background-color:#f4f6fa;">
+    <div style="max-width:600px;margin:0 auto;background-color:#ffffff;border-radius:8px;overflow:hidden;box-shadow:0 4px 6px rgba(0,0,0,0.05);">
+        <div style="background-color:#28a745;padding:20px;text-align:center;">
+            <h2 style="color:#ffffff;margin:0;font-size:20px;">Requisition Status Updated</h2>
+        </div>
+        <div style="padding:30px;color:#333333;font-size:14px;line-height:1.6;">
+            <p>Dear <strong><t t-out="object.user_id.name or ''"/></strong>,</p>
+            <p>The status of your requisition (<strong><t t-out="object.name or ''"/></strong>) has been updated.</p>
+            <div style="background-color:#f8f9fa;border-left:4px solid #28a745;padding:15px;margin:20px 0;">
+                <strong>Requisition ID:</strong> <t t-out="object.code or ''"/><br/>
+                <strong>New Status:</strong>
+                <t t-out="dict(object.fields_get(allfields=['state'])['state']['selection']).get(object.state) or ''"/>
+            </div>
+        </div>
+    </div>
+</div>
+        </field>
+        <field name="auto_delete" eval="False"/>
+    </record>
+
+</odoo>

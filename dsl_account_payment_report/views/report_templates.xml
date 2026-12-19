@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Report Action -->
+    <record id="action_report_payment_statement" model="ir.actions.report">
+        <field name="name">Payment Statement</field>
+        <field name="model">dsl.account.payment.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">dsl_account_payment_report.report_payment_statement_document</field>
+        <field name="report_file">dsl_account_payment_report.report_payment_statement_document</field>
+        <field name="print_report_name">'Payment_Statement'</field>
+    </record>
+
+    <!-- Report Template (matches Image 2 layout) -->
+    <template id="report_payment_statement_document">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <t t-set="data" t-value="report_data or {}"/>
+                <div class="page" style="font-family: sans-serif; font-size: 12px; color: #1e293b;">
+
+                    <!-- Statement Header -->
+                    <div class="row mb-4">
+                        <div class="col-12 text-center">
+                            <h3 style="font-weight: 700; margin-bottom: 4px; color: #0f172a;">
+                                <span t-esc="data.get('statement_title', 'Payment Statement')"/>
+                            </h3>
+                            <h5 style="color: #64748b; font-weight: 500; margin: 0;">
+                                <span t-esc="data.get('from_date', '')"/> To <span t-esc="data.get('to_date', '')"/>
+                            </h5>
+                        </div>
+                    </div>
+
+                    <!-- Statement Table -->
+                    <table class="table table-sm table-bordered" style="width: 100%; border-collapse: collapse; margin-bottom: 24px;">
+                        <thead>
+                            <tr style="background-color: #CDCDCD; color: #000000; font-weight: bold;">
+                                <th style="padding: 6px 8px; border: 1px solid #94a3b8; width: 12%;">Date</th>
+                                <th style="padding: 6px 8px; border: 1px solid #94a3b8; width: 26%;">
+                                    Head / <span t-esc="data.get('inv_column_label', 'INV / MR')"/>
+                                </th>
+                                <th style="padding: 6px 8px; border: 1px solid #94a3b8; width: 22%;">Partner / source</th>
+                                <th style="padding: 6px 8px; border: 1px solid #94a3b8; text-align: right; width: 10%;">Cash</th>
+                                <th style="padding: 6px 8px; border: 1px solid #94a3b8; text-align: right; width: 10%;">Bank</th>
+                                <th style="padding: 6px 8px; border: 1px solid #94a3b8; text-align: right; width: 10%;">
+                                    <span t-esc="data.get('inv_amount_label', 'Inv. Amount')"/>
+                                </th>
+                                <th style="padding: 6px 8px; border: 1px solid #94a3b8; text-align: right; width: 10%;">Due</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-if="not data.get('grouped_lines')">
+                                <tr>
+                                    <td colspan="7" class="text-center py-4" style="color: #94a3b8;">
+                                        No records found for the selected period.
+                                    </td>
+                                </tr>
+                            </t>
+                            <t t-foreach="data.get('grouped_lines', [])" t-as="group">
+                                <tr style="background-color: #eef3f8; font-weight: bold;">
+                                    <td style="padding: 5px 8px; border: 1px solid #94a3b8; text-align: center;">HEAD</td>
+                                    <td style="padding: 5px 8px; border: 1px solid #94a3b8;">
+                                        <span t-esc="group.get('head_name', '')"/>
+                                    </td>
+                                    <td style="padding: 5px 8px; border: 1px solid #94a3b8;">
+                                        <span t-esc="group.get('head_source', '')"/> (<span t-esc="group.get('line_count', 0)"/> details)
+                                    </td>
+                                    <td style="padding: 5px 8px; border: 1px solid #94a3b8; text-align: right;">
+                                        <span t-esc="'{:,.1f}'.format(group.get('cash', 0.0))"/>
+                                    </td>
+                                    <td style="padding: 5px 8px; border: 1px solid #94a3b8; text-align: right;">
+                                        <span t-esc="'{:,.1f}'.format(group.get('bank', 0.0))"/>
+                                    </td>
+                                    <td style="padding: 5px 8px; border: 1px solid #94a3b8; text-align: right;">
+                                        <span t-esc="'{:,.1f}'.format(group.get('inv_amount', 0.0))"/>
+                                    </td>
+                                    <td style="padding: 5px 8px; border: 1px solid #94a3b8; text-align: right;">
+                                        <span t-esc="'{:,.1f}'.format(group.get('due', 0.0))"/>
+                                    </td>
+                                </tr>
+                                <t t-foreach="group.get('details', [])" t-as="line">
+                                    <tr>
+                                        <td style="padding: 5px 8px; border: 1px solid #cbd5e1;">
+                                            <span t-esc="line.get('date', '')"/>
+                                        </td>
+                                        <td style="padding: 5px 8px 5px 18px; border: 1px solid #cbd5e1; word-break: break-all;">
+                                            <span t-esc="line.get('communication', '')"/>
+                                        </td>
+                                        <td style="padding: 5px 8px; border: 1px solid #cbd5e1;">
+                                            <span t-esc="line.get('partner_name', '—')"/>
+                                        </td>
+                                        <td style="padding: 5px 8px; border: 1px solid #cbd5e1; text-align: right;">
+                                            <span t-esc="'{:,.1f}'.format(line.get('cash', 0.0))"/>
+                                        </td>
+                                        <td style="padding: 5px 8px; border: 1px solid #cbd5e1; text-align: right;">
+                                            <span t-esc="'{:,.1f}'.format(line.get('bank', 0.0))"/>
+                                        </td>
+                                        <td style="padding: 5px 8px; border: 1px solid #cbd5e1; text-align: right;">
+                                            <span t-esc="'{:,.1f}'.format(line.get('inv_amount', 0.0))"/>
+                                        </td>
+                                        <td style="padding: 5px 8px; border: 1px solid #cbd5e1; text-align: right;">
+                                            <span t-esc="'{:,.1f}'.format(line.get('due', 0.0))"/>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </t>
+
+                            <!-- Totals Row -->
+                            <t t-if="data.get('grouped_lines')">
+                                <tr style="background-color: #f8fafc; font-weight: bold; border-top: 2px solid #0f172a;">
+                                    <td colspan="3" style="padding: 6px 8px; border: 1px solid #94a3b8;">
+                                        <strong>Total</strong>
+                                    </td>
+                                    <td style="padding: 6px 8px; border: 1px solid #94a3b8; text-align: right;">
+                                        <span t-esc="'{:,.1f}'.format(data.get('totals', {}).get('cash', 0.0))"/>
+                                    </td>
+                                    <td style="padding: 6px 8px; border: 1px solid #94a3b8; text-align: right;">
+                                        <span t-esc="'{:,.1f}'.format(data.get('totals', {}).get('bank', 0.0))"/>
+                                    </td>
+                                    <td style="padding: 6px 8px; border: 1px solid #94a3b8; text-align: right;">
+                                        <span t-esc="'{:,.1f}'.format(data.get('totals', {}).get('inv_amount', 0.0))"/>
+                                    </td>
+                                    <td style="padding: 6px 8px; border: 1px solid #94a3b8; text-align: right;">
+                                        <span t-esc="'{:,.1f}'.format(data.get('totals', {}).get('due', 0.0))"/>
+                                    </td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+
+                    <!-- Summary Box at Bottom Right (matching 2.png) -->
+                    <t t-if="data.get('grouped_lines')">
+                        <div class="row justify-content-end" style="margin-top: 16px;">
+                            <div class="col-5 offset-7">
+                                <table class="table table-sm table-bordered" style="border: 1px solid #000000; margin-bottom: 0;">
+                                    <tbody>
+                                        <tr>
+                                            <th style="padding: 5px 8px; border: 1px solid #000000; font-weight: bold; background: #f8fafc; width: 60%;">
+                                                <span t-esc="data.get('summary_inv_label', 'Total Inv. Amount')"/>
+                                            </th>
+                                            <td style="padding: 5px 8px; border: 1px solid #000000; text-align: right; font-weight: bold; width: 40%;">
+                                                : <span t-esc="'{:,.1f}'.format(data.get('totals', {}).get('inv_amount', 0.0))"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th style="padding: 5px 8px; border: 1px solid #000000; font-weight: bold; background: #f8fafc;">
+                                                <span t-esc="data.get('summary_rec_label', 'Total Rec. Amount')"/>
+                                            </th>
+                                            <td style="padding: 5px 8px; border: 1px solid #000000; text-align: right; font-weight: bold;">
+                                                : <span t-esc="'{:,.1f}'.format(data.get('totals', {}).get('rec_amount', 0.0))"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th style="padding: 5px 8px; border: 1px solid #000000; font-weight: bold; background: #f8fafc;">
+                                                Total Due Amount
+                                            </th>
+                                            <td style="padding: 5px 8px; border: 1px solid #000000; text-align: right; font-weight: bold;">
+                                                : <span t-esc="'{:,.1f}'.format(data.get('totals', {}).get('due', 0.0))"/>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </t>
+
+                </div>
+            </t>
+        </t>
+    </template>
+
+</odoo>

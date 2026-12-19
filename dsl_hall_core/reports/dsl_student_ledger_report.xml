@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Paperformat for Student Ledger -->
+    <record id="paperformat_dsl_student_ledger" model="report.paperformat">
+        <field name="name">Student Ledger A4</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">45</field>
+        <field name="margin_bottom">15</field>
+        <field name="margin_left">10</field>
+        <field name="margin_right">10</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">35</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <!-- Document Template -->
+    <template id="report_dsl_student_ledger_document">
+        <t t-call="web.external_layout">
+            <t t-set="doc_info" t-value="doc_info or (ledger_data.get(o.id) if ledger_data else {})"/>
+            <t t-set="student" t-value="doc_info.get('student')"/>
+            <t t-set="sl" t-value="doc_info.get('sl')"/>
+            <t t-set="level" t-value="doc_info.get('level')"/>
+            <t t-set="room" t-value="doc_info.get('room')"/>
+            <t t-set="totals" t-value="doc_info.get('totals') or {}"/>
+            <t t-set="rows" t-value="doc_info.get('rows') or []"/>
+
+            <div class="page" style="font-size: 11px; line-height: 1.3;">
+                <!-- Header / Title -->
+                <div class="text-center" style="margin-top: 20px; margin-bottom: 14px;">
+                    <h3 style="margin: 0 0 4px 0; font-size: 18px; font-weight: bold; letter-spacing: 0.5px; color: #1e293b;">
+                        STUDENT LEDGER
+                    </h3>
+                    <p style="margin: 0; font-size: 11px; color: #64748b;">
+                        Statement of Hall Fees and Payments
+                    </p>
+                </div>
+
+                <!-- Student Information Box -->
+                <table style="width: 100%; border: 1px solid #334155; margin-bottom: 12px; border-collapse: collapse;" cellpadding="4" cellspacing="0">
+                    <tr style="background-color: #f1f5f9;">
+                        <th colspan="2" style="border-bottom: 1px solid #334155; font-size: 11px; font-weight: bold; text-transform: uppercase; color: #0f172a; padding: 4px 6px;">
+                            Student Information
+                        </th>
+                        <th colspan="2" style="border-bottom: 1px solid #334155; font-size: 11px; font-weight: bold; text-transform: uppercase; color: #0f172a; padding: 4px 6px;">
+                            Academic &amp; Hall Information
+                        </th>
+                    </tr>
+                    <tr>
+                        <td style="width: 18%; font-weight: bold; color: #334155; padding: 3px 6px;">Student Name:</td>
+                        <td style="width: 32%; padding: 3px 6px;"><span t-esc="student.name if student else '—'"/></td>
+                        <td style="width: 18%; font-weight: bold; color: #334155; padding: 3px 6px;">Semester:</td>
+                        <td style="width: 32%; padding: 3px 6px;">
+                            <span t-esc="(student.semester_id.name or '') + (' (' + student.semester_type_id.name + ')' if student.semester_type_id else '') if student else '—'"/>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight: bold; color: #334155; padding: 3px 6px;">Student ID:</td>
+                        <td style="padding: 3px 6px;"><span t-esc="student.student_id_string or '—' if student else '—'"/></td>
+                        <td style="font-weight: bold; color: #334155; padding: 3px 6px;">Semester Year:</td>
+                        <td style="padding: 3px 6px;"><span t-esc="student.semester_year or '—' if student else '—'"/></td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight: bold; color: #334155; padding: 3px 6px;">Registration No:</td>
+                        <td style="padding: 3px 6px;"><span t-esc="student.student_registration_no or '—' if student else '—'"/></td>
+                        <td style="font-weight: bold; color: #334155; padding: 3px 6px;">Department:</td>
+                        <td style="padding: 3px 6px;"><span t-esc="student.department_id.name or '—' if student else '—'"/></td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight: bold; color: #334155; padding: 3px 6px;">Phone:</td>
+                        <td style="padding: 3px 6px;"><span t-esc="(student.phone or student.mobile or '—') if student else '—'"/></td>
+                        <td style="font-weight: bold; color: #334155; padding: 3px 6px;">Hall Name:</td>
+                        <td style="padding: 3px 6px;"><span t-esc="sl.name if sl else '—'"/></td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight: bold; color: #334155; padding: 3px 6px;">Email:</td>
+                        <td style="padding: 3px 6px;"><span t-esc="student.email or '—' if student else '—'"/></td>
+                        <td style="font-weight: bold; color: #334155; padding: 3px 6px;">Level &amp; Room:</td>
+                        <td style="padding: 3px 6px;">
+                            <span t-esc="(level.name if level else '') + (', Room: ' + room.name if room else '') or '—'"/>
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- Summary Cards (Matching UI) -->
+                <table style="width: 100%; margin-bottom: 12px; border-collapse: separate; border-spacing: 8px 0;" cellpadding="0" cellspacing="0">
+                    <tr>
+                        <td style="width: 33.33%; padding: 8px 12px; border-radius: 6px; background-color: #eff6ff; border-left: 4px solid #2563eb;">
+                            <div style="font-size: 10px; text-transform: uppercase; font-weight: bold; color: #64748b;">Total Payable</div>
+                            <div style="font-size: 16px; font-weight: bold; color: #2563eb;">
+                                <span t-esc="totals.get('debit_str', '0.00')"/>
+                            </div>
+                        </td>
+                        <td style="width: 33.33%; padding: 8px 12px; border-radius: 6px; background-color: #f0fdf4; border-left: 4px solid #16a34a;">
+                            <div style="font-size: 10px; text-transform: uppercase; font-weight: bold; color: #64748b;">Total Paid</div>
+                            <div style="font-size: 16px; font-weight: bold; color: #16a34a;">
+                                <span t-esc="totals.get('credit_str', '0.00')"/>
+                            </div>
+                        </td>
+                        <t t-if="totals.get('is_due')">
+                            <td style="width: 33.33%; padding: 8px 12px; border-radius: 6px; background-color: #fef2f2; border-left: 4px solid #dc2626;">
+                                <div style="font-size: 10px; text-transform: uppercase; font-weight: bold; color: #64748b;">Total Due</div>
+                                <div style="font-size: 16px; font-weight: bold; color: #dc2626;">
+                                    <span t-esc="totals.get('due_str', '0.00')"/>
+                                </div>
+                            </td>
+                        </t>
+                        <t t-else="">
+                            <td style="width: 33.33%; padding: 8px 12px; border-radius: 6px; background-color: #f0fdf4; border-left: 4px solid #16a34a;">
+                                <div style="font-size: 10px; text-transform: uppercase; font-weight: bold; color: #64748b;">Total Due</div>
+                                <div style="font-size: 16px; font-weight: bold; color: #16a34a;">
+                                    <span t-esc="totals.get('due_str', '0.00')"/>
+                                </div>
+                            </td>
+                        </t>
+                    </tr>
+                </table>
+
+                <!-- Transactions Table -->
+                <table style="width: 100%; border-collapse: collapse; margin-bottom: 14px;" cellpadding="4" cellspacing="0">
+                    <thead>
+                        <tr style="background-color: #1e293b; color: #ffffff; font-size: 10px; font-weight: bold; text-transform: uppercase;">
+                            <th style="padding: 6px 8px; border: 1px solid #1e293b; text-align: center; width: 10%; color: #ffffff;">Date</th>
+                            <th style="padding: 6px 8px; border: 1px solid #1e293b; text-align: left; width: 15%; color: #ffffff;">Payment Mode</th>
+                            <th style="padding: 6px 8px; border: 1px solid #1e293b; text-align: left; width: 15%; color: #ffffff;">Semester</th>
+                            <th style="padding: 6px 8px; border: 1px solid #1e293b; text-align: center; width: 8%; color: #ffffff;">Year</th>
+                            <th style="padding: 6px 8px; border: 1px solid #1e293b; text-align: left; width: 28%; color: #ffffff;">Payment Head</th>
+                            <th style="padding: 6px 8px; border: 1px solid #1e293b; text-align: right; width: 12%; color: #ffffff;">Debit (TK)</th>
+                            <th style="padding: 6px 8px; border: 1px solid #1e293b; text-align: right; width: 12%; color: #ffffff;">Credit (TK)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-if="not rows">
+                            <tr>
+                                <td colspan="7" style="padding: 12px; border: 1px solid #cbd5e1; text-align: center; color: #64748b; font-style: italic;">
+                                    No transactions found.
+                                </td>
+                            </tr>
+                        </t>
+                        <t t-set="row_idx" t-value="0"/>
+                        <t t-foreach="rows" t-as="r">
+                            <tr t-attf-style="background-color: #{'#ffffff' if row_idx % 2 == 0 else '#f8fafc'}; font-size: 10px;">
+                                <td style="padding: 4px 6px; border: 1px solid #cbd5e1; text-align: center;">
+                                    <span t-esc="r.get('date_str', '')"/>
+                                </td>
+                                <td style="padding: 4px 6px; border: 1px solid #cbd5e1; text-align: left;">
+                                    <span t-esc="r.get('mode', '')"/>
+                                </td>
+                                <td style="padding: 4px 6px; border: 1px solid #cbd5e1; text-align: left;">
+                                    <span t-esc="r.get('semester', '')"/>
+                                </td>
+                                <td style="padding: 4px 6px; border: 1px solid #cbd5e1; text-align: center;">
+                                    <span t-esc="r.get('year', '')"/>
+                                </td>
+                                <td style="padding: 4px 6px; border: 1px solid #cbd5e1; text-align: left;">
+                                    <span t-esc="r.get('head', '')"/>
+                                </td>
+                                <td style="padding: 4px 6px; border: 1px solid #cbd5e1; text-align: right; font-weight: bold; color: #2563eb;">
+                                    <span t-esc="r.get('debit_str', '0.00')"/>
+                                </td>
+                                <td style="padding: 4px 6px; border: 1px solid #cbd5e1; text-align: right; font-weight: bold; color: #16a34a;">
+                                    <span t-esc="r.get('credit_str', '0.00')"/>
+                                </td>
+                            </tr>
+                            <t t-set="row_idx" t-value="row_idx + 1"/>
+                        </t>
+                        <!-- Totals Row -->
+                        <tr style="background-color: #e2e8f0; font-weight: bold; font-size: 11px;">
+                            <td colspan="5" style="padding: 6px 8px; border: 1px solid #94a3b8; text-align: right;">
+                                Total
+                            </td>
+                            <td style="padding: 6px 8px; border: 1px solid #94a3b8; text-align: right; color: #2563eb;">
+                                <span t-esc="totals.get('debit_str', '0.00')"/>
+                            </td>
+                            <td style="padding: 6px 8px; border: 1px solid #94a3b8; text-align: right; color: #16a34a;">
+                                <span t-esc="totals.get('credit_str', '0.00')"/>
+                            </td>
+                        </tr>
+                        <!-- Net Due Row -->
+                        <tr style="background-color: #f1f5f9; font-weight: bold; font-size: 11px;">
+                            <td colspan="5" style="padding: 6px 8px; border: 1px solid #94a3b8; text-align: right;">
+                                Net Due
+                            </td>
+                            <td colspan="2" style="padding: 6px 8px; border: 1px solid #94a3b8; text-align: right;" t-attf-style="padding: 6px 8px; border: 1px solid #94a3b8; text-align: right; color: #{'#dc2626' if totals.get('is_due') else '#16a34a'};">
+                                <span t-esc="totals.get('due_str', '0.00')"/> TK
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </t>
+    </template>
+
+    <!-- Wrapper Template -->
+    <template id="report_dsl_student_ledger">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="doc_info" t-value="ledger_data.get(o.id) if ledger_data else {}"/>
+                <t t-call="dsl_hall_core.report_dsl_student_ledger_document"/>
+            </t>
+        </t>
+    </template>
+
+    <!-- Report Actions for each model -->
+    <!-- 1. Student Ledger Wizard -->
+    <record id="action_report_dsl_student_ledger" model="ir.actions.report">
+        <field name="name">Student Ledger</field>
+        <field name="model">dsl.student.ledger</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">dsl_hall_core.report_dsl_student_ledger</field>
+        <field name="report_file">dsl_hall_core.report_dsl_student_ledger</field>
+        <field name="print_report_name">'Student Ledger - %s' % (object.student_id.student_id_string or object.student_id.name)</field>
+        <field name="paperformat_id" ref="paperformat_dsl_student_ledger"/>
+        <field name="binding_model_id" ref="model_dsl_student_ledger"/>
+        <field name="binding_type">report</field>
+        <field name="groups_id" eval="[(4, ref('dsl_hall_core.group_hall_admin')), (4, ref('dsl_hall_core.group_accounts_officer')), (4, ref('dsl_hall_core.group_hall_provost'))]"/>
+    </record>
+
+    <!-- 2. Allocation Request -->
+    <record id="action_report_dsl_student_ledger_allocation" model="ir.actions.report">
+        <field name="name">Student Ledger</field>
+        <field name="model">dsl.sl.allocation.request</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">dsl_hall_core.report_dsl_student_ledger</field>
+        <field name="report_file">dsl_hall_core.report_dsl_student_ledger</field>
+        <field name="print_report_name">'Student Ledger - %s' % (object.student_id.student_id_string or object.student_id.name)</field>
+        <field name="paperformat_id" ref="paperformat_dsl_student_ledger"/>
+        <field name="binding_model_id" ref="model_dsl_sl_allocation_request"/>
+        <field name="binding_type">report</field>
+        <field name="groups_id" eval="[(4, ref('dsl_hall_core.group_hall_admin')), (4, ref('dsl_hall_core.group_accounts_officer')), (4, ref('dsl_hall_core.group_hall_provost'))]"/>
+    </record>
+
+    <!-- 3. Allocation Renew -->
+    <record id="action_report_dsl_student_ledger_renew" model="ir.actions.report">
+        <field name="name">Student Ledger</field>
+        <field name="model">dsl.sl.allocation.renew</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">dsl_hall_core.report_dsl_student_ledger</field>
+        <field name="report_file">dsl_hall_core.report_dsl_student_ledger</field>
+        <field name="print_report_name">'Student Ledger - %s' % (object.student_id.student_id_string or object.student_id.name)</field>
+        <field name="paperformat_id" ref="paperformat_dsl_student_ledger"/>
+        <field name="binding_model_id" ref="model_dsl_sl_allocation_renew"/>
+        <field name="binding_type">report</field>
+        <field name="groups_id" eval="[(4, ref('dsl_hall_core.group_hall_admin')), (4, ref('dsl_hall_core.group_accounts_officer')), (4, ref('dsl_hall_core.group_hall_provost'))]"/>
+    </record>
+
+    <!-- 4. Allocation Cancel -->
+    <record id="action_report_dsl_student_ledger_cancel" model="ir.actions.report">
+        <field name="name">Student Ledger</field>
+        <field name="model">dsl.sl.allocation.cancel</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">dsl_hall_core.report_dsl_student_ledger</field>
+        <field name="report_file">dsl_hall_core.report_dsl_student_ledger</field>
+        <field name="print_report_name">'Student Ledger - %s' % (object.student_id.student_id_string or object.student_id.name)</field>
+        <field name="paperformat_id" ref="paperformat_dsl_student_ledger"/>
+        <field name="binding_model_id" ref="model_dsl_sl_allocation_cancel"/>
+        <field name="binding_type">report</field>
+        <field name="groups_id" eval="[(4, ref('dsl_hall_core.group_hall_admin')), (4, ref('dsl_hall_core.group_accounts_officer')), (4, ref('dsl_hall_core.group_hall_provost'))]"/>
+    </record>
+</odoo>

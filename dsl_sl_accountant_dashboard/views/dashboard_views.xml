@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Account Dashboard: one client action per navbar menu page.
+             All of them open the same component; `params.section` picks the page. -->
+        <record id="action_dsl_sl_accountant_dashboard" model="ir.actions.client">
+            <field name="name">Accounts MIS</field>
+            <field name="tag">dsl_sl_accountant_dashboard.accounts_mis</field>
+            <field name="target">main</field>
+        </record>
+
+        <record id="action_dsl_acc_collections" model="ir.actions.client">
+            <field name="name">Cashier &amp; Collections</field>
+            <field name="tag">dsl_sl_accountant_dashboard.main_action</field>
+            <field name="target">main</field>
+            <field name="params" eval="{'section': 'collections'}"/>
+        </record>
+
+        <record id="action_dsl_acc_clearances" model="ir.actions.client">
+            <field name="name">Tenancy Clearances</field>
+            <field name="tag">dsl_sl_accountant_dashboard.main_action</field>
+            <field name="target">main</field>
+            <field name="params" eval="{'section': 'clearances'}"/>
+        </record>
+
+        <record id="action_dsl_acc_payables" model="ir.actions.client">
+            <field name="name">Vendor Bills &amp; AP</field>
+            <field name="tag">dsl_sl_accountant_dashboard.main_action</field>
+            <field name="target">main</field>
+            <field name="params" eval="{'section': 'payables'}"/>
+        </record>
+
+        <record id="action_dsl_acc_treasury" model="ir.actions.client">
+            <field name="name">Treasury &amp; Liquidity</field>
+            <field name="tag">dsl_sl_accountant_dashboard.main_action</field>
+            <field name="target">main</field>
+            <field name="params" eval="{'section': 'treasury'}"/>
+        </record>
+
+        <record id="action_dsl_acc_bb" model="ir.actions.client">
+            <field name="name">Bill &amp; Budget</field>
+            <field name="tag">dsl_sl_accountant_dashboard.main_action</field>
+            <field name="target">main</field>
+            <field name="params" eval="{'section': 'bb'}"/>
+        </record>
+
+        <record id="action_dsl_acc_reports" model="ir.actions.client">
+            <field name="name">Financial Statements &amp; Aging</field>
+            <field name="tag">dsl_sl_accountant_dashboard.main_action</field>
+            <field name="target">main</field>
+            <field name="params" eval="{'section': 'reports'}"/>
+        </record>
+
+        <record id="action_dsl_acc_report_balance_c1" model="ir.actions.client">
+            <field name="name">Balance Report C1</field>
+            <field name="tag">dsl_fin_reports_panel</field>
+            <field name="target">main</field>
+            <field name="context">{'default_report': 'bs'}</field>
+        </record>
+
+        <record id="action_dsl_acc_report_trial_balance" model="ir.actions.client">
+            <field name="name">Trial Balance</field>
+            <field name="tag">dsl_fin_reports_panel</field>
+            <field name="target">main</field>
+            <field name="context">{'default_report': 'tb'}</field>
+        </record>
+
+        <record id="action_dsl_acc_report_profit_loss" model="ir.actions.client">
+            <field name="name">Profit &amp; Loss</field>
+            <field name="tag">dsl_fin_reports_panel</field>
+            <field name="target">main</field>
+            <field name="context">{'default_report': 'pl'}</field>
+        </record>
+
+        <record id="action_dsl_acc_report_cash_flow" model="ir.actions.client">
+            <field name="name">Cash Flow</field>
+            <field name="tag">dsl_fin_reports_panel</field>
+            <field name="target">main</field>
+            <field name="context">{'default_report': 'cf'}</field>
+        </record>
+
+        <record id="action_dsl_acc_report_cash_book" model="ir.actions.client">
+            <field name="name">Cash / Day / Bank Book</field>
+            <field name="tag">dsl_fin_reports_panel</field>
+            <field name="target">main</field>
+            <field name="context">{'default_report': 'cash_book'}</field>
+        </record>
+
+        <record id="action_dsl_acc_report_gl_group" model="ir.actions.client">
+            <field name="name">General Ledger Sp1</field>
+            <field name="tag">dsl_fin_reports_panel</field>
+            <field name="target">main</field>
+            <field name="context">{'default_report': 'gl_group'}</field>
+        </record>
+
+        <record id="action_dsl_acc_report_income_expense" model="ir.actions.client">
+            <field name="name">Receipts &amp; Payments Report</field>
+            <field name="tag">dsl_fin_reports_panel</field>
+            <field name="target">main</field>
+            <field name="context">{'default_report': 'payment_register'}</field>
+        </record>
+
+        <record id="action_dsl_acc_report_equity" model="ir.actions.client">
+            <field name="name">Changes in Equity</field>
+            <field name="tag">dsl_fin_reports_panel</field>
+            <field name="target">main</field>
+            <field name="context">{'default_report': 'equity'}</field>
+        </record>
+    </data>
+</odoo>

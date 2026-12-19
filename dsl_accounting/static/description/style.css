@@ -1,0 +1,275 @@
+/* ------------------------------------------------------------
+   Modern responsive design for DSL Accounting description page
+   ------------------------------------------------------------ */
+
+/* Color palette */
+:root {
+  --bg-color: #fdfdfd;               /* Light background */
+  --primary-color: #4f46e5;           /* Indigo accent */
+  --accent-color: #6366f1;            /* Slightly deeper indigo */
+  --text-color: #1f2937;              /* Dark gray */
+  --card-bg: rgba(0, 0, 0, 0.05);
+  --border-radius: 0.8rem;
+}
+
+
+/* Global reset & typography */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  background: var(--bg-color);
+  color: var(--text-color);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Layout wrappers */
+.dsl-body-wrapper {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+
+.dsl-container {
+  width: 100%;
+  max-width: 1200px;
+}
+
+/* Header */
+.dsl-header {
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+
+.dsl-logo {
+  width: 120px;
+  border-radius: 50%;
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.2);
+  object-fit: cover;
+}
+
+.dsl-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  margin: 0.5rem 0;
+  color: var(--primary-color);
+}
+
+.dsl-subtitle {
+  font-size: 1.2rem;
+  opacity: 0.85;
+}
+
+.dsl-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+  margin-top: 1rem;
+}
+
+.dsl-badge {
+  background: var(--card-bg);
+  color: var(--primary-color);
+  padding: 0.2rem 0.6rem;
+  border-radius: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+/* Sections */
+.dsl-section {
+  margin-bottom: 3rem;
+}
+
+.dsl-section-title {
+  font-size: 2rem;
+  position: relative;
+  padding-bottom: 0.5rem;
+  margin-bottom: 1.5rem;
+  color: var(--accent-color);
+}
+
+.dsl-section-title::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 4rem;
+  height: 3px;
+  background: var(--primary-color);
+}
+
+/* Overview card */
+.dsl-overview-card {
+  background: var(--card-bg);
+  padding: 1.5rem;
+  border-radius: var(--border-radius);
+}
+
+/* Feature list */
+.dsl-features-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.dsl-feature-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+  align-items: center;
+}
+
+.dsl-feature-img-col,
+.dsl-feature-text-col {
+  flex: 1 1 300px;
+}
+
+.dsl-feature-img-wrapper {
+  overflow: hidden;
+  border-radius: var(--border-radius);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.dsl-feature-img {
+  width: 100%;
+  height: auto;
+  transition: transform 0.3s ease;
+}
+
+.dsl-feature-img:hover {
+  transform: scale(1.05);
+}
+
+.dsl-feature-tag {
+  display: inline-block;
+  background: var(--card-bg);
+  color: var(--primary-color);
+  padding: 0.2rem 0.6rem;
+  border-radius: 0.5rem;
+  font-size: 0.85rem;
+  margin-bottom: 0.4rem;
+}
+
+.dsl-feature-title {
+  font-size: 1.6rem;
+  margin: 0.3rem 0;
+  color: var(--accent-color);
+}
+
+.dsl-feature-desc {
+  font-size: 1rem;
+  opacity: 0.92;
+}
+
+/* Reports grid */
+.dsl-reports-card {
+  background: var(--card-bg);
+  padding: 1.5rem;
+  border-radius: var(--border-radius);
+}
+
+.dsl-reports-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+}
+
+.dsl-report-item {
+  background: var(--card-bg);
+  padding: 1rem;
+  border-radius: var(--border-radius);
+  text-align: center;
+  transition: background 0.25s ease;
+  cursor: default;
+}
+
+.dsl-report-item:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.dsl-report-icon-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  margin: 0 auto 0.5rem;
+}
+
+.dsl-report-icon {
+  stroke: var(--primary-color);
+  width: 100%;
+  height: 100%;
+}
+
+/* Technical info table */
+.dsl-tech-card {
+  background: var(--card-bg);
+  padding: 1.5rem;
+  border-radius: var(--border-radius);
+  overflow-x: auto;
+}
+
+.dsl-tech-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--text-color);
+}
+
+.dsl-tech-table td {
+  padding: 0.6rem 0.8rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.dsl-tech-label {
+  font-weight: 600;
+  color: var(--accent-color);
+}
+
+.dsl-tech-val .dsl-tech-badge {
+  background: var(--card-bg);
+  color: var(--primary-color);
+  padding: 0.2rem 0.5rem;
+  border-radius: 0.4rem;
+  margin-right: 0.3rem;
+  font-size: 0.85rem;
+}
+
+.dsl-tech-badge-primary {
+  background: var(--primary-color);
+  color: #fff;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .dsl-feature-row {
+    flex-direction: column;
+  }
+
+  .dsl-header {
+    margin-bottom: 2rem;
+  }
+
+  .dsl-title {
+    font-size: 2rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .dsl-title {
+    font-size: 1.8rem;
+  }
+
+  .dsl-section-title {
+    font-size: 1.6rem;
+  }
+}

@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="om_account_budget.BudgetLinesInnerRow" t-inherit="web.ListRenderer.RecordRow" t-inherit-mode="primary">
+        <xpath expr="//td[@t-att-name='column.name']/t[@t-if='!isInvisible']" position="before">
+            <button t-if="isExpandableColumn(column, record)"
+                    type="button"
+                    class="o_budget_expand_btn"
+                    t-att-class="{ 'is-expanded': isExpanded(record) }"
+                    t-att-title="isExpanded(record) ? 'Hide Account Breakdown' : 'Show Account Breakdown'"
+                    t-on-click.stop.prevent="() => this.toggleBreakdown(record)">
+                <i t-attf-class="fa #{isExpanded(record) ? 'fa-chevron-down' : 'fa-chevron-right'}" aria-hidden="true"/>
+            </button>
+        </xpath>
+    </t>
+
+    <t t-name="om_account_budget.BudgetLinesRecordRow">
+        <t t-call="om_account_budget.BudgetLinesInnerRow"/>
+        <tr t-if="isExpanded(record)" class="o_budget_breakdown_row" t-on-click.stop="">
+            <td t-att-colspan="nbCols" class="o_budget_breakdown_cell">
+                <div class="o_budget_breakdown_panel">
+                    <t t-set="bd" t-value="getBreakdownData(record)"/>
+                    <div class="o_budget_breakdown_header">
+                        <div class="o_budget_breakdown_title">
+                            <i class="fa fa-sitemap me-2 text-primary" aria-hidden="true"/>
+                            <span>Account Breakdown</span>
+                            <span class="o_budget_breakdown_period" t-if="bd and bd.period">
+                                (<t t-esc="bd.period"/>)
+                            </span>
+                            <span class="o_budget_breakdown_pill" t-if="bd">
+                                <t t-esc="bd.active_count or 0"/> active / <t t-esc="bd.total_mapped or 0"/> accounts
+                            </span>
+                        </div>
+                        <div class="o_budget_breakdown_controls">
+                            <label class="o_budget_zero_toggle">
+                                <input type="checkbox"
+                                       t-att-checked="getShowZero(record)"
+                                       t-on-change="(ev) => this.onToggleShowZero(record, ev)"/>
+                                <span>Show zero accounts</span>
+                            </label>
+                            <button type="button"
+                                    class="o_budget_close_btn"
+                                    title="Collapse"
+                                    t-on-click.stop.prevent="() => this.toggleBreakdown(record)">
+                                <i class="fa fa-times" aria-hidden="true"/>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div t-if="isLoadingBreakdown(record)" class="o_budget_breakdown_loading">
+                        <i class="fa fa-spinner fa-spin me-2" aria-hidden="true"/>
+                        Loading account breakdown...
+                    </div>
+
+                    <t t-elif="bd and bd.rows and bd.rows.length">
+                        <div class="o_budget_breakdown_table_wrap">
+                            <table class="o_budget_breakdown_table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 10%;">Code</th>
+                                        <th style="width: 26%;">Account Name</th>
+                                        <th style="width: 11%;">Type</th>
+                                        <th class="text-end" style="width: 6%;">Entries</th>
+                                        <th t-if="bd.has_planned" class="text-end" style="width: 11%;">Planned</th>
+                                        <th class="text-end" style="width: 10%;">Debit</th>
+                                        <th class="text-end" style="width: 10%;">Credit</th>
+                                        <th class="text-end" style="width: 11%;">Practical</th>
+                                        <th t-if="bd.has_planned" class="text-end" style="width: 11%;">Variance</th>
+                                        <th class="text-center" style="width: 76px;"></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="bd.rows" t-as="acc" t-key="acc.account_id">
+                                        <tr>
+                                            <td class="o_bd_code"><t t-esc="acc.code"/></td>
+                                            <td class="o_bd_name"><t t-esc="acc.name"/></td>
+                                            <td>
+                                                <span t-attf-class="o_bd_badge o_bd_badge_#{acc.type_badge}">
+                                                    <t t-esc="acc.type_label"/>
+                                                </span>
+                                            </td>
+                                            <td class="text-end o_bd_num"><t t-esc="acc.entry_count"/></td>
+                                            <td t-if="bd.has_planned" class="text-end o_bd_num fw-semibold text-primary">
+                                                <t t-esc="acc.planned_fmt"/>
+                                            </td>
+                                            <td class="text-end o_bd_num"><t t-esc="acc.debit_fmt"/></td>
+                                            <td class="text-end o_bd_num"><t t-esc="acc.credit_fmt"/></td>
+                                            <td t-attf-class="text-end o_bd_num fw-semibold #{acc.is_negative ? 'o_bd_neg' : 'o_bd_pos'}">
+                                                <t t-esc="acc.practical_fmt"/>
+                                            </td>
+                                            <td t-if="bd.has_planned"
+                                                t-attf-class="text-end o_bd_num fw-semibold #{acc.variance_negative ? 'o_bd_neg' : (acc.variance_positive ? 'o_bd_pos' : '')}">
+                                                <t t-esc="acc.variance_fmt"/>
+                                            </td>
+                                            <td class="text-center">
+                                                <button t-if="acc.entry_count > 0"
+                                                        type="button"
+                                                        class="o_bd_entries_btn"
+                                                        t-on-click.stop.prevent="() => this.openAccountEntries(record, acc.account_id)">
+                                                    Entries <i class="fa fa-angle-right ms-1" aria-hidden="true"/>
+                                                </button>
+                                                <span t-else="" class="text-muted small">—</span>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td colspan="3" class="fw-bold">Total</td>
+                                        <td class="text-end o_bd_num fw-bold"><t t-esc="bd.total_entries"/></td>
+                                        <td t-if="bd.has_planned" class="text-end o_bd_num fw-bold text-primary">
+                                            <t t-esc="bd.total_planned_fmt"/>
+                                        </td>
+                                        <td class="text-end o_bd_num fw-bold"><t t-esc="bd.total_debit_fmt"/></td>
+                                        <td class="text-end o_bd_num fw-bold"><t t-esc="bd.total_credit_fmt"/></td>
+                                        <td t-attf-class="text-end o_bd_num fw-bold #{bd.total_is_negative ? 'o_bd_neg' : 'o_bd_pos'}">
+                                            <t t-esc="bd.total_practical_fmt"/>
+                                        </td>
+                                        <td t-if="bd.has_planned"
+                                            t-attf-class="text-end o_bd_num fw-bold #{bd.total_variance_negative ? 'o_bd_neg' : (bd.total_variance_positive ? 'o_bd_pos' : '')}">
+                                            <t t-esc="bd.total_variance_fmt"/>
+                                        </td>
+                                        <td/>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </t>
+
+                    <div t-else="" class="o_budget_breakdown_empty">
+                        <i class="fa fa-info-circle me-1" aria-hidden="true"/>
+                        No posted transactions found for this period.
+                        <span t-if="bd and bd.total_mapped and !getShowZero(record)">
+                            Enable <strong>Show zero accounts</strong> to view all <t t-esc="bd.total_mapped"/> mapped accounts.
+                        </span>
+                    </div>
+                </div>
+            </td>
+        </tr>
+    </t>
+
+</templates>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- Hall Management option in Online Student Portal -->
+	<template id="hall_portal_dashboard_main_menu_template" name="DIU Hall" inherit_id="portal.portal_my_home">
+		<xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
+            <t t-if="user_id.sudo().is_parent or user_id.sudo().is_student" t-call="portal.portal_docs_entry">
+                <t t-set="title">Hall Management</t>
+                <t t-set="url" t-value="'http://hall.diu.edu.bd/'"/>
+            </t>
+        </xpath>
+	</template>
+
+</odoo>
+

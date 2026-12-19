@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Inherit Hall Cancel Import Wizard Form View to add direct access & export buttons for saved failed rows -->
+    <record id="view_dsl_hall_cancel_import_wizard_form_inherit_failed_log" model="ir.ui.view">
+        <field name="name">dsl.hall.cancel.import.wizard.form.inherit.failed.log</field>
+        <field name="model">dsl.hall.cancel.import.wizard</field>
+        <field name="inherit_id" ref="dsl_hall_importer.view_dsl_hall_cancel_import_wizard_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='error_line_ids']" position="before">
+                <field name="saved_failed_count" invisible="1"/>
+                <div class="alert alert-warning d-flex justify-content-between align-items-center py-2 px-3 mb-2" role="alert">
+                    <span>
+                        <i class="fa fa-database me-2"/>
+                        Failed rows from this upload have been automatically saved to the <strong>Hall Cancel Failed Rows</strong> table
+                        (Total accumulated failed rows: <strong><field name="saved_failed_count" readonly="1" class="oe_inline"/></strong>).
+                    </span>
+                </div>
+            </xpath>
+            <xpath expr="//footer/button[@name='action_reset']" position="after">
+                <button name="action_export_saved_failed_rows_excel"
+                        string="Export All Failed Rows (.xlsx)"
+                        type="object"
+                        class="btn-success"
+                        invisible="state != 'done' or saved_failed_count == 0"
+                        icon="fa-file-excel-o"/>
+                <button name="action_view_saved_failed_rows"
+                        string="View Failed Rows Table"
+                        type="object"
+                        class="btn-info"
+                        invisible="state != 'done' or saved_failed_count == 0"
+                        icon="fa-table"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

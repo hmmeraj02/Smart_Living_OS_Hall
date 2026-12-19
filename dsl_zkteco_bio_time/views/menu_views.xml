@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <menuitem id="menu_zkteco_root"
+                  name="ZKTeco"
+                  parent="hr_attendance.menu_hr_attendance_root"
+                  sequence="70"
+                  groups="hr_attendance.group_hr_attendance_officer"/>
+
+        <menuitem id="menu_biotime_attendance_log"
+                  name="Attendance Log"
+                  action="action_biotime_attendance_log"
+                  parent="menu_zkteco_root"
+                  sequence="10"
+                  groups="hr_attendance.group_hr_attendance_officer"/>
+
+        <menuitem id="menu_zkteco_biotime_config"
+                  name="BioTime Server"
+                  action="action_zkteco_biotime_config"
+                  parent="menu_zkteco_root"
+                  sequence="20"
+                  groups="hr_attendance.group_hr_attendance_manager"/>
+    </data>
+</odoo>

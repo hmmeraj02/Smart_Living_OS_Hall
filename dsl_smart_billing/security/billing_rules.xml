@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rule_billing_journal_officer_company" model="ir.rule">
+        <field name="name">Hall billing journals in allowed companies</field>
+        <field name="model_id" ref="account.model_account_journal"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(6, 0, [ref('dsl_smart_billing.group_billing_officer')])]"/>
+    </record>
+    <record id="rule_billing_invoice_officer_hall" model="ir.rule">
+        <field name="name">Hall billing invoices for all halls (Officer)</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(6, 0, [ref('dsl_smart_billing.group_billing_officer')])]"/>
+    </record>
+    <record id="rule_billing_invoice_admin_all_halls" model="ir.rule">
+        <field name="name">Hall billing admin invoices for all halls</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(6, 0, [ref('dsl_smart_billing.group_billing_admin')])]"/>
+    </record>
+    <record id="rule_billing_student_officer_hall" model="ir.rule">
+        <field name="name">Hall billing students for all halls (Officer)</field>
+        <field name="model_id" ref="dsl_student.model_dsl_student"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(6, 0, [ref('dsl_smart_billing.group_billing_officer')])]"/>
+    </record>
+    <record id="rule_billing_student_admin_all" model="ir.rule">
+        <field name="name">Hall billing admin all students</field>
+        <field name="model_id" ref="dsl_student.model_dsl_student"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(6, 0, [ref('dsl_smart_billing.group_billing_admin')])]"/>
+    </record>
+    <record id="rule_billing_fee_officer_hall" model="ir.rule">
+        <field name="name">Hall officer fees for all halls</field>
+        <field name="model_id" ref="model_dsl_smart_billing_fee"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(6, 0, [ref('dsl_smart_billing.group_billing_officer')])]"/>
+    </record>
+    <record id="rule_billing_fee_admin_all" model="ir.rule">
+        <field name="name">Hall admin all fees</field>
+        <field name="model_id" ref="model_dsl_smart_billing_fee"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(6, 0, [ref('dsl_smart_billing.group_billing_admin')])]"/>
+    </record>
+    <record id="rule_billing_fee_line_officer_hall" model="ir.rule">
+        <field name="name">Hall officer fee lines for all halls</field>
+        <field name="model_id" ref="model_dsl_smart_billing_fee_line"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(6, 0, [ref('dsl_smart_billing.group_billing_officer')])]"/>
+    </record>
+    <record id="rule_billing_fee_line_admin_all" model="ir.rule">
+        <field name="name">Hall admin all fee lines</field>
+        <field name="model_id" ref="model_dsl_smart_billing_fee_line"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(6, 0, [ref('dsl_smart_billing.group_billing_admin')])]"/>
+    </record>
+    <record id="rule_billing_collection_officer_hall" model="ir.rule">
+        <field name="name">Hall officer collections for all halls</field>
+        <field name="model_id" ref="model_dsl_smart_billing_collection"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(6, 0, [ref('dsl_smart_billing.group_billing_officer')])]"/>
+    </record>
+    <record id="rule_billing_collection_admin_all" model="ir.rule">
+        <field name="name">Hall admin all collections</field>
+        <field name="model_id" ref="model_dsl_smart_billing_collection"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(6, 0, [ref('dsl_smart_billing.group_billing_admin')])]"/>
+    </record>
+    <record id="rule_billing_allocation_officer_hall" model="ir.rule">
+        <field name="name">Hall officer invoice allocations for all halls</field>
+        <field name="model_id" ref="model_dsl_smart_billing_collection_allocation"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(6, 0, [ref('dsl_smart_billing.group_billing_officer')])]"/>
+    </record>
+    <record id="rule_billing_allocation_admin_all" model="ir.rule">
+        <field name="name">Hall admin all invoice allocations</field>
+        <field name="model_id" ref="model_dsl_smart_billing_collection_allocation"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(6, 0, [ref('dsl_smart_billing.group_billing_admin')])]"/>
+    </record>
+
+    <!-- Accounts Officer Rules (Multi-Hall Access for Accounts Desk) -->
+    <record id="rule_billing_invoice_accounts_officer_all" model="ir.rule">
+        <field name="name">Hall billing accounts officer invoices for all halls</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(6, 0, [ref('dsl_hall_core.group_accounts_officer')])]"/>
+    </record>
+    <record id="rule_billing_student_accounts_officer_all" model="ir.rule">
+        <field name="name">Hall billing accounts officer all students</field>
+        <field name="model_id" ref="dsl_student.model_dsl_student"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(6, 0, [ref('dsl_hall_core.group_accounts_officer')])]"/>
+    </record>
+    <record id="rule_billing_fee_accounts_officer_all" model="ir.rule">
+        <field name="name">Hall billing accounts officer all fees</field>
+        <field name="model_id" ref="model_dsl_smart_billing_fee"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(6, 0, [ref('dsl_hall_core.group_accounts_officer')])]"/>
+    </record>
+    <record id="rule_billing_fee_line_accounts_officer_all" model="ir.rule">
+        <field name="name">Hall billing accounts officer all fee lines</field>
+        <field name="model_id" ref="model_dsl_smart_billing_fee_line"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(6, 0, [ref('dsl_hall_core.group_accounts_officer')])]"/>
+    </record>
+    <record id="rule_billing_collection_accounts_officer_all" model="ir.rule">
+        <field name="name">Hall billing accounts officer all collections</field>
+        <field name="model_id" ref="model_dsl_smart_billing_collection"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(6, 0, [ref('dsl_hall_core.group_accounts_officer')])]"/>
+    </record>
+    <record id="rule_billing_allocation_accounts_officer_all" model="ir.rule">
+        <field name="name">Hall billing accounts officer all invoice allocations</field>
+        <field name="model_id" ref="model_dsl_smart_billing_collection_allocation"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(6, 0, [ref('dsl_hall_core.group_accounts_officer')])]"/>
+    </record>
+    <record id="rule_billing_refund_officer_all" model="ir.rule">
+        <field name="name">Hall officer refunds for all halls</field>
+        <field name="model_id" ref="model_dsl_smart_billing_refund"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(6, 0, [ref('dsl_smart_billing.group_billing_officer')])]"/>
+    </record>
+    <record id="rule_billing_refund_admin_all" model="ir.rule">
+        <field name="name">Hall admin all refunds</field>
+        <field name="model_id" ref="model_dsl_smart_billing_refund"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(6, 0, [ref('dsl_smart_billing.group_billing_admin')])]"/>
+    </record>
+    <record id="rule_billing_refund_accounts_officer_all" model="ir.rule">
+        <field name="name">Hall billing accounts officer all refunds</field>
+        <field name="model_id" ref="model_dsl_smart_billing_refund"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(6, 0, [ref('dsl_hall_core.group_accounts_officer')])]"/>
+    </record>
+    <record id="rule_billing_refund_allocation_officer_all" model="ir.rule">
+        <field name="name">Hall officer refund allocations for all halls</field>
+        <field name="model_id" ref="model_dsl_smart_billing_refund_allocation"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(6, 0, [ref('dsl_smart_billing.group_billing_officer')])]"/>
+    </record>
+    <record id="rule_billing_refund_allocation_admin_all" model="ir.rule">
+        <field name="name">Hall admin all refund allocations</field>
+        <field name="model_id" ref="model_dsl_smart_billing_refund_allocation"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(6, 0, [ref('dsl_smart_billing.group_billing_admin')])]"/>
+    </record>
+    <record id="rule_billing_refund_allocation_accounts_officer_all" model="ir.rule">
+        <field name="name">Hall billing accounts officer all refund allocations</field>
+        <field name="model_id" ref="model_dsl_smart_billing_refund_allocation"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(6, 0, [ref('dsl_hall_core.group_accounts_officer')])]"/>
+    </record>
+</odoo>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Settings — Venue Booking Product -->
+    <record id="res_config_settings_view_core_venue" model="ir.ui.view">
+        <field name="name">res.config.settings.view.core.venue</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app string="Smart Living Venue" name="dsl_sl_core_venue_reservation">
+                    <h2>Smart Living Venue Reservation</h2>
+                    <block>
+                        <setting string="Venue Booking Product"
+                                 help="Product used for the invoice line when a user books a venue room.">
+                            <field name="sl_core_venue_product_id"
+                                   domain="[('type', 'in', ['service', 'consu'])]"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+</odoo>

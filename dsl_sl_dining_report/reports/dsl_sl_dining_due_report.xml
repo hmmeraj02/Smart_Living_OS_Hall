@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ══ QWeb PDF Report Template ══════════════════════════════════ -->
+    <template id="report_dining_due_template">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <style>
+                        .report-title { font-size: 20px; font-weight: bold; text-align: center; margin-bottom: 4px; color: #1b4332; }
+                        .report-period { text-align: center; color: #555; margin-bottom: 16px; font-size: 12px; }
+                        table.due-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+                        table.due-table th {
+                            background-color: #2d6a4f; color: #fff;
+                            padding: 6px 8px; border: 1px solid #ccc; text-align: center;
+                        }
+                        table.due-table td {
+                            padding: 5px 8px; border: 1px solid #ddd; vertical-align: middle;
+                        }
+                        table.due-table tr:nth-child(even) td { background-color: #f2f8f4; }
+                        table.due-table td.num { text-align: right; }
+                        .total-row td { font-weight: bold; background-color: #d8f3dc !important; }
+                    </style>
+
+                    <div class="report-title">Dining Due Report</div>
+                    <div class="report-period">
+                        Period: <t t-esc="docs.from_date"/> → <t t-esc="docs.to_date"/>
+                        <t t-if="docs.sl_type_id">
+                            &#160;|&#160; SL Type: <t t-esc="docs.sl_type_id.name"/>
+                        </t>
+                    </div>
+
+                    <t t-set="rows" t-value="docs._get_report_data()"/>
+
+                    <table class="due-table">
+                        <thead>
+                            <tr>
+                                <th>SL</th>
+                                <th>Name</th>
+                                <th>Reg No</th>
+                                <th>Type</th>
+                                <th>Session</th>
+                                <th>Payable</th>
+                                <th>Paid</th>
+                                <th>Due</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-set="total_payable" t-value="0"/>
+                            <t t-set="total_paid"    t-value="0"/>
+                            <t t-set="total_due"     t-value="0"/>
+                            <t t-foreach="rows" t-as="row">
+                                <tr>
+                                    <td><t t-esc="row_index + 1"/></td>
+                                    <td><t t-esc="row['name']"/></td>
+                                    <td><t t-esc="row['reg_no']"/></td>
+                                    <td><t t-esc="row['dining_type']"/></td>
+                                    <td><t t-esc="row['session']"/></td>
+                                    <td class="num"><t t-esc="'{:,.2f}'.format(row['payable'])"/></td>
+                                    <td class="num"><t t-esc="'{:,.2f}'.format(row['paid'])"/></td>
+                                    <td class="num"><t t-esc="'{:,.2f}'.format(row['due'])"/></td>
+                                </tr>
+                                <t t-set="total_payable" t-value="total_payable + row['payable']"/>
+                                <t t-set="total_paid"    t-value="total_paid    + row['paid']"/>
+                                <t t-set="total_due"     t-value="total_due     + row['due']"/>
+                            </t>
+                        </tbody>
+                        <tfoot>
+                            <tr class="total-row">
+                                <td colspan="5" style="text-align:right;">Total</td>
+                                <td class="num"><t t-esc="'{:,.2f}'.format(total_payable)"/></td>
+                                <td class="num"><t t-esc="'{:,.2f}'.format(total_paid)"/></td>
+                                <td class="num"><t t-esc="'{:,.2f}'.format(total_due)"/></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <!-- ══ Report Action ════════════════════════════════════════════ -->
+    <record id="action_report_dining_due" model="ir.actions.report">
+        <field name="name">Dining Due Report</field>
+        <field name="model">dsl.sl.dining.due.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">dsl_sl_dining_report.report_dining_due_template</field>
+        <field name="report_file">dsl_sl_dining_report.report_dining_due_template</field>
+        <field name="print_report_name">'Dining Due Report - %s to %s' % (object.from_date, object.to_date)</field>
+        <field name="binding_model_id" ref="model_dsl_sl_dining_due_report_wizard"/>
+        <field name="binding_type">report</field>
+    </record>
+
+</odoo>

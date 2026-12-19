@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="generic_public_page" name="Creative International Public Page">
+        <t t-call="dsl_creative_website.creative_page_shell">
+            <t t-set="page_title" t-value="page['title']"/>
+            <t t-set="page_description" t-value="page['intro']"/>
+
+            <section class="ci-page-hero">
+                <div class="container ci-page-hero-grid">
+                    <div>
+                        <div class="ci-eyebrow" t-esc="page.get('eyebrow')"/>
+                        <h1 t-esc="page['title']"/>
+                        <p t-esc="page['intro']"/>
+                        <div class="ci-page-hero-actions">
+                            <a t-att-href="page.get('cta_url')" t-att-target="'_blank' if page.get('cta_url', '').startswith('http') else None" t-att-rel="'noopener noreferrer' if page.get('cta_url', '').startswith('http') else None" class="ci-btn ci-btn-primary ci-btn-lg"><t t-esc="page.get('cta_label')"/> <i class="fa fa-arrow-right"/></a>
+                            <a href="/support" class="ci-text-link">Need help? <i class="fa fa-arrow-right"/></a>
+                        </div>
+                    </div>
+                    <div class="ci-page-icon-panel">
+                        <span><i t-attf-class="fa #{page.get('icon', 'fa-circle-o')}"/></span>
+                        <div><small>Creative International</small><strong t-esc="page.get('eyebrow')"/></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="ci-section ci-generic-section">
+                <div class="container">
+                    <!-- FAQ Page (dsl.hall.faq records or static faqs) -->
+                    <t t-if="faq_records or (page.get('icon') == 'fa-question-circle')">
+                        <div t-if="faq_records" class="ci-faq-list">
+                            <details t-foreach="faq_records" t-as="faq_rec" class="ci-faq-item">
+                                <summary>
+                                    <span class="ci-faq-question-title" t-esc="faq_rec.name"/>
+                                    <i class="fa fa-plus"/>
+                                </summary>
+                                <div class="ci-faq-answer">
+                                    <t t-if="faq_rec.answer">
+                                        <div class="ci-faq-answer-text" style="white-space: pre-line;" t-out="faq_rec.answer"/>
+                                    </t>
+                                    <t t-else="">
+                                        <p class="text-muted mb-0" style="font-style: italic;">No detailed answer provided yet. Please contact the hall office for more information.</p>
+                                    </t>
+                                </div>
+                            </details>
+                        </div>
+                        <div t-elif="page.get('faqs')" class="ci-faq-list">
+                            <details t-foreach="page['faqs']" t-as="faq" class="ci-faq-item">
+                                <summary>
+                                    <span class="ci-faq-question-title" t-esc="faq[0]"/>
+                                    <i class="fa fa-plus"/>
+                                </summary>
+                                <div class="ci-faq-answer">
+                                    <div class="ci-faq-answer-text" style="white-space: pre-line;" t-out="faq[1]"/>
+                                </div>
+                            </details>
+                        </div>
+                        <div t-else="" class="ci-empty-state">
+                            <i class="fa fa-question-circle"/>
+                            <h3>No FAQs Published Yet</h3>
+                            <p>Frequently asked questions will be published here soon. Need urgent assistance?</p>
+                            <a href="/contact" class="ci-btn ci-btn-primary">Contact Hall Support</a>
+                        </div>
+                    </t>
+
+                    <!-- Hall Facilities Grid (3 in a row, from dsl.hall.facility) -->
+                    <t t-elif="facilities">
+                        <div class="ci-facilities-grid">
+                            <article t-foreach="facilities" t-as="fac" class="ci-facility-block-card">
+                                <div class="ci-facility-block-media" t-if="fac.picture">
+                                    <img t-attf-src="/web/image/dsl.hall.facility/#{fac.id}/picture" t-att-alt="fac.name" class="ci-facility-block-img" loading="lazy"/>
+                                </div>
+                                <div class="ci-facility-block-body">
+                                    <h3 class="ci-facility-block-title" t-esc="fac.name"/>
+                                    <div t-if="fac.description" class="ci-facility-block-description" t-out="fac.description"/>
+                                </div>
+                            </article>
+                        </div>
+                    </t>
+
+                    <!-- Room Types & Rent Schedules Grid (from dsl.room.type for /fees-payments) -->
+                    <t t-elif="room_types">
+                        <div class="ci-fees-container">
+                            <div class="ci-fees-grid mb-5">
+                                <article t-foreach="room_types" t-as="rt" class="ci-fee-card">
+                                    <!-- Card Header -->
+                                    <div class="ci-fee-card-head">
+                                        <div class="d-flex justify-content-between align-items-start gap-2">
+                                            <div>
+                                                <span class="ci-badge ci-badge-secondary" t-if="rt.code" t-esc="rt.code"/>
+                                                <h3 class="ci-fee-title mt-1" t-esc="rt.name"/>
+                                            </div>
+                                            <span class="ci-fee-capacity-pill">
+                                                <i class="fa fa-users text-primary me-1"/>
+                                                <strong t-esc="rt.capacity or 1"/> Bed<t t-if="rt.capacity != 1">s</t>
+                                            </span>
+                                        </div>
+                                        <p t-if="rt.note" class="ci-fee-note text-muted mb-0 mt-2" t-esc="rt.note"/>
+                                    </div>
+
+                                    <!-- Registration Fee Box -->
+                                    <div class="ci-fee-reg-box">
+                                        <div class="ci-fee-reg-label">
+                                            <i class="fa fa-shield text-success me-1"/> One-Time Registration Fee
+                                        </div>
+                                        <div class="ci-fee-reg-price">
+                                            <t t-esc="company.currency_id.symbol or ''"/>
+                                            <span t-esc="'{:,.2f}'.format(rt.registration_fee or 0)"/>
+                                        </div>
+                                    </div>
+
+                                    <!-- Rent Schedules / Rates -->
+                                    <div class="ci-fee-rents-wrap">
+                                        <div class="ci-fee-rents-header">
+                                            <i class="fa fa-calendar-check-o text-primary me-1"/>
+                                            <strong>Approved Rent Schedules</strong>
+                                        </div>
+                                        <t t-set="published_rents" t-value="[r for r in rt.rent_ids if ('is_publish' in r._fields and r.is_publish) or ('is_publish' not in r._fields)]"/>
+                                        <div t-if="published_rents" class="ci-fee-rents-list">
+                                            <div t-foreach="published_rents" t-as="rent" class="ci-fee-rent-row">
+                                                <div class="ci-fee-rent-info">
+                                                    <span class="ci-fee-rent-name" t-esc="rent.name"/>
+                                                    <div class="ci-fee-rent-tags">
+                                                        <span class="ci-badge-booking-type" t-if="rent.booking_type" t-esc="dict(rent._fields['booking_type'].selection).get(rent.booking_type, rent.booking_type)"/>
+                                                        <span class="ci-badge-semester" t-if="rent.semester_type_id" t-esc="rent.semester_type_id.name"/>
+                                                    </div>
+                                                    <small t-if="rent.note" class="text-muted d-block mt-1" t-esc="rent.note"/>
+                                                </div>
+                                                <div class="ci-fee-rent-rate">
+                                                    <t t-esc="rent.currency_id.symbol or company.currency_id.symbol or ''"/>
+                                                    <strong t-esc="'{:,.2f}'.format(rent.amount)"/>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div t-else="" class="p-3 bg-light rounded text-center text-muted small">
+                                            <span>Standard rate schedule applies. Inquire with hall office.</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Action Button -->
+                                    <div class="ci-fee-card-footer">
+                                        <a href="/my/hall/allocation/new" class="ci-btn ci-btn-primary w-100">
+                                            <i class="fa fa-bed me-1"/> Apply for Hall Allocation
+                                        </a>
+                                    </div>
+                                </article>
+                            </div>
+
+                            <!-- Policy / Info Cards underneath fees -->
+                            <div t-if="page.get('sections')" class="ci-info-grid mt-4">
+                                <article t-foreach="page['sections']" t-as="item" class="ci-info-card">
+                                    <span class="ci-info-number" t-esc="'%02d' % (item_index + 1)"/>
+                                    <h3 t-esc="item[0]"/>
+                                    <p t-esc="item[1]"/>
+                                </article>
+                            </div>
+                        </div>
+                    </t>
+
+                    <!-- Terms & Conditions from dsl.sl.terms (for /security page) -->
+                    <t t-elif="sl_terms">
+                        <div class="ci-terms-container">
+                            <div class="ci-terms-grid">
+                                <article t-foreach="sl_terms" t-as="term" class="ci-terms-card">
+                                    <div class="ci-terms-card-header">
+                                        <span class="ci-badge ci-badge-primary" t-if="term.code" t-esc="term.code.title()"/>
+                                        <h3 class="ci-terms-title mt-2" t-esc="term.name"/>
+                                    </div>
+                                    <div class="ci-terms-card-body">
+                                        <t t-out="term.terms"/>
+                                    </div>
+                                </article>
+                            </div>
+                        </div>
+                    </t>
+
+                    <!-- Process Steps -->
+                    <t t-elif="page.get('steps')">
+                        <div class="ci-process-list">
+                            <article t-foreach="page['steps']" t-as="step" class="ci-process-item">
+                                <div class="ci-process-marker"><span t-esc="'%02d' % (step_index + 1)"/></div>
+                                <div><h3 t-esc="step[0]"/><p t-esc="step[1]"/></div>
+                            </article>
+                        </div>
+                    </t>
+
+                    <!-- Static Sections (About, Policies, etc.) -->
+                    <t t-elif="page.get('sections')">
+                        <div class="ci-info-grid">
+                            <article t-foreach="page['sections']" t-as="item" class="ci-info-card">
+                                <span class="ci-info-number" t-esc="'%02d' % (item_index + 1)"/>
+                                <h3 t-esc="item[0]"/>
+                                <p t-esc="item[1]"/>
+                            </article>
+                        </div>
+                    </t>
+                </div>
+            </section>
+
+            <section t-if="page.get('icon') == 'fa-exclamation-triangle'" class="ci-emergency-band">
+                <div class="container ci-emergency-band-inner">
+                    <div><i class="fa fa-exclamation-triangle"/><span><strong>Do not wait for automated support in an emergency.</strong><small>Use the verified human contact configured by Creative International.</small></span></div>
+                    <a t-if="emergency_phone" t-att-href="'tel:%s' % emergency_phone" class="ci-btn ci-btn-danger">Call <t t-esc="emergency_phone"/></a>
+                    <a t-else="" href="/contact" class="ci-btn ci-btn-white">Contact Hall Support</a>
+                </div>
+            </section>
+
+            <section class="ci-section ci-page-bottom-cta">
+                <div class="container">
+                    <div class="ci-soft-cta">
+                        <div>
+                            <h2>Need a clear next step?</h2>
+                            <p>Use the approved route for applications, resident services, complaints, support or secure sign-in.</p>
+                        </div>
+                        <div>
+                            <a href="/my/hall/allocation/new" class="ci-btn ci-btn-primary">Apply for Hall</a>
+                            <a href="/web/login" class="ci-btn ci-btn-outline">Sign In</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </t>
+    </template>
+
+    <template id="search_results" name="Creative International Search">
+        <t t-call="dsl_creative_website.creative_page_shell">
+            <t t-set="page_title">Search</t>
+            <t t-set="page_description">Search Creative International student hall pages and services.</t>
+            <section class="ci-page-hero ci-search-hero">
+                <div class="container">
+                    <div class="ci-eyebrow">Search Creative International</div>
+                    <h1>Find hall information and services</h1>
+                    <form action="/search" method="get" class="ci-big-search">
+                        <i class="fa fa-search"/>
+                        <input type="search" name="q" t-att-value="query" placeholder="Search accommodation, fees, support..." autofocus="autofocus"/>
+                        <button class="ci-btn ci-btn-primary" type="submit">Search</button>
+                    </form>
+                </div>
+            </section>
+            <section class="ci-section">
+                <div class="container">
+                    <div t-if="query" class="ci-search-summary">
+                        <h2>Search results for “<t t-esc="query"/>”</h2>
+                        <span><t t-esc="len(results)"/> result(s)</span>
+                    </div>
+                    <div t-if="results" class="ci-search-results">
+                        <a t-foreach="results" t-as="result" t-att-href="result['url']" class="ci-search-result-card">
+                            <div><span t-esc="result.get('eyebrow')"/><h3 t-esc="result['title']"/><p t-esc="result.get('intro')"/></div>
+                            <i class="fa fa-arrow-right"/>
+                        </a>
+                    </div>
+                    <div t-elif="query" class="ci-empty-state">
+                        <i class="fa fa-search"/><h3>No matching page found.</h3><p>Try a broader term or use the main navigation.</p>
+                        <a href="/support" class="ci-btn ci-btn-primary">Get Support</a>
+                    </div>
+                    <div t-else="" class="ci-empty-state">
+                        <i class="fa fa-search"/><h3>What are you looking for?</h3><p>Enter a term above to search Creative International hall pages.</p>
+                    </div>
+                </div>
+            </section>
+        </t>
+    </template>
+</odoo>

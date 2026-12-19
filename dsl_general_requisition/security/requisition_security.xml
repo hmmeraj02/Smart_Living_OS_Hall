@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Category -->
+        <record id="module_category_dsl_general_requisition" model="ir.module.category">
+            <field name="name">General Requisition</field>
+            <field name="description">Manage Hall-to-Store Main Requisitions, Verifications, Store Issues (SRF), Quotations, and Multi-Level PO Approvals</field>
+            <field name="sequence">10</field>
+        </record>
+
+        <!-- ============================================================ -->
+        <!-- GROUPS — Role-Based Access Control (RBAC)                    -->
+        <!-- Preserves existing XML IDs + adds specialized workflow roles -->
+        <!-- ============================================================ -->
+
+        <!-- Hall Requisition User (Submits Main Requisition & Acknowledges Receipt) -->
+        <record id="group_requisition_user" model="res.groups">
+            <field name="name">Hall Requisition User (Requester)</field>
+            <field name="category_id" ref="module_category_dsl_general_requisition"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="comment">Can create and submit Main Requisitions, view own requisitions, and confirm receipt of issued stock.</field>
+        </record>
+
+        <!-- Departmental Approver -->
+        <record id="group_requisition_dept_manager" model="res.groups">
+            <field name="name">Departmental Approver</field>
+            <field name="category_id" ref="module_category_dsl_general_requisition"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="comment">Performs Departmental Approval on submitted Main Requisitions.</field>
+        </record>
+
+        <!-- Concerned Departmental Verifier -->
+        <record id="group_requisition_verifier" model="res.groups">
+            <field name="name">Concerned Dept. Verifier</field>
+            <field name="category_id" ref="module_category_dsl_general_requisition"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="comment">Performs Concerned Department Verification on Department-Approved Main Requisitions.</field>
+        </record>
+
+        <!-- CI Management Approver / Manager -->
+        <record id="group_requisition_manager" model="res.groups">
+            <field name="name">CI Management Approver (Store / Purchase Approval)</field>
+            <field name="category_id" ref="module_category_dsl_general_requisition"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('stock.group_stock_user')), (4, ref('purchase.group_purchase_manager'))]"/>
+            <field name="comment">Performs CI Management Approval (Store Approval &amp; Purchase Approval), oversees requisition &amp; procurement pipeline, and closes Main Requisitions.</field>
+        </record>
+
+        <!-- Central Store Keeper -->
+        <record id="group_requisition_store_keeper" model="res.groups">
+            <field name="name">Central Store Keeper (Inventory &amp; SRF Issue)</field>
+            <field name="category_id" ref="module_category_dsl_general_requisition"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('stock.group_stock_user'))]"/>
+            <field name="comment">Performs Central Store Inventory Check, prepares Store Requisition Forms (SRF) to issue stock, and receives Purchase Order deliveries.</field>
+        </record>
+
+        <!-- Procurement Officer -->
+        <record id="group_requisition_purchase_officer" model="res.groups">
+            <field name="name">Procurement Officer (Purchase Orders)</field>
+            <field name="category_id" ref="module_category_dsl_general_requisition"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('purchase.group_purchase_user'))]"/>
+            <field name="comment">Prepares Purchase Orders for pending items and sends signed POs to vendors.</field>
+        </record>
+
+        <!-- PO Approver Level 1 -->
+        <record id="group_requisition_po_approver_1" model="res.groups">
+            <field name="name">PO Approver (Level 1)</field>
+            <field name="category_id" ref="module_category_dsl_general_requisition"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('purchase.group_purchase_user'))]"/>
+            <field name="comment">Performs Level 1 Approval on prepared Purchase Orders.</field>
+        </record>
+
+        <!-- PO Approver Level 2 (Final Approver & Confirms PO) -->
+        <record id="group_requisition_po_approver_2" model="res.groups">
+            <field name="name">PO Approver (Level 2)</field>
+            <field name="category_id" ref="module_category_dsl_general_requisition"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('purchase.group_purchase_manager'))]"/>
+            <field name="comment">Performs Final Level 2 Approval, confirms Purchase Orders, and sends approved POs to vendors.</field>
+        </record>
+
+        <!-- Legacy Authorized PO Signatory (Hidden — merged into PO Approver Level 2) -->
+        <record id="group_requisition_po_signatory" model="res.groups">
+            <field name="name">Authorized PO Signatory (Legacy)</field>
+            <field name="category_id" ref="base.module_category_hidden"/>
+            <field name="implied_ids" eval="[(4, ref('group_requisition_po_approver_2'))]"/>
+            <field name="comment">Legacy group merged into PO Approver (Level 2).</field>
+        </record>
+
+        <!-- ============================================================ -->
+        <!-- RECORD RULES — OWN CREATED + REQUISITION TEAM VISIBILITY     -->
+        <!--                                                              -->
+        <!-- 1. Requesters & Verifiers: Own created / requested records   -->
+        <!--    OR records forwarded to their Requisition Team(s).        -->
+        <!-- 2. Store Keepers & Procurement Officers (Smart Auto-Rule):   -->
+        <!--    - Assigned to Requisition Team(s): Own + Their Team(s).   -->
+        <!--    - Not in any team (Central Officer): All teams.           -->
+        <!-- 3. Approvers, Signatories, CI Managers, Admins: All teams.   -->
+        <!-- 4. Products (Inventory Catalog): Shared & visible to all.    -->
+        <!-- ============================================================ -->
+
+        <!-- Main Requisition: Requesters & Verifiers -->
+        <record id="rule_requisition_user_own" model="ir.rule">
+            <field name="name">Main Requisition (Requester &amp; Verifier): Own &amp; Team</field>
+            <field name="model_id" ref="model_dsl_general_requisition"/>
+            <field name="domain_force">['|', '|', ('create_uid', '=', user.id), ('employee_id.user_id', '=', user.id), ('requisition_team_id', 'in', user.requisition_team_ids.ids)]</field>
+            <field name="groups" eval="[
+                (4, ref('group_requisition_user')),
+                (4, ref('group_requisition_verifier'))
+            ]"/>
+        </record>
+
+        <!-- Main Requisition: Store Keepers & Procurement Officers (Team-Scoped if in team, else All) -->
+        <record id="rule_requisition_team_officers" model="ir.rule">
+            <field name="name">Main Requisition (Store &amp; Procurement): Team-Scoped or All</field>
+            <field name="model_id" ref="model_dsl_general_requisition"/>
+            <field name="domain_force">['|', '|', ('create_uid', '=', user.id), ('employee_id.user_id', '=', user.id), ('requisition_team_id', 'in', user.requisition_team_ids.ids)] if user.requisition_team_ids else [(1, '=', 1)]</field>
+            <field name="groups" eval="[
+                (4, ref('group_requisition_store_keeper')),
+                (4, ref('group_requisition_purchase_officer'))
+            ]"/>
+        </record>
+
+        <!-- Main Requisition: Dept Approvers & PO Approvers / Signatories: All -->
+        <record id="rule_requisition_dept_manager" model="ir.rule">
+            <field name="name">Main Requisition (Approvers &amp; Signatories): All</field>
+            <field name="model_id" ref="model_dsl_general_requisition"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[
+                (4, ref('group_requisition_dept_manager')),
+                (4, ref('group_requisition_po_approver_1')),
+                (4, ref('group_requisition_po_approver_2')),
+                (4, ref('group_requisition_po_signatory'))
+            ]"/>
+        </record>
+
+        <!-- Main Requisition: CI Manager: All -->
+        <record id="rule_requisition_manager_all" model="ir.rule">
+            <field name="name">Main Requisition (CI Manager): All</field>
+            <field name="model_id" ref="model_dsl_general_requisition"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_requisition_manager'))]"/>
+        </record>
+
+        <!-- Main Requisition Lines (mirror Main Requisition rules) -->
+        <record id="rule_requisition_line_user_own" model="ir.rule">
+            <field name="name">Main Requisition Line (Requester &amp; Verifier): Own &amp; Team</field>
+            <field name="model_id" ref="model_dsl_general_requisition_line"/>
+            <field name="domain_force">['|', '|', ('requisition_id.create_uid', '=', user.id), ('requisition_id.employee_id.user_id', '=', user.id), ('requisition_id.requisition_team_id', 'in', user.requisition_team_ids.ids)]</field>
+            <field name="groups" eval="[
+                (4, ref('group_requisition_user')),
+                (4, ref('group_requisition_verifier'))
+            ]"/>
+        </record>
+
+        <record id="rule_requisition_line_team_officers" model="ir.rule">
+            <field name="name">Main Requisition Line (Store &amp; Procurement): Team-Scoped or All</field>
+            <field name="model_id" ref="model_dsl_general_requisition_line"/>
+            <field name="domain_force">['|', '|', ('requisition_id.create_uid', '=', user.id), ('requisition_id.employee_id.user_id', '=', user.id), ('requisition_id.requisition_team_id', 'in', user.requisition_team_ids.ids)] if user.requisition_team_ids else [(1, '=', 1)]</field>
+            <field name="groups" eval="[
+                (4, ref('group_requisition_store_keeper')),
+                (4, ref('group_requisition_purchase_officer'))
+            ]"/>
+        </record>
+
+        <record id="rule_requisition_line_dept_manager" model="ir.rule">
+            <field name="name">Main Requisition Line (Approvers &amp; Signatories): All</field>
+            <field name="model_id" ref="model_dsl_general_requisition_line"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[
+                (4, ref('group_requisition_dept_manager')),
+                (4, ref('group_requisition_po_approver_1')),
+                (4, ref('group_requisition_po_approver_2')),
+                (4, ref('group_requisition_po_signatory'))
+            ]"/>
+        </record>
+
+        <record id="rule_requisition_line_manager_all" model="ir.rule">
+            <field name="name">Main Requisition Line (CI Manager): All</field>
+            <field name="model_id" ref="model_dsl_general_requisition_line"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_requisition_manager'))]"/>
+        </record>
+
+        <!-- Store Requisition Forms (SRF): Requesters & Verifiers -->
+        <record id="rule_product_issue_user_own" model="ir.rule">
+            <field name="name">SRF (Requester &amp; Verifier): Own &amp; Team</field>
+            <field name="model_id" ref="model_dsl_product_issue"/>
+            <field name="domain_force">['|', '|', ('create_uid', '=', user.id), ('employee_id.user_id', '=', user.id), ('requisition_team_id', 'in', user.requisition_team_ids.ids)]</field>
+            <field name="groups" eval="[
+                (4, ref('group_requisition_user')),
+                (4, ref('group_requisition_verifier'))
+            ]"/>
+        </record>
+
+        <!-- Store Requisition Forms (SRF): Store Keepers & Procurement Officers -->
+        <record id="rule_product_issue_team_officers" model="ir.rule">
+            <field name="name">SRF (Store &amp; Procurement): Team-Scoped or All</field>
+            <field name="model_id" ref="model_dsl_product_issue"/>
+            <field name="domain_force">['|', '|', ('create_uid', '=', user.id), ('employee_id.user_id', '=', user.id), ('requisition_team_id', 'in', user.requisition_team_ids.ids)] if user.requisition_team_ids else [(1, '=', 1)]</field>
+            <field name="groups" eval="[
+                (4, ref('group_requisition_store_keeper')),
+                (4, ref('group_requisition_purchase_officer'))
+            ]"/>
+        </record>
+
+        <!-- Store Requisition Forms (SRF): Approvers & CI Managers -->
+        <record id="rule_product_issue_approvers_all" model="ir.rule">
+            <field name="name">SRF (Approvers &amp; CI Managers): All</field>
+            <field name="model_id" ref="model_dsl_product_issue"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[
+                (4, ref('group_requisition_dept_manager')),
+                (4, ref('group_requisition_po_approver_1')),
+                (4, ref('group_requisition_po_approver_2')),
+                (4, ref('group_requisition_po_signatory')),
+                (4, ref('group_requisition_manager'))
+            ]"/>
+        </record>
+
+        <!-- Store Requisition Form Lines (mirror SRF rules) -->
+        <record id="rule_product_issue_line_user_own" model="ir.rule">
+            <field name="name">SRF Line (Requester &amp; Verifier): Own &amp; Team</field>
+            <field name="model_id" ref="model_dsl_product_issue_line"/>
+            <field name="domain_force">['|', '|', ('issue_id.create_uid', '=', user.id), ('issue_id.employee_id.user_id', '=', user.id), ('issue_id.requisition_team_id', 'in', user.requisition_team_ids.ids)]</field>
+            <field name="groups" eval="[
+                (4, ref('group_requisition_user')),
+                (4, ref('group_requisition_verifier'))
+            ]"/>
+        </record>
+
+        <record id="rule_product_issue_line_team_officers" model="ir.rule">
+            <field name="name">SRF Line (Store &amp; Procurement): Team-Scoped or All</field>
+            <field name="model_id" ref="model_dsl_product_issue_line"/>
+            <field name="domain_force">['|', '|', ('issue_id.create_uid', '=', user.id), ('issue_id.employee_id.user_id', '=', user.id), ('issue_id.requisition_team_id', 'in', user.requisition_team_ids.ids)] if user.requisition_team_ids else [(1, '=', 1)]</field>
+            <field name="groups" eval="[
+                (4, ref('group_requisition_store_keeper')),
+                (4, ref('group_requisition_purchase_officer'))
+            ]"/>
+        </record>
+
+        <record id="rule_product_issue_line_approvers_all" model="ir.rule">
+            <field name="name">SRF Line (Approvers &amp; CI Managers): All</field>
+            <field name="model_id" ref="model_dsl_product_issue_line"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[
+                (4, ref('group_requisition_dept_manager')),
+                (4, ref('group_requisition_po_approver_1')),
+                (4, ref('group_requisition_po_approver_2')),
+                (4, ref('group_requisition_po_signatory')),
+                (4, ref('group_requisition_manager'))
+            ]"/>
+        </record>
+
+        <!-- Purchase Orders: Global Team Isolation Rule -->
+        <record id="rule_requisition_team_purchase_order" model="ir.rule">
+            <field name="name">Purchase Orders: Own &amp; Requisition Team Visibility</field>
+            <field name="model_id" ref="purchase.model_purchase_order"/>
+            <field name="domain_force">[(1, '=', 1)] if (not user.requisition_team_ids or user.has_group('base.group_system') or user.has_group('dsl_general_requisition.group_requisition_manager') or user.has_group('dsl_general_requisition.group_requisition_dept_manager') or user.has_group('dsl_general_requisition.group_requisition_po_approver_1') or user.has_group('dsl_general_requisition.group_requisition_po_approver_2') or user.has_group('dsl_general_requisition.group_requisition_po_signatory')) else ['|', '|', ('create_uid', '=', user.id), ('user_id', '=', user.id), ('requisition_team_id', 'in', user.requisition_team_ids.ids)]</field>
+        </record>
+
+        <!-- Disposal Approvals: Global Own + Team + Committee Visibility Rule -->
+        <record id="rule_requisition_team_disposal_approval" model="ir.rule">
+            <field name="name">Disposal Approvals: Own, Team &amp; Committee Visibility</field>
+            <field name="model_id" ref="model_disposal_approval"/>
+            <field name="domain_force">[(1, '=', 1)] if (user.has_group('base.group_system') or user.has_group('dsl_general_requisition.group_requisition_manager') or user.has_group('dsl_general_requisition.group_requisition_dept_manager') or (not user.requisition_team_ids and (user.has_group('dsl_general_requisition.group_requisition_store_keeper') or user.has_group('dsl_general_requisition.group_requisition_purchase_officer')))) else ['|', '|', '|', '|', '|', '|', ('create_uid', '=', user.id), ('responsible_id.user_id', '=', user.id), ('requisition_team_id', 'in', user.requisition_team_ids.ids), ('committee_id.convenor_id.user_id', '=', user.id), ('committee_id.co_convenor_id.user_id', '=', user.id), ('committee_id.member_secretary_id.user_id', '=', user.id), ('committee_id.member_ids.user_id', '=', user.id)]</field>
+        </record>
+    </data>
+</odoo>

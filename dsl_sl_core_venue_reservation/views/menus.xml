@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Venue Reservations — visible to Venue Users -->
+    <menuitem id="menu_dsl_sl_core_venue_root"
+              name="Venue Reservations"
+              parent="dsl_sl_core.menu_dsl_sl_core_root"
+              action="action_dsl_sl_core_venue"
+              sequence="35"
+              groups="dsl_sl_core_venue_reservation.group_venue_user"/>
+
+    <!-- Configuration submenu — Venue Admins only -->
+    <menuitem id="menu_dsl_sl_core_venue_config"
+              name="Configuration"
+              parent="dsl_sl_core.menu_dsl_sl_core_root"
+              sequence="99"
+              groups="dsl_sl_core_venue_reservation.group_venue_admin"/>
+
+    <!-- Settings under Configuration -->
+    <record id="action_dsl_sl_core_venue_settings" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">inline</field>
+        <field name="context">{'module': 'dsl_sl_core_venue_reservation'}</field>
+    </record>
+
+    <menuitem id="menu_dsl_sl_core_venue_settings"
+              name="Settings"
+              parent="menu_dsl_sl_core_venue_config"
+              action="action_dsl_sl_core_venue_settings"
+              sequence="10"
+              groups="dsl_sl_core_venue_reservation.group_venue_admin"/>
+</odoo>
+

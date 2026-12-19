@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <!-- Actions -->
+        <record id="action_account_payment_view" model="ir.actions.act_window">
+            <field name="name">Sync Pending Payment</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">account.payment</field>
+            <field name="view_mode">tree,form</field>
+            <field name="domain">[('is_hall_payment','=',False),('partner_type','=','customer')]</field>
+            <field name="context">{'default_is_hall_payment':False, 'default_partner_type': 'customer'}</field>
+        </record>
+
+
+        <!-- Menus -->
+        
+        <menuitem name="Sync Pending Payment"
+                  id="menu_action_hall_sync_pending_payment"
+                  parent="dsl_hall_core.menu_dsl_sl_root"
+                  action="action_account_payment_view"
+                  sequence="5"/>
+
+    </data>
+</odoo>

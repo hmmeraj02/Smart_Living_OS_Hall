@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_dsl_sl_guardian_user,dsl.sl.guardian user,model_dsl_sl_guardian,base.group_user,1,1,1,1
+access_dsl_sl_guardian_portal,dsl.sl.guardian portal,model_dsl_sl_guardian,base.group_portal,1,0,0,0
+access_dsl_sl_relationship_user,dsl.sl.relationship user,model_dsl_sl_relationship,base.group_user,1,1,1,1
+access_dsl_sl_relationship_portal,dsl.sl.relationship portal,model_dsl_sl_relationship,base.group_portal,1,0,0,0
+

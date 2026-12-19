@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="seq_dsl_sl" model="ir.sequence">
+        <field name="name">Building Sequence</field>
+        <field name="code">dsl.sl</field>
+        <field name="prefix">SL/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <record id="seq_dsl_level" model="ir.sequence">
+        <field name="name">Level Sequence</field>
+        <field name="code">dsl.level</field>
+        <field name="prefix">LVL/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <record id="seq_dsl_room" model="ir.sequence">
+        <field name="name">Room Sequence</field>
+        <field name="code">dsl.room</field>
+        <field name="prefix">ROOM/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <record id="seq_dsl_room_type" model="ir.sequence">
+        <field name="name">Room Type Sequence</field>
+        <field name="code">dsl.room.type</field>
+        <field name="prefix">RT/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <record id="seq_dsl_sl_type" model="ir.sequence">
+        <field name="name">Smart Living Type Sequence</field>
+        <field name="code">dsl.sl.type</field>
+        <field name="prefix">SLT/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+</odoo>

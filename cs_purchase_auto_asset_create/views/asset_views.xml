@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="account_asset_form_purchase_link" model="ir.ui.view">
+        <field name="name">account.asset.asset.form.purchase.link</field>
+        <field name="model">account.asset.asset</field>
+        <field name="inherit_id" ref="dsl_fixed_asset_management.view_account_asset_asset_form1"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_purchase_order"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-shopping-cart"
+                        invisible="not purchase_order_id">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Purchase</span>
+                    </div>
+                </button>
+            </xpath>
+            <xpath expr="//field[@name='purchase_order_number']" position="after">
+                <field name="purchase_order_id" readonly="True"/>
+                <field name="purchase_line_id" readonly="True"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

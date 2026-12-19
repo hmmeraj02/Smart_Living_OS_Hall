@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="external_layout_standard_centered"
+              inherit_id="web.external_layout_standard">
+
+        <!-- CENTER LOGO + TAGLINE -->
+        <xpath expr="//div[contains(@class, 'd-flex justify-content-between align-items-center mb-2')]"
+               position="attributes">
+
+            <attribute name="class">
+                d-flex flex-column justify-content-center align-items-center mb-2 text-center
+            </attribute>
+
+        </xpath>
+
+        <!-- CENTER COMPANY DETAILS -->
+        <xpath expr="//div[@class='row']/div[@name='company_address']"
+               position="attributes">
+
+            <attribute name="class">
+                col-12 text-center
+            </attribute>
+
+        </xpath>
+
+        <!-- CENTER THE ROW -->
+        <xpath expr="//div[@class='row'][div[@name='company_address']]"
+               position="attributes">
+
+            <attribute name="class">
+                row justify-content-center text-center
+            </attribute>
+
+        </xpath>
+
+    </template>
+
+</odoo>

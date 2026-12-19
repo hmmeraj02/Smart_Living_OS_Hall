@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Form view -->
+        <record id="view_aam_report_general_ledger_newtec_wizard_form" model="ir.ui.view">
+            <field name="name">aam.report.general.ledger.wizard.form</field>
+            <field name="model">aam.report.general.ledger.wizard</field>
+            <field name="priority" eval="8" />
+            <field name="arch" type="xml">
+                <form string="General Ledger Report Wizard">
+                    <group>
+                        <group>
+                            <field name="report_type" widget="radio"/>
+                            <field name='account_ids' widget="many2many_tags" modifiers="{'invisible':[('report_type','in',['group','category'])]}"/>
+                            <field name='categ_ids' widget="many2many_tags" modifiers="{'invisible':[('report_type','in',['group','normal'])]}"/>
+                            <field name='group_ids' widget="many2many_tags" modifiers="{'invisible':[('report_type','in',['category','normal'])]}"/>
+                            <field name="report_style" widget="radio" modifiers="{'invisible':[('report_type','=','normal')]}"/>
+                        </group>
+                        <group>
+                            <field name="entry_post_status" widget="radio"/>
+                            <field name="partner_id"/>
+                        </group>
+                        <group>
+                            <field name="from_date"/>
+                        </group>
+                        <group>
+                            <field name='to_date'/>
+                        </group>
+                    </group>
+                    <footer>
+                        <button string="Execute" type="object" name="print_report" class="oe_highlight" />
+                        <button string="Close" class="oe_link"  special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        
+        <!-- This action window for configuration -->
+
+        <record model="ir.actions.act_window" id="action_view_aam_report_general_ledger_newtec_wizard">
+            <field name="name">General Ledger</field>
+            <field name="res_model">aam.report.general.ledger.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+            <field name="domain">[]</field>
+            <field name="help" type="html">
+                <p class="oe_view_nocontent_create">Create new Configuration
+                </p>
+            </field>
+        </record>
+
+
+        <menuitem id='menu_aam_report_general_ledger_newtec_wizard' name='General Ledger (Group/Categ)' parent="account.menu_finance_reports" action="action_view_aam_report_general_ledger_newtec_wizard"/>
+        
+    </data>
+</odoo>

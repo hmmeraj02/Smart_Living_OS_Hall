@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <!-- Form View -->
+        <record id="opd_student_collection_check_wizard_form_view" model="ir.ui.view">
+            <field name="name">opd.student.collection.check.wizard.form.view</field>
+            <field name="model">opd.student.collection.check.wizard</field>
+            <field name="priority" eval="7"/>
+            <field name="arch" type="xml">
+                <form string="Payment Collection Check">
+                    <sheet>
+                        <field name="student_photo" widget="image" class="oe_avatar oe_right" nolabel="1"/>
+                        <div class="oe_title" style="max-width: 855px">
+                            <h1>
+                                <label for="student ID " string="Student: "></label>
+                                <field name="student" required="True"
+                                       options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True}"
+                                       style="width: auto;"/>
+                                <button type="object"
+                                        class="btn-primary"
+                                        string="Search"
+                                        name="search_student_by_id"
+                                        style="font-size: small; margin: 0 5px;"/>
+                            </h1>
+                            <h5>
+                                <label for="student_id" string="Student Name: "></label>
+                                <field name="student_id"
+                                       options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True, 'no_open': True}"
+                                       readonly="True"/>
+                            </h5>
+
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <label for="semester_id" string="Semester: "></label>
+                                    <field name="semester_id"
+                                           options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True, 'no_open': True}"/>
+                                    <br/>
+                                    <label for="semester_type_id" string="Semester Type: "></label>
+                                    <field name="semester_type_id"
+                                           options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True, 'no_open': True}"
+                                           readonly="True"/>
+                                    <br/>
+                                    <button type="object"
+                                            class="btn-danger"
+                                            string="Clear Semester"
+                                            name="clear_all_semesters"
+                                            default_focus="1"/>
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="semester_year" string="Year: "></label>
+                                    <field name="semester_year" autocomplete="off"
+                                           options="{'datepicker': {'showType': 'years'}}"/>
+                                </div>
+                            </div>
+
+                        </div>
+                        <newline/>
+                        <notebook>
+                            <!-- Ledger -->
+                            <page name="collection_list" string="Collection List">
+                                <!--                                <button type="object"-->
+                                <!--                                                class="btn-success oe_right"-->
+                                <!--                                                string="Print Ledger"-->
+                                <!--                                                name="print_student_ledger"-->
+                                <!--                                                default_focus="1"-->
+                                <!--                                                invisible="is_student_ledger_details == False"/>-->
+
+                                <field name="student_collection_line_ids" nolabel="1">
+                                    <tree string="Lines" create="false" edit="false" delete="false">
+                                        <field name="payment_id"/>
+                                        <field name="payment_date"/>
+                                        <field name="payment_mode"/>
+                                        <field name="semester_id"/>
+                                        <field name="tracer_no"/>
+                                        <field name="rece_pay"/>
+                                        <field name="total_payable" sum="Total Payable"/>
+                                        <field name="total_paid" sum="Total Paid"/>
+                                    </tree>
+                                </field>
+                            </page>
+
+                            <!-- Personal -->
+                            <page name="personal_tab" string="Personal">
+                                <group name="personal_information" string="Personal Information" col="4">
+                                    <field name="student_gender" readonly="True"/>
+                                    <field name="student_blood_group" readonly="True"/>
+                                    <field name="student_email" readonly="True"/>
+                                    <field name="student_mobile" readonly="True"/>
+                                    <field name="student_emergency_contact_info" readonly="True"/>
+                                </group>
+                                <group name="educational_information" string="Educational Information">
+                                    <group>
+                                        <field name="program_name" readonly="True"/>
+                                        <field name="batch_no" readonly="True"/>
+                                        <field name="department_name" readonly="True"/>
+                                        <field name="student_semester_type"
+                                               options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True, 'no_open': True}"
+                                               readonly="True"/>
+                                    </group>
+                                    <group>
+                                        <field name="student_student_type_id"
+                                               options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True, 'no_open': True}"
+                                               readonly="True"/>
+                                        <field name="student_education_shift" readonly="True"/>
+                                        <field name="faculty_name" readonly="True"/>
+                                    </group>
+                                </group>
+                                <group name="related_information" col="4">
+                                    <field name="student_user_id" readonly="True" invisible="1"/>
+                                    <field name="student_partner_id" readonly="True" invisible="1"/>
+                                </group>
+                            </page>
+
+                        </notebook>
+
+                        <div align="center" style="margin-top: 10px;">
+                            <field name="result" readonly="True" style="color: #3498db; font-size: large; font-weight: bold;"/>
+                        </div>
+
+                        <hr/>
+
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="opd_student_collection_check_wizard_line_form_view" model="ir.ui.view">
+            <field name="name">opd.student.collection.check.wizard.line.form.view</field>
+            <field name="model">opd.student.collection.check.wizard.line</field>
+            <field name="priority" eval="8"/>
+            <field name="arch" type="xml">
+                <form string="Payment Collection Check Details">
+                    <sheet>
+                        <group col="4" invisible="1">
+                            <field name="student_collection_check_id" invisible="1"/>
+                        </group>
+                        <group col="4">
+                            <field name="student_id" readonly="1"/>
+                            <field name="semester_id" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="rece_pay" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="tracer_no" readonly="1"/>
+                        </group>
+                        <group col="4">
+                            <field name="payment_id" readonly="1"/>
+                            <field name="payment_date" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="payment_mode" readonly="1"/>
+                        </group>
+                        <group col="4" invisible="payment_mode == 'CASH'">
+                            <field name="bank" readonly="1"/>
+                            <field name="check_no" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="collected_by" readonly="1"/>
+                        </group>
+                        <group col="4">
+                            <field name="total_payable" readonly="1"/>
+                            <field name="total_paid" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="notes" readonly="1"/>
+                        </group>
+
+                        <field name="student_collection_details_line_ids" nolabel="1">
+                            <tree string="Lines" create="false" edit="false" delete="false" class="tree_no_open">
+                                <field name="puspose" readonly="1"/>
+                                <field name="description" readonly="1"/>
+                                <field name="amount_payable" readonly="1"/>
+                                <field name="amount_paid" readonly="1"/>
+                            </tree>
+                        </field>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="opd_student_collection_check_details_wizard_line_form_view" model="ir.ui.view">
+            <field name="name">opd.student.collection.check.details.wizard.line.form.view</field>
+            <field name="model">opd.student.collection.check.details.wizard.line</field>
+            <field name="priority" eval="8"/>
+            <field name="arch" type="xml">
+                <form string="Payment Collection Check Details Line" create="false" edit="false" delete="false">
+                    <sheet>
+                        <group col="4" invisible="1">
+                            <field name="student_collection_check_id" invisible="1"/>
+                            <field name="student_collection_check_wizard_id" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="puspose"/>
+                            <field name="amount_payable"/>
+                            <field name="amount_paid"/>
+                        </group>
+                        <group>
+                            <field name="description"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+
+        <!-- Action -->
+        <record id="action_opd_student_collection_check_wizard_form_view_wizard" model="ir.actions.act_window">
+            <field name="name">Collection Check</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">opd.student.collection.check.wizard</field>
+            <field name="domain">[]</field>
+            <field name="view_mode">form</field>
+            <field name="target">inline</field>
+            <field name="view_id" ref="opd_student_collection_check_wizard_form_view"/>
+        </record>
+
+    </data>
+</odoo>

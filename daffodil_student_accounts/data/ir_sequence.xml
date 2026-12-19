@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- Payment Gateway -->
+        <record model="ir.sequence" id="opd_payment_gateway_code_sequence">
+            <field name="name">Payment Gateway code</field>
+            <field name="code">opd.payment.gateway</field>
+            <field name="implementation">standard</field>
+            <field name="active">TRUE</field>
+            <field name="prefix">GAT-</field>
+            <field name="padding">5</field>
+            <field name="number_increment">1</field>
+            <field name="number_next_actual">0</field>
+        </record>
+
+        <!-- Payment Collection Access -->
+        <record model="ir.sequence" id="opd_payment_collection_access_code_sequence">
+            <field name="name">Payment Collection Access code</field>
+            <field name="code">opd.payment.collection.access</field>
+            <field name="implementation">standard</field>
+            <field name="active">TRUE</field>
+            <field name="prefix">PCA-</field>
+            <field name="padding">5</field>
+            <field name="number_increment">1</field>
+            <field name="number_next_actual">0</field>
+        </record>
+
+
+        <!-- Payment Collection Details -->
+        <record model="ir.sequence" id="opd_payment_collection_details_code_sequence">
+            <field name="name">Payment Collection Details code</field>
+            <field name="code">opd.payment.collection.detail</field>
+            <field name="implementation">standard</field>
+            <field name="active">TRUE</field>
+            <field name="prefix">PCD-</field>
+            <field name="padding">5</field>
+            <field name="number_increment">1</field>
+            <field name="number_next_actual">0</field>
+        </record>
+
+
+        <!-- Payment Collection -->
+        <record model="ir.sequence" id="opd_payment_collection_code_sequence">
+            <field name="name">Payment Collection code</field>
+            <field name="code">opd.payment.collection</field>
+            <field name="implementation">standard</field>
+            <field name="active">TRUE</field>
+            <field name="prefix">PCM-</field>
+            <field name="padding">5</field>
+            <field name="number_increment">1</field>
+            <field name="number_next_actual">0</field>
+        </record>
+
+
+        <!-- Student Clearance -->
+        <record model="ir.sequence" id="opd_student_clearance_code_sequence">
+            <field name="name">Student Clearance code</field>
+            <field name="code">opd.student.clearance</field>
+            <field name="implementation">standard</field>
+            <field name="active">TRUE</field>
+            <field name="prefix">SC-</field>
+            <field name="padding">5</field>
+            <field name="number_increment">1</field>
+            <field name="number_next_actual">0</field>
+        </record>
+
+
+        <!-- Other Payment Head Assign -->
+        <record model="ir.sequence" id="opd_other_payment_head_payable_receivable_code_sequence">
+            <field name="name">Head payable receivable code</field>
+            <field name="code">opd.other.payment.head.payable.receivable</field>
+            <field name="implementation">standard</field>
+            <field name="active">TRUE</field>
+            <field name="prefix">OPH-</field>
+            <field name="padding">5</field>
+            <field name="number_increment">1</field>
+            <field name="number_next_actual">0</field>
+        </record>
+    </data>
+</odoo>

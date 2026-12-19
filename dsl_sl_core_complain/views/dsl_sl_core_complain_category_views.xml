@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Form View -->
+    <record id="view_dsl_sl_core_complain_category_form" model="ir.ui.view">
+        <field name="name">dsl.sl.core.complain.category.form</field>
+        <field name="model">dsl.sl.core.complain.category</field>
+        <field name="arch" type="xml">
+            <form string="Complain Category">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="code" readonly="1"/></h1>
+                        <h3><field name="name" placeholder="Category Name..."/></h3>
+                    </div>
+                    <group>
+                        <field name="active"/>
+                    </group>
+                    <field name="note" placeholder="Notes..."/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- List View -->
+    <record id="view_dsl_sl_core_complain_category_list" model="ir.ui.view">
+        <field name="name">dsl.sl.core.complain.category.list</field>
+        <field name="model">dsl.sl.core.complain.category</field>
+        <field name="arch" type="xml">
+            <list string="Complain Categories">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_dsl_sl_core_complain_category" model="ir.actions.act_window">
+        <field name="name">Complain Categories</field>
+        <field name="res_model">dsl.sl.core.complain.category</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

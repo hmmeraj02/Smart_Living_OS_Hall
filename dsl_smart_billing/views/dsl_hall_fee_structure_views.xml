@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_dsl_hall_fee_structure_list" model="ir.ui.view">
+        <field name="name">dsl.hall.fee.structure.list</field>
+        <field name="model">dsl.hall.fee.structure</field>
+        <field name="arch" type="xml">
+            <list string="Fee Structures">
+                <field name="name"/>
+                <field name="sl_id"/>
+                <field name="semester_type_id"/>
+                <field name="semester_id"/>
+                <field name="semester_year"/>
+                <field name="invoice_date" optional="show"/>
+                <field name="due_date"/>
+                <field name="batch_size" optional="show"/>
+                <field name="cron_interval_hours" optional="show"/>
+                <field name="late_fee_enable"/>
+                <field name="late_fee_amount" invisible="not late_fee_enable"/>
+                <field name="late_fee_mode" invisible="not late_fee_enable"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_dsl_hall_fee_structure_form" model="ir.ui.view">
+        <field name="name">dsl.hall.fee.structure.form</field>
+        <field name="model">dsl.hall.fee.structure</field>
+        <field name="arch" type="xml">
+            <form string="Fee Structure">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Title"/>
+                        <h1><field name="name" placeholder="Ex. Fall 2026 Hall Rent"/></h1>
+                    </div>
+                    <group>
+                        <group string="Basic Information">
+                            <field name="sl_id"/>
+                            <field name="semester_type_id"/>
+                            <field name="semester_id"/>
+                            <field name="semester_year"/>
+                            <field name="invoice_date"/>
+                            <field name="due_date"/>
+                            <field name="active" widget="boolean_toggle"/>
+                        </group>
+                        <group string="Batch &amp; Cron Configuration">
+                            <field name="batch_size"/>
+                            <field name="cron_interval_hours"/>
+                            <field name="late_fee_enable"/>
+                            <field name="late_fee_amount" invisible="not late_fee_enable"/>
+                            <field name="late_fee_mode" invisible="not late_fee_enable"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Terms and Conditions">
+                            <field name="description" nolabel="1" placeholder="Terms and conditions..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_dsl_hall_fee_structure_search" model="ir.ui.view">
+        <field name="name">dsl.hall.fee.structure.search</field>
+        <field name="model">dsl.hall.fee.structure</field>
+        <field name="arch" type="xml">
+            <search string="Fee Structures">
+                <field name="name"/>
+                <field name="sl_id"/>
+                <field name="semester_type_id"/>
+                <field name="semester_id"/>
+                <filter string="Late Fee Enabled" name="late_fee" domain="[('late_fee_enable', '=', True)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Hall" name="group_hall" context="{'group_by': 'sl_id'}"/>
+                    <filter string="Semester Type" name="group_semester_type" context="{'group_by': 'semester_type_id'}"/>
+                    <filter string="Semester" name="group_semester" context="{'group_by': 'semester_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_dsl_hall_fee_structure" model="ir.actions.act_window">
+        <field name="name">Fee Structures</field>
+        <field name="res_model">dsl.hall.fee.structure</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_dsl_hall_fee_structure_search"/>
+    </record>
+</odoo>

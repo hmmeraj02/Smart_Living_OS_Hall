@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ══ List View ══ -->
+    <record id="view_dsl_sl_utility_incentive_tree" model="ir.ui.view">
+        <field name="name">dsl.sl.utility.incentive.list</field>
+        <field name="model">dsl.sl.utility.incentive</field>
+        <field name="arch" type="xml">
+            <list string="Saving Incentive Policies">
+                <field name="name"/>
+                <field name="saving_percentage" string="Saving Target (%)"/>
+                <field name="bonus_percentage" string="Salary Bonus (%)"/>
+                <field name="base_amount" string="Base Amount (৳)"/>
+                <field name="sl_ids" widget="many2many_tags"/>
+                <field name="building_count" string="Buildings"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ══ Form View ══ -->
+    <record id="view_dsl_sl_utility_incentive_form" model="ir.ui.view">
+        <field name="name">dsl.sl.utility.incentive.form</field>
+        <field name="model">dsl.sl.utility.incentive</field>
+        <field name="arch" type="xml">
+            <form string="Saving Incentive Policy">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only" string="Policy Name"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. Standard 20% Saving - 5% Bonus"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Incentive Thresholds">
+                            <field name="saving_percentage" string="Bill Saving Target (%)"/>
+                            <field name="bonus_percentage" string="Salary Bonus (%)"/>
+                            <field name="base_amount" string="Base Monthly Amount (৳)"/>
+                        </group>
+                        <group string="Assigned Buildings">
+                            <field name="sl_ids" widget="many2many_tags" placeholder="Select buildings following this policy..."/>
+                            <field name="building_count"/>
+                            <field name="active" widget="boolean_toggle"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Policy Guidelines &amp; Terms" name="notes">
+                            <field name="note" placeholder="Provide guidelines on how utility savings are calculated, who qualifies for the bonus, and any payment conditions..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ══ Search View ══ -->
+    <record id="view_dsl_sl_utility_incentive_search" model="ir.ui.view">
+        <field name="name">dsl.sl.utility.incentive.search</field>
+        <field name="model">dsl.sl.utility.incentive</field>
+        <field name="arch" type="xml">
+            <search string="Search Incentive Policies">
+                <field name="name"/>
+                <field name="sl_ids"/>
+                <filter string="Active" name="filter_active" domain="[('active', '=', True)]"/>
+                <filter string="Archived" name="filter_archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- ══ Action ══ -->
+    <record id="action_dsl_sl_utility_incentive" model="ir.actions.act_window">
+        <field name="name">Saving Incentive</field>
+        <field name="res_model">dsl.sl.utility.incentive</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_dsl_sl_utility_incentive_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Define a saving incentive rule (e.g. 20% bill saving awards a 5% salary bonus).
+            </p>
+            <p>
+                Set the base monthly amount (e.g. ৳ 250,000) and select which buildings follow this rule.
+            </p>
+        </field>
+    </record>
+
+</odoo>
+

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Root Menu -->
+    <menuitem id="menu_dsl_sl_core_root"
+              name="Smart Living"
+              web_icon="dsl_sl_core,static/description/icon.png"
+              sequence="15"/>
+
+    <!-- SL Types -->
+    <menuitem id="menu_dsl_sl_core_type"
+              name="Smart Living Types"
+              parent="menu_dsl_sl_core_root"
+              action="action_dsl_sl_type"
+              sequence="10"/>
+
+    <!-- Facility Menu -->
+    <menuitem id="menu_dsl_sl_facility"
+              name="Facility"
+              parent="menu_dsl_sl_core_root"
+              sequence="12"/>
+
+    <!-- Buildings Menu -->
+    <menuitem id="menu_dsl_sl"
+              name="Buildings"
+              parent="menu_dsl_sl_facility"
+              action="action_dsl_sl"
+              sequence="10"/>
+
+    <!-- Levels Menu -->
+    <menuitem id="menu_dsl_level"
+              name="Levels"
+              parent="menu_dsl_sl_facility"
+              action="action_dsl_level"
+              sequence="20"/>
+
+    <!-- Rooms Menu -->
+    <menuitem id="menu_dsl_room"
+              name="Rooms"
+              parent="menu_dsl_sl_facility"
+              action="action_dsl_room"
+              sequence="30"/>
+
+    <menuitem id="menu_dsl_room_type"
+              name="Room Types"
+              parent="menu_dsl_sl_facility"
+              action="action_dsl_room_type"
+              sequence="40"/>
+
+</odoo>

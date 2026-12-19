@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         Hall Fee Import Wizard — Form View
+    ══════════════════════════════════════════════════════════════════════════ -->
+    <record id="view_dsl_hall_fee_import_wizard_form" model="ir.ui.view">
+        <field name="name">dsl.hall.fee.import.wizard.form</field>
+        <field name="model">dsl.hall.fee.import.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Import Hall Room Fees">
+
+                <!-- ─── DRAFT STATE ─────────────────────────────────────── -->
+                <div invisible="state != 'draft'">
+
+                    <!-- Info Banner -->
+                    <div class="alert alert-info d-flex align-items-start mb-3"
+                         role="alert"
+                         style="border-left: 4px solid #00E5FF; background-color: #f0f9ff;">
+                        <i class="fa fa-upload fa-2x me-3 mt-1" style="color: #0284c7;"/>
+                        <div>
+                            <h5 class="alert-heading mb-1"
+                                style="font-weight: 600; color: #0f172a;">
+                                Hall Room Fee Bulk Updater
+                            </h5>
+                            <p class="mb-0 text-muted" style="font-size: 13px;">
+                                Upload an Excel file containing your fee schedule.
+                                The system will automatically apply the rates to
+                                <strong>all Room Types with capacity &gt; 0</strong>.
+                                Existing matching entries will be updated; new
+                                combinations will be created.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Column Guide Card -->
+                    <div class="card shadow-sm mb-3"
+                         style="border-radius: 8px; border: 1px solid #e2e8f0;">
+                        <div class="card-header bg-light py-2 d-flex justify-content-between align-items-center">
+                            <span style="font-weight: 600; color: #334155;">
+                                <i class="fa fa-table me-2 text-primary"/>
+                                Expected Excel Columns
+                            </span>
+                            <button name="action_download_template"
+                                    type="object"
+                                    string="Download Sample Template (.xlsx)"
+                                    class="btn btn-sm btn-outline-success"
+                                    icon="fa-download"/>
+                        </div>
+                        <div class="card-body p-0">
+                            <table class="table table-bordered table-sm mb-0"
+                                   style="font-size: 12px;">
+                                <thead style="background-color: #00E5FF; color: #000;">
+                                    <tr>
+                                        <th class="ps-3">Column Header</th>
+                                        <th>Required?</th>
+                                        <th>Description</th>
+                                        <th>Example Value</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="ps-3"><strong>Booking Type</strong></td>
+                                        <td><span class="badge bg-danger">Required</span></td>
+                                        <td>Name of the booking type (<code>dsl.hall.booking.type</code>). Created automatically if not found.</td>
+                                        <td><em>Normal</em></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="ps-3"><strong>Semester Type</strong></td>
+                                        <td><span class="badge bg-danger">Required</span></td>
+                                        <td>Name of the semester type (<code>dsl.semester.type</code>). Must already exist.</td>
+                                        <td><em>Tri-Semester</em></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="ps-3"><strong>Description</strong></td>
+                                        <td><span class="badge bg-secondary">Optional</span></td>
+                                        <td>Label shown on the rent entry. Auto-generated if omitted.</td>
+                                        <td><em>Tri-Semester Normal Rent</em></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="ps-3"><strong>Amount</strong></td>
+                                        <td><span class="badge bg-danger">Required</span></td>
+                                        <td>Fee amount (numeric). Commas are stripped automatically.</td>
+                                        <td><em>16000</em></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="ps-3"><strong>Is Publish</strong></td>
+                                        <td><span class="badge bg-secondary">Optional</span></td>
+                                        <td>Controls visibility. Accepts: <code>Yes</code> / <code>No</code> / <code>True</code> / <code>False</code> / <code>1</code> / <code>0</code>. Defaults to <em>Yes</em>.</td>
+                                        <td><em>Yes</em></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Upload + Options -->
+                    <div class="card shadow-sm mb-3"
+                         style="border-radius: 8px; border: 1px solid #e2e8f0;">
+                        <div class="card-header bg-light py-2">
+                            <span style="font-weight: 600; color: #334155;">
+                                <i class="fa fa-file-excel-o me-2 text-success"/>
+                                Upload File &amp; Options
+                            </span>
+                        </div>
+                        <div class="card-body">
+                            <group col="2">
+                                <field name="import_file"
+                                       widget="binary"
+                                       filename="file_name"
+                                       string="Excel File (.xlsx)"
+                                       required="1"/>
+                                <field name="file_name" invisible="1"/>
+                                <field name="update_existing"/>
+                            </group>
+                        </div>
+                    </div>
+
+                </div>
+                <!-- ─── END DRAFT STATE ─────────────────────────────────── -->
+
+                <!-- ─── DONE STATE ──────────────────────────────────────── -->
+                <div invisible="state != 'done'">
+
+                    <!-- Success Banner -->
+                    <div class="alert alert-success d-flex align-items-start mb-3"
+                         role="alert"
+                         style="border-left: 4px solid #16a34a;">
+                        <i class="fa fa-check-circle fa-2x me-3 mt-1"
+                           style="color: #16a34a;"/>
+                        <div>
+                            <h5 class="alert-heading mb-1"
+                                style="font-weight: 600; color: #0f172a;">
+                                Import Completed
+                            </h5>
+                            <p class="mb-0 text-muted" style="font-size: 13px;">
+                                The fee schedule has been applied to all eligible
+                                Room Types. Review the summary below.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Summary Stats -->
+                    <div class="row mb-3 g-2">
+                        <div class="col-md-4">
+                            <div class="card text-center border-0 shadow-sm"
+                                 style="background: #f0fdf4; border-radius: 8px;">
+                                <div class="card-body py-3">
+                                    <h3 style="color: #16a34a; margin-bottom: 2px;">
+                                        <field name="total_room_types" readonly="1"/>
+                                    </h3>
+                                    <small class="text-muted">Room Types Updated</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card text-center border-0 shadow-sm"
+                                 style="background: #eff6ff; border-radius: 8px;">
+                                <div class="card-body py-3">
+                                    <h3 style="color: #2563eb; margin-bottom: 2px;">
+                                        <field name="created_count" readonly="1"/>
+                                    </h3>
+                                    <small class="text-muted">Entries Created</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card text-center border-0 shadow-sm"
+                                 style="background: #fffbeb; border-radius: 8px;">
+                                <div class="card-body py-3">
+                                    <h3 style="color: #d97706; margin-bottom: 2px;">
+                                        <field name="updated_count" readonly="1"/>
+                                    </h3>
+                                    <small class="text-muted">Entries Updated</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Result HTML -->
+                    <field name="result_summary" widget="html" readonly="1"/>
+
+                    <!-- Error Tab -->
+                    <notebook invisible="not error_line_ids">
+                        <page string="Skipped / Error Rows" name="errors">
+                            <field name="error_line_ids" readonly="1">
+                                <list>
+                                    <field name="row_number" string="Row #"/>
+                                    <field name="message" string="Error"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+
+                </div>
+                <!-- ─── END DONE STATE ──────────────────────────────────── -->
+
+                <!-- ─── Hidden state field ──────────────────────────────── -->
+                <field name="state" invisible="1"/>
+                <field name="total_rows" invisible="1"/>
+                <field name="skipped_count" invisible="1"/>
+
+                <!-- ─── Footer Buttons ──────────────────────────────────── -->
+                <footer>
+                    <button name="action_import"
+                            string="Import &amp; Apply Fees"
+                            type="object"
+                            class="btn btn-primary"
+                            invisible="state != 'draft'"
+                            data-hotkey="q"/>
+                    <button string="Close"
+                            class="btn btn-secondary"
+                            special="cancel"/>
+                </footer>
+
+            </form>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         Window Action
+    ══════════════════════════════════════════════════════════════════════════ -->
+    <record id="action_dsl_hall_fee_import_wizard" model="ir.actions.act_window">
+        <field name="name">Import Room Fees</field>
+        <field name="res_model">dsl.hall.fee.import.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Daily Dining Order Cron -->
+    <record id="ir_cron_dining_daily_order" model="ir.cron">
+        <field name="name">Dining: Create Daily Orders</field>
+        <field name="model_id" ref="model_dsl_sl_dining_session"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_create_daily_orders()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active">True</field>
+    </record>
+
+</odoo>

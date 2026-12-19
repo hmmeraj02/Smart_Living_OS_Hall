@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <!-- Form View -->
+        <record id="project_request_approvel_wizard_form_view" model="ir.ui.view">
+            <field name="name">project.request.approvel.wizard.form.view</field>
+            <field name="model">project.request.approvel.wizard</field>
+            <field name="priority" eval="7"/>
+            <field name="arch" type="xml">
+                <form string="Project Request Approval">
+                    <h5>
+                        <field name="code" readonly="1"/>
+                    </h5>
+                    <h1>
+                        <field name="name" readonly="1"/>
+                    </h1>
+                    <group col="1">
+                        <field name="note" placeholder="Write reason or comment..."/>
+                        <field name="link" widget="url" placeholder="https://..."/>
+                    </group>
+                    <field name="is_multiple_approver" invisible="1"/>
+                    <group name="project_request_approver" string="Approvers" col="1" invisible="not is_multiple_approver">
+                        <field name="project_request_id" invisible="1"/>
+                        <field name="project_request_approver_line_ids" nolabel="1" readonly="1">
+                            <list create="false" edit="false" delete="false">
+                                <field name="sequence" widget="handle" invisible="1"/>
+                                <field name="approval_state_icon"/>
+                                <field name="user_id"/>
+                                <field name="note"/>
+                                <field name="link" widget="url"/>
+                            </list>
+                        </field>
+                    </group>
+                    <footer>
+                        <button type="object"
+                                class="btn btn-success"
+                                string="Approve"
+                                icon="fa-check"
+                                name="action_approve"/>
+                        <button type="object"
+                                class="btn btn-danger"
+                                string="Reject"
+                                icon="fa-times"
+                                name="action_reject"/>
+                        <button string="Cancel" class="btn btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <!-- Action -->
+        <record id="action_project_request_approvel_wizard_view" model="ir.actions.act_window">
+            <field name="name">Project Request Approval</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">project.request.approvel.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+
+    </data>
+</odoo>

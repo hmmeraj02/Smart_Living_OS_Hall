@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="sl_hotel" name="Smart Living - Hotel">
+        <t t-call="dsl_sl_website.sl_layout">
+
+            <section class="sl-fac-hero">
+                <div class="sl-fac-hero-inner">
+                    <div class="sl-fac-breadcrumb"><a href="/smart-living">Home</a><span>›</span><span>Hotel</span></div>
+                    <div class="sl-fac-hero-badge">Hospitality</div>
+                    <h1 class="sl-fac-hero-title">Smart <span class="sl-gradient-text">Hotel</span></h1>
+                    <p class="sl-fac-hero-sub">Full-service hotel accommodation with housekeeping, room service and event facilities — reservations, room transfers and banquet bookings all managed from one smart dashboard.</p>
+                    <div class="sl-fac-hero-stats">
+                        <div class="sl-fac-stat"><span class="sl-fac-stat-num">4</span><span class="sl-fac-stat-lbl">Room Categories</span></div>
+                        <div class="sl-fac-stat"><span class="sl-fac-stat-num">200+</span><span class="sl-fac-stat-lbl">Rooms</span></div>
+                        <div class="sl-fac-stat"><span class="sl-fac-stat-num">7</span><span class="sl-fac-stat-lbl">Smart Modules</span></div>
+                        <div class="sl-fac-stat"><span class="sl-fac-stat-num">Daily</span><span class="sl-fac-stat-lbl">Housekeeping</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="sl-section">
+                <div class="sl-section-header"><div class="sl-section-badge">ROOM CATEGORIES</div><h2 class="sl-section-title">Our Rooms</h2></div>
+                <div class="sl-room-grid">
+                    <div class="sl-room-card">
+                        <div class="sl-room-icon sl-room-icon-single"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9V19a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V9"/><rect x="1" y="4" width="22" height="5" rx="1"/></svg></div>
+                        <div class="sl-room-name">Standard Room</div>
+                        <div class="sl-room-desc">Comfortable single or twin room with en-suite bathroom, smart TV, work desk and daily housekeeping. Ideal for business or leisure stays.</div>
+                        <div class="sl-room-tags"><span>280 sq ft</span><span>1–2 guests</span><span>Smart TV</span></div>
+                    </div>
+                    <div class="sl-room-card">
+                        <div class="sl-room-icon sl-room-icon-double"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="7" width="20" height="13" rx="2"/><path d="M2 13h20M12 7v13"/></svg></div>
+                        <div class="sl-room-name">Deluxe Room</div>
+                        <div class="sl-room-desc">Spacious deluxe room with king bed, premium bedding, minibar, rain shower and city or garden view. Daily turndown service included.</div>
+                        <div class="sl-room-tags"><span>380 sq ft</span><span>King Bed</span><span>Minibar</span></div>
+                    </div>
+                    <div class="sl-room-card">
+                        <div class="sl-room-icon sl-room-icon-triple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+                        <div class="sl-room-name">Junior Suite</div>
+                        <div class="sl-room-desc">Junior suite with a separate seating lounge, walk-in wardrobe, soaking tub and personalised concierge. Perfect for extended stays or special occasions.</div>
+                        <div class="sl-room-tags"><span>550 sq ft</span><span>Lounge</span><span>Soaking Tub</span></div>
+                    </div>
+                    <div class="sl-room-card">
+                        <div class="sl-room-icon sl-room-icon-suite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></div>
+                        <div class="sl-room-name">Presidential Suite</div>
+                        <div class="sl-room-desc">Top-floor premium suite with panoramic views, private dining room, butler service, jacuzzi and dedicated check-in. The ultimate hospitality experience.</div>
+                        <div class="sl-room-tags"><span>1200+ sq ft</span><span>Butler</span><span>Panoramic View</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="sl-section sl-fac-modules-section">
+                <div class="sl-section-header">
+                    <div class="sl-section-badge">SMART SYSTEMS</div>
+                    <h2 class="sl-section-title">Hotel Management Modules</h2>
+                    <p class="sl-section-desc">Full property management powered digitally — from reservation to check-out, venue booking to dining, all in one platform.</p>
+                </div>
+                <div class="sl-modules-grid">
+                    <div class="sl-module-card sl-mod-alloc">
+                        <div class="sl-mod-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+                        <div class="sl-mod-title">Reservation &amp; Allocation</div>
+                        <p class="sl-mod-desc">Book rooms online with real-time availability, flexible date picker and instant confirmation. Walk-ins are managed through the front desk portal with auto room assignment.</p>
+                        <ul class="sl-mod-list"><li>Online and walk-in booking</li><li>Real-time room availability</li><li>Special request notes</li><li>Instant e-confirmation</li></ul>
+                    </div>
+                    <div class="sl-module-card sl-mod-complaint">
+                        <div class="sl-mod-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+                        <div class="sl-mod-title">Guest Service Requests</div>
+                        <p class="sl-mod-desc">Guests submit service requests — extra towels, housekeeping, maintenance, noise complaints — directly from the in-room tablet or phone. Staff are notified instantly.</p>
+                        <ul class="sl-mod-list"><li>In-room service request</li><li>Housekeeping schedule control</li><li>Maintenance fault logging</li><li>Response time tracking</li></ul>
+                    </div>
+                    <div class="sl-module-card sl-mod-notice">
+                        <div class="sl-mod-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+                        <div class="sl-mod-title">Room Transfer</div>
+                        <p class="sl-mod-desc">Guests request room transfers — upgrades, floor changes or noise-related moves — through the portal or front desk. Transfer is processed and keycard updated within the hour.</p>
+                        <ul class="sl-mod-list"><li>Guest-initiated transfer request</li><li>Upgrade availability check</li><li>Digital keycard update</li><li>Billing adjustment on transfer</li></ul>
+                    </div>
+                    <div class="sl-module-card sl-mod-req">
+                        <div class="sl-mod-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+                        <div class="sl-mod-title">Venue &amp; Banquet Booking</div>
+                        <p class="sl-mod-desc">Reserve conference halls, banquet rooms, rooftop terraces or private dining areas. Add AV equipment, floral arrangements and catering packages directly from the booking portal.</p>
+                        <ul class="sl-mod-list"><li>Conference and banquet booking</li><li>Catering and AV add-ons</li><li>Floor plan and capacity view</li><li>Event invoice generation</li></ul>
+                    </div>
+                    <div class="sl-module-card sl-mod-dining">
+                        <div class="sl-mod-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg></div>
+                        <div class="sl-mod-title">Restaurant &amp; Room Service</div>
+                        <p class="sl-mod-desc">Guests order from the restaurant menu via in-room tablet or app. Room service is tracked with live delivery ETA. Bills are consolidated to the room and settled at checkout.</p>
+                        <ul class="sl-mod-list"><li>In-room menu and ordering</li><li>Live delivery tracking</li><li>Dietary preference saved</li><li>Room-consolidated billing</li></ul>
+                    </div>
+                    <div class="sl-module-card sl-mod-report">
+                        <div class="sl-mod-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+                        <div class="sl-mod-title">Smart Reporting</div>
+                        <p class="sl-mod-desc">Hotel managers track occupancy rates, RevPAR, room service revenue and guest satisfaction scores in real-time. Nightly audit reports and monthly statements are auto-generated.</p>
+                        <ul class="sl-mod-list"><li>Live occupancy and RevPAR</li><li>Guest satisfaction tracking</li><li>Nightly audit automation</li><li>Monthly P&amp;L export</li></ul>
+                    </div>
+                    <div class="sl-module-card sl-mod-ai">
+                        <div class="sl-mod-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2 2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M12 16a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2z"/><path d="M4 10a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2 2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 10a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2z"/></svg></div>
+                        <div class="sl-mod-title">AI Hospitality Assistant</div>
+                        <p class="sl-mod-desc">AI personalises guest experiences by remembering preferences, auto-upgrades rooms based on occupancy, predicts demand for dynamic pricing and handles guest queries 24/7 via chatbot.</p>
+                        <ul class="sl-mod-list"><li>Guest preference memory</li><li>Dynamic pricing suggestions</li><li>Demand forecasting</li><li>24/7 guest chatbot</li></ul>
+                    </div>
+                </div>
+            </section>
+
+            <section class="sl-section">
+                <div class="sl-section-header"><div class="sl-section-badge">AMENITIES</div><h2 class="sl-section-title">Hotel Facilities</h2></div>
+                <div class="sl-amenity-grid">
+                    <div class="sl-amenity-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg><span>Fitness Centre</span></div>
+                    <div class="sl-amenity-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/></svg><span>Swimming Pool &amp; Spa</span></div>
+                    <div class="sl-amenity-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>24/7 Concierge</span></div>
+                    <div class="sl-amenity-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="3" width="15" height="13"/></svg><span>Valet Parking</span></div>
+                    <div class="sl-amenity-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg><span>High-Speed Wi-Fi</span></div>
+                    <div class="sl-amenity-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg><span>Fine Dining Restaurant</span></div>
+                    <div class="sl-amenity-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/></svg><span>Business Centre</span></div>
+                    <div class="sl-amenity-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M8 12l2 2 4-4"/></svg><span>Daily Housekeeping</span></div>
+                </div>
+            </section>
+
+            <section class="sl-cta-section">
+                <div class="sl-cta-content">
+                    <h2 class="sl-cta-title">Reserve Your Room Today</h2>
+                    <p class="sl-cta-sub">Check availability, choose your room type and confirm your booking in minutes.</p>
+                    <div class="sl-cta-actions">
+                        <a href="/web/login" class="sl-btn sl-btn-primary">Book Now</a>
+                        <a href="/smart-living" class="sl-btn sl-btn-ghost">View All Facilities</a>
+                    </div>
+                </div>
+            </section>
+
+        </t>
+    </template>
+</odoo>

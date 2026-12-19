@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo noupdate="1">
+
+    <record id="default_utility_incentive_20_5" model="dsl.sl.utility.incentive">
+        <field name="name">Standard 20% Bill Saving = 5% Salary Bonus</field>
+        <field name="saving_percentage">20.0</field>
+        <field name="bonus_percentage">5.0</field>
+        <field name="base_amount">250000.0</field>
+        <field name="active">True</field>
+        <field name="note">Standard institutional policy: Achieving 20% or greater utility bill savings awards a 5% monthly salary bonus to the responsible officers.</field>
+    </record>
+
+</odoo>
+

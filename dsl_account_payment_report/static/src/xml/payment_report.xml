@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="dsl_account_payment_report.PaymentReport">
+        <div class="dsl-payment-report-wrapper">
+
+            <!-- Top Control Bar (Matches Image 3) -->
+            <div class="dsl-report-control-bar">
+                <div class="dsl-control-left">
+                    <button class="dsl-btn-pdf" t-on-click="onDownloadPdf" title="Download Statement as PDF">
+                        <i class="fa fa-file-pdf-o"></i>
+                        <span>PDF</span>
+                    </button>
+                    <button class="dsl-btn-xlsx" t-on-click="onDownloadXlsx" title="Download Statement as Excel">
+                        <i class="fa fa-file-excel-o"></i>
+                        <span>XLSX</span>
+                    </button>
+                    <h4 class="dsl-report-header-title">Payment Report</h4>
+                </div>
+
+                <div class="dsl-control-right">
+                    <!-- From Date -->
+                    <div class="dsl-filter-group" title="Statement From Date">
+                        <span class="dsl-filter-label"><i class="fa fa-calendar me-1"></i>From:</span>
+                        <input type="date"
+                               class="dsl-input-date"
+                               t-att-value="state.fromDate"
+                               t-on-change="onFromDateChange"/>
+                    </div>
+
+                    <!-- To Date -->
+                    <div class="dsl-filter-group" title="Statement To Date">
+                        <span class="dsl-filter-label"><i class="fa fa-calendar me-1"></i>To:</span>
+                        <input type="date"
+                               class="dsl-input-date"
+                               t-att-value="state.toDate"
+                               t-on-change="onToDateChange"/>
+                    </div>
+
+                    <!-- Report Type Dropdown -->
+                    <select class="dsl-select-type"
+                            t-att-value="state.reportType"
+                            t-on-change="onReportTypeChange"
+                            title="Payment Report Type">
+                        <option value="customer">Receive Amount</option>
+                        <option value="supplier">Payment Voucher</option>
+                    </select>
+
+                    <!-- Search Input -->
+                    <input type="text"
+                           class="dsl-search-input"
+                           placeholder="Filter partner or reference..."
+                           t-att-value="state.searchQuery"
+                           t-on-input="onSearchChange"/>
+
+                    <!-- Refresh Button -->
+                    <button class="dsl-btn-refresh" t-on-click="onRefresh" title="Refresh Report Data">
+                        <i t-attf-class="fa fa-refresh #{state.loading ? 'fa-spin' : ''}"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Scrollable Report Canvas -->
+            <div class="dsl-report-canvas">
+                <t t-if="state.loading">
+                    <div class="dsl-loading-state">
+                        <i class="fa fa-circle-o-notch fa-spin fa-3x mb-3"></i>
+                        <h5>Loading statement data...</h5>
+                    </div>
+                </t>
+
+                <t t-else="">
+                    <div class="dsl-register-sheet">
+                        <div class="dsl-register-head">
+                            <div>
+                                <h3>Receipt and Payment Register</h3>
+                                <div class="dsl-register-sub">
+                                    <span t-esc="state.data.company_name"/> -
+                                    <span t-esc="state.data.from_date"/> - <span t-esc="state.data.to_date"/>
+                                </div>
+                            </div>
+                            <input type="text"
+                                   class="dsl-register-search"
+                                   placeholder="Search displayed rows..."
+                                   t-att-value="state.searchQuery"
+                                   t-on-input="onSearchChange"/>
+                        </div>
+                        <div class="dsl-table-responsive">
+                            <table class="dsl-register-table">
+                                <thead>
+                                    <tr>
+                                        <th class="dsl-register-code">Code</th>
+                                        <th>Description</th>
+                                        <th class="dsl-register-amount">Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-if="filteredGroups.length === 0">
+                                        <tr>
+                                            <td colspan="3" class="text-center py-5 text-muted">
+                                                <i class="fa fa-inbox fa-2x mb-2 d-block text-secondary"></i>
+                                                <span>No records found for the selected period.</span>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                    <t t-else="">
+                                        <tr class="dsl-register-section">
+                                            <td></td>
+                                            <td t-esc="state.data.report_type === 'customer' ? 'Receive' : 'Payment'"/>
+                                            <td></td>
+                                        </tr>
+                                        <t t-foreach="filteredGroups" t-as="group" t-key="group.key">
+                                            <tr class="dsl-register-head-row" t-on-click="() => this.toggleHead(group.key)">
+                                                <td class="dsl-register-code">
+                                                    <i t-attf-class="fa #{isExpanded(group.key) ? 'fa-caret-down' : 'fa-caret-right'}"/>
+                                                </td>
+                                                <td>
+                                                    <span class="dsl-head-name" t-esc="group.head_name"/>
+                                                    <span class="dsl-head-count"><t t-esc="group.line_count"/> details</span>
+                                                </td>
+                                                <td class="dsl-register-amount" t-esc="formatNumber(rowAmount(group))"/>
+                                            </tr>
+                                            <t t-if="isExpanded(group.key)">
+                                                <tr t-foreach="group.details" t-as="line" t-key="group.key + '-' + line_index" class="dsl-register-detail-row">
+                                                    <td class="dsl-register-code" t-esc="line.communication"/>
+                                                    <td>
+                                                        <span t-esc="line.partner_name"/>
+                                                        <span class="dsl-register-muted" t-if="line.date"> - <t t-esc="line.date"/></span>
+                                                    </td>
+                                                    <td class="dsl-register-amount" t-esc="formatNumber(rowAmount(line))"/>
+                                                </tr>
+                                            </t>
+                                        </t>
+                                        <tr class="dsl-register-total-row">
+                                            <td></td>
+                                            <td t-esc="state.data.summary_rec_label"/>
+                                            <td class="dsl-register-amount" t-esc="formatNumber(totals.rec_amount)"/>
+                                        </tr>
+                                        <tr class="dsl-register-section">
+                                            <td></td>
+                                            <td>Outstanding</td>
+                                            <td></td>
+                                        </tr>
+                                        <tr class="dsl-register-head-row">
+                                            <td></td>
+                                            <td t-esc="state.data.summary_inv_label"/>
+                                            <td class="dsl-register-amount" t-esc="formatNumber(totals.inv_amount)"/>
+                                        </tr>
+                                        <tr class="dsl-register-total-row">
+                                            <td></td>
+                                            <td>Total Due Amount</td>
+                                            <td class="dsl-register-amount" t-esc="formatNumber(totals.due)"/>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </t>
+            </div>
+
+        </div>
+    </t>
+</templates>

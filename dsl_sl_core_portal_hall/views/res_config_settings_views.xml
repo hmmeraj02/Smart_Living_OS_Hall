@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_portal_hall" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.smart.living.portal.hall</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="dsl_hall_core.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='dsl_hall_core']" position="inside">
+                <block title="Portal Settings" name="sl_portal_setting_container">
+                    <setting id="sl_portal_booking_setting" string="Portal Bookings" help="Enable room allocation requests from portal. If semester/year fields are blank, everyone can request; if set, only matching students can request. If disabled, no one can request.">
+                        <field name="enable_portal_allocation"/>
+                        <div class="content-group" invisible="not enable_portal_allocation">
+                            <div class="text-muted small mb-2">
+                                <i class="fa fa-info-circle"/> Leave semester &amp; year blank to allow <strong>all students</strong> to apply. If set, only students belonging to the specified semester/year can apply.
+                            </div>
+                            <div class="mt16">
+                                <div class="row">
+                                    <div class="col-12 col-lg-6 mb-3">
+                                        <span class="fw-bold d-block mb-1">Bi-Semester Allocation Criteria</span>
+                                        <div class="mt-1">
+                                            <label for="portal_bi_semester_id" style="min-width: 120px;"/>
+                                            <field name="portal_bi_semester_id" class="oe_inline"/>
+                                        </div>
+                                        <div class="mt-1">
+                                            <label for="portal_bi_semester_year" style="min-width: 120px;"/>
+                                            <field name="portal_bi_semester_year" class="oe_inline"/>
+                                        </div>
+                                    </div>
+                                    <div class="col-12 col-lg-6 mb-3">
+                                        <span class="fw-bold d-block mb-1">Tri-Semester Allocation Criteria</span>
+                                        <div class="mt-1">
+                                            <label for="portal_tri_semester_id" style="min-width: 120px;"/>
+                                            <field name="portal_tri_semester_id" class="oe_inline"/>
+                                        </div>
+                                        <div class="mt-1">
+                                            <label for="portal_tri_semester_year" style="min-width: 120px;"/>
+                                            <field name="portal_tri_semester_year" class="oe_inline"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </setting>
+
+                    <setting id="sl_portal_renewal_setting" string="Portal Renewals" help="Enable room renewal requests from portal. If semester/year fields are blank, all eligible students can renew; if set, only matching students can renew. If disabled, no one can renew.">
+                        <field name="enable_portal_renewal"/>
+                        <div class="content-group" invisible="not enable_portal_renewal">
+                            <div class="text-muted small mb-2">
+                                <i class="fa fa-info-circle"/> Leave semester &amp; year blank to allow <strong>all students with approved allocations</strong> to renew.
+                            </div>
+                            <div class="mt16">
+                                <div class="row">
+                                    <div class="col-12 col-lg-6 mb-3">
+                                        <span class="fw-bold d-block mb-1">Bi-Semester Renewal Criteria</span>
+                                        <div class="mt-1">
+                                            <label for="portal_renew_bi_semester_id" style="min-width: 120px;"/>
+                                            <field name="portal_renew_bi_semester_id" class="oe_inline"/>
+                                        </div>
+                                        <div class="mt-1">
+                                            <label for="portal_renew_bi_semester_year" style="min-width: 120px;"/>
+                                            <field name="portal_renew_bi_semester_year" class="oe_inline"/>
+                                        </div>
+                                    </div>
+                                    <div class="col-12 col-lg-6 mb-3">
+                                        <span class="fw-bold d-block mb-1">Tri-Semester Renewal Criteria</span>
+                                        <div class="mt-1">
+                                            <label for="portal_renew_tri_semester_id" style="min-width: 120px;"/>
+                                            <field name="portal_renew_tri_semester_id" class="oe_inline"/>
+                                        </div>
+                                        <div class="mt-1">
+                                            <label for="portal_renew_tri_semester_year" style="min-width: 120px;"/>
+                                            <field name="portal_renew_tri_semester_year" class="oe_inline"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </setting>
+
+                    <setting id="sl_portal_cancellation_setting" string="Portal Cancellations" help="Enable room cancellation requests from portal. If semester/year fields are blank, all eligible students can cancel; if set, only matching students can cancel. If disabled, no one can cancel from portal.">
+                        <field name="enable_portal_cancellation"/>
+                        <div class="content-group" invisible="not enable_portal_cancellation">
+                            <div class="text-muted small mb-2">
+                                <i class="fa fa-info-circle"/> Leave semester &amp; year blank to allow <strong>all students with approved allocations</strong> to request cancellation.
+                            </div>
+                            <div class="mt16">
+                                <div class="row">
+                                    <div class="col-12 col-lg-6 mb-3">
+                                        <span class="fw-bold d-block mb-1">Bi-Semester Cancellation Criteria</span>
+                                        <div class="mt-1">
+                                            <label for="portal_cancel_bi_semester_id" style="min-width: 120px;"/>
+                                            <field name="portal_cancel_bi_semester_id" class="oe_inline"/>
+                                        </div>
+                                        <div class="mt-1">
+                                            <label for="portal_cancel_bi_semester_year" style="min-width: 120px;"/>
+                                            <field name="portal_cancel_bi_semester_year" class="oe_inline"/>
+                                        </div>
+                                    </div>
+                                    <div class="col-12 col-lg-6 mb-3">
+                                        <span class="fw-bold d-block mb-1">Tri-Semester Cancellation Criteria</span>
+                                        <div class="mt-1">
+                                            <label for="portal_cancel_tri_semester_id" style="min-width: 120px;"/>
+                                            <field name="portal_cancel_tri_semester_id" class="oe_inline"/>
+                                        </div>
+                                        <div class="mt-1">
+                                            <label for="portal_cancel_tri_semester_year" style="min-width: 120px;"/>
+                                            <field name="portal_cancel_tri_semester_year" class="oe_inline"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </setting>
+
+                    <setting id="sl_portal_terms_allocation_setting" string="Allocation Terms &amp; Conditions" help="Show and require agreement to terms and conditions before requesting room allocation.">
+                        <field name="enable_terms_allocation"/>
+                        <div class="content-group mt-3" invisible="not enable_terms_allocation">
+                            <button name="%(dsl_sl_core_portal_hall.action_dsl_sl_terms)d" type="action" string="Configure Allocation Terms &amp; Conditions" class="btn btn-link p-0"/>
+                        </div>
+                    </setting>
+
+                    <setting id="sl_portal_terms_renewal_setting" string="Renewal Terms &amp; Conditions" help="Show and require agreement to terms and conditions before requesting renewal.">
+                        <field name="enable_terms_renewal"/>
+                        <div class="content-group mt-3" invisible="not enable_terms_renewal">
+                            <button name="%(dsl_sl_core_portal_hall.action_dsl_sl_terms)d" type="action" string="Configure Renewal Terms &amp; Conditions" class="btn btn-link p-0"/>
+                        </div>
+                    </setting>
+
+                    <setting id="sl_portal_terms_cancellation_setting" string="Cancellation Terms &amp; Conditions" help="Show and require agreement to terms and conditions before requesting cancellation.">
+                        <field name="enable_terms_cancellation"/>
+                        <div class="content-group mt-3" invisible="not enable_terms_cancellation">
+                            <button name="%(dsl_sl_core_portal_hall.action_dsl_sl_terms)d" type="action" string="Configure Cancellation Terms &amp; Conditions" class="btn btn-link p-0"/>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_dsl_room_transfer_type_list" model="ir.ui.view">
+        <field name="name">dsl.room.transfer.type.list</field>
+        <field name="model">dsl.room.transfer.type</field>
+        <field name="arch" type="xml">
+            <list string="Room Transfer Types">
+                <field name="sequence" widget="handle"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="require_attachment"/>
+                <field name="is_payment_required"/>
+                <field name="fee_amount"/>
+                <field name="same_hall_only"/>
+                <field name="active" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_dsl_room_transfer_type_form" model="ir.ui.view">
+        <field name="name">dsl.room.transfer.type.form</field>
+        <field name="model">dsl.room.transfer.type</field>
+        <field name="arch" type="xml">
+            <form string="Room Transfer Type">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_transfers" type="object"
+                                class="oe_stat_button" icon="fa-exchange">
+                            <field name="transfer_count" widget="statinfo" string="Transfers"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger"
+                            invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1><field name="name" placeholder="e.g. Medical Transfer"/></h1>
+                        <h2><field name="code" placeholder="Code"/></h2>
+                    </div>
+                    <group>
+                        <group string="Document Upload">
+                            <field name="allow_attachment"/>
+                            <field name="require_attachment" invisible="not allow_attachment"/>
+                            <field name="attachment_instruction"
+                                   invisible="not allow_attachment"
+                                   required="require_attachment"/>
+                        </group>
+                        <group string="Payment">
+                            <field name="is_payment_required"/>
+                            <field name="fee_amount"
+                                   invisible="not is_payment_required"
+                                   required="is_payment_required"/>
+                            <field name="fee_product_id"
+                                   invisible="not is_payment_required"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Rules">
+                            <field name="require_reason"/>
+                            <field name="same_hall_only"/>
+                            <field name="approve_type_id"/>
+                        </group>
+                        <group string="Other">
+                            <field name="sequence"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Instructions" name="instructions">
+                            <field name="note" placeholder="Instructions shown to the requester..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_dsl_room_transfer_type_search" model="ir.ui.view">
+        <field name="name">dsl.room.transfer.type.search</field>
+        <field name="model">dsl.room.transfer.type</field>
+        <field name="arch" type="xml">
+            <search string="Search Transfer Types">
+                <field name="name"/>
+                <field name="code"/>
+                <filter string="Payment Required" name="filter_payment" domain="[('is_payment_required','=',True)]"/>
+                <filter string="Document Required" name="filter_doc" domain="[('require_attachment','=',True)]"/>
+                <filter string="Archived" name="inactive" domain="[('active','=',False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_dsl_room_transfer_type" model="ir.actions.act_window">
+        <field name="name">Room Transfer Types</field>
+        <field name="res_model">dsl.room.transfer.type</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_dsl_room_transfer_type"
+              name="Room Transfer Types"
+              parent="menu_dsl_sl_config"
+              action="action_dsl_room_transfer_type"
+              sequence="16"/>
+</odoo>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Central Dashboard Client Action -->
+        <record id="action_dsl_sl_central_dashboard" model="ir.actions.client">
+            <field name="name">Central Dashboard</field>
+            <field name="tag">dsl_sl_central_dashboard.main_action</field>
+            <field name="target">main</field>
+        </record>
+    </data>
+</odoo>

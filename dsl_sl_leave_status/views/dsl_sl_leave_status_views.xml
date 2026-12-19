@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ── List View ─────────────────────────────────────────────── -->
+    <record id="view_dsl_sl_leave_status_list" model="ir.ui.view">
+        <field name="name">dsl.sl.leave.status.list</field>
+        <field name="model">dsl.sl.leave.status</field>
+        <field name="arch" type="xml">
+            <list string="Student Leave Status" default_order="id desc"
+                  decoration-danger="state == 'departed'"
+                  decoration-success="state == 'returned'"
+                  decoration-info="state == 'approved'"
+                  decoration-warning="state == 'submitted'"
+                  decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="student_id"/>
+                <field name="sl_id"/>
+                <field name="room_id"/>
+                <field name="departure_date"/>
+                <field name="departure_time"/>
+                <field name="arrival_date"/>
+                <field name="arrival_time"/>
+                <field name="destination"/>
+                <field name="purpose"/>
+                <field name="state" widget="badge"
+                       decoration-danger="state == 'departed'"
+                       decoration-success="state == 'returned'"
+                       decoration-info="state == 'approved'"
+                       decoration-warning="state == 'submitted'"
+                       decoration-muted="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ── Form View ─────────────────────────────────────────────── -->
+    <record id="view_dsl_sl_leave_status_form" model="ir.ui.view">
+        <field name="name">dsl.sl.leave.status.form</field>
+        <field name="model">dsl.sl.leave.status</field>
+        <field name="arch" type="xml">
+            <form string="Student Leave Status">
+                <header>
+                    <button name="action_submit" string="Submit" type="object"
+                            class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_approve" string="Approve" type="object"
+                            class="oe_highlight" invisible="state != 'submitted'"
+                            groups="dsl_hall_core.group_hall_officer,dsl_hall_core.group_hall_provost,dsl_hall_core.group_hall_admin"/>
+                    <button name="action_depart" string="Mark Departed / Away" type="object"
+                            class="btn-warning" invisible="state not in ('submitted', 'approved')"/>
+                    <button name="action_return" string="Mark Returned" type="object"
+                            class="btn-success" invisible="state not in ('submitted', 'approved', 'departed')"/>
+                    <button name="action_cancel" string="Cancel" type="object"
+                            invisible="state not in ('draft', 'submitted', 'approved')"/>
+                    <button name="action_reset_draft" string="Reset to Draft" type="object"
+                            invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,submitted,approved,departed,returned"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <span class="o_form_label">Leave Reference</span>
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Student Information">
+                            <field name="student_id" readonly="state != 'draft'"/>
+                            <field name="partner_id" invisible="1"/>
+                            <field name="sl_id" readonly="state != 'draft'" options="{'no_open': True}"/>
+                            <field name="room_id" readonly="state != 'draft'" options="{'no_open': True}"/>
+                            <field name="user_id" readonly="1"/>
+                        </group>
+                        <group string="Leave Schedule (12h AM/PM)">
+                            <label for="departure_date" string="Departure"/>
+                            <div class="o_row">
+                                <field name="departure_date" readonly="state in ('departed', 'returned', 'cancelled')"/>
+                                <field name="departure_time" placeholder="10:00 AM" readonly="state in ('departed', 'returned', 'cancelled')"/>
+                            </div>
+                            <label for="arrival_date" string="Expected Return"/>
+                            <div class="o_row">
+                                <field name="arrival_date" readonly="state in ('departed', 'returned', 'cancelled')"/>
+                                <field name="arrival_time" placeholder="06:00 PM" readonly="state in ('departed', 'returned', 'cancelled')"/>
+                            </div>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Destination &amp; Contact">
+                            <field name="destination" placeholder="e.g. Chattogram / Hometown" readonly="state in ('returned', 'cancelled')"/>
+                            <field name="emergency_contact" placeholder="e.g. +880 1700 000000" readonly="state in ('returned', 'cancelled')"/>
+                        </group>
+                        <group string="Actual Tracking">
+                            <field name="actual_departure_date" readonly="1"/>
+                            <field name="actual_return_date" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Purpose &amp; Reason" name="purpose">
+                            <field name="purpose" placeholder="Describe the reason for leave..." readonly="state in ('returned', 'cancelled')"/>
+                        </page>
+                        <page string="Internal Notes" name="notes" groups="dsl_hall_core.group_hall_officer,dsl_hall_core.group_hall_provost,dsl_hall_core.group_hall_admin">
+                            <field name="note" placeholder="Supervisor or Provost internal remarks..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ── Search View ───────────────────────────────────────────── -->
+    <record id="view_dsl_sl_leave_status_search" model="ir.ui.view">
+        <field name="name">dsl.sl.leave.status.search</field>
+        <field name="model">dsl.sl.leave.status</field>
+        <field name="arch" type="xml">
+            <search string="Search Student Leave Status">
+                <field name="name" string="Reference"/>
+                <field name="student_id" string="Student"/>
+                <field name="destination"/>
+                <field name="sl_id" string="Hall"/>
+                <field name="room_id" string="Room"/>
+                <separator/>
+                <filter name="filter_submitted" string="Submitted" domain="[('state', '=', 'submitted')]"/>
+                <filter name="filter_approved" string="Approved" domain="[('state', '=', 'approved')]"/>
+                <filter name="filter_away" string="Currently Away" domain="[('state', 'in', ('submitted', 'approved', 'departed'))]"/>
+                <filter name="filter_returned" string="Returned" domain="[('state', '=', 'returned')]"/>
+                <separator/>
+                <filter name="filter_today_dep" string="Today's Departures" domain="[('departure_date', '=', context_today)]"/>
+                <filter name="filter_today_arr" string="Today's Expected Returns" domain="[('arrival_date', '=', context_today)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_status" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_sl" string="Hall" context="{'group_by': 'sl_id'}"/>
+                    <filter name="group_student" string="Student" context="{'group_by': 'student_id'}"/>
+                    <filter name="group_dep_date" string="Departure Date" context="{'group_by': 'departure_date'}"/>
+                    <filter name="group_arr_date" string="Return Date" context="{'group_by': 'arrival_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ── Action Window ─────────────────────────────────────────── -->
+    <record id="action_dsl_sl_leave_status" model="ir.actions.act_window">
+        <field name="name">Student Leave Status</field>
+        <field name="res_model">dsl.sl.leave.status</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_filter_away': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No student leave records found.
+            </p>
+            <p>
+                Track student out pass and leave schedules when leaving the hall for hometown or personal travel.
+            </p>
+        </field>
+    </record>
+
+</odoo>
+

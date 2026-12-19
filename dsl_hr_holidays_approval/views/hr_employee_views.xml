@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Add Supervisor, Approver and Leave Settings to Employee form -->
+        <record id="view_employee_form_inherit_supervisor" model="ir.ui.view">
+            <field name="name">hr.employee.form.inherit.dsl.supervisor</field>
+            <field name="model">hr.employee</field>
+            <field name="inherit_id" ref="hr.view_employee_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='parent_id']" position="attributes">
+                    <attribute name="string">Supervisor</attribute>
+                </xpath>
+                <xpath expr="//field[@name='parent_id']" position="after">
+                    <field name="supervisor_id" string="Approver"
+                           invisible="leave_validation_level != '2_layer'"
+                           options="{'no_create_edit': True, 'no_open': True}"/>
+                </xpath>
+                <xpath expr="//group[@name='identification_group']" position="after">
+                    <group string="Leave Settings" name="leave_settings">
+                        <field name="leave_validation_level"/>
+                    </group>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- Hide standard Time Off Approver (leave_manager_id) from hr_holidays inherit view -->
+        <record id="view_employee_form_leave_inherit_dsl" model="ir.ui.view">
+            <field name="name">hr.employee.leave.form.inherit.dsl</field>
+            <field name="model">hr.employee</field>
+            <field name="inherit_id" ref="hr_holidays.view_employee_form_leave_inherit"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='leave_manager_id']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

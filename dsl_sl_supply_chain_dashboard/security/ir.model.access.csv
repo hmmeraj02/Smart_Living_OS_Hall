@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_dsl_sl_supply_chain_custody_admin,dsl.sl.supply.chain.custody.admin,model_dsl_sl_supply_chain_custody,group_supply_chain_admin,1,1,1,1
+access_dsl_sl_supply_chain_custody_line_admin,dsl.sl.supply.chain.custody.line.admin,model_dsl_sl_supply_chain_custody_line,group_supply_chain_admin,1,1,1,1
+access_dsl_sl_supply_chain_room_asset_admin,dsl.sl.supply.chain.room.asset.admin,model_dsl_sl_supply_chain_room_asset,group_supply_chain_admin,1,1,1,1
+access_dsl_sl_supply_chain_dashboard_admin,dsl.sl.supply.chain.dashboard.admin,model_dsl_sl_supply_chain_dashboard,group_supply_chain_admin,1,1,1,1

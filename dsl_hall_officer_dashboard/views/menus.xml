@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ======================================================================
+         Top-Level App Menu in Main Drawer / Navigation Bar for Hall Officer
+         ====================================================================== -->
+    <!-- Top-Level App Menu for Hall Officer Desk (No redundant submenus) -->
+    <menuitem id="menu_dsl_hall_officer_dashboard_root"
+              name="Hall Desk"
+              action="action_dsl_hall_officer_dashboard"
+              web_icon="dsl_hall_officer_dashboard,static/description/icon_officer.png"
+              groups="dsl_hall_core.group_hall_officer,dsl_hall_core.group_hall_admin"
+              sequence="15"/>
+</odoo>

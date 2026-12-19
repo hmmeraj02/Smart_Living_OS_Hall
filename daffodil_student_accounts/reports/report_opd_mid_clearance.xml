@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <report id="report_opd_student_mid_clearance"
+                model="opd.student.clearance.line"
+                report_type="qweb-pdf"
+                string="Mid Term Clearance"
+                print_report_name="'Mid Term Clearance of %s' %(object.student_id)"
+                name="daffodil_student_accounts.report_opd_student_mid_clearance_template"
+                file="daffodil_student_accounts.report_opd_student_mid_clearance_template"
+                paperformat="daffodil_student_accounts.custom_paperformat_accounts_pos"
+        />
+
+        <template id="report_opd_student_mid_clearance_template">
+            <t t-call="web.html_container">
+                <t t-call="web.basic_layout">
+                    <div class="page container">
+                        <!-- Report Title -->
+                        <div class="text-center">
+                            <b style="font-size: 20px;">Daffodil International University</b>
+                            <br/>
+                            <span>Accounts Clearance For <b>Mid Exam</b></span>
+                            <br/>
+
+                            <b>
+                                <t t-if="semester_name" t-esc="semester_name"/>
+                                <t t-if="semester_year" t-esc="semester_year"/>
+                            </b>
+                            <br/>
+                        </div>
+
+                        <hr style="margin:0px;border-top: 1px solid rgba(0, 0, 0, 1);"/>
+
+                        <!-- Report Body -->
+                        <div class="row">
+                            <div class="col-md-3 col-3">
+                                <b>Program:</b>
+                            </div>
+                            <div class="col-md-8 col-8">
+                                <t t-if="student_course_id" t-esc="student_course_id"/>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="ol-md-3 col-3">
+                                <b>Department:</b>
+                            </div>
+                            <div class="col-md-8 col-8">
+                                <t t-if="student_department_id" t-esc="student_department_id"/>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-3 col-3">
+                                <b>Faculty:</b>
+                            </div>
+                            <div class="col-md-8 col-8">
+                                <t t-if="student_academic_faculty_id" t-esc="student_academic_faculty_id"/>
+                            </div>
+                        </div>
+
+                        <hr style="margin:0px;border-top: 1px solid rgba(0, 0, 0, 1);"/>
+
+                        <div class="row">
+                            <div class="col-md-6 col-6">
+                                <div class="row">
+                                    <div class="col-md-4 col-4">
+                                        <b>ID:</b>
+                                    </div>
+                                    <div class="col-md-8 col-8">
+                                        <b>
+                                            <span t-if="student_id" t-esc="student_id"/>
+                                        </b>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-6">
+                                <div class="row">
+                                    <div class="col-md-5 col-5">
+                                        <b>Batch:</b>
+                                    </div>
+                                    <div class="col-md-6 col-6">
+                                        <t t-if="student_batch_id" t-esc="student_batch_id"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-2 col-2">
+                                <b>Name:</b>
+                            </div>
+                            <div class="col-md-10 col-10">
+                                <t t-if="student_name" t-esc="student_name"/>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 col-6">
+                                <div class="row">
+                                    <div class="col-md-4 col-4">
+                                        <b>Mobile:</b>
+                                    </div>
+                                    <div class="col-md-8 col-8">
+                                        <t t-if="student_mobile" t-esc="student_mobile"/>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-6">
+                                <div class="row">
+                                    <div class="col-md-5 col-5">
+                                        <b>Gender:</b>
+                                    </div>
+                                    <div class="col-md-6 col-6">
+                                        <t t-if="student_gender == 'm'">
+                                            Male
+                                        </t>
+                                        <t t-if="student_gender == 'f'">
+                                            Female
+                                        </t>
+                                        <t t-if="student_gender == 'o'">
+                                            Other
+                                        </t>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!--                        <div class="text-center">-->
+                        <!--                            <b>Write down the courses you want to register:</b>-->
+                        <!--                        </div>-->
+
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th width="10%">Code</th>
+                                    <th width="70%">Course Title</th>
+                                    <th width="10%">Sec</th>
+                                    <th width="10%">Cr</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="course_detail" t-as="course">
+                                    <th scope="row" t-esc="course['course_id']"></th>
+                                    <th scope="row" t-esc="course['course_title']"></th>
+                                    <th scope="row" t-esc="course['section_name']"></th>
+                                    <th scope="row" t-esc="course['credit']"></th>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <br/>
+                        <br/>
+
+
+                        <div t-attf-class="footer">
+                            <div class="row text-center" >
+                                <div class="col-md-6 col-6">
+                                    <hr class="mb-1" style="border-top: 2px solid rgba(0, 0, 0, 1);"/>
+                                    <center><b>Head of the Department</b></center>
+                                </div>
+                                <div class="col-md-6 col-6">
+                                    <hr class="mb-1" style="border-top: 2px solid rgba(0, 0, 0, 1);"/>
+                                    <center><b>Authorized Signature</b></center>
+                                </div>
+                            </div>
+                            <div class="text-center">
+                                <hr class="mb-1" style="border-top: 1px solid rgba(0, 0, 0, 1);"/>
+                                <span t-if="present_date" t-esc="present_date"/>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </template>
+    </data>
+</odoo>
+

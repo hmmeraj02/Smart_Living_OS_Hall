@@ -1,0 +1,10 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_residence_allocation_portal,dsl.residence.allocation portal,dsl_sl_university_residence_core.model_dsl_residence_allocation,base.group_portal,1,0,1,0
+access_residence_allocation_cancel_portal,dsl.residence.allocation.cancel portal,dsl_sl_university_residence_core.model_dsl_residence_allocation_cancel,base.group_portal,1,0,1,0
+access_residence_cancel_reason_portal,dsl.residence.cancel.reason portal,dsl_sl_university_residence_core.model_dsl_residence_cancel_reason,base.group_portal,1,0,0,0
+access_dsl_sl_residence_portal,dsl.sl residence portal,dsl_hall_core.model_dsl_sl,base.group_portal,1,0,0,0
+access_dsl_level_residence_portal,dsl.level residence portal,dsl_hall_core.model_dsl_level,base.group_portal,1,0,0,0
+access_dsl_room_residence_portal,dsl.room residence portal,dsl_hall_core.model_dsl_room,base.group_portal,1,0,0,0
+access_residence_allocation_renew_portal,dsl.residence.allocation.renew portal,dsl_sl_university_residence_core.model_dsl_residence_allocation_renew,base.group_portal,1,0,1,0
+access_dsl_semester_type_residence_portal,dsl.semester.type residence portal,dsl_semester.model_dsl_semester_type,base.group_portal,1,0,0,0
+access_dsl_semester_residence_portal,dsl.semester residence portal,dsl_semester.model_dsl_semester,base.group_portal,1,0,0,0

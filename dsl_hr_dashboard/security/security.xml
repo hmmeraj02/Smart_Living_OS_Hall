@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- We don't necessarily need custom groups as we're using HR Manager -->
+    </data>
+</odoo>

@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_smart_billing_analysis" model="ir.actions.report">
+        <field name="name">Smart Billing Analysis</field>
+        <field name="model">dsl.smart.billing.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">dsl_smart_billing.report_smart_billing_analysis</field>
+        <field name="report_file">dsl_smart_billing.report_smart_billing_analysis</field>
+        <field name="print_report_name">'Smart Billing - %s' % (object.report_type)</field>
+    </record>
+
+    <template id="report_smart_billing_analysis">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-set="payload" t-value="doc._get_report_payload()"/>
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2><t t-esc="payload['title']"/></h2>
+                        <p>
+                            <strong>Period:</strong>
+                            <span t-esc="doc.date_from or 'Beginning'"/> -
+                            <span t-esc="doc.date_to or 'Today'"/>
+                        </p>
+
+                        <h4>Summary</h4>
+                        <table class="table table-sm table-bordered">
+                            <tbody>
+                                <tr>
+                                    <td><strong>Fee Records</strong></td>
+                                    <td class="text-end"><t t-esc="payload['summary']['fee_count']"/></td>
+                                    <td><strong>Collections</strong></td>
+                                    <td class="text-end"><t t-esc="payload['summary']['collection_count']"/></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Total Billed</strong></td>
+                                    <td class="text-end"><t t-esc="'{:,.2f}'.format(payload['summary']['total_billed'])"/></td>
+                                    <td><strong>Total Collected</strong></td>
+                                    <td class="text-end"><t t-esc="'{:,.2f}'.format(payload['summary']['total_collected'])"/></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Total Paid</strong></td>
+                                    <td class="text-end"><t t-esc="'{:,.2f}'.format(payload['summary']['total_paid'])"/></td>
+                                    <td><strong>Total Due</strong></td>
+                                    <td class="text-end"><t t-esc="'{:,.2f}'.format(payload['summary']['total_due'])"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h4>Grouped Summary</h4>
+                        <table class="table table-sm table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th class="text-end">Records</th>
+                                    <th class="text-end">Billed</th>
+                                    <th class="text-end">Paid/Collected</th>
+                                    <th class="text-end">Due</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="payload['grouped']" t-as="row">
+                                    <tr>
+                                        <td><t t-esc="row.get('name')"/></td>
+                                        <td class="text-end"><t t-esc="row.get('fee_count', row.get('collection_count', 0))"/></td>
+                                        <td class="text-end"><t t-esc="'{:,.2f}'.format(row.get('billed', 0.0))"/></td>
+                                        <td class="text-end"><t t-esc="'{:,.2f}'.format(row.get('collected', row.get('paid', 0.0)))"/></td>
+                                        <td class="text-end"><t t-esc="'{:,.2f}'.format(row.get('due', 0.0))"/></td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+
+                        <h4>Fee Details</h4>
+                        <table class="table table-sm table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Fee Record</th>
+                                    <th>Hall</th>
+                                    <th>Semester</th>
+                                    <th>Due Date</th>
+                                    <th class="text-end">Billed</th>
+                                    <th class="text-end">Paid</th>
+                                    <th class="text-end">Due</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-if="not payload['fees']">
+                                    <tr><td colspan="8" class="text-center">No fee records found.</td></tr>
+                                </t>
+                                <t t-foreach="payload['fees']" t-as="fee">
+                                    <tr>
+                                        <td><span t-field="fee.display_name"/></td>
+                                        <td><span t-field="fee.sl_id"/></td>
+                                        <td><span t-field="fee.semester_id"/></td>
+                                        <td><span t-field="fee.due_date"/></td>
+                                        <td class="text-end"><span t-field="fee.total_amount"/></td>
+                                        <td class="text-end"><span t-field="fee.amount_paid"/></td>
+                                        <td class="text-end"><span t-field="fee.amount_due"/></td>
+                                        <td><span t-field="fee.state"/></td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+
+                        <h4>Collection Details</h4>
+                        <table class="table table-sm table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Reference</th>
+                                    <th>Date</th>
+                                    <th>Student</th>
+                                    <th>Collected By</th>
+                                    <th>Method</th>
+                                    <th class="text-end">Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-if="not payload['collections']">
+                                    <tr><td colspan="7" class="text-center">No collections found.</td></tr>
+                                </t>
+                                <t t-foreach="payload['collections']" t-as="collection">
+                                    <tr>
+                                        <td><span t-field="collection.name"/></td>
+                                        <td><span t-field="collection.collection_date"/></td>
+                                        <td><span t-field="collection.student_id"/></td>
+                                        <td><span t-field="collection.collected_by_id"/></td>
+                                        <td><span t-field="collection.journal_id"/></td>
+                                        <td class="text-end"><span t-field="collection.collection_amount"/></td>
+                                        <td><span t-field="collection.state"/></td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

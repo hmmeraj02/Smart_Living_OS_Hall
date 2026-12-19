@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- BASE: The simple form view for sh.hide.menu.template -->
+    <record id="sh_hide_menu_template_view_form" model="ir.ui.view">
+        <field name="name">sh.hide.menu.template.view.form</field>
+        <field name="model">sh.hide.menu.template</field>
+        <field name="arch" type="xml">
+            <form string="">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="menu_ids" widget="many2many_tags"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    
+    <record id="sh_hide_menu_template_view_tree" model="ir.ui.view">
+        <field name="name">sh.hide.menu.template.view.tree</field>
+        <field name="model">sh.hide.menu.template</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="menu_ids" widget="many2many_tags"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="sh_hide_menu_template_view_action" model="ir.actions.act_window">
+        <field name="name">Hide Apps Template</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">sh.hide.menu.template</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create A New Hide Apps Template
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_sh_hide_menu_template"
+        name="Hide Apps Templates"
+        parent="dsl_security_user_roles.menu_dsl_security_root"
+        action="sh_hide_menu_template_view_action"
+        sequence="20"
+        groups="dsl_security_user_roles.group_user_role_manager"/>
+
+
+
+
+    <!-- SKELETON: Inherits the base form, adds notebook with Access Rights + Hide Apps tabs -->
+    <record id="sh_hide_menu_groups_skeleton" model="ir.ui.view">
+        <field name="name">sh.hide.menu.template.groups.skeleton</field>
+        <field name="model">sh.hide.menu.template</field>
+        <field name="inherit_id" ref="dsl_security_user_roles.sh_hide_menu_template_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <notebook>
+                    <page string="Access Rights">
+                        <!-- Plain anchor — Python will replace with the generated matrix -->
+                        <field name="group_ids" />
+                    </page>
+                    <page string="Hide Apps">
+                        <field name="menu_ids" nolabel="1" widget="many2many_tags" />
+                    </page>
+                </notebook>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- INJECTOR: Inherits the skeleton (so <field name="group_ids"/> exists).
+         The Python method _update_hide_menu_template_view will overwrite this view's arch at runtime -->
+    <record id="sh_hide_menu_groups_view" model="ir.ui.view">
+        <field name="name">sh.hide.menu.template.groups.injector</field>
+        <field name="model">sh.hide.menu.template</field>
+        <field name="inherit_id" ref="dsl_security_user_roles.sh_hide_menu_groups_skeleton" />
+        <field name="arch" type="xml">
+            <field name="group_ids" position="replace" />
+        </field>
+    </record>
+
+</odoo>

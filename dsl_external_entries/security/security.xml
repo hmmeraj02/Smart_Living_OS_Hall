@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <record model="ir.module.category" id="module_category_expense_approver">
+            <field name="name">Expense Approval</field>
+            <field name="sequence">13</field>
+        </record>
+        <record id="group_expense_approver_user_1st" model="res.groups">
+            <field name="name">Expenses Approver 1st</field>
+            <field name="users" eval="[(4, ref('base.user_root')),(4, ref('base.user_admin'))]"/>
+            <field name="category_id" ref="module_category_expense_approver"/>
+        </record>
+        <record id="group_expense_approver_user_2nd" model="res.groups">
+            <field name="name">Expenses Approver 2nd</field>
+            <field name="users" eval="[(4, ref('base.user_root')),(4, ref('base.user_admin'))]"/>
+            <field name="category_id" ref="module_category_expense_approver"/>
+        </record>
+        <record id="group_expense_approver_user_3rd" model="res.groups">
+            <field name="name">Expenses Approver 3rd</field>
+            <field name="users" eval="[(4, ref('base.user_root')),(4, ref('base.user_admin'))]"/>
+            <field name="category_id" ref="module_category_expense_approver"/>
+        </record>
+
+        <record id="ee_rule_multi_company_expense" model="ir.rule">
+            <field name="name">EE Expense Multi-Company</field>
+            <field name="model_id" ref="model_expense_entries"/>
+            <field name="domain_force">['|',('company_id','=',False),('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="ee_rule_multi_company_income" model="ir.rule">
+            <field name="name">EE Income Multi-Company</field>
+            <field name="model_id" ref="model_income_entries"/>
+            <field name="domain_force">['|',('company_id','=',False),('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="ee_rule_multi_company_internal" model="ir.rule">
+            <field name="name">EE internal transfer Multi-Company</field>
+            <field name="model_id" ref="model_internal_transfer"/>
+            <field name="domain_force">['|',('company_id','=',False),('company_id', 'in', company_ids)]</field>
+        </record>
+    </data>
+</odoo>

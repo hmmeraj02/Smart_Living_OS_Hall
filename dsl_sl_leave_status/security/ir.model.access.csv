@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_dsl_sl_leave_status_admin,dsl.sl.leave.status admin,model_dsl_sl_leave_status,dsl_hall_core.group_hall_admin,1,1,1,1
+access_dsl_sl_leave_status_provost,dsl.sl.leave.status provost,model_dsl_sl_leave_status,dsl_hall_core.group_hall_provost,1,1,1,1
+access_dsl_sl_leave_status_officer,dsl.sl.leave.status officer,model_dsl_sl_leave_status,dsl_hall_core.group_hall_officer,1,1,1,0
+access_dsl_sl_leave_status_user,dsl.sl.leave.status user,model_dsl_sl_leave_status,base.group_user,1,0,0,0
+access_dsl_sl_leave_status_portal,dsl.sl.leave.status portal,model_dsl_sl_leave_status,base.group_portal,1,1,1,0
+

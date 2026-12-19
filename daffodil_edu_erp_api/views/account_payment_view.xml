@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    
+    <!-- Form View -->
+    <record id="account_payment_form_view" model="ir.ui.view">
+        <field name="name">account.payment.form.view</field>
+        <field name="model">account.payment</field>
+        <field name="priority" eval="7"/>
+        <field name="inherit_id" ref="account.view_account_payment_form"/>
+        <field name="arch" type="xml">
+            <data>
+
+                <!-- Header Section -->
+                <xpath expr="//header" position="inside">
+                    <field name="is_sync_eduerp" invisible="1"/>
+                    <button type="object"
+                            class="oe_highlight"
+                            string="Sync to EduERP"
+                            name="sync_hall_payment_to_eduerp"
+                            invisible="is_sync_eduerp == True"/>
+                </xpath>
+
+            </data>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,18 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_crossovered_budget,crossovered.budget manager,model_crossovered_budget,account.group_account_manager,1,1,1,1
+access_account_budget_post,account.budget.post manager,model_account_budget_post,account.group_account_manager,1,1,1,1
+access_account_budget_post_accountant,account.budget.post accountant,model_account_budget_post,account.group_account_user,1,1,1,1
+access_crossovered_budget_accountant,crossovered.budget accountant,model_crossovered_budget,account.group_account_user,1,1,1,1
+access_crossovered_budget_lines_accountant,crossovered.budget.lines accountant,model_crossovered_budget_lines,account.group_account_user,1,1,1,1
+access_budget,crossovered.budget.lines readonly,model_crossovered_budget_lines,account.group_account_readonly,1,0,0,0
+access_crossovered_budget_readonly,crossovered.budget readonly,model_crossovered_budget,account.group_account_readonly,1,0,0,0
+access_account_budget_post_readonly,account.budget.post readonly,model_account_budget_post,account.group_account_readonly,1,0,0,0
+access_budget_line_breakdown_wizard_readonly,budget.line.breakdown.wizard readonly,model_budget_line_breakdown_wizard,account.group_account_readonly,1,1,1,1
+access_budget_line_breakdown_wizard_user,budget.line.breakdown.wizard accountant,model_budget_line_breakdown_wizard,account.group_account_user,1,1,1,1
+access_budget_line_breakdown_wizard_manager,budget.line.breakdown.wizard manager,model_budget_line_breakdown_wizard,account.group_account_manager,1,1,1,1
+access_budget_line_breakdown_line_readonly,budget.line.breakdown.line readonly,model_budget_line_breakdown_line,account.group_account_readonly,1,1,1,1
+access_budget_line_breakdown_line_user,budget.line.breakdown.line accountant,model_budget_line_breakdown_line,account.group_account_user,1,1,1,1
+access_budget_line_breakdown_line_manager,budget.line.breakdown.line manager,model_budget_line_breakdown_line,account.group_account_manager,1,1,1,1
+access_budget_post_account_plan_readonly,account.budget.post.account.plan readonly,model_account_budget_post_account_plan,account.group_account_readonly,1,0,0,0
+access_budget_post_account_plan_user,account.budget.post.account.plan accountant,model_account_budget_post_account_plan,account.group_account_user,1,1,1,1
+access_budget_post_account_plan_manager,account.budget.post.account.plan manager,model_account_budget_post_account_plan,account.group_account_manager,1,1,1,1

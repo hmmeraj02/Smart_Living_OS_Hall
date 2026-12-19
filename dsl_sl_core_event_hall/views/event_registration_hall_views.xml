@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         STANDALONE FORM VIEW — event.registration (Hall)
+         No UTM fields. Shows: Student, Allocation, Room, Payment.
+    ══════════════════════════════════════════════════════════════ -->
+    <record id="view_event_registration_hall_form" model="ir.ui.view">
+        <field name="name">event.registration.hall.form</field>
+        <field name="model">event.registration</field>
+        <field name="inherit_id" eval="False"/>
+        <field name="arch" type="xml">
+            <form string="Hall Registration">
+                <header>
+                    <button name="action_confirm"
+                            string="Confirm"
+                            type="object"
+                            class="btn btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_set_done"
+                            string="Mark Attended"
+                            type="object"
+                            class="btn btn-success"
+                            invisible="state not in ('draft', 'open')"
+                            confirm="Mark this attendee as attended?"/>
+                    <button name="action_cancel"
+                            string="Cancel Registration"
+                            type="object"
+                            class="btn btn-danger"
+                            invisible="state == 'cancel'"
+                            confirm="Cancel this registration? This cannot be undone easily."/>
+                    <button name="action_send_badge_email"
+                            string="Send by Email"
+                            type="object"
+                            class="btn btn-secondary"
+                            invisible="state == 'cancel'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="open,done,cancel"/>
+                </header>
+                <sheet>
+                    <!-- Smart buttons -->
+                    <div class="oe_button_box" name="button_box" groups="base.group_user">
+                        <button name="action_open_sl_invoice"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-file-text-o"
+                                invisible="not sl_invoice_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Invoice</span>
+                            </div>
+                        </button>
+                        <button name="action_sl_view_refund"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-undo"
+                                invisible="not sl_refund_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Refund</span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <!-- ── Student Section ── -->
+                    <group string="Student">
+                        <group>
+                            <field name="sh_eligible_student_ids" invisible="1"/>
+                            <field name="sh_student_id"
+                                   domain="[('id', 'in', sh_eligible_student_ids)]"
+                                   options="{'no_create': True}"
+                                   required="1"/>
+                            <field name="sh_student_registration_no" readonly="1"/>
+                            <field name="sh_student_phone" readonly="1"/>
+                            <field name="sh_student_email" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="sh_allocation_id" readonly="1" force_save="1" options="{'no_create': True}"/>
+                            <field name="sh_sl_id" string="Hall" readonly="1" force_save="1"/>
+                            <field name="sh_room_id" string="Allocated Room" readonly="1" force_save="1"/>
+                        </group>
+                    </group>
+
+                    <!-- ── Attendee Info (auto-filled from student) ── -->
+                    <group string="Attendee Info">
+                        <group>
+                            <field name="name" string="Attendee Name"/>
+                            <field name="email"/>
+                            <field name="phone"/>
+                        </group>
+                        <group>
+                            <field name="event_id" options="{'no_create': True}"/>
+                            <field name="event_ticket_id"
+                                   domain="[('event_id', '=', event_id)]"
+                                   options="{'no_create': True}"/>
+                            <field name="partner_id" options="{'no_create': True}"/>
+                            <field name="barcode"/>
+                            <field name="date_closed"/>
+                        </group>
+                    </group>
+
+                    <!-- ── Payment ── -->
+                    <group string="Payment">
+                        <group>
+                            <field name="sl_payment_state" readonly="1"/>
+                            <field name="sl_invoice_id" readonly="1"/>
+                            <field name="sl_refund_id" readonly="1"
+                                   invisible="not sl_refund_id"/>
+                        </group>
+                    </group>
+
+                    <!-- ── Refund Section ── -->
+                    <group string="Refund"
+                          invisible="state != 'cancel' or not sl_invoice_id">
+                        <group>
+                            <field name="sl_refund_id" readonly="1"
+                                   string="Credit Note"
+                                   invisible="not sl_refund_id"/>
+                        </group>
+                        <group>
+                            <button name="action_sl_generate_refund"
+                                    type="object"
+                                    string="Generate Refund"
+                                    class="btn btn-warning"
+                                    icon="fa-undo"
+                                    invisible="sl_refund_id != False"
+                                    confirm="Generate a credit note (refund) for the original invoice?"/>
+                            <button name="action_sl_view_refund"
+                                    type="object"
+                                    string="View Refund Invoice"
+                                    class="btn btn-secondary"
+                                    icon="fa-external-link"
+                                    invisible="not sl_refund_id"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         STANDALONE LIST VIEW — event.registration (Hall)
+    ══════════════════════════════════════════════════════════════ -->
+    <record id="view_event_registration_hall_list" model="ir.ui.view">
+        <field name="name">event.registration.hall.list</field>
+        <field name="model">event.registration</field>
+        <field name="arch" type="xml">
+            <list string="Hall Registrations"
+                  decoration-danger="sl_payment_state == 'pending'"
+                  decoration-success="sl_payment_state == 'paid'">
+                <field name="name" string="Attendee"/>
+                <field name="sh_student_id" string="Student"/>
+                <field name="sh_student_registration_no" string="Reg. No."/>
+                <field name="sh_sl_id" string="Hall"/>
+                <field name="sh_room_id" string="Room"/>
+                <field name="event_id" string="Event"/>
+                <field name="event_ticket_id" string="Ticket" optional="show"/>
+                <field name="state" string="Status"/>
+                <field name="sl_payment_state" string="Payment"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         WINDOW ACTION — Hall Event Registrations
+    ══════════════════════════════════════════════════════════════ -->
+    <record id="action_hall_event_registrations" model="ir.actions.act_window">
+        <field name="name">Hall Registrations</field>
+        <field name="res_model">event.registration</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('event_id.sl_type_id.search_code', '=', 'SH')]</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('dsl_sl_core_event_hall.view_event_registration_hall_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('dsl_sl_core_event_hall.view_event_registration_hall_form')}),
+        ]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No Hall registrations yet.</p>
+        </field>
+    </record>
+
+</odoo>

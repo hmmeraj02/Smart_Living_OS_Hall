@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- Default Semester Type: Bi-Semester -->
+        <record id="semester_type_bi" model="dsl.semester.type">
+            <field name="name">Bi-Semester</field>
+            <field name="note">Two semesters per academic year.</field>
+        </record>
+
+        <!-- Default Semester Type: Tri-Semester -->
+        <record id="semester_type_tri" model="dsl.semester.type">
+            <field name="name">Tri-Semester</field>
+            <field name="note">Three semesters per academic year (Trimester system).</field>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="salary_employee_rule_id" model="ir.rule">
+            <field name="name">Salary Request for Employee</field>
+            <field name="model_id" ref="model_diu_payroll_salary_apply_approve"/>
+            <field name="domain_force">['|', ('apply_employee_id.user_id', '=', user.id), '&amp;', ('approve_employee_id.user_id', '=', user.id), ('state', 'in', ['draft', 'apply', 'approve'])]</field>
+            <field name="perm_create" eval="0"/>
+            <field name="perm_write" eval="0"/>
+            <field name="perm_unlink" eval="0"/>
+            <field name="perm_read" eval="1"/>
+        </record>
+
+        <record id="diu_payroll_tree" model="ir.ui.view">
+            <field name="name">diu_payroll.salary_apply_approve.list</field>
+            <field name="model">diu_payroll.salary_apply_approve</field>
+            <field name="arch" type="xml">
+                <list string="Salary Apply and Approve" default_order="id desc" create="false" edit="false" delete="false"
+                      decoration-danger="state=='draft'"
+                      decoration-info="state=='apply'"
+                      decoration-primary="state=='approve'"
+                      decoration-success="state=='done'"
+                      decoration-muted="state=='close'">
+                    <field name="name"/>
+                    <field name="apply_employee_id"/>
+                    <field name="approve_employee_id"/>
+                    <field name="start_date"/>
+                    <field name="end_date"/>
+                    <field name="state"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="diu_payroll_form" model="ir.ui.view">
+            <field name="name">diu_payroll.salary_apply_approve.form</field>
+            <field name="model">diu_payroll.salary_apply_approve</field>
+            <field name="arch" type="xml">
+                <form string="Salary Apply and Approve" create="false" edit="false" delete="false">
+                    <header>
+                        <field name="make_visible_apply" invisible="1"/>
+                        <field name="make_visible_approve" invisible="1"/>
+                        <field name="show_payslip" invisible="1"/>
+                        <button string="Apply" name="salary_apply" type="object" class="oe_highlight"
+                                invisible="not make_visible_apply"/>
+                        <button string="Approve" name="salary_approve" type="object" class="oe_highlight"
+                                invisible="not make_visible_approve"/>
+                        <field name="state" widget="statusbar"/>
+                    </header>
+                    <sheet>
+                        <label for="name" class="oe_edit_only"/>
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                        <group>
+                            <group>
+                                <field name="apply_employee_id"/>
+                            </group>
+                            <group>
+                                <field name="approve_employee_id"/>
+                            </group>
+                        </group>
+                        <group>
+                            <group>
+                                <field name="payment_type"/>
+                            </group>
+                            <group>
+                                <field name="bank_account_id"/>
+                            </group>
+                        </group>
+                        <group>
+                            <group>
+                                <field name="start_date"/>
+                            </group>
+                            <group>
+                                <field name="end_date"/>
+                            </group>
+                        </group>
+                        <field name="line_ids" invisible="not show_payslip">
+                            <list string="Salary Structure" decoration-info="total == 0" create="false" edit="false" delete="false">
+                                <field name="name"/>
+                                <field name="code"/>
+                                <field name="total"/>
+                            </list>
+                        </field>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_salary_apply_approve" model="ir.actions.act_window">
+            <field name="name">Salary Apply and Approve</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">diu_payroll.salary_apply_approve</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Salary Apply and Approve
+                </p>
+            </field>
+        </record>
+
+        <record id="diu_payroll_filter" model="ir.ui.view">
+            <field name="name">diu_payroll.salary_apply_approve.select</field>
+            <field name="model">diu_payroll.salary_apply_approve</field>
+            <field name="arch" type="xml">
+                <search string="Search Request">
+                    <field name="payslip_sheet_id" string="Salary Apply and Approve"
+                           filter_domain="['|', ('name', 'ilike', self), ('payslip_sheet_id.name', 'ilike', self)]"/>
+                    <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]" help="Draft Salary"/>
+                    <filter string="Apply" name="apply" domain="[('state', '=', 'apply')]" help="Apply Salary"/>
+                    <filter string="Approve" name="approve" domain="[('state', '=', 'approve')]" help="Approve Salary"/>
+                    <field name="apply_employee_id"/>
+                </search>
+            </field>
+        </record>
+
+        <record id="act_hr_employee_salary_apply_list" model="ir.actions.act_window">
+            <field name="res_model">diu_payroll.salary_apply_approve</field>
+            <field name="name">Salary Apply and Approve</field>
+            <field name="view_mode">list,form</field>
+            <field name="context">{'search_default_apply_employee_id': [active_id], 'default_apply_employee_id': active_id}</field>
+        </record>
+
+        <menuitem
+            id="menu_diu_salary_apply_approve"
+            name="Salary Request &amp; Approval"
+            action="action_salary_apply_approve"
+            parent="hr_payroll_community.menu_hr_payroll_community_root"
+            sequence="25"/>
+
+    </data>
+</odoo>

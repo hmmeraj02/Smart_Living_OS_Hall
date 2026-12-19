@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+
+<odoo>
+    
+    <!-- <template id="mail_notification_paynow_inheirt" inherit_id="mail.mail_notification_paynow">
+        <xpath expr="//table/tr[4]/td" position="replace">
+            <td style="padding: 2px 0 0 5px; font-size:11px;">
+                <p>Powered by <a target="_blank" t-att-href="company.website" style="color: #875A7B;"><t t-esc="'%s' % company.name"/></a></p>
+            </td>
+        </xpath>            
+    </template> -->
+
+    <!-- <template id="mail_notification_borders_inherit" inherit_id="mail.mail_notification_borders">
+        <xpath expr="//div/table/tbody/tr[4]/td[@align='center']" position="replace">
+        <td align="center" style="min-width: 590px;">
+                <p>Powered by <a target="_blank" t-att-href="'%r'%company.website" style="color: #875A7B;"><t t-esc="'%s' % company.name"/></a></p>
+            </td>
+        </xpath>
+    </template> -->
+    
+    <template id="mail_notification_light_inherit" inherit_id="mail.mail_notification_light">
+        <xpath expr="//table/tr[2]/td[@align='center']" position="replace">
+            <td align="center" style="min-width: 590px;">
+                <p>Powered by <a target="_blank"  t-att-href="'%r'%company.website" style="color: #875A7B;"><t t-esc="'%s' % company.name"/></a></p>
+            </td>
+        </xpath>
+    </template>
+
+    <template id="message_notification_email_inherit" inherit_id="mail.mail_notification_layout">
+        <xpath expr="//div[@style='color: #555555; font-size:11px;']" position="replace">
+            <div style="color: #555555; font-size:15px;">
+                Powered by <a target="_blank" t-att-href="'%r'%company.website" style="color: #875A7B;"><t t-esc="'%s' % company.name"/></a>
+            </div>
+        </xpath>
+    </template>
+
+
+    <template id="reset_password_email_inherit" inherit_id="auth_signup.reset_password_email">
+        <xpath expr="//table[@style='min-width: 590px; background-color: #F1F1F1; color: #454748; padding: 8px; border-collapse:separate;']" position="replace">
+            <table border="0" cellpadding="0" cellspacing="0" width="590" style="min-width: 590px; background-color: #F1F1F1; color: #454748; padding: 8px; border-collapse:separate;">
+              <tr><td style="text-align: center; font-size: 13px;">
+                Powered by <a target="_blank" t-att-href="'%r'%object.company_id.website" style="color: #875A7B;"><t t-esc="'%s' % object.company_id.name"/></a>
+              </td></tr>
+            </table>
+        </xpath>
+    </template>
+
+
+    <template id="alert_login_new_device_inherit" inherit_id="auth_signup.alert_login_new_device">
+        <xpath expr="//table[@style='min-width: 590px; background-color: #F1F1F1; color: #454748; padding: 8px; border-collapse:separate;']" position="replace">
+            <table border="0" cellpadding="0" cellspacing="0" width="590" style="min-width: 590px; background-color: #F1F1F1; color: #454748; padding: 8px; border-collapse:separate;">
+              <tr><td style="text-align: center; font-size: 13px;">
+                Powered by <a target="_blank" t-att-href="'%r'%object.company_id.website" style="color: #875A7B;"><t t-esc="'%s' % object.company_id.name"/></a>
+              </td></tr>
+            </table>
+        </xpath>
+    </template>
+</odoo>

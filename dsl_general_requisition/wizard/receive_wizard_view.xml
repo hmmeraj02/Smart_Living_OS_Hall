@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_dsl_general_requisition_receive_wizard" model="ir.ui.view">
+        <field name="name">dsl.general.requisition.receive.wizard.form</field>
+        <field name="model">dsl.general.requisition.receive.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Receive Products from Store">
+                <group>
+                    <field name="requisition_id" invisible="1"/>
+                </group>
+                <separator string="Enter the quantity you actually received from Store"/>
+                <field name="line_ids">
+                    <list editable="bottom" create="0" delete="0">
+                        <field name="requisition_line_id" invisible="1"/>
+                        <field name="product_id" force_save="1"/>
+                        <field name="qty_required" force_save="1"/>
+                        <field name="qty_already_received" force_save="1"/>
+                        <field name="qty_remaining" force_save="1"/>
+                        <field name="qty_to_receive"/>
+                        <field name="uom_id" force_save="1"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_receive" string="Receive into Central Stock" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

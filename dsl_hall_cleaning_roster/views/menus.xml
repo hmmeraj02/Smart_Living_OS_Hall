@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_dsl_hall_cleaning_root"
+              name="Hall Cleaning Roster"
+              sequence="46"
+              web_icon="dsl_hall_cleaning_roster,static/description/icon.png"
+              groups="dsl_hall_cleaning_roster.group_hall_cleaning_supervisor,dsl_hall_core.group_hall_provost,dsl_hall_core.group_hall_officer,dsl_hall_core.group_hall_admin"
+              action="action_dsl_hall_cleaning_app"/>
+
+    <menuitem id="menu_dsl_hall_cleaning_app"
+              name="Roster Workspace &amp; Print"
+              parent="menu_dsl_hall_cleaning_root"
+              action="action_dsl_hall_cleaning_app"
+              sequence="5"/>
+
+    <menuitem id="menu_dsl_hall_cleaning_daily"
+              name="Daily Operations"
+              parent="menu_dsl_hall_cleaning_root"
+              sequence="15"/>
+
+    <menuitem id="menu_dsl_hall_cleaning_daily_att"
+              name="Roll Call &amp; Backups"
+              parent="menu_dsl_hall_cleaning_daily"
+              action="action_dsl_hall_cleaning_daily_att"
+              sequence="10"/>
+
+    <menuitem id="menu_dsl_hall_cleaning_sup_line"
+              name="Supervisor Inspection Plan"
+              parent="menu_dsl_hall_cleaning_daily"
+              action="action_dsl_hall_cleaning_supervisor_line"
+              sequence="20"/>
+
+    <menuitem id="menu_dsl_hall_cleaning_room_log"
+              name="Room Exception Logs"
+              parent="menu_dsl_hall_cleaning_daily"
+              action="action_dsl_hall_cleaning_room_log"
+              sequence="30"/>
+
+    <menuitem id="menu_dsl_hall_cleaning_setup"
+              name="Roster Setup &amp; History"
+              parent="menu_dsl_hall_cleaning_root"
+              groups="dsl_hall_core.group_hall_officer,dsl_hall_core.group_hall_provost,dsl_hall_core.group_hall_admin"
+              sequence="30"/>
+
+    <menuitem id="menu_dsl_hall_cleaning_config"
+              name="Hall Roster Periods"
+              parent="menu_dsl_hall_cleaning_setup"
+              action="action_dsl_hall_cleaning_config"
+              sequence="5"/>
+
+    <menuitem id="menu_dsl_hall_cleaning_post"
+              name="Posts &amp; Floor Zones"
+              parent="menu_dsl_hall_cleaning_setup"
+              action="action_dsl_hall_cleaning_post"
+              sequence="10"/>
+
+    <menuitem id="menu_dsl_hall_cleaning_staff"
+              name="Cleaning Staff"
+              parent="menu_dsl_hall_cleaning_setup"
+              action="action_dsl_hall_cleaning_staff"
+              sequence="15"/>
+
+    <menuitem id="menu_dsl_hall_cleaning_schedule"
+              name="Monthly Floor Schedules"
+              parent="menu_dsl_hall_cleaning_setup"
+              action="action_dsl_hall_cleaning_schedule"
+              sequence="20"/>
+
+    <menuitem id="menu_dsl_hall_cleaning_routine"
+              name="Daily Routine Slots"
+              parent="menu_dsl_hall_cleaning_setup"
+              action="action_dsl_hall_cleaning_routine"
+              sequence="30"/>
+
+    <menuitem id="menu_dsl_hall_cleaning_role_routine"
+              name="Role &amp; Weekday Routines"
+              parent="menu_dsl_hall_cleaning_setup"
+              action="action_dsl_hall_cleaning_role_routine"
+              sequence="35"/>
+
+    <menuitem id="menu_dsl_hall_cleaning_auxiliary"
+              name="Auxiliary Tasks"
+              parent="menu_dsl_hall_cleaning_setup"
+              action="action_dsl_hall_cleaning_auxiliary"
+              sequence="40"/>
+
+    <menuitem id="menu_dsl_hall_cleaning_rotation_history"
+              name="Assignment History"
+              parent="menu_dsl_hall_cleaning_setup"
+              action="action_dsl_hall_cleaning_rotation_history"
+              sequence="50"/>
+
+    <menuitem id="menu_dsl_hall_cleaning_rotation_log"
+              name="Rotation Audit Log"
+              parent="menu_dsl_hall_cleaning_setup"
+              action="action_dsl_hall_cleaning_rotation_log"
+              sequence="60"/>
+</odoo>

@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="homepage" name="Creative International Home">
+        <t t-call="dsl_creative_website.creative_page_shell">
+            <t t-set="page_title">Creative International Student Hall</t>
+            <t t-set="page_description">Creative International student hall accommodation, resident services, payments, dining, maintenance, safety, support and hall operations.</t>
+
+            <section class="ci-hero">
+                <div class="ci-hero-orb ci-hero-orb-one"/>
+                <div class="ci-hero-orb ci-hero-orb-two"/>
+                <div class="container ci-hero-grid">
+                    <div class="ci-hero-copy">
+                        <div class="ci-eyebrow"><span class="ci-dot"/> Student Hall &amp; Residence Services</div>
+                        <h1>A smarter hall experience, <span>from application to checkout.</span></h1>
+                        <p>Creative International connects accommodation, payments, dining, facilities, maintenance, safety, support and student life through one clear digital journey.</p>
+                        <div class="ci-hero-actions">
+                            <a href="/my/hall/allocation/new" class="ci-btn ci-btn-primary ci-btn-lg">Apply for Hall <i class="fa fa-arrow-right"/></a>
+                            <a href="/accommodation" class="ci-btn ci-btn-outline ci-btn-lg">Explore Accommodation</a>
+                        </div>
+                        <div class="ci-hero-trust">
+                            <div><i class="fa fa-check-circle"/><span><strong>Clear journey</strong><small>Application to checkout</small></span></div>
+                            <div><i class="fa fa-shield"/><span><strong>Role-based access</strong><small>Private records stay protected</small></span></div>
+                            <div><i class="fa fa-life-ring"/><span><strong>Human support</strong><small>Visible help &amp; escalation</small></span></div>
+                        </div>
+                    </div>
+                    <div class="ci-hero-visual" aria-label="Creative International resident journey overview">
+                        <div class="ci-dashboard-card ci-card-main">
+                            <div class="ci-card-head">
+                                <div>
+                                    <span class="ci-mini-label">Resident Journey</span>
+                                    <h3>Everything in one place</h3>
+                                </div>
+                                <span class="ci-live-pill"><span/> Guided</span>
+                            </div>
+                            <div class="ci-journey-list">
+                                <a href="/my/hall/allocation/new" class="active"><span class="ci-step-icon"><i class="fa fa-file-text-o"/></span><span><b>Apply</b><small>Submit hall application</small></span><i class="fa fa-angle-right"/></a>
+                                <a href="/accommodation"><span class="ci-step-icon"><i class="fa fa-bed"/></span><span><b>Allocation</b><small>Review &amp; room/bed status</small></span><i class="fa fa-angle-right"/></a>
+                                <a href="/how-it-works"><span class="ci-step-icon"><i class="fa fa-key"/></span><span><b>Check In</b><small>Orientation, room &amp; assets</small></span><i class="fa fa-angle-right"/></a>
+                                <a href="/student-life"><span class="ci-step-icon"><i class="fa fa-users"/></span><span><b>Live in Hall</b><small>Services, notices &amp; community</small></span><i class="fa fa-angle-right"/></a>
+                                <a href="/support"><span class="ci-step-icon"><i class="fa fa-life-ring"/></span><span><b>Support</b><small>Requests, complaints &amp; help</small></span><i class="fa fa-angle-right"/></a>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <section class="ci-quick-services">
+                <div class="container">
+                    <div class="ci-quick-grid">
+                        <a href="/fees-payments"><i class="fa fa-credit-card"/><span><strong>Fees &amp; Payments</strong><small>Dues, receipts &amp; reconciliation</small></span><i class="fa fa-arrow-right"/></a>
+                        <a href="/dining"><i class="fa fa-cutlery"/><span><strong>Dining &amp; Food</strong><small>Meal information &amp; feedback</small></span><i class="fa fa-arrow-right"/></a>
+                        <a href="/maintenance"><i class="fa fa-wrench"/><span><strong>Maintenance</strong><small>Request, track &amp; reopen</small></span><i class="fa fa-arrow-right"/></a>
+                        <a href="/security"><i class="fa fa-shield"/><span><strong>Safety &amp; Security</strong><small>Access, visitor &amp; emergency</small></span><i class="fa fa-arrow-right"/></a>
+                    </div>
+                </div>
+            </section>
+
+            <section class="ci-section ci-services-section">
+                <div class="container">
+                    <div class="ci-section-heading ci-heading-center">
+                        <div class="ci-eyebrow">Designed around student hall life</div>
+                        <h2>One website. Every essential hall journey.</h2>
+                        <p>Public information stays simple. Private services become available after secure sign-in with the right role and record access.</p>
+                    </div>
+                    <div class="ci-service-grid">
+                        <a class="ci-service-card" href="/accommodation">
+                            <span class="ci-service-icon"><i class="fa fa-bed"/></span>
+                            <h3>Accommodation</h3>
+                            <p>Availability approach, preferences, allocation, transfer, renewal and checkout.</p>
+                            <span class="ci-card-link">Explore accommodation <i class="fa fa-arrow-right"/></span>
+                        </a>
+                        <a class="ci-service-card" href="/accommodation/facilities">
+                            <span class="ci-service-icon"><i class="fa fa-building-o"/></span>
+                            <h3>Rooms &amp; Facilities</h3>
+                            <p>Approved room, floor, common-area, amenity and room-condition information.</p>
+                            <span class="ci-card-link">View facilities <i class="fa fa-arrow-right"/></span>
+                        </a>
+                        <a class="ci-service-card" href="/utilities">
+                            <span class="ci-service-icon"><i class="fa fa-bolt"/></span>
+                            <h3>Utilities &amp; Smart Hall</h3>
+                            <p>Service visibility, approved alerts and responsible usage without exposing private telemetry.</p>
+                            <span class="ci-card-link">Learn more <i class="fa fa-arrow-right"/></span>
+                        </a>
+                        <a class="ci-service-card" href="/student-life">
+                            <span class="ci-service-icon"><i class="fa fa-users"/></span>
+                            <h3>Student Life</h3>
+                            <p>Notices, events, amenities, community engagement and resident support paths.</p>
+                            <span class="ci-card-link">Discover hall life <i class="fa fa-arrow-right"/></span>
+                        </a>
+                        <a class="ci-service-card" href="/support">
+                            <span class="ci-service-icon"><i class="fa fa-life-ring"/></span>
+                            <h3>Help &amp; Support</h3>
+                            <p>Knowledge, service requests, complaints, escalation, human handoff and status visibility.</p>
+                            <span class="ci-card-link">Get support <i class="fa fa-arrow-right"/></span>
+                        </a>
+                        <a class="ci-service-card" href="/policies">
+                            <span class="ci-service-icon"><i class="fa fa-gavel"/></span>
+                            <h3>Rules &amp; Governance</h3>
+                            <p>Current hall rules, responsibilities, grievance routes, appeals and accountable decisions.</p>
+                            <span class="ci-card-link">View governance <i class="fa fa-arrow-right"/></span>
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <section class="ci-section ci-how-section">
+                <div class="container ci-two-col">
+                    <div class="ci-how-copy">
+                        <div class="ci-eyebrow">How it works</div>
+                        <h2>Your hall journey stays visible at every step.</h2>
+                        <p>Each critical action has a clear state, owner, next step and evidence route, so applicants and residents do not need to chase routine updates manually.</p>
+                        <div class="ci-how-list">
+                            <div><span>01</span><div><h4>Discover &amp; Apply</h4><p>Understand eligibility, facilities and process, then submit the application.</p></div></div>
+                            <div><span>02</span><div><h4>Review, Offer &amp; Pay</h4><p>Track status, required action, approved dues and payment evidence.</p></div></div>
+                            <div><span>03</span><div><h4>Check In &amp; Live</h4><p>Complete room, asset and access steps, then use hall services through your portal.</p></div></div>
+                            <div><span>04</span><div><h4>Renew, Transfer or Check Out</h4><p>Follow approved requests, clearance, reconciliation and closure.</p></div></div>
+                        </div>
+                        <a href="/how-it-works" class="ci-btn ci-btn-dark">See the full journey <i class="fa fa-arrow-right"/></a>
+                    </div>
+                    <div class="ci-life-panel">
+                        <div class="ci-life-panel-top">
+                            <span>My Hall</span>
+                            <span class="ci-status-ok"><i class="fa fa-circle"/> Service ready</span>
+                        </div>
+                        <div class="ci-life-welcome">
+                            <small>Resident portal preview</small>
+                            <h3>What do you need today?</h3>
+                        </div>
+                        <div class="ci-life-actions">
+                            <a href="/my/creative-hall/service/new"><i class="fa fa-wrench"/><span>Request service</span></a>
+                            <a href="/fees-payments"><i class="fa fa-credit-card"/><span>View payments</span></a>
+                            <a href="/notices"><i class="fa fa-bell-o"/><span>Read notices</span></a>
+                            <a href="/my/complaint/new"><i class="fa fa-comments-o"/><span>Submit complaint</span></a>
+                        </div>
+                        <div class="ci-life-ticket">
+                            <div class="ci-ticket-icon"><i class="fa fa-check"/></div>
+                            <div><small>Service workflow</small><strong>Request - Assign - Complete - Verify</strong></div>
+                            <span>Trackable</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="ci-section ci-audience-section">
+                <div class="container">
+                    <div class="ci-section-heading">
+                        <div class="ci-eyebrow">Built for the right role</div>
+                        <h2>Clear access for students, guardians and hall teams.</h2>
+                    </div>
+                    <div class="ci-audience-grid">
+                        <div class="ci-audience-card ci-audience-student">
+                            <div class="ci-audience-icon"><i class="fa fa-graduation-cap"/></div>
+                            <div>
+                                <span>Students &amp; Residents</span>
+                                <h3>Self-service without losing human support.</h3>
+                                <p>See approved application, room, dues, notices and service information. Create requests and complaints through authenticated, trackable routes.</p>
+                                <a href="/web/login">Open resident access <i class="fa fa-arrow-right"/></a>
+                            </div>
+                        </div>
+                        <div class="ci-audience-card ci-audience-guardian">
+                            <div class="ci-audience-icon"><i class="fa fa-user-circle-o"/></div>
+                            <div>
+                                <span>Authorized Guardians</span>
+                                <h3>Deliberately limited, trusted visibility.</h3>
+                                <p>Guardian access is restricted to approved related information such as permitted status, dues, notices, consent and support routes.</p>
+                                <a href="/web/login">Sign in securely <i class="fa fa-arrow-right"/></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="ci-section ci-notices-section">
+                <div class="container">
+                    <div class="ci-section-heading ci-heading-row">
+                        <div>
+                            <div class="ci-eyebrow">Stay informed</div>
+                            <h2>Notices &amp; updates</h2>
+                        </div>
+                        <a href="/notices" class="ci-text-link">View all notices <i class="fa fa-arrow-right"/></a>
+                    </div>
+                    <div class="ci-notice-grid" t-if="latest_notices">
+                        <a t-foreach="latest_notices" t-as="notice" t-att-href="'/notices/%s' % notice.id" class="ci-notice-card">
+                            <div class="ci-notice-meta">
+                                <span class="ci-notice-badge-code" t-if="'code' in notice._fields and notice.code" t-esc="notice.code"/>
+                                <span class="ci-notice-badge-type" t-if="'sl_type_id' in notice._fields and notice.sl_type_id" t-esc="notice.sl_type_id.name"/>
+                                <span t-attf-class="ci-notice-category ci-notice-#{notice.category}" t-elif="'category' in notice._fields and notice.category" t-esc="dict(notice._fields['category'].selection).get(notice.category)"/>
+                                <t t-if="'from_date' in notice._fields and notice.from_date">
+                                    <span class="ci-notice-meta-date"><i class="fa fa-calendar me-1"/><t t-esc="notice.from_date.strftime('%d %b %Y')"/></span>
+                                </t>
+                                <t t-elif="'publish_date' in notice._fields and notice.publish_date">
+                                    <time t-field="notice.publish_date" t-options='{"widget": "date"}'/>
+                                </t>
+                            </div>
+                            <h3 t-esc="notice.name if 'name' in notice._fields and notice.name else (notice.title if 'title' in notice._fields and notice.title else (notice.code if 'code' in notice._fields and notice.code else 'Official Notice'))"/>
+                            <p t-if="'note' in notice._fields and notice.note" t-esc="notice.note[:120] + ('...' if len(notice.note) > 120 else '')"/>
+                            <p t-elif="'summary' in notice._fields and notice.summary" t-esc="notice.summary"/>
+                            <p t-else="" class="text-muted">Click to read full notice.</p>
+                            <span class="ci-card-link">Read notice <i class="fa fa-arrow-right"/></span>
+                        </a>
+                    </div>
+                    <div class="ci-empty-notices" t-else="">
+                        <i class="fa fa-bell-o"/>
+                        <div><h3>No public notices have been published yet.</h3><p>Approved hall notices will appear here when they are available.</p></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="ci-section ci-ops-section">
+                <div class="container ci-ops-grid">
+                    <div>
+                        <div class="ci-eyebrow ci-eyebrow-light">Accountable hall operations</div>
+                        <h2>Better service behind the scenes.</h2>
+                        <p>Authorized hall teams use focused work queues for occupancy, arrivals, room allocation, service tickets, assets, utilities, finance and governance. Access is limited by role, purpose and record scope.</p>
+                        <div class="ci-ops-features">
+                            <span><i class="fa fa-check"/> Role-based work queues</span>
+                            <span><i class="fa fa-check"/> Service SLA &amp; evidence</span>
+                            <span><i class="fa fa-check"/> Maker-checker controls</span>
+                            <span><i class="fa fa-check"/> Auditable status history</span>
+                        </div>
+                    </div>
+                    <div class="ci-ops-console">
+                        <div class="ci-console-head"><span>Hall Operations</span><small>Authorized staff only</small></div>
+                        <div class="ci-console-row"><span><i class="fa fa-home"/> Occupancy &amp; allocation</span><b>Controlled</b></div>
+                        <div class="ci-console-row"><span><i class="fa fa-ticket"/> Service requests</span><b>Trackable</b></div>
+                        <div class="ci-console-row"><span><i class="fa fa-credit-card"/> Finance workflow</span><b>Reconciled</b></div>
+                        <div class="ci-console-row"><span><i class="fa fa-shield"/> Governance &amp; privacy</span><b>Role-based</b></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="ci-section ci-cta-section">
+                <div class="container">
+                    <div class="ci-final-cta">
+                        <div>
+                            <span class="ci-eyebrow ci-eyebrow-light">Ready to begin?</span>
+                            <h2>Start your Creative International hall journey.</h2>
+                            <p>Apply online, explore the hall process, or contact the team for approved information and support.</p>
+                        </div>
+                        <div class="ci-final-actions">
+                            <a href="/my/hall/allocation/new" class="ci-btn ci-btn-white ci-btn-lg">Apply for Hall <i class="fa fa-arrow-right"/></a>
+                            <a href="/contact" class="ci-btn ci-btn-ghost-light ci-btn-lg">Contact Us</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </t>
+    </template>
+</odoo>
+

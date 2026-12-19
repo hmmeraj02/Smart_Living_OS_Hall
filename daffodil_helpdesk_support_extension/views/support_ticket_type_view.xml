@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <!-- Tree View -->
+        <record id="support_ticket_type_tree_view" model="ir.ui.view">
+            <field name="name">support.ticket.type.tree.view</field>
+            <field name="model">support.ticket.type</field>
+            <field name="inherit_id" ref="bi_website_support_ticket.support_ticket_type_tree_view"/>
+            <field name="arch" type="xml">
+                <data>
+                    <xpath expr="//field[@name='name']" position="after">
+                        <field name="support_team_ids" widget="many2many_tags" options="{'no_quick_create': True, 'no_create_edit': True, 'no_create': True}"/>
+                    </xpath>
+                </data>
+            </field>
+        </record>
+
+
+        <!-- Form View -->
+        <record id="support_ticket_type_form_view" model="ir.ui.view">
+            <field name="name">support.ticket.type.form.view</field>
+            <field name="model">support.ticket.type</field>
+            <field name="priority" eval="7"/>
+            <field name="inherit_id" ref="bi_website_support_ticket.support_ticket_type_form_view"/>
+            <field name="arch" type="xml">
+                <data>
+                    <xpath expr="//field[@name='name']" position="after">
+                        <field name="support_team_ids" widget="many2many_tags" options="{'no_quick_create': True, 'no_create_edit': True, 'no_create': True}"/>
+                        <field name="note"/>
+                    </xpath>
+                </data>
+            </field>
+        </record>
+        
+    </data>
+</odoo>

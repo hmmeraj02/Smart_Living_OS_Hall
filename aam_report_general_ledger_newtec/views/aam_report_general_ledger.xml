@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- Report Action -->
+        <record id="aam_report_general_ledger_newtec" model="ir.actions.report">
+            <field name="name">General Ledger Report</field>
+            <field name="model">aam.report.general.ledger</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">aam_report_general_ledger_newtec.aam_report_general_ledger_newtec_document</field>
+            <field name="report_file">aam_report_general_ledger_newtec.aam_report_general_ledger_newtec_document</field>
+            <field name="print_report_name">'General_Ledger_Report'</field>
+        </record>
+
+        <template id="aam_report_general_ledger_newtec_document">
+            <t t-call="web.html_container">
+                <t t-call="web.basic_layout">
+                    <t t-set="company" t-value="res_company or (docs and hasattr(docs, 'company_id') and docs.company_id) or (docs and hasattr(docs[0], 'company_id') and docs[0].company_id) or env.company"/>
+                    <!-- Custom Header -->
+                    <div class="header" style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 11px;">
+                        <div class="row align-items-center" style="border-bottom: 2px solid #005088; padding-bottom: 10px; margin-bottom: 15px;">
+                            <div class="col-6" style="text-align: left;">
+                                <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" style="max-height: 80px; max-width: 250px;" alt="Logo"/>
+                            </div>
+                            <div class="col-6 text-end text-right" style="text-align: right; line-height: 1.4; color: #333;">
+                                <h5 class="fw-bold mb-1" style="color: #005088; font-size: 15px;" t-esc="company.name"/>
+                                <div t-if="company.street" t-esc="company.street"/>
+                                <div t-if="company.street2" t-esc="company.street2"/>
+                                <div>
+                                    <span t-if="company.city" t-esc="company.city"/>
+                                    <span t-if="company.state_id">, <span t-esc="company.state_id.name"/></span>
+                                    <span t-if="company.zip"> - <span t-esc="company.zip"/></span>
+                                </div>
+                                <div t-if="company.country_id" t-esc="company.country_id.name"/>
+                                <div t-if="company.vat" class="mt-1" style="font-weight: 500;">
+                                    Tax ID: <span t-esc="company.vat"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="page">
+
+                        <div class="row">
+                            <div class="col-md-12 text-center" style="padding-bottom:30px;">
+                                <h4 style="color:#005088; font-weight:bold;">General Ledger</h4>
+                                <h5>
+                                    <t t-if="docs[0].from_date">From:
+                                        <span t-esc="docs[0].from_date"/>
+                                    </t>
+                                    <t t-if="docs[0].to_date">Till:
+                                        <span t-esc="docs[0].to_date"/>
+                                    </t>
+                                </h5>
+                            </div>
+                        </div>
+
+                        <table class="table table-sm table-condensed">
+                            <thead>
+                                <tr style="background:#005088;color:#ffffff;">
+                                    <th style="width:auto;color:#ffffff;">Date</th>
+                                    <th style="color:#ffffff;">Journal</th>
+                                    <th style="color:#ffffff;">Move</th>
+                                    <th style="color:#ffffff;">Partner</th>
+                                    <th style="color:#ffffff;">Ref</th>
+                                    <th class="text-right" style="text-align:right;color:#ffffff;">Debit</th>
+                                    <th class="text-right" style="text-align:right;color:#ffffff;">Credit</th>
+                                    <th class="text-right" style="text-align:right;color:#ffffff;">Balance</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Initialize totals -->
+                                <t t-set="total_debit" t-value="0"/>
+                                <t t-set="total_credit" t-value="0"/>
+                                <t t-set="total_balance" t-value="0"/>
+                                <t t-foreach="docs" t-as="line">
+                                    <!-- Accumulate only account-level totals -->
+                                    <t t-if="line.line_type == 'account'">
+                                        <t t-set="total_debit" t-value="total_debit + line.debit"/>
+                                        <t t-set="total_credit" t-value="total_credit + line.credit"/>
+                                        <t t-set="total_balance" t-value="total_balance + line.balance"/>
+                                    </t>
+                                    <tr t-if="line.line_type == 'line'">
+                                        <td style="width:auto;">
+                                            <span t-field="line.date"/>
+                                        </td>
+                                        <td>
+                                            <span t-field="line.journal"/>
+                                        </td>
+                                        <td>
+                                            <span t-field="line.move"/>
+                                        </td>
+                                        <td>
+                                            <span t-field="line.partner"/>
+                                        </td>
+                                        <td>
+                                            <span t-field="line.ref"/>
+                                        </td>
+                                        <td align="right">
+                                            <span t-field="line.debit"/>
+                                        </td>
+                                        <td align="right">
+                                            <span t-field="line.credit"/>
+                                        </td>
+                                        <td align="right">
+                                            <span t-field="line.balance"/>
+                                        </td>
+                                    </tr>
+<!--                                    <tr t-if="line.line_type == 'account'">-->
+<!--                                        <th style="width:auto;" colspan="5">-->
+<!--                                            <span t-esc="line.account_name"/>-->
+<!--                                        </th>-->
+<!--                                        <th class="text-right">-->
+<!--                                            <span t-field="line.debit"/>-->
+<!--                                        </th>-->
+<!--                                        <th class="text-right">-->
+<!--                                            <span t-field="line.credit"/>-->
+<!--                                        </th>-->
+<!--                                        <th class="text-right">-->
+<!--                                            <span t-field="line.balance"/>-->
+<!--                                        </th>-->
+<!--                                    </tr>-->
+                                </t>
+                                <!-- Grand Total Row -->
+                                <tr style="font-weight:bold; background:#f0f0f0;">
+                                    <td colspan="5">Total</td>
+                                    <td class="text-right">
+                                        <span t-esc="total_debit"/>
+                                    </td>
+                                    <td class="text-right">
+                                        <span t-esc="total_credit"/>
+                                    </td>
+                                    <td class="text-right">
+                                        <span t-esc="total_balance"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Custom Footer -->
+                    <div class="footer" style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 10px; color: #555;">
+                        <div class="row pt-2" style="border-top: 1px solid #005088;">
+                            <div class="col-8 text-start text-left" style="text-align: left;">
+                                <span t-if="company.phone"><span t-esc="company.phone"/> | </span>
+                                <span t-if="company.email"><span t-esc="company.email"/> | </span>
+                                <span t-if="company.website"><span t-esc="company.website"/> | </span>
+                                <span t-if="company.vat">Tax ID: <span t-esc="company.vat"/></span>
+                            </div>
+                            <div class="col-4 text-end text-right" style="text-align: right;">
+                                Page <span class="page"/> of <span class="topage"/>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </template>
+
+    </data>
+</odoo>

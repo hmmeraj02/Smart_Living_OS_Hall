@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_dsl_room_list_inherit_hall" model="ir.ui.view">
+        <field name="name">dsl.room.list.inherit.hall</field>
+        <field name="model">dsl.room</field>
+        <field name="inherit_id" ref="dsl_sl_core.view_dsl_room_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='capacity']" position="after">
+                <field name="total_allocated" sum="total" groups="dsl_hall_core.group_accounts_officer,dsl_hall_core.group_hall_officer,dsl_hall_core.group_hall_provost,dsl_hall_core.group_hall_admin"/>
+                <field name="available_count" sum="total" groups="dsl_hall_core.group_accounts_officer,dsl_hall_core.group_hall_officer,dsl_hall_core.group_hall_provost,dsl_hall_core.group_hall_admin"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_dsl_room_form_inherit_hall" model="ir.ui.view">
+        <field name="name">dsl.room.form.inherit.hall</field>
+        <field name="model">dsl.room</field>
+        <field name="inherit_id" ref="dsl_sl_core.view_dsl_room_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <header>
+                    <button name="action_create_allocation" type="object" string="Create Allocation" class="oe_highlight" invisible="available_count == 0" groups="dsl_hall_core.group_accounts_officer,dsl_hall_core.group_hall_officer,dsl_hall_core.group_hall_provost,dsl_hall_core.group_hall_admin"/>
+                </header>
+            </xpath>
+
+            <xpath expr="//field[@name='capacity']" position="after">
+                <field name="total_allocated" groups="dsl_hall_core.group_accounts_officer,dsl_hall_core.group_hall_officer,dsl_hall_core.group_hall_provost,dsl_hall_core.group_hall_admin"/>
+                <field name="available_count" groups="dsl_hall_core.group_accounts_officer,dsl_hall_core.group_hall_officer,dsl_hall_core.group_hall_provost,dsl_hall_core.group_hall_admin"/>
+            </xpath>
+
+            <xpath expr="//page[@name='gallery']" position="before">
+                <page string="Allocations" name="allocations" groups="dsl_hall_core.group_accounts_officer,dsl_hall_core.group_hall_officer,dsl_hall_core.group_hall_provost,dsl_hall_core.group_hall_admin">
+                    <field name="allocation_ids" readonly="1">
+                        <list string="Approved Allocations">
+                            <field name="name"/>
+                            <field name="student_id"/>
+                            <field name="semester_id"/>
+                            <field name="start_date"/>
+                            <field name="end_date"/>
+                            <field name="state" widget="badge" decoration-success="state == 'provost_approved'"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

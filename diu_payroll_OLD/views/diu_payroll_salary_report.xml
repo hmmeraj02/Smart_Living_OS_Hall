@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_salary_sheet" model="report.paperformat">
+        <field name="name">Salary A4 Landscape</field>
+        <field name="default" eval="True"/>
+        <field name="format">A4</field>
+        <field name="page_height">0</field>
+        <field name="page_width">0</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">10</field>
+        <field name="margin_bottom">13</field>
+        <field name="margin_left">5</field>
+        <field name="margin_right">5</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">43</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="paperformat_salary_sheet_disbursement" model="report.paperformat">
+        <field name="name">Salary A4 Portrait</field>
+        <field name="default" eval="True"/>
+        <field name="format">A4</field>
+        <field name="page_height">0</field>
+        <field name="page_width">0</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">10</field>
+        <field name="margin_bottom">13</field>
+        <field name="margin_left">5</field>
+        <field name="margin_right">5</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">43</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <!-- Salary Sheet PDF Report -->
+    <record id="action_report_salary_sheet" model="ir.actions.report">
+        <field name="name">Salary Sheet</field>
+        <field name="model">hr.payslip.run</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">diu_payroll_OLD.diu_salary_sheet_report</field>
+        <field name="report_file">diu_payroll_OLD.diu_salary_sheet_report</field>
+        <field name="print_report_name">'Salary Sheet - %s' % (object.name)</field>
+        <field name="paperformat_id" ref="paperformat_salary_sheet"/>
+        <field name="binding_model_id" ref="hr_payroll_community.model_hr_payslip_run"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- Salary Bonus Sheet PDF Report -->
+    <record id="action_report_salary_bonus_sheet" model="ir.actions.report">
+        <field name="name">Salary Bonus Sheet</field>
+        <field name="model">hr.payslip.run</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">diu_payroll_OLD.diu_salary_bonus_sheet_report</field>
+        <field name="report_file">diu_payroll_OLD.diu_salary_bonus_sheet_report</field>
+        <field name="print_report_name">'Salary Bonus Sheet - %s' % (object.name)</field>
+        <field name="paperformat_id" ref="paperformat_salary_sheet_disbursement"/>
+        <field name="binding_model_id" ref="hr_payroll_community.model_hr_payslip_run"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- Bank Salary Disbursement PDF Report -->
+    <record id="action_report_salary_bank_disbursement" model="ir.actions.report">
+        <field name="name">Bank Salary Disbursement Sheet</field>
+        <field name="model">hr.payslip.run</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">diu_payroll_OLD.diu_salary_bank_disbursement_report</field>
+        <field name="report_file">diu_payroll_OLD.diu_salary_bank_disbursement_report</field>
+        <field name="print_report_name">'Bank Salary Disbursement Sheet - %s' % (object.name)</field>
+        <field name="paperformat_id" ref="paperformat_salary_sheet_disbursement"/>
+        <field name="binding_model_id" ref="hr_payroll_community.model_hr_payslip_run"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- Cash Salary Disbursement PDF Report -->
+    <record id="action_report_salary_cash_disbursement" model="ir.actions.report">
+        <field name="name">Cash Salary Disbursement Sheet</field>
+        <field name="model">hr.payslip.run</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">diu_payroll_OLD.diu_salary_cash_disbursement_report</field>
+        <field name="report_file">diu_payroll_OLD.diu_salary_cash_disbursement_report</field>
+        <field name="print_report_name">'Cash Salary Disbursement Sheet - %s' % (object.name)</field>
+        <field name="paperformat_id" ref="paperformat_salary_sheet_disbursement"/>
+        <field name="binding_model_id" ref="hr_payroll_community.model_hr_payslip_run"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- Cheque Salary Disbursement PDF Report -->
+    <record id="action_report_salary_cheque_disbursement" model="ir.actions.report">
+        <field name="name">Cheque Salary Disbursement Sheet</field>
+        <field name="model">hr.payslip.run</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">diu_payroll_OLD.diu_salary_cheque_disbursement_report</field>
+        <field name="report_file">diu_payroll_OLD.diu_salary_cheque_disbursement_report</field>
+        <field name="print_report_name">'Cheque Salary Disbursement Sheet - %s' % (object.name)</field>
+        <field name="paperformat_id" ref="paperformat_salary_sheet_disbursement"/>
+        <field name="binding_model_id" ref="hr_payroll_community.model_hr_payslip_run"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

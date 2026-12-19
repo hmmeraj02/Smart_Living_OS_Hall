@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <!-- Search View -->
+        <record id="project_request_search_view" model="ir.ui.view">
+            <field name="name">project.request.search.view</field>
+            <field name="model">project.request</field>
+            <field name="arch" type="xml">
+                <search string="Project Requests">
+                    <field name="name" filter_domain="['|', ('name', 'ilike', self), ('code', 'ilike', self)]"/>
+                    <field name="code"/>
+                    <field name="user_id"/>
+                    <filter name="my_requests" string="My Requests" domain="[('create_uid', '=', uid)]"/>
+                    <separator/>
+                    <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                    <filter name="waiting_approval" string="Waiting Approval" domain="[('state', 'in', ['confirm', 'verify'])]"/>
+                    <filter name="approved" string="Approved" domain="[('state', '=', 'approve')]"/>
+                    <filter name="done" string="Done" domain="[('state', '=', 'done')]"/>
+                    <separator/>
+                    <filter name="archive" string="Archived" domain="[('active', '=', False)]"/>
+                    <group expand="0" string="Group By">
+                        <filter name="group_state" string="State" context="{'group_by': 'state'}"/>
+                        <filter name="group_manager" string="Manager" context="{'group_by': 'user_id'}"/>
+                        <filter name="group_stage_group" string="Category" context="{'group_by': 'stage_group_id'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <!-- List View -->
+        <record id="project_request_tree_view" model="ir.ui.view">
+            <field name="name">project.request.list.view</field>
+            <field name="model">project.request</field>
+            <field name="arch" type="xml">
+                <list string="Project Requests" default_order="id desc">
+                    <field name="code"/>
+                    <field name="name"/>
+                    <field name="user_id" widget="many2one_avatar_user"/>
+                    <field name="stage_group_id" string="Category"/>
+                    <field name="wk_team_id" optional="show"/>
+                    <field name="state" widget="badge"
+                           decoration-info="state == 'draft'"
+                           decoration-warning="state in ['confirm', 'verify']"
+                           decoration-primary="state == 'approve'"
+                           decoration-success="state == 'done'"
+                           decoration-danger="state == 'reject'"/>
+                    <field name="company_id" invisible="1"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- Form View -->
+        <record id="project_request_form_view" model="ir.ui.view">
+            <field name="name">project.request.form.view</field>
+            <field name="model">project.request</field>
+            <field name="priority" eval="7"/>
+            <field name="arch" type="xml">
+                <form string="Project Request">
+                    <header>
+                        <button type="object"
+                                class="oe_highlight"
+                                string="Submit"
+                                name="action_confirm"
+                                invisible="state != 'draft'"/>
+                        <button type="object"
+                                class="oe_highlight"
+                                string="Approve or Reject"
+                                name="action_verify_wizard"
+                                invisible="state != 'confirm'"/>
+                        <button type="object"
+                                class="oe_highlight"
+                                string="Approve or Reject"
+                                name="action_approve_wizard"
+                                invisible="state != 'verify'"/>
+                        <button type="object"
+                                class="oe_highlight"
+                                string="Create Project"
+                                name="action_done"
+                                groups="daffodil_project_extension.group_project_leader"
+                                invisible="state != 'approve'"/>
+                        <button type="object"
+                                class="btn-secondary"
+                                string="Reset to Draft"
+                                name="action_reset_draft"
+                                invisible="state != 'reject'"/>
+                        <field name="state" widget="statusbar" statusbar_visible="draft,confirm,verify,approve,done"/>
+                    </header>
+                    <sheet string="Project Request">
+                        <field name="active" invisible="1"/>
+                        <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                        <div class="oe_button_box" name="button_box">
+                            <button class="oe_stat_button" type="object" name="action_view_project"
+                                    icon="fa-puzzle-piece" invisible="not project_id">
+                                <div class="o_stat_info">
+                                    <span class="o_stat_text">Project</span>
+                                    <span class="o_stat_value"><field name="project_id" readonly="1"/></span>
+                                </div>
+                            </button>
+                        </div>
+                        <div class="oe_title">
+                            <h5>
+                                <field name="code" readonly="1"/>
+                            </h5>
+                            <h1>
+                                <field name="name" required="1" placeholder="Project Name" readonly="state != 'draft'"/>
+                            </h1>
+                            <div name="options_active">
+                                <div>
+                                    <label for="label_tasks" class="oe_inline" string="Name of the tasks:"/>
+                                    <field name="label_tasks" class="oe_inline oe_input_align" readonly="state != 'draft'"/>
+                                </div>
+                            </div>
+                        </div>
+                        <group>
+                            <field name="project_id" invisible="not project_id" readonly="1"/>
+                        </group>
+                        <notebook>
+                            <page name="settings" string="Settings">
+                                <group>
+                                    <group>
+                                        <field name="user_id" required="1" readonly="state != 'draft'" options="{'no_create_edit': True, 'no_open': True, 'no_create': True}"/>
+                                        <field name="privacy_visibility" widget="radio" required="1" readonly="state != 'draft'"/>
+                                    </group>
+                                    <group>
+                                        <field name="allow_timesheets" readonly="state != 'draft'"/>
+                                        <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}" readonly="state != 'draft'"/>
+                                    </group>
+                                </group>
+                                <group>
+                                    <field name="note" placeholder="Add any details or notes regarding this request..." readonly="state != 'draft'"/>
+                                </group>
+                            </page>
+
+                            <page name="team_members" string="Team Members">
+                                <group>
+                                    <group name="project_team">
+                                        <field name="wk_team_id" readonly="state != 'draft'" options="{'no_create_edit': True, 'no_open': True, 'no_create': True}"/>
+                                    </group>
+                                    <group name="extra_team">
+                                        <field name="wk_extra_team_ids" widget="many2many_tags" readonly="state != 'draft'" options="{'no_create_edit': True, 'no_open': True, 'no_create': True}"/>
+                                    </group>
+                                </group>
+                                <group name="extra_members">
+                                    <separator string="Extra Members" colspan="2"/>
+                                    <field name="members" widget="many2many_tags_avatar" readonly="state != 'draft'" nolabel="1" options="{'no_create_edit': True, 'no_open': True, 'no_create': True}"/>
+                                </group>
+                            </page>
+
+                            <page name="project_stages" string="Category &amp; Stages">
+                                <group>
+                                    <group name="stage_group">
+                                        <field name="stage_group_id" string="Project Category" readonly="state != 'draft'" options="{'no_create_edit': True, 'no_open': True, 'no_create': True}"/>
+                                    </group>
+                                </group>
+                                <separator string="Task Stages"/>
+                                <field name="type_ids" readonly="state != 'draft'" options="{'no_create_edit': True, 'no_open': True, 'no_create': True}">
+                                    <list>
+                                        <field name="sequence" widget="handle"/>
+                                        <field name="name"/>
+                                        <field name="fold"/>
+                                    </list>
+                                </field>
+                            </page>
+
+                            <page name="project_request_approver_line" string="Approvers">
+                                <group name="manager" string="Supervisor Verification">
+                                    <group>
+                                        <field name="manager_user_id" readonly="1" options="{'no_create_edit': True, 'no_open': True, 'no_create': True}"/>
+                                        <field name="manager_approval_state_icon" readonly="1"/>
+                                    </group>
+                                    <group>
+                                        <field name="manager_note" readonly="1"/>
+                                        <field name="manager_link" widget="url" readonly="1"/>
+                                    </group>
+                                </group>
+                                <group name="project_request_approver" string="Multi-Level Approvers">
+                                    <field name="project_request_approver_line_ids" nolabel="1" readonly="1">
+                                        <list create="false" edit="false" delete="false">
+                                            <field name="sequence" widget="handle"/>
+                                            <field name="approval_state_icon"/>
+                                            <field name="user_id"/>
+                                            <field name="note"/>
+                                            <field name="link" widget="url"/>
+                                        </list>
+                                    </field>
+                                </group>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <chatter reload_on_follower="True"/>
+                </form>
+            </field>
+        </record>
+
+        <!-- Actions -->
+        <record id="action_project_request_view" model="ir.actions.act_window">
+            <field name="name">Project Requests</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">project.request</field>
+            <field name="view_mode">list,form</field>
+            <field name="search_view_id" ref="project_request_search_view"/>
+            <field name="view_id" ref="project_request_tree_view"/>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Create a new Project Request
+                </p>
+                <p>
+                    Submit a Project Request for manager verification and multi-level approval before project creation.
+                </p>
+            </field>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright 2018 Tecnativa - Jairo Llopis
+     Copyright 2021 ITerra - Sergey Shebanin
+     Copyright 2023 Onestein - Anjeel Haria
+     Copyright 2023 Taras Shabaranskyi
+     License LGPL-3.0 or later (http://www.gnu.org/licenses/lgpl). -->
+<templates>
+    <t t-inherit="web.NavBar.AppsMenu" t-inherit-mode="extension">
+        <!-- Desktop: Replace small dropdown with dsl_web_responsive full-screen AppsMenu -->
+        <xpath expr="//Dropdown" position="replace">
+            <AppsMenu>
+                <t t-set-slot="search_bar">
+                    <AppsMenuSearchBar />
+                </t>
+                <AppMenuItem
+                    t-foreach="apps"
+                    t-as="app"
+                    t-key="app.id"
+                    app="app"
+                    currentApp="currentApp"
+                    href="getMenuItemHref(app)"
+                    onClick="onNavBarDropdownItemSelection.bind(this)"
+                />
+            </AppsMenu>
+        </xpath>
+    </t>
+
+    <!-- Apps menu -->
+    <t t-name="dsl_web_responsive.AppsMenu">
+        <div class="o_grid_apps_menu" t-att-data-theme="theme">
+            <button
+                class="o_grid_apps_menu__button"
+                title="Home Menu"
+                data-hotkey="h"
+                t-on-click.stop="onMenuClick"
+            >
+                <i class="oi oi-apps fs-4" />
+            </button>
+            <div t-if="state.open" class="app-menu-container">
+                <t t-slot="search_bar" />
+                <div class="o-app-menu-list">
+                    <t t-slot="default" />
+                </div>
+            </div>
+        </div>
+    </t>
+
+    <!-- Apps Menu Sidebar: Improve top button to toggle cleanly between All Apps and current app menu -->
+    <t t-inherit="web.NavBar.AppsMenu.Sidebar" t-inherit-mode="extension">
+        <xpath expr="//a[hasclass('btn-primary')]" position="replace">
+            <button
+                class="btn btn-primary d-flex align-items-center gap-2"
+                t-on-click.prevent="onAllAppsBtnClick"
+            >
+                <i t-att-class="state.isAllAppsMenuOpened ? 'oi oi-arrow-left' : 'oi oi-apps'" />
+                <span class="px-1" t-esc="state.isAllAppsMenuOpened ? (currentApp ? currentApp.name : 'Back') : 'All Apps'" />
+            </button>
+        </xpath>
+    </t>
+
+    <!-- Section Menu Items -->
+    <t t-inherit="web.SectionMenu" t-inherit-mode="extension">
+        <!-- Add cursor pointer to menu items -->
+        <xpath expr="//li[@t-on-click]" position="attributes">
+            <attribute name="class">cursor-pointer</attribute>
+        </xpath>
+    </t>
+</templates>

@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <!-- Search View -->
+        <record id="student_accounts_opd_payment_collection_search_view" model="ir.ui.view">
+            <field name="name">opd.payment.collection.search.view</field>
+            <field name="model">opd.payment.collection</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="name"/>
+                    <field name="student_id_string"/>
+                    <field name="student_id"/>
+                    <field name="journal_id"/>
+                    <field name="payment_date"/>
+                    <field name="tracer_no"/>
+                </search>
+            </field>
+        </record>
+
+
+         <!-- Tree View -->
+        <record id="student_accounts_opd_payment_collection_tree_view" model="ir.ui.view">
+            <field name="name">opd.payment.collection.tree.view</field>
+            <field name="model">opd.payment.collection</field>
+            <field name="arch" type="xml">
+                <tree string="Payment Collection Details" create="false" delete="false" edit="false">
+                    <field name="name"/>
+                    <field name="student_id_string"/>
+                    <field name="student_id"/>
+                    <field name="journal_id"/>
+                    <field name="payment_date"/>
+                    <field name="tracer_no"/>
+                </tree>
+            </field>
+        </record>
+
+
+        <!-- Form View -->
+        <record id="student_accounts_opd_payment_collection_form_view" model="ir.ui.view">
+            <field name="name">opd.payment.collection.form.view</field>
+            <field name="model">opd.payment.collection</field>
+            <field name="priority" eval="7"/>
+            <field name="arch" type="xml">
+                <form string="Payment Collection Form" create="false" delete="false" edit="false">
+                    <header>
+                        <button type="object"
+                                class="oe_highlight"
+                                string="Validate"
+                                name="action_validate"
+                                invisible="state == 'validate'" />
+                        <button type="object"
+                                string="cancel"
+                                name="action_cancel"
+                                invisible="state == 'submit'" />
+                        <field name="state" widget="statusbar"/>
+
+                    </header>
+                    <sheet string="Payment Collection">
+                        <widget name="web_ribbon" title="Archived" bg_color="bg-danger" invisible="active == True"/>
+                        <div class="oe_button_box" name="button_box">
+                            <button type="object" name="toggle_active" class="oe_stat_button" icon="fa-archive">
+                                <field name="active" widget="boolean_button" options="{'terminology': 'archive'}" invisible="1"/>
+                                <span name="active" class="o_stat_text text-success" invisible="active == False">Active</span>
+                                <span name="active" class="o_stat_text text-danger" invisible="active == True">Deactive</span>
+                            </button>
+                        </div>
+                        <div class="oe_title">
+                            <h1>
+                                <label for="student_id" class="oe_edit_only" string="Student: "/>
+                                <field name="student_id" required="True" readonly="state != 'submit'"/>
+                            </h1>
+                            <h5>
+                                <label for="student_id_string" string="Student ID: "></label>
+                                <field name="student_id_string" readonly="True"/>
+                            </h5>
+                        </div>
+                        <group col="6">
+                            <field name="semester_code" readonly="True"/>
+                            <field name="semester_id" readonly="True"/>
+                            <field name="semester_year_string" readonly="True"/>
+                        </group>
+                        <group col="6">
+                            <field name="total_paid_amount"/>
+                            <field name="late_fee_amount"/>
+                            <field name="total_paid"/>
+                        </group>
+
+                        <group col="6">
+                            <field name="employee_id"/>
+                            <field name="employee_id_id"/>
+                            <field name="user_id"/>
+                        </group>
+
+                        <group>
+                            <field name="journal_id"/>
+                            <field name="journal_concern_id"/>
+                        </group>
+
+                        <group>
+                            <field name="payment_collection_detail_ids" options="{'no_create':True, 'no_create_edit':True}" readonly="True">
+                                <tree string="Lines" create="false" edit="false" delete="false">
+                                    <field name="other_head_id"/>
+                                    <field name="description"/>
+                                    <field name="total_payable_amount"/>
+                                </tree>
+                            </field>
+                        </group>
+
+                        <group>
+                            <field name="note"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_student_accounts_opd_payment_collection_list_view" model="ir.actions.act_window">
+            <field name="name">Student Accounts</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">opd.payment.collection</field>
+            <field name="domain">[]</field>
+            <field name="view_mode">tree,form</field>
+            <field name="view_id" ref="student_accounts_opd_payment_collection_tree_view"/>
+        </record>
+        
+    </data>
+</odoo>

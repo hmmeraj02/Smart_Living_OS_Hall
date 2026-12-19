@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="project.open_view_project_all" model="ir.actions.act_window">
+       <field name="domain">[('genera_task_project','=',False)]</field>
+    </record>
+
+    <record id="project.open_view_project_all_group_stage" model="ir.actions.act_window">
+       <field name="domain">[('genera_task_project','=',False)]</field>
+    </record>
+
+    <record id="view_project_task_inherited_for_task_type" model="ir.ui.view">
+        <field name="name">project.task.inherit.task.type</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_form2" />
+        <field name="arch" type="xml">
+            <data>
+                <xpath expr="//label[@for='project_id']" position="before">
+                    <field name="general_task" required="1"/>
+                </xpath>
+                <xpath expr="//label[@for='project_id']" position="attributes">
+                    <attribute name="invisible">general_task != 'project'</attribute>
+                </xpath>
+                <xpath expr="//div[@name='project']" position="attributes">
+                    <attribute name="invisible">general_task != 'project'</attribute>
+                </xpath>
+                <xpath expr="//div[@name='project']/field[@name='project_id']" position="attributes">
+                    <attribute name="required">general_task == 'project'</attribute>
+                </xpath>
+                <xpath expr="//field[@name='user_ids']" position="before">
+                    <field name="create_uid" readonly="1" string="Assigned By"/>
+                </xpath>
+            </data>
+        </field>
+    </record>
+
+    <record id="view_hr_timesheet_line_tree_inherit" model="ir.ui.view">
+        <field name="name">account.analytic.line.list_inherited</field>
+        <field name="model">account.analytic.line</field>
+        <field name="inherit_id" ref="hr_timesheet.hr_timesheet_line_tree" />
+        <field name="arch" type="xml">
+            <data>
+                <xpath expr="//field[@name='project_id']" position="before">
+                    <field name="general_task" required="1" optional="show"/>
+                </xpath>
+                <xpath expr="//field[@name='project_id']" position="attributes">
+                    <attribute name="invisible">general_task != 'project'</attribute>
+                    <attribute name="required">general_task == 'project'</attribute>
+                </xpath>
+                <xpath expr="//field[@name='unit_amount']" position="before">
+                    <field name="planned_hour" widget="float_time" optional="show"/>
+                </xpath>
+                <xpath expr="//field[@name='unit_amount']" position="after">
+                    <field name="achievement" widget="progressbar" string="Achievement" optional="show"/>
+                </xpath>
+                <xpath expr="//field[@name='unit_amount']" position="attributes">
+                    <attribute name="string">Actual Hour(s)</attribute>
+                </xpath>
+            </data>
+        </field>
+    </record>
+
+    <record id="view_hr_timesheet_line_form_inherit" model="ir.ui.view">
+        <field name="name">account.analytic.line.form_inherited</field>
+        <field name="model">account.analytic.line</field>
+        <field name="inherit_id" ref="hr_timesheet.hr_timesheet_line_form" />
+        <field name="arch" type="xml">
+            <data>
+                <xpath expr="//field[@name='project_id']" position="before">
+                    <field name="general_task" required="1"/>
+                </xpath>
+                <xpath expr="//field[@name='project_id']" position="attributes">
+                    <attribute name="invisible">general_task != 'project'</attribute>
+                    <attribute name="required">general_task == 'project'</attribute>
+                </xpath>
+                <xpath expr="//field[@name='unit_amount']" position="before">
+                    <field name="planned_hour" widget="float_time"/>
+                </xpath>
+                <xpath expr="//field[@name='unit_amount']" position="after">
+                    <field name="achievement" widget="progressbar" string="Achievement"/>
+                </xpath>
+                <xpath expr="//field[@name='unit_amount']" position="attributes">
+                    <attribute name="string">Actual Hour(s)</attribute>
+                </xpath>
+            </data>
+        </field>
+    </record>
+
+    <record id="view_project_task_inherit_timesheet" model="ir.ui.view">
+        <field name="name">project.task.form.inherited</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="hr_timesheet.view_task_form2_inherited" />
+        <field name="arch" type="xml">
+            <data>
+                <xpath expr="//label[@for='allocated_hours']" position="before">
+                    <field name="auto_update_planned_hour" invisible="not allow_timesheets" groups="hr_timesheet.group_hr_timesheet_user"/>
+                </xpath>
+                <xpath expr="//field[@name='timesheet_ids']" position="attributes">
+                    <attribute name="context">{'default_project_id': project_id, 'default_general_task': general_task, 'default_name': '', 'form_view_ref': 'hr_timesheet.timesheet_view_form_user'}</attribute>
+                </xpath>
+                <xpath expr="//field[@name='timesheet_ids']/list[1]" position="attributes">
+                    <attribute name="default_order">sequence_layer asc, date desc, id asc</attribute>
+                </xpath>
+                <xpath expr="//field[@name='timesheet_ids']/list/field[@name='unit_amount']" position="before">
+                    <field name="planned_hour" widget="float_time"/>
+                </xpath>
+                <xpath expr="//field[@name='timesheet_ids']/list/field[@name='unit_amount']" position="attributes">
+                    <attribute name="string">Actual Hour(s)</attribute>
+                </xpath>
+                <xpath expr="//field[@name='timesheet_ids']/list/field[@name='unit_amount']" position="after">
+                    <field name="achievement" widget="progressbar" string="Achievement"/>
+                </xpath>
+                <xpath expr="//field[@name='timesheet_ids']/list/field[@name='name']" position="before">
+                    <field name="sequence_layer"/>
+                </xpath>
+                <xpath expr="//field[@name='timesheet_ids']/form//field[@name='unit_amount']" position="before">
+                    <field name="sequence_layer"/>
+                    <field name="planned_hour" widget="float_time"/>
+                </xpath>
+                <xpath expr="//field[@name='timesheet_ids']/form//field[@name='unit_amount']" position="attributes">
+                    <attribute name="string">Actual Hour(s)</attribute>
+                </xpath>
+                <xpath expr="//field[@name='timesheet_ids']/form//field[@name='unit_amount']" position="after">
+                    <field name="achievement" widget="progressbar" string="Achievement"/>
+                </xpath>
+            </data>
+        </field>
+    </record>
+</odoo>

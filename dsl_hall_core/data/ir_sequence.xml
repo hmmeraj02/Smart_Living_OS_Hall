@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="seq_dsl_cancel_reason" model="ir.sequence">
+        <field name="name">Cancel Reason Sequence</field>
+        <field name="code">dsl.cancel.reason</field>
+        <field name="prefix">CR/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_dsl_sl_allocation" model="ir.sequence">
+        <field name="name">Hall Allocation Sequence</field>
+        <field name="code">dsl.sl.allocation.request</field>
+        <field name="prefix">SLAR/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_dsl_sl_allocation_renew" model="ir.sequence">
+        <field name="name">Hall Allocation Renew Sequence</field>
+        <field name="code">dsl.sl.allocation.renew</field>
+        <field name="prefix">SLRE/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_dsl_sl_allocation_cancel" model="ir.sequence">
+        <field name="name">Hall Allocation Cancel Sequence</field>
+        <field name="code">dsl.sl.allocation.cancel</field>
+        <field name="prefix">SLRC/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <record id="seq_dsl_sl_room_transfer" model="ir.sequence">
+        <field name="name">Hall Room Transfer Sequence</field>
+        <field name="code">dsl.sl.room.transfer</field>
+        <field name="prefix">SLTR/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <record id="seq_dsl_hall_facility" model="ir.sequence">
+        <field name="name">Hall Facility Sequence</field>
+        <field name="code">dsl.hall.facility</field>
+        <field name="prefix">HF/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <record id="seq_dsl_hall_faq" model="ir.sequence">
+        <field name="name">Hall FAQ Sequence</field>
+        <field name="code">dsl.hall.faq</field>
+        <field name="prefix">FAQ/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <function model="dsl.sl.room.transfer" name="_fix_existing_transfer_attachments"/>
+
+</odoo>

@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_aam_report_cbd_book_wizard,access_aam_report_cbd_book_wizard,model_aam_report_cbd_book_wizard,account.group_account_invoice,1,1,1,1
+access_aam_report_cbd_book,access_aam_report_cbd_book,model_aam_report_cbd_book,account.group_account_invoice,1,1,1,1

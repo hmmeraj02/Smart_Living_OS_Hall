@@ -1,0 +1,1312 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <t t-name="dsl_provost_dashboard.ProvostDashboard">
+        <div class="pd_dashboard_wrapper">
+
+            <!-- Mobile Off-Canvas Backdrop -->
+            <div t-if="state.mobileSidebarOpen" class="pd_mobile_backdrop" t-on-click="closeMobileSidebar"/>
+
+            <!-- ============================================================
+                 1. COLLAPSIBLE SIDEBAR
+                 ============================================================ -->
+            <div t-attf-class="pd_sidebar {{ state.sidebarCollapsed ? 'collapsed' : '' }} {{ state.mobileSidebarOpen ? 'mobile-open' : '' }}">
+                <!-- Header / Brand -->
+                <div class="pd_sidebar_header">
+                    <div class="pd_sidebar_brand">
+                        <div class="pd_brand_icon">
+                            <i class="fa fa-university"/>
+                        </div>
+                        <span class="pd_brand_title">Provost Portal</span>
+                    </div>
+                    <button class="pd_sidebar_toggle d-none d-lg-flex" t-on-click="toggleSidebar" title="Toggle Sidebar">
+                        <i t-attf-class="fa {{ state.sidebarCollapsed ? 'fa-arrow-right' : 'fa-arrow-left' }}"/>
+                    </button>
+                    <button class="pd_sidebar_toggle d-flex d-lg-none" t-on-click="closeMobileSidebar" title="Close Menu">
+                        <i class="fa fa-times"/>
+                    </button>
+                </div>
+
+                <!-- Provost User Card -->
+                <div class="pd_sidebar_user" t-if="state.user">
+                    <img class="pd_user_avatar" t-att-src="state.user.avatar_url" alt="User Avatar"/>
+                    <div class="pd_user_meta">
+                        <div class="pd_user_name" t-att-title="state.user.name" t-esc="state.user.name"/>
+                        <span class="pd_user_badge" t-esc="state.user.role"/>
+                    </div>
+                </div>
+
+                <!-- Navigation List -->
+                <div class="pd_sidebar_nav">
+                    <!-- Main Dashboard (Active) -->
+                    <div class="pd_nav_item">
+                        <button t-attf-class="pd_nav_btn nav_dashboard {{ state.activeNav === 'dashboard' ? 'active' : '' }}"
+                                t-on-click="() => this.switchNav('dashboard')"
+                                title="Provost Executive Dashboard">
+                            <span class="pd_nav_icon_wrap icon_dashboard">
+                                <i class="fa fa-th-large"/>
+                            </span>
+                            <span class="pd_nav_label">Dashboard</span>
+                        </button>
+                    </div>
+
+                    <!-- Leave Approval Menu -->
+                    <div class="pd_nav_item">
+                        <button t-attf-class="pd_nav_btn nav_leave {{ state.activeNav === 'leave_approval' ? 'active' : '' }}"
+                                t-on-click="() => this.switchNav('leave_approval')"
+                                title="Staff Leave Approval Desk">
+                            <span class="pd_nav_icon_wrap icon_leave">
+                                <i class="fa fa-calendar-check-o"/>
+                            </span>
+                            <span class="pd_nav_label">Leave Approval</span>
+                            <span class="pd_nav_badge pd_badge_danger" t-if="state.pendingLeaveCount > 0" t-esc="state.pendingLeaveCount"/>
+                        </button>
+                    </div>
+
+                    <!-- Salary Approval Menu -->
+                    <div class="pd_nav_item">
+                        <button t-attf-class="pd_nav_btn nav_salary {{ state.activeNav === 'salary_recommendation' ? 'active' : '' }}"
+                                t-on-click="() => this.switchNav('salary_recommendation')"
+                                title="Salary Recommendation &amp; Approval Desk">
+                            <span class="pd_nav_icon_wrap icon_salary">
+                                <i class="fa fa-file-text-o"/>
+                            </span>
+                            <span class="pd_nav_label">Salary Approval</span>
+                            <span class="pd_nav_badge pd_badge_warning" t-if="state.pendingSalaryCount > 0" t-esc="state.pendingSalaryCount"/>
+                        </button>
+                    </div>
+
+                    <!-- My Team (Responsible Hall Officers & Task Assignment) Menu -->
+                    <div class="pd_nav_item">
+                        <button t-attf-class="pd_nav_btn nav_team {{ state.activeNav === 'my_team' ? 'active' : '' }}"
+                                t-on-click="() => this.switchNav('my_team')"
+                                title="My Team — Responsible Hall Officers &amp; Task Assignment">
+                            <span class="pd_nav_icon_wrap icon_team">
+                                <i class="fa fa-users"/>
+                            </span>
+                            <span class="pd_nav_label">My Team</span>
+                            <span class="pd_nav_badge pd_badge_info" t-if="state.teamOfficersCount > 0" t-esc="state.teamOfficersCount"/>
+                        </button>
+                    </div>
+
+                    <div class="pd_nav_divider"/>
+
+                    <!-- Shortcut: Hall Notices -->
+                    <div class="pd_nav_item">
+                        <button class="pd_nav_btn nav_notices" t-on-click="openNotices" title="Hall Notices &amp; Announcements">
+                            <span class="pd_nav_icon_wrap icon_notices">
+                                <i class="fa fa-bullhorn"/>
+                            </span>
+                            <span class="pd_nav_label">Hall Notices</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+                 2. MAIN DASHBOARD CONTENT
+                 ============================================================ -->
+            <div class="pd_main_content">
+
+                <!-- Top Bar: Hall Selector & Controls -->
+                <div class="pd_top_bar">
+                    <div class="pd_top_left_wrap">
+                        <button class="pd_mobile_menu_btn d-flex d-lg-none" t-on-click="toggleMobileSidebar" title="Open Sidebar Menu">
+                            <i class="fa fa-bars"/>
+                        </button>
+                        <div class="pd_title_section">
+                            <h1>
+                                <span t-esc="state.activeHallName"/>
+                            </h1>
+                            <p>Executive Command &amp; Approval Overview for Provost</p>
+                        </div>
+                    </div>
+
+                    <div class="pd_controls_section">
+                        <!-- 1. Hall Filter Dropdown -->
+                        <div class="pd_filter_item" title="Filter dashboard by specific hall">
+                            <span class="pd_filter_badge">
+                                <i class="fa fa-filter text-primary"/>
+                                <span class="pd_filter_text">Hall Filter:</span>
+                            </span>
+                            <div class="pd_select_wrap">
+                                <select class="pd_select_input" t-on-change="onHallChange">
+                                    <option t-if="!state.user or state.user.is_admin or (state.halls and state.halls.length > 1)"
+                                            value="all"
+                                            t-att-selected="!state.selectedHallId">
+                                        <t t-if="state.user and !state.user.is_admin">All My Halls</t>
+                                        <t t-else="">All Student Halls</t>
+                                    </option>
+                                    <t t-if="state.halls and state.halls.length > 0">
+                                        <t t-foreach="state.halls" t-as="hall" t-key="hall.id">
+                                            <option t-att-value="hall.id" t-att-selected="hall.id === state.selectedHallId">
+                                                <t t-esc="hall.name"/>
+                                            </option>
+                                        </t>
+                                    </t>
+                                    <t t-else="">
+                                        <option value="none" disabled="disabled">(No Hall Assigned)</option>
+                                    </t>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- 2. Period / Time Filter -->
+                        <div class="pd_filter_item" title="Filter requests by time period">
+                            <span class="pd_filter_badge">
+                                <i class="fa fa-calendar text-info"/>
+                                <span class="pd_filter_text">Period:</span>
+                            </span>
+                            <div class="pd_select_wrap">
+                                <select class="pd_select_input" t-on-change="onPeriodChange">
+                                    <option value="all" t-att-selected="state.selectedPeriod === 'all'">All Time</option>
+                                    <option value="today" t-att-selected="state.selectedPeriod === 'today'">Today</option>
+                                    <option value="week" t-att-selected="state.selectedPeriod === 'week'">This Week</option>
+                                    <option value="month" t-att-selected="state.selectedPeriod === 'month'">This Month</option>
+                                    <option value="year" t-att-selected="state.selectedPeriod === 'year'">This Year</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- 3. Refresh Button -->
+                        <button class="pd_btn_refresh" t-on-click="refreshData" title="Refresh Dashboard Data">
+                            <i t-attf-class="fa fa-refresh {{ state.loading ? 'fa-spin' : '' }}"/>
+                            <span>Refresh</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ══════════════════════════════════════════════════════════
+                     VIEW: MAIN DASHBOARD
+                     ══════════════════════════════════════════════════════════ -->
+                <t t-if="state.activeNav === 'dashboard'">
+
+                    <!-- 3. TOP KPI CARDS (MATCHING SCREENSHOT) -->
+                    <div class="pd_kpi_grid">
+                        <!-- Card 1: TOTAL ROOM -->
+                        <div class="pd_kpi_card kpi_room" t-on-click="openRooms" title="View all hall rooms">
+                            <div class="pd_kpi_info">
+                                <span class="pd_kpi_title">Total Room</span>
+                                <span class="pd_kpi_value" t-esc="state.kpis.total_rooms || 0"/>
+                            </div>
+                            <div class="pd_kpi_icon_wrap">
+                                <i class="fa fa-home"/>
+                            </div>
+                        </div>
+
+                        <!-- Card 2: TOTAL SEAT -->
+                        <div class="pd_kpi_card kpi_seat" t-on-click="openRooms" title="View total capacity">
+                            <div class="pd_kpi_info">
+                                <span class="pd_kpi_title">Total Seat</span>
+                                <span class="pd_kpi_value" t-esc="state.kpis.total_seats || 0"/>
+                            </div>
+                            <div class="pd_kpi_icon_wrap">
+                                <i class="fa fa-users"/>
+                            </div>
+                        </div>
+
+                        <!-- Card 3: BOOKED SEAT -->
+                        <div class="pd_kpi_card kpi_booked" t-on-click="() => this.openAllocations('provost_approved')" title="View booked students">
+                            <div class="pd_kpi_info">
+                                <span class="pd_kpi_title">Booked Seat</span>
+                                <span class="pd_kpi_value" t-esc="state.kpis.booked_seats || 0"/>
+                            </div>
+                            <div class="pd_kpi_icon_wrap">
+                                <i class="fa fa-user-times"/>
+                            </div>
+                        </div>
+
+                        <!-- Card 4: AVAILABLE SEAT -->
+                        <div class="pd_kpi_card kpi_avail" t-on-click="openAvailableRooms" title="View available rooms">
+                            <div class="pd_kpi_info">
+                                <span class="pd_kpi_title">Available Seat</span>
+                                <span class="pd_kpi_value" t-esc="state.kpis.available_seats || 0"/>
+                            </div>
+                            <div class="pd_kpi_icon_wrap">
+                                <i class="fa fa-user-plus"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. CORE APPROVALS & REQUEST CARDS (SCREENSHOT DESIGN) -->
+                    <div class="pd_section_header">
+                        <span class="pd_section_title">
+                            <i class="fa fa-check-square-o text-primary"/>
+                            <span>Provost Approval Actions</span>
+                        </span>
+                    </div>
+
+                    <div class="pd_requests_grid">
+                        <!-- Card 1: Allocation Requests -->
+                        <div class="pd_request_card card_alloc">
+                            <div class="pd_card_header">
+                                <i class="fa fa-pencil-square-o"/>
+                                <h3>Allocation Requests</h3>
+                            </div>
+                            <div class="pd_status_boxes_grid">
+                                <!-- Pending (Awaiting Provost Final Approval) -->
+                                <div class="pd_status_box pd_box_pending"
+                                     t-on-click="() => this.openAllocations('accounts_recommended')"
+                                     title="Awaiting Provost Final Approval">
+                                    <span class="pd_sb_label"><i class="fa fa-clock-o"/> Pending</span>
+                                    <span class="pd_sb_count" t-esc="state.allocations.pending_provost || 0"/>
+                                </div>
+                                <!-- Accepted -->
+                                <div class="pd_status_box pd_box_accepted"
+                                     t-on-click="() => this.openAllocations('provost_approved')"
+                                     title="Provost Approved">
+                                    <span class="pd_sb_label"><i class="fa fa-check-circle"/> Accepted</span>
+                                    <span class="pd_sb_count" t-esc="state.allocations.accepted || 0"/>
+                                </div>
+                                <!-- Rejected -->
+                                <div class="pd_status_box pd_box_rejected"
+                                     t-on-click="() => this.openAllocations('rejected')"
+                                     title="Rejected Allocations">
+                                    <span class="pd_sb_label"><i class="fa fa-times-circle"/> Rejected</span>
+                                    <span class="pd_sb_count" t-esc="state.allocations.rejected || 0"/>
+                                </div>
+                                <!-- Cancelled -->
+                                <div class="pd_status_box pd_box_cancelled"
+                                     t-on-click="() => this.openAllocations('cancelled')"
+                                     title="Cancelled Allocations">
+                                    <span class="pd_sb_label"><i class="fa fa-ban"/> Cancelled</span>
+                                    <span class="pd_sb_count" t-esc="state.allocations.cancelled || 0"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 2: Room Transfer Requests (100% Provost Task) -->
+                        <div class="pd_request_card card_transfer">
+                            <div class="pd_card_header">
+                                <i class="fa fa-exchange"/>
+                                <h3>Room Transfers</h3>
+                            </div>
+                            <div class="pd_status_boxes_grid">
+                                <!-- Pending Approval -->
+                                <div class="pd_status_box pd_box_pending"
+                                     t-on-click="() => this.openTransfers('submitted')"
+                                     title="Submitted Transfers Awaiting Provost Approval">
+                                    <span class="pd_sb_label"><i class="fa fa-clock-o"/> Pending</span>
+                                    <span class="pd_sb_count" t-esc="state.transfers.pending || 0"/>
+                                </div>
+                                <!-- Accepted / Approved -->
+                                <div class="pd_status_box pd_box_accepted"
+                                     t-on-click="() => this.openTransfers('approved')"
+                                     title="Approved Transfers">
+                                    <span class="pd_sb_label"><i class="fa fa-check-circle"/> Accepted</span>
+                                    <span class="pd_sb_count" t-esc="state.transfers.approved || 0"/>
+                                </div>
+                                <!-- Rejected -->
+                                <div class="pd_status_box pd_box_rejected"
+                                     t-on-click="() => this.openTransfers('rejected')"
+                                     title="Rejected Transfers">
+                                    <span class="pd_sb_label"><i class="fa fa-times-circle"/> Rejected</span>
+                                    <span class="pd_sb_count" t-esc="state.transfers.rejected || 0"/>
+                                </div>
+                                <!-- Draft -->
+                                <div class="pd_status_box pd_box_cancelled"
+                                     t-on-click="() => this.openTransfers('draft')"
+                                     title="Draft Transfers">
+                                    <span class="pd_sb_label"><i class="fa fa-pencil"/> Draft</span>
+                                    <span class="pd_sb_count" t-esc="state.transfers.draft || 0"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 3: Renew Requests -->
+                        <div class="pd_request_card card_renew">
+                            <div class="pd_card_header">
+                                <i class="fa fa-refresh"/>
+                                <h3>Renew Requests</h3>
+                            </div>
+                            <div class="pd_status_boxes_grid">
+                                <!-- Pending -->
+                                <div class="pd_status_box pd_box_pending"
+                                     t-on-click="() => this.openRenewals('pending')"
+                                     title="Pending Renewals">
+                                    <span class="pd_sb_label"><i class="fa fa-clock-o"/> Pending</span>
+                                    <span class="pd_sb_count" t-esc="state.renewals.pending || 0"/>
+                                </div>
+                                <!-- Accepted -->
+                                <div class="pd_status_box pd_box_accepted"
+                                     t-on-click="() => this.openRenewals('accepted')"
+                                     title="Approved Renewals">
+                                    <span class="pd_sb_label"><i class="fa fa-check-circle"/> Accepted</span>
+                                    <span class="pd_sb_count" t-esc="state.renewals.accepted || 0"/>
+                                </div>
+                                <!-- Rejected -->
+                                <div class="pd_status_box pd_box_rejected"
+                                     t-on-click="() => this.openRenewals('rejected')"
+                                     title="Rejected Renewals">
+                                    <span class="pd_sb_label"><i class="fa fa-times-circle"/> Rejected</span>
+                                    <span class="pd_sb_count" t-esc="state.renewals.rejected || 0"/>
+                                </div>
+                                <!-- Cancelled -->
+                                <div class="pd_status_box pd_box_cancelled"
+                                     t-on-click="() => this.openRenewals('cancelled')"
+                                     title="Cancelled Renewals">
+                                    <span class="pd_sb_label"><i class="fa fa-ban"/> Cancelled</span>
+                                    <span class="pd_sb_count" t-esc="state.renewals.cancelled || 0"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 4: Cancel Requests (Clearance & Gate Pass) -->
+                        <div class="pd_request_card card_cancel">
+                            <div class="pd_card_header">
+                                <i class="fa fa-times-circle-o"/>
+                                <h3>Cancel Requests</h3>
+                            </div>
+                            <div class="pd_status_boxes_grid">
+                                <!-- Pending Provost Clearance -->
+                                <div class="pd_status_box pd_box_pending"
+                                     t-on-click="() => this.openCancellations('accounts_recommended')"
+                                     title="Awaiting Provost Final Clearance Approval">
+                                    <span class="pd_sb_label"><i class="fa fa-clock-o"/> Pending</span>
+                                    <span class="pd_sb_count" t-esc="state.cancellations.pending_provost || 0"/>
+                                </div>
+                                <!-- Accepted / Deallocated -->
+                                <div class="pd_status_box pd_box_accepted"
+                                     t-on-click="() => this.openCancellations('provost_approved')"
+                                     title="Clearance Approved">
+                                    <span class="pd_sb_label"><i class="fa fa-check-circle"/> Accepted</span>
+                                    <span class="pd_sb_count" t-esc="state.cancellations.accepted || 0"/>
+                                </div>
+                                <!-- Rejected -->
+                                <div class="pd_status_box pd_box_rejected"
+                                     t-on-click="() => this.openCancellations('rejected')"
+                                     title="Rejected Cancellations">
+                                    <span class="pd_sb_label"><i class="fa fa-times-circle"/> Rejected</span>
+                                    <span class="pd_sb_count" t-esc="state.cancellations.rejected || 0"/>
+                                </div>
+                                <!-- Cancelled -->
+                                <div class="pd_status_box pd_box_cancelled"
+                                     t-on-click="() => this.openCancellations('cancelled')"
+                                     title="Cancelled Requests">
+                                    <span class="pd_sb_label"><i class="fa fa-ban"/> Cancelled</span>
+                                    <span class="pd_sb_count" t-esc="state.cancellations.cancelled || 0"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5. WELFARE, REQUISITIONS & COMPLAINTS -->
+                    <div class="pd_section_header">
+                        <span class="pd_section_title">
+                            <i class="fa fa-heartbeat text-danger"/>
+                            <span>Hall Welfare, Requisitions &amp; Complaints</span>
+                        </span>
+                    </div>
+
+                    <div class="pd_welfare_grid">
+                        <!-- Card 1: Requisitions -->
+                        <div class="pd_request_card card_req">
+                            <div class="pd_card_header">
+                                <i class="fa fa-shopping-basket"/>
+                                <h3>Requisitions</h3>
+                            </div>
+                            <div class="pd_status_boxes_grid">
+                                <div class="pd_status_box pd_box_pending"
+                                     t-on-click="() => this.openRequisitions('pending')"
+                                     title="Pending Requisitions">
+                                    <span class="pd_sb_label"><i class="fa fa-clock-o"/> Pending</span>
+                                    <span class="pd_sb_count" t-esc="state.requisitions.pending || 0"/>
+                                </div>
+                                <div class="pd_status_box pd_box_accepted"
+                                     t-on-click="() => this.openRequisitions('completed')"
+                                     title="Completed Requisitions">
+                                    <span class="pd_sb_label"><i class="fa fa-check-circle"/> Responded</span>
+                                    <span class="pd_sb_count" t-esc="state.requisitions.responded || 0"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 2: Complaints / Suggestions -->
+                        <div class="pd_request_card card_cmp">
+                            <div class="pd_card_header">
+                                <i class="fa fa-comments-o"/>
+                                <h3>Complaints / Suggestions</h3>
+                            </div>
+                            <div class="pd_status_boxes_grid">
+                                <div class="pd_status_box pd_box_pending"
+                                     t-on-click="() => this.openComplaints('pending')"
+                                     title="New Complaints">
+                                    <span class="pd_sb_label"><i class="fa fa-clock-o"/> Pending</span>
+                                    <span class="pd_sb_count" t-esc="state.complaints.pending || 0"/>
+                                </div>
+                                <div class="pd_status_box pd_box_accepted"
+                                     t-on-click="() => this.openComplaints('completed')"
+                                     title="Resolved Complaints">
+                                    <span class="pd_sb_label"><i class="fa fa-check-circle"/> Responded</span>
+                                    <span class="pd_sb_count" t-esc="state.complaints.responded || 0"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 3: Student Leave Status (Outstation) -->
+                        <div class="pd_request_card card_leave">
+                            <div class="pd_card_header">
+                                <i class="fa fa-street-view"/>
+                                <h3>Student Leave Status</h3>
+                            </div>
+                            <div class="pd_status_boxes_grid">
+                                <div class="pd_status_box pd_box_in_progress"
+                                     t-on-click="() => this.openLeaves('departed')"
+                                     title="Students Currently Outside Hall">
+                                    <span class="pd_sb_label"><i class="fa fa-plane"/> Away Outside</span>
+                                    <span class="pd_sb_count" t-esc="state.leave_status.away || 0"/>
+                                </div>
+                                <div class="pd_status_box pd_box_accepted"
+                                     t-on-click="() => this.openLeaves('returned')"
+                                     title="Students Returned">
+                                    <span class="pd_sb_label"><i class="fa fa-check-circle"/> Returned</span>
+                                    <span class="pd_sb_count" t-esc="state.leave_status.returned || 0"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 6. QUICK REVIEW LIST: PENDING PROVOST ACTIONS -->
+                    <div class="pd_quick_tables_grid">
+                        <!-- Pending Allocations -->
+                        <div class="pd_table_card">
+                            <div class="pd_table_header">
+                                <h4>
+                                    <i class="fa fa-clock-o text-warning"/>
+                                    <span>Allocations Awaiting Your Approval</span>
+                                </h4>
+                                <button class="pd_btn_view_all" t-on-click="() => this.openAllocations('accounts_recommended')">
+                                    View All &amp; Bulk Approve &#8594;
+                                </button>
+                            </div>
+                            <t t-if="state.quickAllocations.length > 0">
+                                <table class="pd_table_simple">
+                                    <thead>
+                                        <tr>
+                                            <th>Ref</th>
+                                            <th>Student</th>
+                                            <th>Room</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="state.quickAllocations" t-as="item" t-key="item.id">
+                                            <td>
+                                                <a class="pd_link_record" t-on-click="() => this.openRecord('dsl.sl.allocation.request', item.id)" t-esc="item.name"/>
+                                            </td>
+                                            <td>
+                                                <strong t-esc="item.student_name"/><br/>
+                                                <small class="text-muted" t-esc="item.student_id"/>
+                                            </td>
+                                            <td t-esc="item.room || 'Pending'"/>
+                                            <td>
+                                                <span class="pd_badge_pill">Awaiting Provost</span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </t>
+                            <t t-else="">
+                                <div class="pd_empty_state">
+                                    <i class="fa fa-check-circle-o fa-2x text-success mb-2"/><br/>
+                                    <span>All allocation requests have been reviewed!</span>
+                                </div>
+                            </t>
+                        </div>
+
+                        <!-- Pending Transfers -->
+                        <div class="pd_table_card">
+                            <div class="pd_table_header">
+                                <h4>
+                                    <i class="fa fa-exchange text-info"/>
+                                    <span>Transfers Awaiting Your Approval</span>
+                                </h4>
+                                <button class="pd_btn_view_all" t-on-click="() => this.openTransfers('submitted')">
+                                    View All Transfers &#8594;
+                                </button>
+                            </div>
+                            <t t-if="state.quickTransfers.length > 0">
+                                <table class="pd_table_simple">
+                                    <thead>
+                                        <tr>
+                                            <th>Ref</th>
+                                            <th>Student</th>
+                                            <th>From &#8594; To</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="state.quickTransfers" t-as="item" t-key="item.id">
+                                            <td>
+                                                <a class="pd_link_record" t-on-click="() => this.openRecord('dsl.sl.room.transfer', item.id)" t-esc="item.name"/>
+                                            </td>
+                                            <td t-esc="item.student_name"/>
+                                            <td>
+                                                <span t-esc="item.from_room"/> &#8594; <strong class="text-primary" t-esc="item.to_room"/>
+                                            </td>
+                                            <td>
+                                                <span class="pd_badge_pill">Awaiting Provost</span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </t>
+                            <t t-else="">
+                                <div class="pd_empty_state">
+                                    <i class="fa fa-check-circle-o fa-2x text-success mb-2"/><br/>
+                                    <span>No room transfer requests pending.</span>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+
+                </t>
+
+                <!-- ══════════════════════════════════════════════════════════
+                     VIEW: LEAVE APPROVAL DESK
+                     ══════════════════════════════════════════════════════════ -->
+                <t t-elif="state.activeNav === 'leave_approval'">
+                    <div class="pd_desk_container">
+                        <!-- Desk Header -->
+                        <div class="pd_desk_header">
+                            <div>
+                                <div class="pd_desk_breadcrumb">
+                                    <a class="pd_link_breadcrumb" t-on-click="() => this.switchNav('dashboard')">&#8592; Back to Dashboard</a>
+                                </div>
+                                <h2 class="pd_desk_title">
+                                    <i class="fa fa-calendar-check-o text-primary"/>
+                                    <span>Staff Leave Approval Desk</span>
+                                    <span class="pd_counter_badge" t-if="state.pendingLeaveCount > 0">
+                                        <t t-esc="state.pendingLeaveCount"/> Pending
+                                    </span>
+                                </h2>
+                                <p class="pd_desk_sub">
+                                    Review, approve, or refuse time-off requests submitted by staff members where you are designated as Supervisor or Approver.
+                                </p>
+                            </div>
+                            <button class="pd_btn_refresh" t-on-click="refreshData" title="Refresh Leave List">
+                                <i t-attf-class="fa fa-refresh {{ state.loading ? 'fa-spin' : '' }}"/>
+                                <span>Refresh</span>
+                            </button>
+                        </div>
+
+                        <!-- Leaves Table Card -->
+                        <div class="pd_desk_card">
+                            <t t-if="state.pendingLeaves and state.pendingLeaves.length > 0">
+                                <div class="table-responsive">
+                                    <table class="pd_desk_table">
+                                        <thead>
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Staff / Employee</th>
+                                                <th>Department</th>
+                                                <th>Leave Type</th>
+                                                <th>Duration</th>
+                                                <th>Period</th>
+                                                <th>Reason</th>
+                                                <th>Stage</th>
+                                                <th class="text-center">Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr t-foreach="state.pendingLeaves" t-as="l" t-key="l.id">
+                                                <td class="text-muted" t-esc="l_index + 1"/>
+                                                <td>
+                                                    <strong class="pd_emp_name" t-esc="l.employee_name"/>
+                                                </td>
+                                                <td t-esc="l.department"/>
+                                                <td>
+                                                    <span class="pd_tag_leave" t-esc="l.leave_type"/>
+                                                </td>
+                                                <td>
+                                                    <strong t-esc="l.duration"/>
+                                                </td>
+                                                <td>
+                                                    <span t-esc="l.date_from"/> <span class="text-muted">&#8594;</span> <span t-esc="l.date_to"/>
+                                                </td>
+                                                <td class="pd_col_reason" t-att-title="l.reason">
+                                                    <span t-esc="l.reason"/>
+                                                </td>
+                                                <td>
+                                                    <span class="pd_badge_pill" t-esc="l.state_label"/>
+                                                </td>
+                                                <td class="text-center">
+                                                    <div class="pd_action_btn_group">
+                                                        <button class="pd_btn_approve_action"
+                                                                t-on-click="() => this.onApproveLeave(l.id)"
+                                                                title="Approve Leave Request">
+                                                            <i class="fa fa-check"/> Approve
+                                                        </button>
+                                                        <button class="pd_btn_refuse_action"
+                                                                t-on-click="() => this.onRefuseLeave(l.id)"
+                                                                title="Refuse Leave Request">
+                                                            <i class="fa fa-times"/> Refuse
+                                                        </button>
+                                                        <button class="pd_btn_view_action"
+                                                                t-on-click="() => this.onViewLeave(l.id)"
+                                                                title="View Details Form">
+                                                            <i class="fa fa-eye"/>
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </t>
+                            <t t-else="">
+                                <div class="pd_desk_empty">
+                                    <div class="pd_empty_icon">
+                                        <i class="fa fa-check-circle"/>
+                                    </div>
+                                    <h3>All caught up!</h3>
+                                    <p>There are no staff leave applications currently pending your review or approval.</p>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </t>
+
+                <!-- ══════════════════════════════════════════════════════════
+                     VIEW: SALARY RECOMMENDATION DESK
+                     ══════════════════════════════════════════════════════════ -->
+                <t t-elif="state.activeNav === 'salary_recommendation'">
+                    <div class="pd_desk_container">
+                        <!-- Desk Header -->
+                        <div class="pd_desk_header">
+                            <div>
+                                <div class="pd_desk_breadcrumb">
+                                    <a class="pd_link_breadcrumb" t-on-click="() => this.switchNav('dashboard')">&#8592; Back to Dashboard</a>
+                                </div>
+                                <h2 class="pd_desk_title">
+                                    <i class="fa fa-file-text-o text-primary"/>
+                                    <span>Salary Recommendation &amp; Approval Desk</span>
+                                    <span class="pd_counter_badge pd_badge_amber" t-if="state.pendingSalaryCount > 0">
+                                        <t t-esc="state.pendingSalaryCount"/> Pending
+                                    </span>
+                                </h2>
+                                <p class="pd_desk_sub">
+                                    Review and recommend employee monthly payslips and payroll approval requests where you are designated as the Approver.
+                                </p>
+                            </div>
+                            <button class="pd_btn_refresh" t-on-click="refreshData" title="Refresh Salary List">
+                                <i t-attf-class="fa fa-refresh {{ state.loading ? 'fa-spin' : '' }}"/>
+                                <span>Refresh</span>
+                            </button>
+                        </div>
+
+                        <!-- Salary Table Card -->
+                        <div class="pd_desk_card">
+                            <t t-if="state.salaryRecommendations and state.salaryRecommendations.length > 0">
+                                <div class="table-responsive">
+                                    <table class="pd_desk_table">
+                                        <thead>
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Staff / Employee</th>
+                                                <th>Department</th>
+                                                <th>Payslip Sheet / Batch</th>
+                                                <th>Period</th>
+                                                <th>Payment Type</th>
+                                                <th>Status</th>
+                                                <th class="text-center">Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr t-foreach="state.salaryRecommendations" t-as="r" t-key="r.id">
+                                                <td class="text-muted" t-esc="r_index + 1"/>
+                                                <td>
+                                                    <strong class="pd_emp_name" t-esc="r.employee_name"/>
+                                                </td>
+                                                <td t-esc="r.department"/>
+                                                <td>
+                                                    <span class="pd_tag_sheet" t-esc="r.sheet_name"/>
+                                                </td>
+                                                <td>
+                                                    <span t-esc="r.start_date"/> <span class="text-muted">&#8594;</span> <span t-esc="r.end_date"/>
+                                                </td>
+                                                <td t-esc="r.payment_type"/>
+                                                <td>
+                                                    <span t-attf-class="pd_badge_pill {{ r.state === 'apply' ? 'pill_pending' : (r.state === 'approve' ? 'pill_approved' : '') }}"
+                                                          t-esc="r.state_label"/>
+                                                </td>
+                                                <td class="text-center">
+                                                    <div class="pd_action_btn_group">
+                                                        <button t-if="r.can_approve"
+                                                                class="pd_btn_approve_action"
+                                                                t-on-click="() => this.onApproveSalary(r.id)"
+                                                                title="Recommend / Approve Payslip">
+                                                            <i class="fa fa-check"/> Approve
+                                                        </button>
+                                                        <button class="pd_btn_view_action"
+                                                                t-on-click="() => this.onViewSalary(r.id)"
+                                                                title="View Payslip Details">
+                                                            <i class="fa fa-eye"/> View
+                                                        </button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </t>
+                            <t t-else="">
+                                <div class="pd_desk_empty">
+                                    <div class="pd_empty_icon">
+                                        <i class="fa fa-file-text-o"/>
+                                    </div>
+                                    <h3>No recommendations pending</h3>
+                                    <p>There are no employee salary recommendations or payslip approvals awaiting your action.</p>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </t>
+
+                <!-- ══════════════════════════════════════════════════════════
+                     VIEW: MY TEAM (RESPONSIBLE HALL OFFICERS & TASK ASSIGNMENT)
+                     ══════════════════════════════════════════════════════════ -->
+                <t t-elif="state.activeNav === 'my_team'">
+                    <div class="pd_desk_container">
+                        <!-- Desk Header -->
+                        <div class="pd_desk_header">
+                            <div>
+                                <div class="pd_desk_breadcrumb">
+                                    <a class="pd_link_breadcrumb" t-on-click="() => this.switchNav('dashboard')">&#8592; Back to Dashboard</a>
+                                </div>
+                                <h2 class="pd_desk_title">
+                                    <i class="fa fa-users text-primary"/>
+                                    <span>My Team — Responsible Hall Officers</span>
+                                    <span class="pd_counter_badge pd_badge_indigo" t-if="state.teamOfficersCount > 0">
+                                        <t t-esc="state.teamOfficersCount"/> Officers
+                                    </span>
+                                </h2>
+                                <p class="pd_desk_sub">
+                                    View Responsible Hall Officers assigned to your hall(s), monitor their workload, and assign tasks directly against each officer.
+                                </p>
+                            </div>
+                            <div class="pd_desk_header_actions">
+                                <button t-if="state.teamOfficers and state.teamOfficers.length > 0"
+                                        class="pd_btn_primary_action"
+                                        t-on-click="() => this.openAssignTaskModal(null)"
+                                        title="Assign a new task to a Hall Officer">
+                                    <i class="fa fa-plus-circle"/>
+                                    <span>Assign Task</span>
+                                </button>
+                                <button class="pd_btn_refresh" t-on-click="refreshData" title="Refresh Team &amp; Tasks">
+                                    <i t-attf-class="fa fa-refresh {{ state.loading ? 'fa-spin' : '' }}"/>
+                                    <span>Refresh</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Team KPI Ribbon -->
+                        <div class="pd_team_kpi_grid">
+                            <div class="pd_team_kpi_card">
+                                <div class="pd_team_kpi_icon icon_indigo">
+                                    <i class="fa fa-user-circle-o"/>
+                                </div>
+                                <div>
+                                    <div class="pd_team_kpi_val" t-esc="state.teamKpis.total_officers || 0"/>
+                                    <div class="pd_team_kpi_lbl">Responsible Officers</div>
+                                </div>
+                            </div>
+                            <div class="pd_team_kpi_card">
+                                <div class="pd_team_kpi_icon icon_blue">
+                                    <i class="fa fa-paper-plane-o"/>
+                                </div>
+                                <div>
+                                    <div class="pd_team_kpi_val" t-esc="state.teamKpis.assigned_by_me_count || 0"/>
+                                    <div class="pd_team_kpi_lbl">Assigned by Me</div>
+                                </div>
+                            </div>
+                            <div class="pd_team_kpi_card">
+                                <div class="pd_team_kpi_icon icon_amber">
+                                    <i class="fa fa-clock-o"/>
+                                </div>
+                                <div>
+                                    <div class="pd_team_kpi_val" t-esc="(state.teamKpis.pending_tasks || 0) + (state.teamKpis.in_progress_tasks || 0)"/>
+                                    <div class="pd_team_kpi_lbl">Active / In Progress</div>
+                                </div>
+                            </div>
+                            <div class="pd_team_kpi_card">
+                                <div class="pd_team_kpi_icon icon_emerald">
+                                    <i class="fa fa-check-circle-o"/>
+                                </div>
+                                <div>
+                                    <div class="pd_team_kpi_val" t-esc="state.teamKpis.completed_tasks || 0"/>
+                                    <div class="pd_team_kpi_lbl">Completed Tasks</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section 1: Responsible Hall Officers Cards -->
+                        <div class="pd_section_header mt-2">
+                            <span class="pd_section_title">
+                                <i class="fa fa-id-badge text-primary"/>
+                                <span>Responsible Hall Officers (<t t-esc="state.activeHallName"/>)</span>
+                            </span>
+                        </div>
+
+                        <t t-if="state.teamOfficers and state.teamOfficers.length > 0">
+                            <div class="pd_officers_grid">
+                                <div t-foreach="state.teamOfficers" t-as="off" t-key="off.id"
+                                     t-attf-class="pd_officer_card {{ state.selectedOfficerFilterId === off.id ? 'selected_officer' : '' }}">
+                                    <!-- Officer Top Profile -->
+                                    <div class="pd_officer_top">
+                                        <img class="pd_officer_avatar" t-att-src="off.avatar_url" alt="Officer Avatar"/>
+                                        <div class="pd_officer_identity">
+                                            <div class="pd_officer_name_row">
+                                                <h4 class="pd_officer_name" t-esc="off.name"/>
+                                                <span t-if="off.emp_code" class="pd_emp_code_badge" t-esc="off.emp_code"/>
+                                            </div>
+                                            <div class="pd_officer_role" t-esc="off.designation"/>
+                                            <div class="pd_officer_dept" t-esc="off.department"/>
+                                        </div>
+                                    </div>
+
+                                    <!-- Assigned Halls -->
+                                    <div class="pd_officer_halls">
+                                        <span class="pd_officer_meta_label">Assigned Hall:</span>
+                                        <div class="pd_hall_chips_wrap">
+                                            <t t-foreach="off.halls" t-as="h" t-key="h.id">
+                                                <span class="pd_hall_chip">
+                                                    <i class="fa fa-university"/>
+                                                    <t t-esc="h.name"/>
+                                                </span>
+                                            </t>
+                                        </div>
+                                    </div>
+
+                                    <!-- Contact Details -->
+                                    <div class="pd_officer_contacts">
+                                        <div class="pd_contact_item" t-if="off.phone">
+                                            <i class="fa fa-phone"/>
+                                            <span t-esc="off.phone"/>
+                                        </div>
+                                        <div class="pd_contact_item" t-if="off.email">
+                                            <i class="fa fa-envelope-o"/>
+                                            <span t-esc="off.email"/>
+                                        </div>
+                                    </div>
+
+                                    <!-- Officer Task Workload Mini-Boxes -->
+                                    <div class="pd_officer_stats_row">
+                                        <div class="pd_ostat_box stat_todo">
+                                            <span class="pd_ostat_num" t-esc="off.task_counts.todo || 0"/>
+                                            <span class="pd_ostat_lbl">To Do</span>
+                                        </div>
+                                        <div class="pd_ostat_box stat_prog">
+                                            <span class="pd_ostat_num" t-esc="off.task_counts.in_progress || 0"/>
+                                            <span class="pd_ostat_lbl">In Progress</span>
+                                        </div>
+                                        <div class="pd_ostat_box stat_done">
+                                            <span class="pd_ostat_num" t-esc="off.task_counts.completed || 0"/>
+                                            <span class="pd_ostat_lbl">Completed</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Officer Card Footer Actions -->
+                                    <div class="pd_officer_actions">
+                                        <button class="pd_btn_assign_officer"
+                                                t-on-click="() => this.openAssignTaskModal(off)"
+                                                title="Assign a new task to this Hall Officer">
+                                            <i class="fa fa-plus-circle"/>
+                                            <span>Assign Task</span>
+                                        </button>
+                                        <button t-attf-class="pd_btn_filter_tasks {{ state.selectedOfficerFilterId === off.id ? 'active' : '' }}"
+                                                t-on-click="() => this.filterTasksByOfficer(off.id)"
+                                                title="Filter task table below for this officer">
+                                            <i class="fa fa-tasks"/>
+                                            <span>
+                                                <t t-if="state.selectedOfficerFilterId === off.id">Showing Tasks</t>
+                                                <t t-else="">Tasks (<t t-esc="off.task_counts.total || 0"/>)</t>
+                                            </span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                        <t t-else="">
+                            <div class="pd_desk_card mb-4">
+                                <div class="pd_desk_empty">
+                                    <div class="pd_empty_icon">
+                                        <i class="fa fa-users"/>
+                                    </div>
+                                    <h3>No Responsible Hall Officers Found</h3>
+                                    <p>No Hall Officers are currently assigned under the "Responsible Hall Officers" field for the selected hall(s).</p>
+                                </div>
+                            </div>
+                        </t>
+
+                        <!-- Section 2: Assigned Tasks Tracking Table -->
+                        <div class="pd_tasks_section_bar mt-4">
+                            <div class="pd_tasks_bar_left">
+                                <span class="pd_section_title">
+                                    <i class="fa fa-check-square-o text-primary"/>
+                                    <span>Hall Officer Tasks &amp; Progress</span>
+                                </span>
+                                <span t-if="state.selectedOfficerFilterId" class="pd_active_officer_chip">
+                                    <i class="fa fa-filter"/>
+                                    <span>Officer: <strong t-esc="this.selectedFilterOfficerName"/></span>
+                                    <button class="pd_chip_clear" t-on-click="clearOfficerTaskFilter" title="Show all officers' tasks">&#215;</button>
+                                </span>
+                            </div>
+
+                            <!-- Task Status Filter Pills -->
+                            <div class="pd_task_filter_pills">
+                                <button t-attf-class="pd_tf_pill {{ state.taskStatusFilter === 'all' ? 'active' : '' }}"
+                                        t-on-click="() => this.setTaskStatusFilter('all')">
+                                    All (<t t-esc="state.teamKpis.total_tasks || 0"/>)
+                                </button>
+                                <button t-attf-class="pd_tf_pill {{ state.taskStatusFilter === 'assigned_by_me' ? 'active' : '' }}"
+                                        t-on-click="() => this.setTaskStatusFilter('assigned_by_me')">
+                                    Assigned by Me (<t t-esc="state.teamKpis.assigned_by_me_count || 0"/>)
+                                </button>
+                                <button t-attf-class="pd_tf_pill {{ state.taskStatusFilter === 'todo' ? 'active' : '' }}"
+                                        t-on-click="() => this.setTaskStatusFilter('todo')">
+                                    To Do (<t t-esc="state.teamKpis.pending_tasks || 0"/>)
+                                </button>
+                                <button t-attf-class="pd_tf_pill {{ state.taskStatusFilter === 'in_progress' ? 'active' : '' }}"
+                                        t-on-click="() => this.setTaskStatusFilter('in_progress')">
+                                    In Progress (<t t-esc="state.teamKpis.in_progress_tasks || 0"/>)
+                                </button>
+                                <button t-attf-class="pd_tf_pill {{ state.taskStatusFilter === 'completed' ? 'active' : '' }}"
+                                        t-on-click="() => this.setTaskStatusFilter('completed')">
+                                    Completed (<t t-esc="state.teamKpis.completed_tasks || 0"/>)
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="pd_desk_card">
+                            <t t-if="this.filteredTeamTasks.length > 0">
+                                <div class="table-responsive">
+                                    <table class="pd_desk_table">
+                                        <thead>
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Task Title &amp; Instructions</th>
+                                                <th>Assigned Hall Officer</th>
+                                                <th>Hall</th>
+                                                <th>Category</th>
+                                                <th>Priority</th>
+                                                <th>Deadline</th>
+                                                <th>Assigned By</th>
+                                                <th>Stage</th>
+                                                <th class="text-center">Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr t-foreach="this.filteredTeamTasks" t-as="task" t-key="task.id">
+                                                <td class="text-muted" t-esc="task_index + 1"/>
+                                                <td class="pd_col_task_title">
+                                                    <a class="pd_task_title_link"
+                                                       t-on-click="() => this.onViewTask(task)"
+                                                       t-esc="task.name"/>
+                                                    <div t-if="task.description_plain"
+                                                         class="pd_task_desc_preview"
+                                                         t-att-title="task.description_plain"
+                                                         t-esc="task.description_plain"/>
+                                                </td>
+                                                <td>
+                                                    <div class="pd_table_officer_cell">
+                                                        <img t-if="task.officer_avatar"
+                                                             class="pd_table_officer_avatar"
+                                                             t-att-src="task.officer_avatar"
+                                                             alt="Avatar"/>
+                                                        <strong class="pd_emp_name" t-esc="task.officer_names"/>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <span class="pd_tag_leave" t-esc="task.hall_name"/>
+                                                </td>
+                                                <td>
+                                                    <span class="pd_tag_sheet" t-esc="task.task_type"/>
+                                                </td>
+                                                <td>
+                                                    <span t-if="task.priority === '1'" class="pd_prio_badge prio_high">
+                                                        <i class="fa fa-star"/> High
+                                                    </span>
+                                                    <span t-else="" class="pd_prio_badge prio_normal">
+                                                        Normal
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <t t-if="task.deadline">
+                                                        <span t-attf-class="{{ task.is_overdue ? 'pd_deadline_overdue' : '' }}">
+                                                            <i t-if="task.is_overdue" class="fa fa-exclamation-triangle me-1"/>
+                                                            <t t-esc="task.deadline"/>
+                                                        </span>
+                                                    </t>
+                                                    <t t-else="">
+                                                        <span class="text-muted">-</span>
+                                                    </t>
+                                                </td>
+                                                <td>
+                                                    <span t-esc="task.assigned_by"/>
+                                                    <span t-if="task.is_assigned_by_me" class="pd_you_tag">You</span>
+                                                </td>
+                                                <td>
+                                                    <span t-attf-class="pd_stage_pill stage_{{ task.status_category }}"
+                                                          t-esc="task.stage_name"/>
+                                                </td>
+                                                <td class="text-center">
+                                                    <button class="pd_btn_view_action"
+                                                            t-on-click="() => this.onViewTask(task)"
+                                                            title="View Task Details">
+                                                        <i class="fa fa-eye"/> View
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </t>
+                            <t t-else="">
+                                <div class="pd_desk_empty">
+                                    <div class="pd_empty_icon">
+                                        <i class="fa fa-tasks"/>
+                                    </div>
+                                    <h3>No Tasks Found</h3>
+                                    <p>No tasks match the current filter. Click "Assign Task" on any Hall Officer card above to assign a new task.</p>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </t>
+
+                <!-- ══════════════════════════════════════════════════════════
+                     INLINE POPUP MODAL: ASSIGN TASK TO HALL OFFICER
+                     ══════════════════════════════════════════════════════════ -->
+                <t t-if="state.taskModal.open">
+                    <div class="pd_modal_backdrop" t-on-click="closeAssignTaskModal">
+                        <div class="pd_modal_dialog" t-on-click.stop="">
+                            <!-- Modal Header -->
+                            <div class="pd_modal_header">
+                                <div class="pd_modal_title_wrap">
+                                    <div class="pd_modal_icon">
+                                        <i class="fa fa-tasks"/>
+                                    </div>
+                                    <div>
+                                        <h3 class="pd_modal_title">Assign Task to Hall Officer</h3>
+                                        <p class="pd_modal_subtitle">Create &amp; assign an operational task directly to your Responsible Hall Officer</p>
+                                    </div>
+                                </div>
+                                <button class="pd_modal_close" t-on-click="closeAssignTaskModal" title="Close Modal">
+                                    <i class="fa fa-times"/>
+                                </button>
+                            </div>
+
+                            <!-- Selected Officer Summary Banner -->
+                            <div class="pd_modal_officer_banner" t-if="state.taskModal.officerId">
+                                <img class="pd_modal_officer_avatar"
+                                     t-att-src="state.taskModal.officerAvatar"
+                                     alt="Officer Avatar"/>
+                                <div class="pd_modal_officer_info">
+                                    <div class="pd_modal_officer_name" t-esc="state.taskModal.officerName"/>
+                                    <span class="pd_modal_officer_role" t-esc="state.taskModal.officerRole"/>
+                                </div>
+                                <span class="pd_modal_assign_tag">
+                                    <i class="fa fa-check-circle"/> Assignee Selected
+                                </span>
+                            </div>
+
+                            <!-- Modal Body / Form -->
+                            <div class="pd_modal_body">
+                                <div class="pd_form_row_2col">
+                                    <!-- 1. Select Responsible Hall Officer -->
+                                    <div class="pd_form_group">
+                                        <label class="pd_form_label">
+                                            Responsible Hall Officer <span class="text-danger">*</span>
+                                        </label>
+                                        <select class="pd_form_control" t-on-change="onModalOfficerChange">
+                                            <t t-foreach="state.teamOfficers" t-as="off" t-key="off.id">
+                                                <option t-att-value="off.id"
+                                                        t-att-selected="state.taskModal.officerId === off.id">
+                                                    <t t-esc="off.name"/> (<t t-esc="off.hall_names"/>)
+                                                </option>
+                                            </t>
+                                        </select>
+                                    </div>
+
+                                    <!-- 2. Select Assigned Hall -->
+                                    <div class="pd_form_group">
+                                        <label class="pd_form_label">
+                                            Hall / Building
+                                        </label>
+                                        <select class="pd_form_control"
+                                                t-on-change="(ev) => this.onModalFieldChange('hallId', ev)">
+                                            <t t-foreach="this.modalAvailableHalls" t-as="h" t-key="h.id">
+                                                <option t-att-value="h.id"
+                                                        t-att-selected="state.taskModal.hallId === h.id">
+                                                    <t t-esc="h.name"/>
+                                                </option>
+                                            </t>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <!-- 3. Task Title -->
+                                <div class="pd_form_group">
+                                    <label class="pd_form_label">
+                                        Task Title <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="text"
+                                           class="pd_form_control"
+                                           placeholder="e.g., Verify pending room allocations &amp; inspect 3rd floor facilities"
+                                           t-att-value="state.taskModal.title"
+                                           t-on-input="(ev) => this.onModalFieldChange('title', ev)"/>
+                                </div>
+
+                                <div class="pd_form_row_3col">
+                                    <!-- 4. Task Type -->
+                                    <div class="pd_form_group">
+                                        <label class="pd_form_label">Task Category</label>
+                                        <select class="pd_form_control"
+                                                t-on-change="(ev) => this.onModalFieldChange('taskType', ev)">
+                                            <option value="general" t-att-selected="state.taskModal.taskType === 'general'">
+                                                General Task
+                                            </option>
+                                            <option value="valueaddition" t-att-selected="state.taskModal.taskType === 'valueaddition'">
+                                                Value Addition Task
+                                            </option>
+                                        </select>
+                                    </div>
+
+                                    <!-- 5. Deadline Date -->
+                                    <div class="pd_form_group">
+                                        <label class="pd_form_label">Deadline Date</label>
+                                        <input type="date"
+                                               class="pd_form_control"
+                                               t-att-value="state.taskModal.deadline"
+                                               t-on-change="(ev) => this.onModalFieldChange('deadline', ev)"/>
+                                    </div>
+
+                                    <!-- 6. Planned Hours -->
+                                    <div class="pd_form_group">
+                                        <label class="pd_form_label">Planned Hours</label>
+                                        <input type="number"
+                                               step="0.5"
+                                               min="0"
+                                               class="pd_form_control"
+                                               placeholder="e.g., 2.0"
+                                               t-att-value="state.taskModal.allocatedHours"
+                                               t-on-input="(ev) => this.onModalFieldChange('allocatedHours', ev)"/>
+                                    </div>
+                                </div>
+
+                                <!-- 7. Priority Selector -->
+                                <div class="pd_form_group">
+                                    <label class="pd_form_label">Priority Level</label>
+                                    <div class="pd_priority_selector">
+                                        <button type="button"
+                                                t-attf-class="pd_prio_option {{ state.taskModal.priority === '0' ? 'active_normal' : '' }}"
+                                                t-on-click="() => this.setModalPriority('0')">
+                                            <i class="fa fa-circle-o"/>
+                                            <span>Normal Priority</span>
+                                        </button>
+                                        <button type="button"
+                                                t-attf-class="pd_prio_option {{ state.taskModal.priority === '1' ? 'active_high' : '' }}"
+                                                t-on-click="() => this.setModalPriority('1')">
+                                            <i class="fa fa-star"/>
+                                            <span>High Priority</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- 8. Task Instructions / Description -->
+                                <div class="pd_form_group mb-0">
+                                    <label class="pd_form_label">Task Instructions / Details</label>
+                                    <textarea class="pd_form_control pd_form_textarea"
+                                              rows="4"
+                                              placeholder="Write detailed instructions, checklist items, or expectations for the Hall Officer..."
+                                              t-att-value="state.taskModal.description"
+                                              t-on-input="(ev) => this.onModalFieldChange('description', ev)"/>
+                                </div>
+                            </div>
+
+                            <!-- Modal Footer -->
+                            <div class="pd_modal_footer">
+                                <button type="button"
+                                        class="pd_btn_modal_cancel"
+                                        t-on-click="closeAssignTaskModal"
+                                        t-att-disabled="state.taskModal.submitting">
+                                    Cancel
+                                </button>
+                                <button type="button"
+                                        class="pd_btn_modal_submit"
+                                        t-on-click="submitAssignTask"
+                                        t-att-disabled="state.taskModal.submitting">
+                                    <i t-attf-class="fa {{ state.taskModal.submitting ? 'fa-spinner fa-spin' : 'fa-paper-plane' }}"/>
+                                    <span>
+                                        <t t-if="state.taskModal.submitting">Assigning Task...</t>
+                                        <t t-else="">Assign Task</t>
+                                    </span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+
+                <!-- ══════════════════════════════════════════════════════════
+                     INLINE POPUP MODAL: TASK DETAILS VIEW (FALLBACK)
+                     ══════════════════════════════════════════════════════════ -->
+                <t t-if="state.taskDetailModal.open and state.taskDetailModal.task">
+                    <div class="pd_modal_backdrop" t-on-click="closeTaskDetailModal">
+                        <div class="pd_modal_dialog" t-on-click.stop="">
+                            <div class="pd_modal_header">
+                                <div class="pd_modal_title_wrap">
+                                    <div class="pd_modal_icon">
+                                        <i class="fa fa-file-text-o"/>
+                                    </div>
+                                    <div>
+                                        <h3 class="pd_modal_title" t-esc="state.taskDetailModal.task.name"/>
+                                        <p class="pd_modal_subtitle">
+                                            Assigned to <strong t-esc="state.taskDetailModal.task.officer_names"/>
+                                        </p>
+                                    </div>
+                                </div>
+                                <button class="pd_modal_close" t-on-click="closeTaskDetailModal">
+                                    <i class="fa fa-times"/>
+                                </button>
+                            </div>
+                            <div class="pd_modal_body">
+                                <div class="pd_form_row_2col mb-3">
+                                    <div>
+                                        <span class="text-muted small d-block">Hall</span>
+                                        <strong t-esc="state.taskDetailModal.task.hall_name"/>
+                                    </div>
+                                    <div>
+                                        <span class="text-muted small d-block">Stage / Status</span>
+                                        <span t-attf-class="pd_stage_pill stage_{{ state.taskDetailModal.task.status_category }}"
+                                              t-esc="state.taskDetailModal.task.stage_name"/>
+                                    </div>
+                                    <div>
+                                        <span class="text-muted small d-block">Deadline</span>
+                                        <strong t-esc="state.taskDetailModal.task.deadline || 'No Deadline'"/>
+                                    </div>
+                                    <div>
+                                        <span class="text-muted small d-block">Assigned By</span>
+                                        <strong t-esc="state.taskDetailModal.task.assigned_by"/>
+                                    </div>
+                                </div>
+                                <div class="pd_form_group mb-0">
+                                    <label class="pd_form_label">Description / Instructions</label>
+                                    <div class="p-3 bg-light rounded border"
+                                         t-esc="state.taskDetailModal.task.description_plain || 'No additional instructions provided.'"/>
+                                </div>
+                            </div>
+                            <div class="pd_modal_footer">
+                                <button type="button" class="pd_btn_modal_cancel" t-on-click="closeTaskDetailModal">
+                                    Close
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+
+            </div>
+        </div>
+    </t>
+
+</templates>

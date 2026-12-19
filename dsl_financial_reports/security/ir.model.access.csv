@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_dsl_coa_layer_user,dsl.coa.layer.user,model_dsl_coa_layer,group_dsl_fin_reports,1,0,0,0
+access_dsl_coa_layer_manager,dsl.coa.layer.manager,model_dsl_coa_layer,group_dsl_fin_layer_manager,1,1,1,1
+access_dsl_coa_link_wizard,dsl.coa.link.wizard,model_dsl_coa_link_wizard,group_dsl_fin_layer_manager,1,1,1,1

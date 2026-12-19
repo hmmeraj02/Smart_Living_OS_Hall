@@ -1,0 +1,1110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+<!-- ══ SIDEBAR INJECTION ════════════════════════════════════════════ -->
+<template id="portal_dining_sidebar_block" name="Dining Sidebar Block"
+          inherit_id="dsl_sl_core_portal.portal_user_sidebar">
+    <xpath expr="//a[contains(@href,'/my/sl/profile')]" position="before">
+        <div class="nav-divider"/>
+        <a href="/my/dining"
+           t-attf-class="#{page_name in ('dining_registration',) and 'active' or ''}">
+            <i class="fa fa-cutlery nav-icon"/> <span class="nav-text">Dining Registration</span>
+        </a>
+        <a href="/my/dining/guest-meal"
+           t-attf-class="#{page_name in ('dining_guest_meal',) and 'active' or ''}">
+            <i class="fa fa-users nav-icon"/> <span class="nav-text">Guest Meal</span>
+        </a>
+        <a href="/my/dining/meal-off"
+           t-attf-class="#{page_name in ('dining_meal_off',) and 'active' or ''}">
+            <i class="fa fa-calendar-times-o nav-icon"/> <span class="nav-text">Meal Off</span>
+        </a>
+    </xpath>
+</template>
+
+<!-- ══ REGISTRATION FORM (not yet registered) ═══════════════════════ -->
+<template id="portal_dining_registration_form" name="Dining Registration Form">
+    <t t-call="portal.portal_layout">
+        <t t-set="page_name" t-value="'dining_registration'"/>
+        <t t-set="dining_is_registered" t-value="False"/>
+        <div class="sidebar-overlay"/>
+
+        <div class="ci-portal-container">
+            <t t-call="dsl_sl_core_portal.portal_header_bar"/>
+
+            <div class="sl-portal-wrapper">
+                <t t-call="dsl_sl_core_portal.portal_user_sidebar"/>
+                <div class="sl-portal-main">
+
+                    <t t-call="dsl_sl_core_portal.portal_user_breadcrumb_bar">
+                        <li><a href="/my"><i class="fa fa-home"/> Home</a></li>
+                        <li class="separator"><i class="fa fa-chevron-right"/></li>
+                        <li class="active"><i class="fa fa-cutlery"/> Dining Registration</li>
+                    </t>
+
+                    <div class="ci-page-header">
+                        <div class="ci-page-title-wrap">
+                            <h1 class="ci-page-title"><i class="fa fa-cutlery"/> Dining Registration</h1>
+                            <p class="ci-page-subtitle">Subscribe to hall dining sessions and manage your daily meal plans</p>
+                        </div>
+                        <div class="ci-page-actions">
+                            <a href="/my" class="portal-btn portal-btn-outline">
+                                <i class="fa fa-arrow-left"/> Back to Dashboard
+                            </a>
+                        </div>
+                    </div>
+
+                    <t t-if="error">
+                        <div class="portal-alert portal-alert-danger" style="background:#fee2e2;border:1px solid #fca5a5;color:#991b1b;padding:14px 18px;border-radius:10px;margin-bottom:20px;display:flex;align-items:center;gap:12px;">
+                            <i class="fa fa-exclamation-circle fa-lg"/>
+                            <div><t t-esc="error"/></div>
+                        </div>
+                    </t>
+
+                    <!-- Welcome Hero Banner -->
+                    <div class="ci-card mb-4" style="background:linear-gradient(135deg, #0b5db5 0%, #1e40af 100%);color:#fff;border:none;box-shadow:0 8px 24px rgba(11,93,181,0.2);">
+                        <div class="ci-card-body p-4">
+                            <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                                <div>
+                                    <span class="badge" style="background:rgba(255,255,255,0.2);color:#fff;padding:6px 14px;border-radius:20px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:10px;display:inline-block;">
+                                        <i class="fa fa-id-card-o me-1"/> Smart Living Dining
+                                    </span>
+                                    <h3 style="color:#fff;font-size:22px;font-weight:700;margin:0 0 8px;">Hall Dining Services Registration</h3>
+                                    <p style="margin:0;opacity:0.9;font-size:13px;max-width:650px;line-height:1.6;">
+                                        Subscribe to regular dining sessions for nutritious, well-balanced daily meals. Choose your preferred sessions below, confirm your contact details, and submit your registration.
+                                    </p>
+                                </div>
+                                <div class="d-none d-lg-flex align-items-center justify-content-center" style="width:68px;height:68px;background:rgba(255,255,255,0.15);border-radius:50%;font-size:30px;">
+                                    <i class="fa fa-cutlery"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Hall Allocation Check: Warning card if student has no provost-approved allocation -->
+                    <t t-if="not has_hall_alloc">
+                        <div class="ci-card mb-4" style="background:#fff;border:1.5px solid #fde68a;border-radius:16px;box-shadow:0 4px 20px rgba(217,119,6,0.08);overflow:hidden;">
+                            <div style="background:#fffbeb;padding:22px 28px;border-bottom:1px solid #fef3c7;display:flex;align-items:center;gap:16px;">
+                                <div style="width:50px;height:50px;border-radius:12px;background:#fef3c7;display:flex;align-items:center;justify-content:center;color:#d97706;font-size:22px;flex-shrink:0;">
+                                    <i class="fa fa-lock"/>
+                                </div>
+                                <div>
+                                    <h3 style="font-size:18px;font-weight:700;color:#92400e;margin:0 0 4px;">Hall Allocation Required</h3>
+                                    <p style="font-size:13.5px;color:#b45309;margin:0;">
+                                        Dining registration is exclusively available to resident students with an active, Provost-Approved hall allocation.
+                                    </p>
+                                </div>
+                            </div>
+                            <div style="padding:28px;">
+                                <p style="font-size:14px;color:#4b5563;line-height:1.6;margin-bottom:20px;">
+                                    We could not find an active Provost-Approved hall allocation for your student account. Before subscribing to dining sessions, meal-off, or guest meal plans, please submit a hall seat allocation request and obtain provost approval.
+                                </p>
+                                <div class="d-flex align-items-center gap-3 flex-wrap">
+                                    <a href="/my/hall/allocation/new" class="portal-btn portal-btn-primary" style="background:#d97706;border-color:#d97706;padding:10px 24px;">
+                                        <i class="fa fa-bed me-2"/> Apply for Hall Allocation
+                                    </a>
+                                    <a href="/my" class="portal-btn portal-btn-outline">
+                                        <i class="fa fa-arrow-left me-2"/> Return to Dashboard
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+
+                    <t t-else="">
+                    <form action="/my/dining/register" method="post" enctype="multipart/form-data">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                        <!-- Section 1: Resident & Location Info -->
+                        <div class="ci-form-card">
+                            <div class="ci-form-card-header">
+                                <h3 class="ci-form-card-title">
+                                    <i class="fa fa-user-circle-o"/> Resident &amp; Accommodation Details
+                                </h3>
+                            </div>
+                            <div class="ci-form-card-body">
+                                <t t-if="alloc">
+                                    <input type="hidden" name="sl_type_id" t-att-value="alloc.sl_id.sl_type_id.id if (alloc.sl_id and alloc.sl_id.sl_type_id) else (sl_type.id if sl_type else '')"/>
+                                    <div style="background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:12px;padding:16px 20px;margin-bottom:20px;">
+                                        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+                                            <i class="fa fa-check-circle" style="color:#2563eb;font-size:14px;"/>
+                                            <span style="font-size:11px;font-weight:700;color:#1d4ed8;text-transform:uppercase;letter-spacing:.5px;">Verified Provost-Approved Resident</span>
+                                        </div>
+                                        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;">
+                                            <div style="background:#fff;border:1px solid #dbeafe;border-radius:10px;padding:10px 14px;">
+                                                <div style="font-size:10px;font-weight:700;color:#93c5fd;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px;">Allocation Ref</div>
+                                                <div style="font-size:13px;font-weight:700;color:#1d4ed8;"><t t-esc="alloc.name"/></div>
+                                            </div>
+                                            <div style="background:#fff;border:1px solid #dbeafe;border-radius:10px;padding:10px 14px;">
+                                                <div style="font-size:10px;font-weight:700;color:#93c5fd;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px;">Hall</div>
+                                                <div style="font-size:13px;font-weight:600;color:#111827;"><t t-esc="alloc.sl_id.name or '—'"/></div>
+                                            </div>
+                                            <t t-if="alloc.level_id">
+                                                <div style="background:#fff;border:1px solid #dbeafe;border-radius:10px;padding:10px 14px;">
+                                                    <div style="font-size:10px;font-weight:700;color:#93c5fd;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px;">Level</div>
+                                                    <div style="font-size:13px;font-weight:600;color:#111827;"><t t-esc="alloc.level_id.name"/></div>
+                                                </div>
+                                            </t>
+                                            <t t-if="alloc.room_id">
+                                                <div style="background:#fff;border:1px solid #dbeafe;border-radius:10px;padding:10px 14px;">
+                                                    <div style="font-size:10px;font-weight:700;color:#93c5fd;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px;">Room</div>
+                                                    <div style="font-size:13px;font-weight:600;color:#111827;"><t t-esc="alloc.room_id.name"/></div>
+                                                </div>
+                                            </t>
+                                        </div>
+                                    </div>
+                                </t>
+                                <t t-elif="sl_type">
+                                    <input type="hidden" name="sl_type_id" t-att-value="sl_type.id"/>
+                                    <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:14px 18px;margin-bottom:20px;display:flex;align-items:center;gap:14px;">
+                                        <div style="width:42px;height:42px;background:#dcfce7;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#16a34a;font-size:18px;">
+                                            <i class="fa fa-building"/>
+                                        </div>
+                                        <div>
+                                            <div style="font-size:11px;font-weight:700;color:#15803d;text-transform:uppercase;letter-spacing:0.5px;">Auto-Detected SL Type</div>
+                                            <div style="font-size:16px;font-weight:700;color:#166534;"><t t-esc="sl_type.name"/></div>
+                                            <div style="font-size:12px;color:#15803d;"><i class="fa fa-check-circle me-1"/> Automatically linked from your room allocation</div>
+                                        </div>
+                                    </div>
+                                </t>
+                                <t t-else="">
+                                    <div class="ci-form-group mb-3">
+                                        <label class="ci-form-label">
+                                            Select SL Type <span class="required">*</span>
+                                        </label>
+                                        <select name="sl_type_id" class="ci-select" required="1">
+                                            <option value="">-- Select SL Type --</option>
+                                            <t t-foreach="request.env['dsl.sl.type'].sudo().search([])" t-as="st">
+                                                <option t-att-value="st.id"><t t-esc="st.name"/></option>
+                                            </t>
+                                        </select>
+                                    </div>
+                                </t>
+
+                                <div class="ci-form-grid-3">
+                                    <div class="ci-form-group">
+                                        <label class="ci-form-label">Mobile Number <span class="required">*</span></label>
+                                        <input type="tel" name="mobile" class="ci-input" t-att-value="mobile" required="1" placeholder="e.g. +8801700000000"/>
+                                    </div>
+                                    <div class="ci-form-group">
+                                        <label class="ci-form-label">Email Address <span class="required">*</span></label>
+                                        <input type="email" name="email" class="ci-input" t-att-value="email" required="1" placeholder="e.g. resident@diu.edu.bd"/>
+                                    </div>
+                                    <div class="ci-form-group">
+                                        <label class="ci-form-label">National ID (NID / Passport)</label>
+                                        <input type="text" name="nid_no" class="ci-input" placeholder="e.g. 1999123456789"/>
+                                    </div>
+                                </div>
+                                <div class="ci-form-group mt-3">
+                                    <label class="ci-form-label">Upload NID / ID Document (Optional)</label>
+                                    <input type="file" name="nid_file" class="ci-input" accept="image/*,.pdf"/>
+                                    <small class="text-muted mt-1" style="font-size:11.5px;">Supported formats: JPG, PNG, PDF (Max 5MB)</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section 2: Session Selection -->
+                        <div class="ci-form-card">
+                            <div class="ci-form-card-header">
+                                <h3 class="ci-form-card-title">
+                                    <i class="fa fa-calendar-check-o"/> Available Dining Sessions
+                                </h3>
+                                <small class="text-muted">Select one or more sessions to subscribe</small>
+                            </div>
+                            <div class="ci-form-card-body">
+                                <t t-if="sessions">
+                                    <div class="row g-3">
+                                        <t t-foreach="sessions" t-as="session">
+                                            <div class="col-md-6">
+                                                <label t-att-for="'sess_' + str(session.id)" style="display:block;cursor:pointer;margin-bottom:0;height:100%;">
+                                                    <div class="ci-card h-100 p-3" style="border:1.5px solid #e2e8f0;border-radius:12px;transition:all 0.2s ease;">
+                                                        <div class="d-flex align-items-start gap-3">
+                                                            <input class="form-check-input mt-1 flex-shrink-0"
+                                                                   type="checkbox" name="session_ids"
+                                                                   t-att-value="session.id"
+                                                                   t-att-id="'sess_' + str(session.id)"
+                                                                   style="width:20px;height:20px;cursor:pointer;accent-color:#0b5db5;"/>
+                                                            <div style="flex:1;">
+                                                                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-1">
+                                                                    <h5 style="margin:0;font-size:16px;font-weight:700;color:#0f172a;">
+                                                                        <t t-esc="session.name"/>
+                                                                    </h5>
+                                                                    <t t-if="session.menu_id and session.menu_id.total_meal_rate">
+                                                                        <span class="badge" style="background:#eff6ff;color:#0b5db5;border:1px solid #bfdbfe;font-size:12px;font-weight:700;padding:4px 10px;border-radius:8px;">
+                                                                            Tk <t t-esc="'{:,.2f}'.format(session.menu_id.total_meal_rate)"/> / mo
+                                                                        </span>
+                                                                    </t>
+                                                                </div>
+
+                                                                <div class="d-flex align-items-center flex-wrap gap-2 my-2" style="font-size:12.5px;color:#475569;">
+                                                                    <t t-if="session.dining_type_id">
+                                                                        <span class="badge bg-light text-secondary border">
+                                                                            <i class="fa fa-tag me-1"/> <t t-esc="session.dining_type_id.name"/>
+                                                                        </span>
+                                                                    </t>
+                                                                    <t t-if="session.time_details">
+                                                                        <span>
+                                                                            <i class="fa fa-clock-o text-primary me-1"/> <t t-esc="session.time_details"/>
+                                                                        </span>
+                                                                    </t>
+                                                                </div>
+
+                                                                <t t-if="session.from_date">
+                                                                    <div style="font-size:12px;color:#64748b;margin-bottom:6px;">
+                                                                        <i class="fa fa-calendar-o me-1"/> <t t-esc="session.from_date"/><t t-if="session.to_date"> – <t t-esc="session.to_date"/></t>
+                                                                    </div>
+                                                                </t>
+
+                                                                <t t-if="session.portal_menu_summary">
+                                                                    <div class="mt-2 pt-2 border-top">
+                                                                        <div style="font-size:11px;font-weight:700;color:#0b5db5;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">
+                                                                            <i class="fa fa-list me-1"/> Weekly Menu Preview
+                                                                        </div>
+                                                                        <div style="font-size:12px;color:#475569;line-height:1.5;white-space:pre-line;">
+                                                                            <t t-esc="session.portal_menu_summary"/>
+                                                                        </div>
+                                                                    </div>
+                                                                </t>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </label>
+                                            </div>
+                                        </t>
+                                    </div>
+                                </t>
+                                <t t-else="">
+                                    <div class="portal-alert portal-alert-warning" style="background:#fffbeb;border:1px solid #fef3c7;color:#92400e;padding:16px 20px;border-radius:10px;">
+                                        <i class="fa fa-info-circle me-1"/> No dining sessions are open for online registration at this time. Please contact the Hall Provost Office.
+                                    </div>
+                                </t>
+                            </div>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="d-flex align-items-center justify-content-end gap-3 mb-5">
+                            <a href="/my" class="portal-btn portal-btn-outline">
+                                <i class="fa fa-times me-1"/> Cancel
+                            </a>
+                            <button type="submit" class="portal-btn portal-btn-primary" style="padding:10px 32px;font-size:14px;font-weight:600;">
+                                <i class="fa fa-paper-plane me-1"/> Submit Registration
+                            </button>
+                        </div>
+                    </form>
+                    </t>
+
+                </div>
+            </div>
+        </div>
+    </t>
+</template>
+
+<!-- ══ REGISTRATION DETAIL (already registered) ════════════════════ -->
+<template id="portal_dining_registration_detail" name="Dining Registration Detail">
+    <t t-call="portal.portal_layout">
+        <t t-set="page_name" t-value="'dining_registration'"/>
+        <t t-set="dining_is_registered" t-value="registration.state == 'register'"/>
+        <div class="sidebar-overlay"/>
+
+        <div class="ci-portal-container">
+            <t t-call="dsl_sl_core_portal.portal_header_bar"/>
+
+            <div class="sl-portal-wrapper">
+                <t t-call="dsl_sl_core_portal.portal_user_sidebar"/>
+                <div class="sl-portal-main">
+
+                    <t t-call="dsl_sl_core_portal.portal_user_breadcrumb_bar">
+                        <li><a href="/my"><i class="fa fa-home"/> Home</a></li>
+                        <li class="separator"><i class="fa fa-chevron-right"/></li>
+                        <li class="active"><i class="fa fa-cutlery"/> Dining Registration</li>
+                    </t>
+
+                    <div class="ci-page-header">
+                        <div class="ci-page-title-wrap">
+                            <h1 class="ci-page-title"><i class="fa fa-cutlery"/> Dining Registration &amp; Services</h1>
+                            <p class="ci-page-subtitle">Ref: <t t-esc="registration.code"/> • Subscribed session plans and ledger</p>
+                        </div>
+                        <div class="ci-page-actions d-flex align-items-center gap-2 flex-wrap">
+                            <t t-if="registration.state == 'register'">
+                                <a href="/my/dining/meal-off" class="portal-btn portal-btn-outline" style="border-color:#f59e0b;color:#b45309;">
+                                    <i class="fa fa-calendar-times-o me-1"/> Request Meal Off
+                                </a>
+                                <a href="/my/dining/guest-meal" class="portal-btn portal-btn-outline" style="border-color:#10b981;color:#047857;">
+                                    <i class="fa fa-users me-1"/> Book Guest Meal
+                                </a>
+                            </t>
+                            <a href="/my" class="portal-btn portal-btn-outline">
+                                <i class="fa fa-arrow-left"/> Dashboard
+                            </a>
+                        </div>
+                    </div>
+
+                    <t t-if="error">
+                        <div class="portal-alert portal-alert-danger" style="background:#fee2e2;border:1px solid #fca5a5;color:#991b1b;padding:14px 18px;border-radius:10px;margin-bottom:20px;display:flex;align-items:center;gap:12px;">
+                            <i class="fa fa-exclamation-circle fa-lg"/>
+                            <div><t t-esc="error"/></div>
+                        </div>
+                    </t>
+
+                    <!-- Status Hero Banner -->
+                    <div class="ci-card mb-4" t-attf-style="background:#{registration.state == 'register' and 'linear-gradient(135deg, #059669 0%, #10b981 100%)' or registration.state == 'cancel_request' and 'linear-gradient(135deg, #b45309 0%, #d97706 100%)' or registration.state == 'cancel' and 'linear-gradient(135deg, #dc2626 0%, #ef4444 100%)' or 'linear-gradient(135deg, #0b5db5 0%, #1e40af 100%)'};color:#fff;border:none;box-shadow:0 8px 24px rgba(0,0,0,0.12);">
+                        <div class="ci-card-body p-4">
+                            <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                                <div>
+                                    <div style="font-size:11px;text-transform:uppercase;letter-spacing:.8px;opacity:.85;margin-bottom:6px;">
+                                        <i class="fa fa-id-card-o me-1"/> Registration Reference: <t t-esc="registration.code"/>
+                                    </div>
+                                    <h3 style="color:#fff;font-size:22px;font-weight:700;margin:0 0 6px;">
+                                        <t t-if="registration.state == 'register'">Active Dining Subscription</t>
+                                        <t t-elif="registration.state == 'cancel_request'">Cancellation Pending Review</t>
+                                        <t t-elif="registration.state == 'cancel'">Subscription Cancelled</t>
+                                        <t t-else="">Registration Status: <t t-esc="dict(registration._fields['state'].selection).get(registration.state, registration.state)"/></t>
+                                    </h3>
+                                    <p style="margin:0;opacity:0.9;font-size:13px;max-width:650px;">
+                                        <t t-if="registration.sl_type_id">SL Type: <strong><t t-esc="registration.sl_type_id.name"/></strong> • </t>
+                                        Registered for <t t-esc="len(registration.line_ids.filtered(lambda l: not l.is_cancelled))"/> active session(s).
+                                    </p>
+                                </div>
+                                <div class="text-end">
+                                    <span style="background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);padding:6px 18px;border-radius:20px;font-size:13px;font-weight:700;">
+                                        <t t-if="registration.state == 'register'">✓ Verified Active</t>
+                                        <t t-elif="registration.state == 'cancel_request'">⏳ Pending Admin</t>
+                                        <t t-elif="registration.state == 'cancel'">✗ Cancelled</t>
+                                        <t t-else=""><t t-esc="dict(registration._fields['state'].selection).get(registration.state, registration.state)"/></t>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4-Column KPI Bento Cards -->
+                    <div class="ci-kpi-bento mb-4">
+                        <!-- KPI 1: Accommodation -->
+                        <div class="ci-kpi-card ci-kpi-room">
+                            <div class="ci-kpi-top">
+                                <span class="ci-kpi-badge"><i class="fa fa-building me-1"/> ACCOMMODATION</span>
+                                <div class="ci-kpi-icon"><i class="fa fa-building"/></div>
+                            </div>
+                            <div class="ci-kpi-middle">
+                                <div class="ci-kpi-val" style="font-size:18px;"><t t-esc="registration.sl_type_id.name or 'Hall Dining'"/></div>
+                                <div class="ci-kpi-sub">
+                                    <span class="ci-sub-tag-green"><i class="fa fa-id-card-o me-1"/> <t t-esc="registration.code"/></span>
+                                </div>
+                            </div>
+                            <div class="ci-kpi-bottom">
+                                <span><t t-esc="registration.mobile or partner.email or 'Verified Resident'"/></span>
+                            </div>
+                        </div>
+
+                        <!-- KPI 2: Sessions -->
+                        <div class="ci-kpi-card ci-kpi-requests">
+                            <div class="ci-kpi-top">
+                                <span class="ci-kpi-badge ci-badge-req"><i class="fa fa-cutlery me-1"/> SESSIONS</span>
+                                <div class="ci-kpi-icon"><i class="fa fa-cutlery"/></div>
+                            </div>
+                            <div class="ci-kpi-middle">
+                                <div class="ci-kpi-val"><t t-esc="len(registration.line_ids.filtered(lambda l: not l.is_cancelled))"/> Subscribed</div>
+                                <div class="ci-kpi-sub">
+                                    <span class="ci-sub-tag-blue"><i class="fa fa-check-circle me-1"/> Daily Meal Service</span>
+                                </div>
+                            </div>
+                            <div class="ci-kpi-bottom">
+                                <span><t t-esc="'{} Available'.format(len(available_sessions)) if available_sessions else 'All Sessions Subscribed'"/></span>
+                            </div>
+                        </div>
+
+                        <!-- KPI 3: Billed -->
+                        <div class="ci-kpi-card ci-kpi-notices">
+                            <div class="ci-kpi-top">
+                                <span class="ci-kpi-badge ci-badge-notice"><i class="fa fa-file-text-o me-1"/> BILLED</span>
+                                <div class="ci-kpi-icon"><i class="fa fa-file-text-o"/></div>
+                            </div>
+                            <div class="ci-kpi-middle">
+                                <div class="ci-kpi-val">Tk <t t-esc="'{:,.0f}'.format(invoice_total)"/></div>
+                                <div class="ci-kpi-sub">
+                                    <span class="ci-sub-tag-green"><i class="fa fa-check me-1"/> Paid: Tk <t t-esc="'{:,.0f}'.format(invoice_paid)"/></span>
+                                </div>
+                            </div>
+                            <div class="ci-kpi-bottom">
+                                <span>Total Dining Charges</span>
+                            </div>
+                        </div>
+
+                        <!-- KPI 4: Due -->
+                        <div class="ci-kpi-card ci-kpi-due">
+                            <div class="ci-kpi-top">
+                                <span class="ci-kpi-badge ci-badge-due"><i class="fa fa-credit-card me-1"/> BALANCE DUE</span>
+                                <div class="ci-kpi-icon"><i class="fa fa-credit-card"/></div>
+                            </div>
+                            <div class="ci-kpi-middle">
+                                <div class="ci-kpi-val">Tk <t t-esc="'{:,.0f}'.format(invoice_due)"/></div>
+                                <div class="ci-kpi-sub">
+                                    <t t-if="invoice_due &gt; 0">
+                                        <span class="ci-sub-tag-red"><i class="fa fa-clock-o me-1"/> Payment Pending</span>
+                                    </t>
+                                    <t t-else="">
+                                        <span class="ci-sub-tag-green"><i class="fa fa-check-circle me-1"/> All Cleared</span>
+                                    </t>
+                                </div>
+                            </div>
+                            <div class="ci-kpi-bottom">
+                                <t t-if="invoice_due &gt; 0">
+                                    <a href="/my/invoices?filter=due" class="text-danger fw-bold">Pay Now Online <i class="fa fa-arrow-right ms-1"/></a>
+                                </t>
+                                <t t-else="">
+                                    <span>No Outstanding Invoices</span>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Subscribed Sessions Card -->
+                    <div class="ci-card mb-4">
+                        <div class="ci-card-header">
+                            <div class="ci-card-title">
+                                <div class="ci-card-title-icon ci-bg-blue">
+                                    <i class="fa fa-calendar-check-o"/>
+                                </div>
+                                <div>
+                                    <h3>Subscribed Dining Sessions</h3>
+                                    <p>Active meal sessions associated with your dining account</p>
+                                </div>
+                            </div>
+                            <div class="ci-card-header-actions">
+                                <t t-if="available_sessions and registration.state == 'register'">
+                                    <button type="button" class="portal-btn portal-btn-primary portal-btn-sm" data-bs-toggle="modal" data-bs-target="#addSessionModal">
+                                        <i class="fa fa-plus me-1"/> Add More Sessions
+                                    </button>
+                                </t>
+                            </div>
+                        </div>
+                        <div class="ci-card-body p-0">
+                            <div class="ci-table-responsive">
+                                <table class="ci-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Session Name</th>
+                                            <th>Dining Type</th>
+                                            <th>Daily Schedule</th>
+                                            <th class="text-end">Monthly Rate</th>
+                                            <th class="text-center">Status</th>
+                                            <t t-if="registration.state == 'register'">
+                                                <th class="text-center">Action</th>
+                                            </t>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-if="registration.line_ids">
+                                            <t t-foreach="registration.line_ids" t-as="line">
+                                                <tr t-att-style="'opacity:.5;' if line.is_cancelled else ''">
+                                                    <td>
+                                                        <strong style="color:#0f172a;"><t t-esc="line.session_id.name or '—'"/></strong>
+                                                        <t t-if="line.session_id.portal_menu_summary">
+                                                            <div class="text-muted mt-1" style="font-size:11.5px;max-width:320px;white-space:pre-line;">
+                                                                <i class="fa fa-cutlery me-1 text-primary"/> <t t-esc="line.session_id.portal_menu_summary"/>
+                                                            </div>
+                                                        </t>
+                                                    </td>
+                                                    <td>
+                                                        <span class="badge bg-light text-secondary border">
+                                                            <t t-esc="line.type_id.name or (line.session_id.dining_type_id and line.session_id.dining_type_id.name) or '—'"/>
+                                                        </span>
+                                                    </td>
+                                                    <td>
+                                                        <span><i class="fa fa-clock-o text-primary me-1"/> <t t-esc="line.session_id.time_details or '—'"/></span>
+                                                        <t t-if="line.session_id.from_date">
+                                                            <div class="text-muted" style="font-size:11px;">
+                                                                <t t-esc="line.session_id.from_date"/><t t-if="line.session_id.to_date"> – <t t-esc="line.session_id.to_date"/></t>
+                                                            </div>
+                                                        </t>
+                                                    </td>
+                                                    <td class="text-end">
+                                                        <strong>Tk <t t-esc="'{:,.2f}'.format(line.amount)"/></strong>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <t t-if="line.is_cancelled">
+                                                            <span class="ci-badge-pill-danger">Cancelled</span>
+                                                        </t>
+                                                        <t t-else="">
+                                                            <span class="ci-badge-pill-success">Active</span>
+                                                        </t>
+                                                    </td>
+                                                    <t t-if="registration.state == 'register'">
+                                                        <td class="text-center">
+                                                            <t t-if="not line.is_cancelled">
+                                                                <form action="/my/dining/cancel-line" method="post" style="display:inline;" onsubmit="return confirm('Are you sure you want to cancel this meal session line?');">
+                                                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                                    <input type="hidden" name="line_id" t-att-value="line.id"/>
+                                                                    <button type="submit" class="btn btn-sm btn-outline-danger" style="font-size:11px;font-weight:600;padding:3px 10px;border-radius:6px;">
+                                                                        <i class="fa fa-times me-1"/> Cancel
+                                                                    </button>
+                                                                </form>
+                                                            </t>
+                                                            <t t-else="">—</t>
+                                                        </td>
+                                                    </t>
+                                                </tr>
+                                            </t>
+                                        </t>
+                                        <t t-else="">
+                                            <tr>
+                                                <td colspan="6" class="text-center py-4 text-muted">
+                                                    No subscribed sessions found.
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Add Sessions Modal -->
+                    <t t-if="available_sessions and registration.state == 'register'">
+                        <div class="modal fade" id="addSessionModal" tabindex="-1" aria-labelledby="addSessionModalLabel" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered modal-lg">
+                                <div class="modal-content" style="border-radius:14px;border:none;overflow:hidden;box-shadow:0 20px 40px rgba(0,0,0,0.15);">
+                                    <div class="modal-header" style="background:#0b5db5;color:#fff;padding:16px 24px;">
+                                        <h5 class="modal-title" id="addSessionModalLabel" style="font-size:16px;font-weight:700;color:#fff;">
+                                            <i class="fa fa-plus-circle me-1"/> Add More Dining Sessions
+                                        </h5>
+                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"/>
+                                    </div>
+                                    <form action="/my/dining/register" method="post">
+                                        <div class="modal-body p-4">
+                                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                            <p class="text-muted" style="font-size:13px;margin-bottom:16px;">
+                                                Select additional open dining sessions to add to your active registration.
+                                            </p>
+                                            <div class="row g-3">
+                                                <t t-foreach="available_sessions" t-as="session">
+                                                    <div class="col-md-6">
+                                                        <label t-att-for="'avail_sess_' + str(session.id)" style="display:block;cursor:pointer;margin-bottom:0;height:100%;">
+                                                            <div class="p-3 border rounded-3 h-100" style="background:#f8fafc;transition:all .15s;">
+                                                                <div class="d-flex align-items-start gap-2">
+                                                                    <input class="form-check-input mt-1 flex-shrink-0"
+                                                                           type="checkbox" name="session_ids"
+                                                                           t-att-value="session.id"
+                                                                           t-att-id="'avail_sess_' + str(session.id)"
+                                                                           style="accent-color:#0b5db5;"/>
+                                                                    <div style="flex:1;">
+                                                                        <div class="d-flex justify-content-between align-items-center">
+                                                                            <strong style="color:#0f172a;"><t t-esc="session.name"/></strong>
+                                                                            <t t-if="session.menu_id and session.menu_id.total_meal_rate">
+                                                                                <span class="badge bg-primary">Tk <t t-esc="'{:,.2f}'.format(session.menu_id.total_meal_rate)"/>/mo</span>
+                                                                            </t>
+                                                                        </div>
+                                                                        <div class="text-muted mt-1" style="font-size:12px;">
+                                                                            <i class="fa fa-clock-o text-primary me-1"/> <t t-esc="session.time_details or '—'"/>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </label>
+                                                    </div>
+                                                </t>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer" style="background:#f8fafc;padding:14px 24px;">
+                                            <button type="button" class="portal-btn portal-btn-outline" data-bs-dismiss="modal">Cancel</button>
+                                            <button type="submit" class="portal-btn portal-btn-primary">
+                                                <i class="fa fa-plus me-1"/> Add Selected Sessions
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+
+                    <!-- Invoices / Billing Ledger Card -->
+                    <t t-if="has_invoices">
+                        <div class="ci-card mb-4">
+                            <div class="ci-card-header">
+                                <div class="ci-card-title">
+                                    <div class="ci-card-title-icon ci-bg-green">
+                                        <i class="fa fa-file-text-o"/>
+                                    </div>
+                                    <div>
+                                        <h3>Dining Invoices &amp; Ledger</h3>
+                                        <p>Billing statements generated for your dining services</p>
+                                    </div>
+                                </div>
+                                <a href="/my/invoices" class="ci-card-link-btn">
+                                    View All Invoices <i class="fa fa-arrow-right ms-1"/>
+                                </a>
+                            </div>
+                            <div class="ci-card-body p-0">
+                                <div class="ci-table-responsive">
+                                    <table class="ci-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Invoice No</th>
+                                                <th>Invoice Date</th>
+                                                <th>Due Date</th>
+                                                <th class="text-end">Total Amount</th>
+                                                <th class="text-end">Balance Due</th>
+                                                <th class="text-center">Status</th>
+                                                <th class="text-center">Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <t t-foreach="registration.move_ids.filtered(lambda m: m.move_type == 'out_invoice' and m.state == 'posted')" t-as="inv">
+                                                <tr>
+                                                    <td><strong><t t-esc="inv.name"/></strong></td>
+                                                    <td><t t-esc="inv.invoice_date"/></td>
+                                                    <td><t t-esc="inv.invoice_date_due or '—'"/></td>
+                                                    <td class="text-end font-monospace">Tk <t t-esc="'{:,.2f}'.format(inv.amount_total)"/></td>
+                                                    <td class="text-end font-monospace">
+                                                        <t t-if="inv.amount_residual &gt; 0">
+                                                            <strong class="text-danger">Tk <t t-esc="'{:,.2f}'.format(inv.amount_residual)"/></strong>
+                                                        </t>
+                                                        <t t-else="">Tk 0.00</t>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <t t-if="inv.payment_state in ('paid', 'in_payment')">
+                                                            <span class="ci-badge-pill-success">Paid</span>
+                                                        </t>
+                                                        <t t-else="">
+                                                            <span class="ci-badge-pill-danger">Unpaid</span>
+                                                        </t>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <a t-attf-href="/my/invoices/#{inv.id}" class="portal-btn portal-btn-outline portal-btn-sm">
+                                                            <t t-if="inv.amount_residual &gt; 0">Pay Now</t>
+                                                            <t t-else="">View</t>
+                                                        </a>
+                                                    </td>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+
+                    <!-- Cancel Full Registration Section -->
+                    <t t-if="registration.state == 'register'">
+                        <div class="ci-card mb-4" style="border:1.5px solid #fee2e2;background:#fffaf0;">
+                            <div class="ci-card-body p-4 d-flex align-items-center justify-content-between flex-wrap gap-3">
+                                <div>
+                                    <h5 style="color:#991b1b;font-weight:700;margin:0 0 4px;">
+                                        <i class="fa fa-exclamation-triangle me-1"/> Need to Cancel Dining Services?
+                                    </h5>
+                                    <p style="margin:0;font-size:12.5px;color:#78350f;">
+                                        Submitting a cancellation request will pause all meal sessions once approved by the Hall Administration.
+                                    </p>
+                                </div>
+                                <form action="/my/dining/cancel-registration" method="post" onsubmit="return confirm('Request cancellation of your entire dining registration? This will require administrative approval.');">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" style="font-weight:700;padding:7px 16px;border-radius:8px;">
+                                        <i class="fa fa-times-circle me-1"/> Request Cancellation
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </t>
+
+                    <!-- Chatter -->
+                    <div class="ci-card mb-4">
+                        <div class="ci-card-header">
+                            <div class="ci-card-title">
+                                <div class="ci-card-title-icon ci-bg-purple">
+                                    <i class="fa fa-comments"/>
+                                </div>
+                                <div>
+                                    <h3>Messages &amp; Communication</h3>
+                                    <p>Official communication history regarding your dining account</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="ci-card-body p-4">
+                            <t t-call="portal.message_thread">
+                                <t t-set="object" t-value="registration"/>
+                                <t t-set="chatter_mode" t-value="'json'"/>
+                                <t t-set="token" t-value="registration._portal_ensure_token()"/>
+                            </t>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </t>
+</template>
+
+<!-- ══ GUEST MEAL ════════════════════════════════════════════════════ -->
+<template id="portal_dining_guest_meal" name="Dining Guest Meal">
+    <t t-call="portal.portal_layout">
+        <t t-set="page_name" t-value="'dining_guest_meal'"/>
+        <t t-set="dining_is_registered" t-value="True"/>
+        <div class="sidebar-overlay"/>
+
+        <div class="ci-portal-container">
+            <t t-call="dsl_sl_core_portal.portal_header_bar"/>
+
+            <div class="sl-portal-wrapper">
+                <t t-call="dsl_sl_core_portal.portal_user_sidebar"/>
+                <div class="sl-portal-main">
+
+                    <t t-call="dsl_sl_core_portal.portal_user_breadcrumb_bar">
+                        <li><a href="/my"><i class="fa fa-home"/> Home</a></li>
+                        <li class="separator"><i class="fa fa-chevron-right"/></li>
+                        <li><a href="/my/dining"><i class="fa fa-cutlery"/> Dining</a></li>
+                        <li class="separator"><i class="fa fa-chevron-right"/></li>
+                        <li class="active"><i class="fa fa-users"/> Guest Meal</li>
+                    </t>
+
+                    <div class="ci-page-header">
+                        <div class="ci-page-title-wrap">
+                            <h1 class="ci-page-title"><i class="fa fa-users"/> Guest Meal Requests</h1>
+                            <p class="ci-page-subtitle">Book dining tokens for your visiting guests and friends</p>
+                        </div>
+                        <div class="ci-page-actions">
+                            <a href="/my/dining" class="portal-btn portal-btn-outline">
+                                <i class="fa fa-arrow-left"/> Back to Dining
+                            </a>
+                        </div>
+                    </div>
+
+                    <t t-if="error">
+                        <div class="portal-alert portal-alert-danger" style="background:#fee2e2;border:1px solid #fca5a5;color:#991b1b;padding:14px 18px;border-radius:10px;margin-bottom:20px;display:flex;align-items:center;gap:12px;">
+                            <i class="fa fa-exclamation-circle fa-lg"/>
+                            <div><t t-esc="error"/></div>
+                        </div>
+                    </t>
+
+                    <!-- Request Form Card -->
+                    <div class="ci-form-card">
+                        <div class="ci-form-card-header">
+                            <h3 class="ci-form-card-title">
+                                <i class="fa fa-plus-circle"/> Book Guest Meal
+                            </h3>
+                            <small class="text-muted">Fill out guest details and select the intended meal session</small>
+                        </div>
+                        <div class="ci-form-card-body">
+                            <form action="/my/dining/guest-meal/submit" method="post" id="guestMealForm">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                                <div class="ci-form-grid-2 mb-3">
+                                    <!-- Session Selector -->
+                                    <div class="ci-form-group">
+                                        <label class="ci-form-label">Meal Session <span class="required">*</span></label>
+                                        <t t-if="reg_lines and len(reg_lines) &gt; 1">
+                                            <select name="session_id" class="ci-select" required="1">
+                                                <t t-foreach="reg_lines" t-as="rl">
+                                                    <option t-att-value="rl.session_id.id" t-att-selected="rl_index == 0 and 'selected' or None">
+                                                        <t t-esc="rl.session_id.name"/><t t-if="rl.type_id"> — <t t-esc="rl.type_id.name"/></t>
+                                                    </option>
+                                                </t>
+                                            </select>
+                                        </t>
+                                        <t t-else="">
+                                            <t t-if="reg_lines">
+                                                <input type="hidden" name="session_id" t-att-value="reg_lines[0].session_id.id"/>
+                                                <input type="text" class="ci-input" t-att-value="reg_lines[0].session_id.name + ((' — ' + reg_lines[0].type_id.name) if reg_lines[0].type_id else '')" readonly="readonly" style="background:#f8fafc;cursor:not-allowed;"/>
+                                            </t>
+                                        </t>
+                                    </div>
+
+                                    <!-- Meal Date -->
+                                    <div class="ci-form-group">
+                                        <label class="ci-form-label">Meal Date <span class="required">*</span></label>
+                                        <input type="date" name="date" class="ci-input" t-att-value="str(tomorrow)" t-att-min="str(tomorrow)" required="1"/>
+                                    </div>
+                                </div>
+
+                                <!-- Guest Rows -->
+                                <div class="mb-4">
+                                    <label class="ci-form-label mb-2">Guest Information <span class="required">*</span></label>
+                                    <div id="guestLines">
+                                        <div class="guest-line row g-2 align-items-center mb-2">
+                                            <div class="col-md-6">
+                                                <input type="text" name="guest_name" class="ci-input" placeholder="Guest Full Name" required="1"/>
+                                            </div>
+                                            <div class="col-md-5">
+                                                <input type="tel" name="guest_mobile" class="ci-input" placeholder="Guest Mobile (optional)"/>
+                                            </div>
+                                            <div class="col-md-1 text-center">
+                                                <button type="button" class="btn btn-sm btn-outline-danger remove-guest" style="display:none;border-radius:6px;">
+                                                    <i class="fa fa-trash"/>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button type="button" id="addGuest" class="portal-btn portal-btn-outline portal-btn-sm mt-1">
+                                        <i class="fa fa-plus me-1"/> Add Another Guest
+                                    </button>
+                                </div>
+
+                                <div class="d-flex align-items-center justify-content-end gap-2 pt-3 border-top">
+                                    <a href="/my/dining" class="portal-btn portal-btn-outline">Cancel</a>
+                                    <button type="submit" class="portal-btn portal-btn-primary" style="padding:9px 24px;">
+                                        <i class="fa fa-paper-plane me-1"/> Submit Request
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- History Table Card -->
+                    <div class="ci-card mb-4">
+                        <div class="ci-card-header">
+                            <div class="ci-card-title">
+                                <div class="ci-card-title-icon ci-bg-blue">
+                                    <i class="fa fa-history"/>
+                                </div>
+                                <div>
+                                    <h3>Previous Guest Meal Requests</h3>
+                                    <p>Records of past guest meal bookings</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="ci-card-body p-0">
+                            <div class="ci-table-responsive">
+                                <table class="ci-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Reference</th>
+                                            <th>Date</th>
+                                            <th>Session</th>
+                                            <th>Guests Count</th>
+                                            <th class="text-center">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-if="history">
+                                            <t t-foreach="history" t-as="gm">
+                                                <tr>
+                                                    <td><strong><t t-esc="gm.name"/></strong></td>
+                                                    <td><i class="fa fa-calendar-o text-primary me-1"/> <t t-esc="gm.date"/></td>
+                                                    <td><t t-esc="gm.session_id.name or '—'"/></td>
+                                                    <td>
+                                                        <span class="badge bg-light text-dark border">
+                                                            <i class="fa fa-users me-1"/> <t t-esc="gm.no_of_guest"/> Guest(s)
+                                                        </span>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <t t-if="gm.state == 'approve'">
+                                                            <span class="ci-badge-pill-success">Approved</span>
+                                                        </t>
+                                                        <t t-elif="gm.state == 'cancel'">
+                                                            <span class="ci-badge-pill-danger">Cancelled</span>
+                                                        </t>
+                                                        <t t-else="">
+                                                            <span class="ci-badge-pill-warning">Pending</span>
+                                                        </t>
+                                                    </td>
+                                                </tr>
+                                            </t>
+                                        </t>
+                                        <t t-else="">
+                                            <tr>
+                                                <td colspan="5" class="text-center py-4 text-muted">
+                                                    <i class="fa fa-inbox fa-2x mb-2 d-block opacity-50"/>
+                                                    No guest meal requests recorded yet.
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var addBtn = document.getElementById('addGuest');
+            if (addBtn) {
+                addBtn.addEventListener('click', function() {
+                    var container = document.getElementById('guestLines');
+                    var firstLine = container.querySelector('.guest-line');
+                    var clone = firstLine.cloneNode(true);
+                    clone.querySelectorAll('input').forEach(function(i) {
+                        i.value = '';
+                    });
+                    var btn = clone.querySelector('.remove-guest');
+                    btn.style.display = 'inline-block';
+                    btn.addEventListener('click', function() {
+                        clone.remove();
+                    });
+                    container.appendChild(clone);
+                });
+            }
+        });
+        </script>
+    </t>
+</template>
+
+<!-- ══ MEAL OFF ══════════════════════════════════════════════════════ -->
+<template id="portal_dining_meal_off" name="Dining Meal Off">
+    <t t-call="portal.portal_layout">
+        <t t-set="page_name" t-value="'dining_meal_off'"/>
+        <t t-set="dining_is_registered" t-value="True"/>
+        <div class="sidebar-overlay"/>
+
+        <div class="ci-portal-container">
+            <t t-call="dsl_sl_core_portal.portal_header_bar"/>
+
+            <div class="sl-portal-wrapper">
+                <t t-call="dsl_sl_core_portal.portal_user_sidebar"/>
+                <div class="sl-portal-main">
+
+                    <t t-call="dsl_sl_core_portal.portal_user_breadcrumb_bar">
+                        <li><a href="/my"><i class="fa fa-home"/> Home</a></li>
+                        <li class="separator"><i class="fa fa-chevron-right"/></li>
+                        <li><a href="/my/dining"><i class="fa fa-cutlery"/> Dining</a></li>
+                        <li class="separator"><i class="fa fa-chevron-right"/></li>
+                        <li class="active"><i class="fa fa-calendar-times-o"/> Meal Off</li>
+                    </t>
+
+                    <div class="ci-page-header">
+                        <div class="ci-page-title-wrap">
+                            <h1 class="ci-page-title"><i class="fa fa-calendar-times-o"/> Meal Off Requests</h1>
+                            <p class="ci-page-subtitle">Temporarily suspend your daily dining service for specific days in advance</p>
+                        </div>
+                        <div class="ci-page-actions">
+                            <a href="/my/dining" class="portal-btn portal-btn-outline">
+                                <i class="fa fa-arrow-left"/> Back to Dining
+                            </a>
+                        </div>
+                    </div>
+
+                    <t t-if="error">
+                        <div class="portal-alert portal-alert-danger" style="background:#fee2e2;border:1px solid #fca5a5;color:#991b1b;padding:14px 18px;border-radius:10px;margin-bottom:20px;display:flex;align-items:center;gap:12px;">
+                            <i class="fa fa-exclamation-circle fa-lg"/>
+                            <div><t t-esc="error"/></div>
+                        </div>
+                    </t>
+
+                    <!-- Policy Info Card -->
+                    <div class="portal-alert mb-4" style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;border-radius:12px;padding:16px 20px;display:flex;align-items:center;gap:14px;">
+                        <i class="fa fa-info-circle fa-2x text-primary flex-shrink-0"/>
+                        <div style="font-size:13px;line-height:1.5;">
+                            <strong>Advance Notice Requirement:</strong> Meal off requests must be submitted at least <strong>1 day in advance</strong> before kitchen preparation starts. Approved meal off requests will be recorded and adjusted against your dining statements.
+                        </div>
+                    </div>
+
+                    <!-- Request Form Card -->
+                    <div class="ci-form-card">
+                        <div class="ci-form-card-header">
+                            <h3 class="ci-form-card-title">
+                                <i class="fa fa-plus-circle"/> Request Meal Off
+                            </h3>
+                            <small class="text-muted">Select the meal session and the date you will not be dining</small>
+                        </div>
+                        <div class="ci-form-card-body">
+                            <form action="/my/dining/meal-off/submit" method="post">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                                <div class="ci-form-grid-2 mb-3">
+                                    <!-- Session Selector -->
+                                    <div class="ci-form-group">
+                                        <label class="ci-form-label">Meal Session <span class="required">*</span></label>
+                                        <t t-if="reg_lines and len(reg_lines) &gt; 1">
+                                            <select name="session_id" class="ci-select" required="1">
+                                                <t t-foreach="reg_lines" t-as="rl">
+                                                    <option t-att-value="rl.session_id.id" t-att-selected="rl_index == 0 and 'selected' or None">
+                                                        <t t-esc="rl.session_id.name"/><t t-if="rl.type_id"> — <t t-esc="rl.type_id.name"/></t>
+                                                    </option>
+                                                </t>
+                                            </select>
+                                        </t>
+                                        <t t-else="">
+                                            <t t-if="reg_lines">
+                                                <input type="hidden" name="session_id" t-att-value="reg_lines[0].session_id.id"/>
+                                                <input type="text" class="ci-input" t-att-value="reg_lines[0].session_id.name + ((' — ' + reg_lines[0].type_id.name) if reg_lines[0].type_id else '')" readonly="readonly" style="background:#f8fafc;cursor:not-allowed;"/>
+                                            </t>
+                                        </t>
+                                    </div>
+
+                                    <!-- Meal Off Date -->
+                                    <div class="ci-form-group">
+                                        <label class="ci-form-label">Meal Off Date <span class="required">*</span></label>
+                                        <input type="date" name="date" class="ci-input" t-att-value="str(tomorrow)" t-att-min="str(tomorrow)" required="1"/>
+                                        <small class="text-muted mt-1" style="font-size:11.5px;">Must be at least 1 day in advance</small>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex align-items-center justify-content-end gap-2 pt-3 border-top">
+                                    <a href="/my/dining" class="portal-btn portal-btn-outline">Cancel</a>
+                                    <button type="submit" class="portal-btn portal-btn-primary" style="padding:9px 24px;">
+                                        <i class="fa fa-paper-plane me-1"/> Submit Request
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- History Table Card -->
+                    <div class="ci-card mb-4">
+                        <div class="ci-card-header">
+                            <div class="ci-card-title">
+                                <div class="ci-card-title-icon ci-bg-blue">
+                                    <i class="fa fa-history"/>
+                                </div>
+                                <div>
+                                    <h3>Previous Meal Off Requests</h3>
+                                    <p>Historical record of your meal off submissions</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="ci-card-body p-0">
+                            <div class="ci-table-responsive">
+                                <table class="ci-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Reference</th>
+                                            <th>Meal Off Date</th>
+                                            <th>Session</th>
+                                            <th>Dining Type</th>
+                                            <th class="text-center">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-if="history">
+                                            <t t-foreach="history" t-as="mo">
+                                                <tr>
+                                                    <td><strong><t t-esc="mo.name"/></strong></td>
+                                                    <td><i class="fa fa-calendar-o text-primary me-1"/> <t t-esc="mo.date"/></td>
+                                                    <td><t t-esc="mo.session_id.name or '—'"/></td>
+                                                    <td><t t-esc="mo.type_id.name or '—'"/></td>
+                                                    <td class="text-center">
+                                                        <t t-if="mo.state == 'approve'">
+                                                            <span class="ci-badge-pill-success">Approved</span>
+                                                        </t>
+                                                        <t t-elif="mo.state == 'cancel'">
+                                                            <span class="ci-badge-pill-danger">Cancelled</span>
+                                                        </t>
+                                                        <t t-else="">
+                                                            <span class="ci-badge-pill-warning">Pending</span>
+                                                        </t>
+                                                    </td>
+                                                </tr>
+                                            </t>
+                                        </t>
+                                        <t t-else="">
+                                            <tr>
+                                                <td colspan="5" class="text-center py-4 text-muted">
+                                                    <i class="fa fa-inbox fa-2x mb-2 d-block opacity-50"/>
+                                                    No meal off requests recorded yet.
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </t>
+</template>
+
+</odoo>

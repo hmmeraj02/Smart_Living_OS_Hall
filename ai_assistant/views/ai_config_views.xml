@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <record id="view_ai_config_form" model="ir.ui.view">
+        <field name="name">ai.config.form</field>
+        <field name="model">ai.config</field>
+        <field name="arch" type="xml">
+            <form string="AI Configuration">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="toggle_active" type="object" class="oe_stat_button" icon="fa-archive">
+                            <field name="active" widget="boolean_button" options='{"terminology": "archive"}'/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="API Configuration">
+                            <field name="api_provider"/>
+                            <field name="api_key" password="True"/>
+                            <field name="api_endpoint"/>
+                            <field name="model_name"/>
+                        </group>
+                        <group string="Model Settings">
+                            <field name="temperature"/>
+                            <field name="max_tokens"/>
+                            <field name="enable_logging"/>
+                        </group>
+                    </group>
+                    <group string="System Prompt">
+                        <field name="system_prompt" nolabel="1" colspan="2"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    
+    <record id="view_ai_config_tree" model="ir.ui.view">
+        <field name="name">ai.config.tree</field>
+        <field name="model">ai.config</field>
+        <field name="arch" type="xml">
+            <list string="AI Configurations">
+                <field name="name"/>
+                <field name="api_provider"/>
+                <field name="model_name"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+    
+    <record id="view_ai_bot_form" model="ir.ui.view">
+        <field name="name">ai.bot.form</field>
+        <field name="model">ai.bot</field>
+        <field name="arch" type="xml">
+            <form string="AI Bot">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="toggle_active" type="object" class="oe_stat_button" icon="fa-archive">
+                            <field name="active" widget="boolean_button" options='{"terminology": "archive"}'/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="config_id"/>
+                        </group>
+                        <group>
+                            <field name="last_activity"/>
+                        </group>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+    
+    <record id="view_ai_bot_tree" model="ir.ui.view">
+        <field name="name">ai.bot.tree</field>
+        <field name="model">ai.bot</field>
+        <field name="arch" type="xml">
+            <list string="AI Bots">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="config_id"/>
+                <field name="last_activity"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+    
+    <record id="action_ai_config" model="ir.actions.act_window">
+        <field name="name">AI Configurations</field>
+        <field name="res_model">ai.config</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create an AI Configuration
+            </p>
+            <p>
+                Configure your AI assistant settings including API keys and model parameters.
+            </p>
+        </field>
+    </record>
+    
+    <record id="action_ai_bot" model="ir.actions.act_window">
+        <field name="name">AI Bots</field>
+        <field name="res_model">ai.bot</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create an AI Bot
+            </p>
+            <p>
+                Manage AI assistant bots for the Discuss module.
+            </p>
+        </field>
+    </record>
+    
+    <menuitem id="menu_ai_assistant_root" 
+              name="AI Assistant" 
+              web_icon="ai_assistant,static/description/icon.png"
+              sequence="50"/>
+    
+    <menuitem id="menu_ai_configuration" 
+              name="Configuration" 
+              parent="menu_ai_assistant_root" 
+              sequence="10"/>
+    
+    <menuitem id="menu_ai_config" 
+              name="AI Configurations" 
+              parent="menu_ai_configuration" 
+              action="action_ai_config" 
+              sequence="10"/>
+    
+    <menuitem id="menu_ai_bot" 
+              name="AI Bots" 
+              parent="menu_ai_configuration" 
+              action="action_ai_bot" 
+              sequence="20"/>
+    
+</odoo>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="cron_download_data" model="ir.cron">
+        <field name="name">Download Data Cron</field>
+        <field name="active" eval="True"/>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">10</field>
+        <field name="interval_type">minutes</field>
+        <field name="model_id" ref="dsl_hr_zk_attendance.model_zk_machine"/>
+        <field name="state">code</field>
+        <field name="code">model.cron_download()</field>
+    </record>
+
+    <record id="auto_checkout_cron_job" model="ir.cron">
+        <field name="name">Auto Checkout Cron</field>
+        <field name="model_id" ref="hr_attendance.model_hr_attendance"/>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="state">code</field>
+        <field name="code">model.auto_checkout_employees()</field>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="error_device_connection" model="ir.cron">
+        <field name="name">Error device connection cron</field>
+        <field name="model_id" ref="dsl_hr_zk_attendance.model_zk_machine"/>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="state">code</field>
+        <field name="code">model.error_device_connection()</field>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

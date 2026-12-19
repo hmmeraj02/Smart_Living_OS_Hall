@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="sl_contact" name="Smart Living - Contact Us">
+        <t t-call="dsl_sl_website.sl_layout">
+
+            <!-- Hero -->
+            <section class="sl-fac-hero">
+                <div class="sl-fac-hero-inner">
+                    <div class="sl-fac-breadcrumb">
+                        <a href="/smart-living">Home</a><span>›</span><span>Contact Us</span>
+                    </div>
+                    <div class="sl-fac-hero-badge">GET IN TOUCH</div>
+                    <h1 class="sl-fac-hero-title">Contact <span class="sl-gradient-text">Smart Living</span></h1>
+                    <p class="sl-fac-hero-sub">
+                        Have a question, want to book a facility tour or need help with your application?
+                        Our team is here to assist — reach out through any of the channels below.
+                    </p>
+                    <div class="sl-fac-hero-stats">
+                        <div class="sl-fac-stat"><span class="sl-fac-stat-num">24/7</span><span class="sl-fac-stat-lbl">Support Available</span></div>
+                        <div class="sl-fac-stat"><span class="sl-fac-stat-num">&lt;2h</span><span class="sl-fac-stat-lbl">Email Response</span></div>
+                        <div class="sl-fac-stat"><span class="sl-fac-stat-num">10+</span><span class="sl-fac-stat-lbl">Facilities</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Contact Cards + Form -->
+            <section class="sl-section">
+                <div class="sl-contact-grid">
+
+                    <!-- Left: Contact Info Cards -->
+                    <div class="sl-contact-info">
+
+                        <div class="sl-section-header" style="margin-bottom:24px;">
+                            <div class="sl-section-badge">REACH US</div>
+                            <h2 class="sl-section-title">Our Contact Details</h2>
+                        </div>
+
+                        <div class="sl-contact-card">
+                            <div class="sl-contact-card-icon sl-cc-location">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                            </div>
+                            <div class="sl-contact-card-body">
+                                <div class="sl-contact-card-title">Our Address</div>
+                                <div class="sl-contact-card-val">Daffodil Smart City, Birulia, Savar, Dhaka, Bangladesh</div>
+                            </div>
+                        </div>
+
+                        <div class="sl-contact-card">
+                            <div class="sl-contact-card-icon sl-cc-phone">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.36 12 19.79 19.79 0 0 1 1.27 3.47 2 2 0 0 1 3.24 1.27h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.09 9.27a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                            </div>
+                            <div class="sl-contact-card-body">
+                                <div class="sl-contact-card-title">Phone</div>
+                                <div class="sl-contact-card-val">+880 9638-000000</div>
+                                <div class="sl-contact-card-sub">Mon–Fri, 9am–6pm</div>
+                            </div>
+                        </div>
+
+                        <div class="sl-contact-card">
+                            <div class="sl-contact-card-icon sl-cc-email">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                            </div>
+                            <div class="sl-contact-card-body">
+                                <div class="sl-contact-card-title">Email</div>
+                                <div class="sl-contact-card-val">info@smartliving.daffodil.com</div>
+                                <div class="sl-contact-card-sub">We reply within 2 hours</div>
+                            </div>
+                        </div>
+
+                        <div class="sl-contact-card">
+                            <div class="sl-contact-card-icon sl-cc-portal">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+                            </div>
+                            <div class="sl-contact-card-body">
+                                <div class="sl-contact-card-title">Resident Portal</div>
+                                <div class="sl-contact-card-val">Existing residents log in to raise complaints, requisitions or renewal requests directly.</div>
+                                <a href="/web/login" class="sl-contact-portal-link">Login to Portal →</a>
+                            </div>
+                        </div>
+
+                        <!-- Team quick contacts -->
+                        <div class="sl-section-badge" style="margin-top:32px;margin-bottom:16px;">TEAM</div>
+                        <div class="sl-contact-team-list">
+                            <div class="sl-contact-team-item">
+                                <div class="sl-cti-avatar">SK</div>
+                                <div class="sl-cti-info">
+                                    <div class="sl-cti-name">Dr. Md. Sabur Khan</div>
+                                    <div class="sl-cti-role">Founder &amp; Chairman</div>
+                                </div>
+                            </div>
+                            <div class="sl-contact-team-item">
+                                <div class="sl-cti-avatar">MN</div>
+                                <div class="sl-cti-info">
+                                    <div class="sl-cti-name">Dr. Mohammad Nuruzzaman</div>
+                                    <div class="sl-cti-role">Chief Executive Officer</div>
+                                </div>
+                            </div>
+                            <div class="sl-contact-team-item">
+                                <div class="sl-cti-avatar">RA</div>
+                                <div class="sl-cti-info">
+                                    <div class="sl-cti-name">Md. Rasel Ali</div>
+                                    <div class="sl-cti-role">Project Manager</div>
+                                </div>
+                            </div>
+                            <div class="sl-contact-team-item">
+                                <div class="sl-cti-avatar">FA</div>
+                                <div class="sl-cti-info">
+                                    <div class="sl-cti-name">Farhan Ahamed</div>
+                                    <div class="sl-cti-role">Team Lead &amp; Software Engineer</div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div><!-- /.sl-contact-info -->
+
+                    <!-- Right: Contact Form -->
+                    <div class="sl-contact-form-wrap">
+                        <div class="sl-section-header" style="margin-bottom:24px;">
+                            <div class="sl-section-badge">SEND A MESSAGE</div>
+                            <h2 class="sl-section-title">Write to Us</h2>
+                        </div>
+
+                        <form class="sl-contact-form" id="slContactForm" action="/contactus" method="post">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                            <div class="sl-form-row">
+                                <div class="sl-form-group">
+                                    <label class="sl-form-label" for="contact_name">Full Name</label>
+                                    <input class="sl-form-input" type="text" id="contact_name" name="contact_name" placeholder="Your full name" required="required"/>
+                                </div>
+                                <div class="sl-form-group">
+                                    <label class="sl-form-label" for="contact_email">Email Address</label>
+                                    <input class="sl-form-input" type="email" id="contact_email" name="contact_email" placeholder="you@example.com" required="required"/>
+                                </div>
+                            </div>
+
+                            <div class="sl-form-row">
+                                <div class="sl-form-group">
+                                    <label class="sl-form-label" for="contact_phone">Phone Number</label>
+                                    <input class="sl-form-input" type="tel" id="contact_phone" name="contact_phone" placeholder="+880 ..."/>
+                                </div>
+                                <div class="sl-form-group">
+                                    <label class="sl-form-label" for="contact_facility">Facility of Interest</label>
+                                    <select class="sl-form-input sl-form-select" id="contact_facility" name="contact_facility">
+                                        <option value="">Select a facility...</option>
+                                        <option value="hall">Hall</option>
+                                        <option value="apartment">Apartment</option>
+                                        <option value="co-living">Co-Living</option>
+                                        <option value="corporate-housing">Corporate Housing</option>
+                                        <option value="hostel">Hostel</option>
+                                        <option value="hotel">Hotel</option>
+                                        <option value="institutional-housing">Institutional Housing</option>
+                                        <option value="residential-township">Residential Township</option>
+                                        <option value="service-apartment">Service Apartment</option>
+                                        <option value="university-residence">University Residence</option>
+                                        <option value="general">General Enquiry</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="sl-form-group" style="grid-column:1/-1;">
+                                <label class="sl-form-label" for="contact_subject">Subject</label>
+                                <input class="sl-form-input" type="text" id="contact_subject" name="contact_subject" placeholder="How can we help?" required="required"/>
+                            </div>
+
+                            <div class="sl-form-group" style="grid-column:1/-1;">
+                                <label class="sl-form-label" for="contact_message">Message</label>
+                                <textarea class="sl-form-input sl-form-textarea" id="contact_message" name="contact_message" placeholder="Describe your enquiry in detail..." required="required"></textarea>
+                            </div>
+
+                            <div class="sl-form-actions">
+                                <button type="submit" class="sl-btn sl-btn-primary sl-btn-full">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                                    Send Message
+                                </button>
+                            </div>
+
+                        </form>
+                    </div><!-- /.sl-contact-form-wrap -->
+
+                </div><!-- /.sl-contact-grid -->
+            </section>
+
+            <!-- Map / Location Strip -->
+            <section class="sl-section sl-fac-modules-section">
+                <div class="sl-section-header">
+                    <div class="sl-section-badge">LOCATION</div>
+                    <h2 class="sl-section-title">Find Us</h2>
+                </div>
+                <div class="sl-map-strip">
+                    <div class="sl-map-detail-grid">
+                        <div class="sl-map-detail">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                            <div>
+                                <div class="sl-map-label">Campus Location</div>
+                                <div class="sl-map-val">Daffodil Smart City, Birulia, Savar, Dhaka-1341</div>
+                            </div>
+                        </div>
+                        <div class="sl-map-detail">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            <div>
+                                <div class="sl-map-label">Office Hours</div>
+                                <div class="sl-map-val">Sunday – Thursday: 9:00 AM – 6:00 PM</div>
+                            </div>
+                        </div>
+                        <div class="sl-map-detail">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07"/><path d="M1.27 3.47A2 2 0 0 1 3.24 1.27h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.09 9.27"/></svg>
+                            <div>
+                                <div class="sl-map-label">Emergency Contact</div>
+                                <div class="sl-map-val">+880 9638-000000 (24/7)</div>
+                            </div>
+                        </div>
+                        <div class="sl-map-detail">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                            <div>
+                                <div class="sl-map-label">General Email</div>
+                                <div class="sl-map-val">info@smartliving.daffodil.com</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </t>
+    </template>
+</odoo>

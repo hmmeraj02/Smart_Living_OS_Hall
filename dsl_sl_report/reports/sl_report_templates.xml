@@ -1,0 +1,326 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <template id="report_sl_management_document">
+        <div class="page">
+
+            <!-- 1. Smart Living AVAILABILITY REPORT -->
+            <t t-if="report_type == 'availability'">
+                <h3 class="text-center" style="text-decoration: underline; font-weight: bold; margin-bottom: 6px; color: #1F5C99;">
+                    Smart Living Availability Report
+                </h3>
+
+                <!-- Filter Info -->
+                <table style="width: 100%; margin-bottom: 14px; font-size: 11px;" cellpadding="0" cellspacing="0">
+                    <tr>
+                        <td style="width: 50%; color: #1F5C99;">
+                            <strong>Date Range:</strong>
+                            <span t-esc="filters.get('from_date')"/> &#8594;
+                            <span t-esc="filters.get('to_date')"/>
+                        </td>
+                        <td style="width: 50%; color: #1F5C99;">
+                            <strong>Smart Livings:</strong>
+                            <span t-esc="filters.get('Smart Livings')"/>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="color: #1F5C99;">
+                            <strong>Levels:</strong>
+                            <span t-esc="filters.get('levels')"/>
+                        </td>
+                        <td style="color: #1F5C99;">
+                            <strong>Rooms:</strong>
+                            <span t-esc="filters.get('rooms')"/>
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- Table -->
+                <table style="width: 100%; border-collapse: collapse; font-size: 11px;" cellpadding="0" cellspacing="0">
+                    <thead>
+                        <tr style="background-color: #1F5C99; color: white;">
+                            <th style="border: 1px solid #ccc; padding: 6px; text-align: center; width: 8%;">SL</th>
+                            <th style="border: 1px solid #ccc; padding: 6px; text-align: left; width: 32%;">Smart Living</th>
+                            <th style="border: 1px solid #ccc; padding: 6px; text-align: left; width: 30%;">Level Room</th>
+                            <th style="border: 1px solid #ccc; padding: 6px; text-align: center; width: 10%;">Capacity</th>
+                            <th style="border: 1px solid #ccc; padding: 6px; text-align: center; width: 10%;">Allocated</th>
+                            <th style="border: 1px solid #ccc; padding: 6px; text-align: center; width: 10%;">Available</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="report_docs" t-as="o">
+                            <tr t-att-style="'background-color: #f9f9f9;' if o_index % 2 == 0 else ''">
+                                <td style="border: 1px solid #ddd; padding: 5px; text-align: center;">
+                                    <span t-esc="o_index + 1"/>
+                                </td>
+                                <td style="border: 1px solid #ddd; padding: 5px; text-align: left;">
+                                    <span t-esc="o.get('sl_name')"/>
+                                </td>
+                                <td style="border: 1px solid #ddd; padding: 5px; text-align: left;">
+                                    <span t-esc="o.get('level_room')"/>
+                                </td>
+                                <td style="border: 1px solid #ddd; padding: 5px; text-align: center;">
+                                    <span t-esc="o.get('capacity')"/>
+                                </td>
+                                <td style="border: 1px solid #ddd; padding: 5px; text-align: center; color: #E6A817; font-weight: bold;">
+                                    <span t-esc="o.get('allocated')"/>
+                                </td>
+                                <td style="border: 1px solid #ddd; padding: 5px; text-align: center; color: #28A745; font-weight: bold;">
+                                    <span t-esc="o.get('available')"/>
+                                </td>
+                            </tr>
+                        </t>
+                        <t t-if="not report_docs">
+                            <tr>
+                                <td colspan="6" style="border: 1px solid #ddd; padding: 12px; text-align: center; color: #999;">
+                                    No rooms found matching the criteria.
+                                </td>
+                            </tr>
+                        </t>
+                    </tbody>
+                    <tfoot>
+                        <tr style="background-color: #E8F0FE; font-weight: bold;">
+                            <td colspan="3" style="border: 1px solid #ccc; padding: 6px; text-align: right; color: #1F5C99;">
+                                Total:
+                            </td>
+                            <td style="border: 1px solid #ccc; padding: 6px; text-align: center; color: #1F5C99;">
+                                <span t-esc="totals.get('capacity', 0)"/>
+                            </td>
+                            <td style="border: 1px solid #ccc; padding: 6px; text-align: center; color: #1F5C99;">
+                                <span t-esc="totals.get('allocated', 0)"/>
+                            </td>
+                            <td style="border: 1px solid #ccc; padding: 6px; text-align: center; color: #1F5C99;">
+                                <span t-esc="totals.get('available', 0)"/>
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </t>
+
+            <!-- 2. Smart Living PAYMENT REPORT -->
+            <t t-if="report_type == 'payment'">
+                <h3 class="text-center" style="text-decoration: underline; font-weight: bold; margin-bottom: 6px; color: #1F5C99;">
+                    Smart Living Payment Report
+                </h3>
+
+                <!-- Filter Info -->
+                <table style="width: 100%; margin-bottom: 14px; font-size: 11px;" cellpadding="0" cellspacing="0">
+                    <tr>
+                        <td style="width: 50%; color: #1F5C99;">
+                            <strong>Date Range:</strong>
+                            <span t-esc="filters.get('from_date')"/> &#8594;
+                            <span t-esc="filters.get('to_date')"/>
+                        </td>
+                        <td style="width: 50%; color: #1F5C99;">
+                            <strong>Students:</strong>
+                            <span t-esc="filters.get('students')"/>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="color: #1F5C99;">
+                            <strong>Smart Livings:</strong>
+                            <span t-esc="filters.get('Smart Livings')"/>
+                        </td>
+                        <td style="color: #1F5C99;">
+                            <strong>Levels:</strong>
+                            <span t-esc="filters.get('levels')"/>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="color: #1F5C99;">
+                            <strong>Rooms:</strong>
+                            <span t-esc="filters.get('rooms')"/>
+                        </td>
+                        <td style="color: #1F5C99;">
+                            <strong>Booking Type:</strong>
+                            <span t-esc="filters.get('booking_type')"/>
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- Table -->
+                <table style="width: 100%; border-collapse: collapse; font-size: 11px;" cellpadding="0" cellspacing="0">
+                    <thead>
+                        <tr style="background-color: #1F5C99; color: white;">
+                            <th style="border: 1px solid #ccc; padding: 6px; text-align: center; width: 6%;">SL</th>
+                            <th style="border: 1px solid #ccc; padding: 6px; text-align: left; width: 26%;">Student</th>
+                            <th style="border: 1px solid #ccc; padding: 6px; text-align: center; width: 14%;">Student ID</th>
+                            <th style="border: 1px solid #ccc; padding: 6px; text-align: center; width: 14%;">Reg No</th>
+                            <th style="border: 1px solid #ccc; padding: 6px; text-align: right; width: 13%;">Payable</th>
+                            <th style="border: 1px solid #ccc; padding: 6px; text-align: right; width: 13%;">Paid</th>
+                            <th style="border: 1px solid #ccc; padding: 6px; text-align: right; width: 14%;">Due</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="report_docs" t-as="o">
+                            <tr t-att-style="'background-color: #f9f9f9;' if o_index % 2 == 0 else ''">
+                                <td style="border: 1px solid #ddd; padding: 5px; text-align: center;">
+                                    <span t-esc="o_index + 1"/>
+                                </td>
+                                <td style="border: 1px solid #ddd; padding: 5px; text-align: left;">
+                                    <span t-esc="o.get('student_name')"/>
+                                </td>
+                                <td style="border: 1px solid #ddd; padding: 5px; text-align: center;">
+                                    <span t-esc="o.get('student_id')"/>
+                                </td>
+                                <td style="border: 1px solid #ddd; padding: 5px; text-align: center;">
+                                    <span t-esc="o.get('reg_no')"/>
+                                </td>
+                                <td style="border: 1px solid #ddd; padding: 5px; text-align: right;">
+                                    <span t-esc="'{:,.2f}'.format(o.get('payable'))"/>
+                                    ৳
+                                </td>
+                                <td style="border: 1px solid #ddd; padding: 5px; text-align: right; color: #28A745;">
+                                    <span t-esc="'{:,.2f}'.format(o.get('paid'))"/>
+                                    ৳
+                                </td>
+                                <td style="border: 1px solid #ddd; padding: 5px; text-align: right; color: #C00000; font-weight: bold;">
+                                    <span t-esc="'{:,.2f}'.format(o.get('due'))"/>
+                                    ৳
+                                </td>
+                            </tr>
+                        </t>
+                        <t t-if="not report_docs">
+                            <tr>
+                                <td colspan="7" style="border: 1px solid #ddd; padding: 12px; text-align: center; color: #999;">
+                                    No payments found matching the criteria.
+                                </td>
+                            </tr>
+                        </t>
+                    </tbody>
+                    <tfoot>
+                        <tr style="background-color: #E8F0FE; font-weight: bold;">
+                            <td colspan="4" style="border: 1px solid #ccc; padding: 6px; text-align: right; color: #1F5C99;">
+                                Total:
+                            </td>
+                            <td style="border: 1px solid #ccc; padding: 6px; text-align: right; color: #1F5C99;">
+                                <span t-esc="'{:,.2f}'.format(totals.get('payable', 0))"/>
+                                ৳
+                            </td>
+                            <td style="border: 1px solid #ccc; padding: 6px; text-align: right; color: #28A745;">
+                                <span t-esc="'{:,.2f}'.format(totals.get('paid', 0))"/>
+                                ৳
+                            </td>
+                            <td style="border: 1px solid #ccc; padding: 6px; text-align: right; color: #C00000;">
+                                <span t-esc="'{:,.2f}'.format(totals.get('due', 0))"/>
+                                ৳
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </t>
+
+            <!-- 3. Smart Living COLLECTION REPORT -->
+            <t t-if="report_type == 'collection'">
+                <h3 class="text-center" style="text-decoration: underline; font-weight: bold; margin-bottom: 6px; color: #1F5C99;">
+                    Smart Living Collection Report
+                </h3>
+
+                <!-- Filter Info -->
+                <table style="width: 100%; margin-bottom: 14px; font-size: 11px;" cellpadding="0" cellspacing="0">
+                    <tr>
+                        <td style="width: 50%; color: #1F5C99;">
+                            <strong>Date Range:</strong>
+                            <span t-esc="filters.get('from_date')"/> &#8594;
+                            <span t-esc="filters.get('to_date')"/>
+                        </td>
+                        <td style="width: 50%; color: #1F5C99;">
+                            <strong>Students:</strong>
+                            <span t-esc="filters.get('students')"/>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="color: #1F5C99;">
+                            <strong>Smart Livings:</strong>
+                            <span t-esc="filters.get('Smart Livings')"/>
+                        </td>
+                        <td style="color: #1F5C99;">
+                            <strong>Levels:</strong>
+                            <span t-esc="filters.get('levels')"/>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="color: #1F5C99;" colspan="2">
+                            <strong>Rooms:</strong>
+                            <span t-esc="filters.get('rooms')"/>
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- Table -->
+                <table style="width: 100%; border-collapse: collapse; font-size: 11px;" cellpadding="0" cellspacing="0">
+                    <thead>
+                        <tr style="background-color: #1F5C99; color: white;">
+                            <th style="border: 1px solid #ccc; padding: 6px; text-align: center; width: 6%;">SL</th>
+                            <th style="border: 1px solid #ccc; padding: 6px; text-align: left; width: 28%;">Student</th>
+                            <th style="border: 1px solid #ccc; padding: 6px; text-align: center; width: 16%;">Student ID</th>
+                            <th style="border: 1px solid #ccc; padding: 6px; text-align: center; width: 16%;">Reg No</th>
+                            <th style="border: 1px solid #ccc; padding: 6px; text-align: center; width: 18%;">Payment Medium</th>
+                            <th style="border: 1px solid #ccc; padding: 6px; text-align: right; width: 16%;">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="report_docs" t-as="o">
+                            <tr t-att-style="'background-color: #f9f9f9;' if o_index % 2 == 0 else ''">
+                                <td style="border: 1px solid #ddd; padding: 5px; text-align: center;">
+                                    <span t-esc="o_index + 1"/>
+                                </td>
+                                <td style="border: 1px solid #ddd; padding: 5px; text-align: left;">
+                                    <span t-esc="o.get('student_name')"/>
+                                </td>
+                                <td style="border: 1px solid #ddd; padding: 5px; text-align: center;">
+                                    <span t-esc="o.get('student_id')"/>
+                                </td>
+                                <td style="border: 1px solid #ddd; padding: 5px; text-align: center;">
+                                    <span t-esc="o.get('reg_no')"/>
+                                </td>
+                                <td style="border: 1px solid #ddd; padding: 5px; text-align: center;">
+                                    <span t-esc="o.get('payment_medium')"/>
+                                </td>
+                                <td style="border: 1px solid #ddd; padding: 5px; text-align: right; color: #28A745; font-weight: bold;">
+                                    <span t-esc="'{:,.2f}'.format(o.get('amount'))"/>
+                                    ৳
+                                </td>
+                            </tr>
+                        </t>
+                        <t t-if="not report_docs">
+                            <tr>
+                                <td colspan="6" style="border: 1px solid #ddd; padding: 12px; text-align: center; color: #999;">
+                                    No collections found matching the criteria in the selected date range.
+                                </td>
+                            </tr>
+                        </t>
+                    </tbody>
+                    <tfoot>
+                        <tr style="background-color: #E8F0FE; font-weight: bold;">
+                            <td colspan="5" style="border: 1px solid #ccc; padding: 6px; text-align: right; color: #1F5C99;">
+                                Total:
+                            </td>
+                            <td style="border: 1px solid #ccc; padding: 6px; text-align: right; color: #1F5C99;">
+                                <span t-esc="'{:,.2f}'.format(totals.get('amount', 0))"/>
+                                ৳
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </t>
+
+        </div>
+    </template>
+
+    <template id="report_sl_management">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <t t-call="dsl_sl_report.report_sl_management_document"/>
+            </t>
+        </t>
+    </template>
+
+    <!-- Consolidated Report Action -->
+    <record id="action_report_sl_management" model="ir.actions.report">
+        <field name="name">Smart Living Consolidated Report</field>
+        <field name="model">dsl.sl.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">dsl_sl_report.report_sl_management</field>
+        <field name="report_file">dsl_sl_report.report_sl_management</field>
+    </record>
+</odoo>

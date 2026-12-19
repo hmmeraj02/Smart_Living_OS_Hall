@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Top-level menu -->
+    <menuitem
+        id="menu_dsl_faculty_root"
+        name="Faculty"
+        sequence="11"
+        web_icon="dsl_faculty,static/description/icon.png"
+    />
+
+    <!-- Faculty submenu -->
+    <menuitem
+        id="menu_dsl_faculty_faculty"
+        name="Faculty"
+        parent="menu_dsl_faculty_root"
+        sequence="10"
+    />
+
+    <!-- Faculty list action link -->
+    <menuitem
+        id="menu_dsl_faculty_list"
+        name="All Faculty"
+        parent="menu_dsl_faculty_faculty"
+        action="action_dsl_faculty"
+        sequence="10"
+    />
+
+</odoo>

@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         dsl.sl.dining.menu.line
+    ══════════════════════════════════════════════════════════════════ -->
+
+    <!-- ── LIST ─────────────────────────────────────────────────── -->
+    <record id="view_dining_menu_line_list" model="ir.ui.view">
+        <field name="name">dsl.sl.dining.menu.line.list</field>
+        <field name="model">dsl.sl.dining.menu.line</field>
+        <field name="arch" type="xml">
+            <list string="Menu Day Lines" default_order="date_no">
+                <field name="parent_id" string="Menu"/>
+                <field name="date_no" string="Day No."/>
+                <field name="active" widget="boolean_toggle"/>
+                <field name="note" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ── FORM ─────────────────────────────────────────────────── -->
+    <record id="view_dining_menu_line_form" model="ir.ui.view">
+        <field name="name">dsl.sl.dining.menu.line.form</field>
+        <field name="model">dsl.sl.dining.menu.line</field>
+        <field name="arch" type="xml">
+            <form string="Menu Day Line">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="date_no" string="Day No."/>
+                            <field name="active" widget="boolean_toggle"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Food Items">
+                            <field name="food_line_ids">
+                                <list editable="bottom">
+                                    <field name="product_id" options="{'no_create': True}"/>
+                                    <field name="quantity"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Note">
+                            <field name="note" nolabel="1" placeholder="Notes..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ── SEARCH ───────────────────────────────────────────────── -->
+    <record id="view_dining_menu_line_search" model="ir.ui.view">
+        <field name="name">dsl.sl.dining.menu.line.search</field>
+        <field name="model">dsl.sl.dining.menu.line</field>
+        <field name="arch" type="xml">
+            <search string="Search Menu Day Lines">
+                <field name="parent_id" string="Menu"/>
+                <field name="date_no" string="Day No."/>
+                <filter string="Active"   name="f_active"   domain="[('active','=',True)]"/>
+                <filter string="Archived" name="f_archived" domain="[('active','=',False)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Menu" name="g_menu" context="{'group_by':'parent_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ── ACTION ───────────────────────────────────────────────── -->
+    <record id="action_dining_menu_line" model="ir.actions.act_window">
+        <field name="name">Menu Day Lines</field>
+        <field name="res_model">dsl.sl.dining.menu.line</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+
+    <!-- ══════════════════════════════════════════════════════════════
+         dsl.sl.dining.menu.food
+    ══════════════════════════════════════════════════════════════════ -->
+
+    <!-- ── LIST ─────────────────────────────────────────────────── -->
+    <record id="view_dining_menu_food_list" model="ir.ui.view">
+        <field name="name">dsl.sl.dining.menu.food.list</field>
+        <field name="model">dsl.sl.dining.menu.food</field>
+        <field name="arch" type="xml">
+            <list string="Menu Food Items" default_order="product_id">
+                <field name="parent_id" string="Day Line (Menu / Day)"/>
+                <field name="product_id"/>
+                <field name="quantity"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ── FORM ─────────────────────────────────────────────────── -->
+    <record id="view_dining_menu_food_form" model="ir.ui.view">
+        <field name="name">dsl.sl.dining.menu.food.form</field>
+        <field name="model">dsl.sl.dining.menu.food</field>
+        <field name="arch" type="xml">
+            <form string="Menu Food Item">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="product_id" options="{'no_create': True}"/>
+                            <field name="quantity"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ── SEARCH ───────────────────────────────────────────────── -->
+    <record id="view_dining_menu_food_search" model="ir.ui.view">
+        <field name="name">dsl.sl.dining.menu.food.search</field>
+        <field name="model">dsl.sl.dining.menu.food</field>
+        <field name="arch" type="xml">
+            <search string="Search Menu Food Items">
+                <field name="product_id"/>
+                <field name="parent_id" string="Day Line"/>
+                <group expand="0" string="Group By">
+                    <filter string="Product"  name="g_product" context="{'group_by':'product_id'}"/>
+                    <filter string="Day Line" name="g_line"    context="{'group_by':'parent_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ── ACTION ───────────────────────────────────────────────── -->
+    <record id="action_dining_menu_food" model="ir.actions.act_window">
+        <field name="name">Menu Food Items</field>
+        <field name="res_model">dsl.sl.dining.menu.food</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

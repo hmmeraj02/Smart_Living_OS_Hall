@@ -1,0 +1,64 @@
+-----------------------13.0.0.1--------------------------
+
+Spanish translation language added.
+
+-----------------------13.0.0.2--------------------------
+
+Spanish translation language Updated.
+
+
+Date :- 23rd jan 2020
+version : 13.0.0.3
+improvement :- 
+	- added bar, pie, graph chart in support ticket
+issue solve:-
+	- priority not show in report
+	- if in support ticket given email_from , but in partner email not given then not show email.
+	- company details not show in report
+	- only those project show in timesheet o2m which was selected in support ticket.
+	- Given access rights in csv.
+	- remove two chatter in portal view.
+	- remove description warning
+	- attachment datas_fname was not changed
+	
+Date :- 27th jan 2020
+version: 13.0.0.4
+issue solve:-
+	- creates the ticket from public user, but email can not pass in email method , it takes only user email.
+
+
+Date :- 29th jan 2020
+version 13.0.0.5
+improvement:-
+	- incoming mail server fetch email , ticket generated but mail not show in ticket.
+	- alias not created when team added.
+	- support team object work flow wrong.
+	- added alias field in support team.
+	- added default support team in config setting.
+	- send message from chatter , its takes alias name and domain as mail id.
+
+version 13.0.0.6 - index improve with new features
+
+
+Date :- 4th feb 2020
+version 13.0.0.7
+improvement and Issues:-
+1.) setting closed from more option in side ticket it not set to close and not showing create invoice button but if you click on from SET TO CLOSE button then it will does both operation.
+2.) created task time and entered time in ticket shows Time difference in minutes not in hours. [hours comes same].
+3.) Time sheet filled from ticket is updated on task but entered time sheet from task is not updates in ticket time sheet. As invoice made from ticket only.
+4.) change partner , automatically set its phone number and email.
+5.) select support team , automatically set responsible user and team leader.
+
+Date :- 6th feb 2020
+version 13.0.0.8
+Solve Issues:-
+-when helpdesk record is created by incoming mail server and partner is already available in system then it should link email and phone number of partner in helpdesk ticket.
+- access right issue solve.
+
+version 13.0.0.9
+index improve for new features
+
+version 13.0.1.0
+index improve
+
+=> 13.0.1.1 : Improved related, demanded apps link version in index file.

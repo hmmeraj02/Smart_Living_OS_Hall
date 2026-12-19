@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- Inbound integration: the bank calls US, so base_url is informational only.
+             username/password are the credentials the bank must send in its request
+             payload (userId / SHA512 hash), validated in dsl_bank_api's controller. -->
+        <record id="connector_bank_api" model="dsl.api.connector">
+            <field name="code">bank_api</field>
+            <field name="name">Bank API (Celfin / Islami Bank IPN)</field>
+            <field name="module_name">dsl_bank_api</field>
+            <field name="auth_type">basic</field>
+            <field name="username">bank_api@creative-bd.com</field>
+            <field name="password">bank_api@2026</field>
+        </record>
+
+    </data>
+</odoo>

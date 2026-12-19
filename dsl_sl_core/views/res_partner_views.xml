@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="view_partner_form_sl_partner_type" model="ir.ui.view">
+        <field name="name">res.partner.form.sl_partner_type</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <!--
+                Place sl_partner_type directly after company_type so it sits
+                in the same header container and inherits the exact same
+                Bootstrap / Odoo radio styling as Individual / Company.
+                Hidden when is_company = True (Company contact).
+            -->
+            <xpath expr="//field[@name='company_type']" position="after">
+                <br/>
+                <field name="sl_partner_type"
+                       widget="radio"
+                       invisible="is_company"
+                       options="{'horizontal': true}"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

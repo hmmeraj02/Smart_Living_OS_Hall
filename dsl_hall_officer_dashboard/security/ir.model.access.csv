@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_dsl_hall_officer_dashboard_user,dsl.hall.officer.dashboard.user,model_dsl_hall_officer_dashboard,base.group_user,1,1,1,1
+access_dsl_hall_officer_dashboard_officer,dsl.hall.officer.dashboard.officer,model_dsl_hall_officer_dashboard,dsl_hall_core.group_hall_officer,1,1,1,1
+access_dsl_hall_officer_dashboard_admin,dsl.hall.officer.dashboard.admin,model_dsl_hall_officer_dashboard,dsl_hall_core.group_hall_admin,1,1,1,1
+

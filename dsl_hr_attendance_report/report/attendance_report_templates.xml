@@ -1,0 +1,480 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_individual_attendance">
+        <t t-call="web.basic_layout">
+            <t t-foreach="docs" t-as="doc">
+                <t t-set="company" t-value="data['company']"/>
+                <t t-set="summary" t-value="data.get('summary', {})"/>
+                <t t-set="addr_parts" t-value="[p for p in [company.street, company.street2, ('%s-%s' % (company.city, company.zip) if (company.city and company.zip) else (company.city or company.zip)), company.country_id.name] if p]"/>
+                <div class="page" style="padding: 0; margin: 0;">
+                    <style>
+                        body.container,
+                        body.o_body_pdf,
+                        body.o_body_html {
+                            padding-left: 4px !important;
+                            padding-right: 4px !important;
+                            max-width: 100% !important;
+                        }
+                        .dsl-att-report {
+                            font-family: 'Liberation Sans', 'DejaVu Sans', Arial, sans-serif;
+                            font-size: 12px;
+                            color: #0f172a;
+                        }
+                        .dsl-att-report table::before,
+                        .dsl-att-report table::after {
+                            display: none !important;
+                            content: none !important;
+                            border: none !important;
+                        }
+                        .dsl-att-report .inst-header {
+                            display: table;
+                            width: 100%;
+                            border-bottom: 2px solid #1e293b;
+                            padding-bottom: 6px;
+                            margin-bottom: 8px;
+                        }
+                        .dsl-att-report .inst-header-left {
+                            display: table-cell;
+                            width: 22%;
+                            vertical-align: middle;
+                            text-align: left;
+                        }
+                        .dsl-att-report .inst-header-center {
+                            display: table-cell;
+                            width: 56%;
+                            vertical-align: middle;
+                            text-align: center;
+                        }
+                        .dsl-att-report .inst-header-right {
+                            display: table-cell;
+                            width: 22%;
+                            vertical-align: bottom;
+                            text-align: right;
+                        }
+                        .dsl-att-report .company-name {
+                            font-size: 18px;
+                            font-weight: bold;
+                            color: #0f172a;
+                            line-height: 1.2;
+                            margin: 0;
+                        }
+                        .dsl-att-report .company-address {
+                            font-size: 11px;
+                            color: #334155;
+                            line-height: 1.25;
+                            margin-top: 2px;
+                        }
+                        .dsl-att-report .report-title-badge {
+                            display: inline-block;
+                            background-color: #1e293b;
+                            color: #ffffff;
+                            font-size: 12px;
+                            font-weight: bold;
+                            padding: 3px 14px;
+                            border-radius: 3px;
+                            text-transform: uppercase;
+                            letter-spacing: 0.5px;
+                            margin-top: 4px;
+                        }
+                        .dsl-att-report .report-period {
+                            font-size: 11px;
+                            color: #1e293b;
+                            font-weight: bold;
+                            line-height: 1.25;
+                            margin-top: 4px;
+                        }
+                        .dsl-att-report .meta-table {
+                            width: 100%;
+                            margin: 0 0 8px 0;
+                            border-collapse: collapse;
+                            background-color: #f8f9fa;
+                            border: 1px solid #94a3b8 !important;
+                        }
+                        .dsl-att-report .meta-table td {
+                            padding: 5px 8px !important;
+                            border: 1px solid #94a3b8 !important;
+                            vertical-align: middle !important;
+                            font-size: 12px !important;
+                            line-height: 1.2 !important;
+                        }
+                        .dsl-att-report .meta-table td.meta-label {
+                            width: 15%;
+                            background-color: #e2e8f0 !important;
+                            font-weight: bold;
+                            color: #1e293b;
+                            white-space: nowrap;
+                        }
+                        .dsl-att-report .meta-table td.meta-value {
+                            width: 35%;
+                            background-color: #f8f9fa !important;
+                            font-weight: bold;
+                            color: #0f172a;
+                        }
+                        .dsl-att-report .line-table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            margin-top: 0;
+                            table-layout: fixed;
+                        }
+                        .dsl-att-report .line-table th,
+                        .dsl-att-report .line-table td {
+                            border: 1px solid #475569 !important;
+                            padding: 4px 5px !important;
+                            font-size: 12px !important;
+                            line-height: 1.2 !important;
+                            vertical-align: middle !important;
+                            word-wrap: break-word;
+                        }
+                        .dsl-att-report .line-table td:not(:last-child) {
+                            white-space: nowrap;
+                        }
+                        .dsl-att-report .line-table th {
+                            background-color: #1e293b !important;
+                            color: #ffffff !important;
+                            font-weight: bold !important;
+                            text-align: center !important;
+                            font-size: 11px !important;
+                            padding: 5px 3px !important;
+                            line-height: 1.15 !important;
+                        }
+                        .dsl-att-report .line-table tr.total-row td {
+                            background-color: #e2e8f0 !important;
+                            font-weight: bold !important;
+                            color: #0f172a !important;
+                            padding: 5px 5px !important;
+                            font-size: 12px !important;
+                            border-top: 2px solid #1e293b !important;
+                        }
+                        .dsl-att-report .line-table tr {
+                            page-break-inside: avoid;
+                        }
+                        .dsl-att-report .summary-table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            margin-top: 8px;
+                            table-layout: fixed;
+                            border: 1px solid #94a3b8 !important;
+                        }
+                        .dsl-att-report .summary-table th {
+                            background-color: #f1f5f9 !important;
+                            color: #1e293b !important;
+                            border: 1px solid #94a3b8 !important;
+                            padding: 4px 3px !important;
+                            font-size: 10px !important;
+                            font-weight: bold !important;
+                            text-align: center !important;
+                            text-transform: uppercase;
+                            line-height: 1.15 !important;
+                        }
+                        .dsl-att-report .summary-table td {
+                            background-color: #ffffff !important;
+                            color: #0f172a !important;
+                            border: 1px solid #94a3b8 !important;
+                            padding: 5px 4px !important;
+                            font-size: 12px !important;
+                            font-weight: bold !important;
+                            text-align: center !important;
+                            line-height: 1.2 !important;
+                        }
+                        .dsl-att-report .text-right {
+                            text-align: right !important;
+                        }
+                        .dsl-att-report .text-center {
+                            text-align: center !important;
+                        }
+                    </style>
+                    <div class="dsl-att-report">
+                        <!-- Proposal 1: Centered Institutional Header (Div-based, immune to table border rules) -->
+                        <div class="inst-header">
+                            <div class="inst-header-left">
+                                <img t-if="company.logo"
+                                     t-att-src="image_data_uri(company.logo)"
+                                     style="height: 58px; max-width: 150px; width: auto; display: block;"
+                                     alt="Logo"/>
+                            </div>
+                            <div class="inst-header-center">
+                                <div class="company-name" t-out="(company.name or '').replace('(DIU)', '').strip()"/>
+                                <div class="company-address" t-if="addr_parts" t-out="', '.join(addr_parts)"/>
+                                <div>
+                                    <span class="report-title-badge">Individual Attendance Report</span>
+                                </div>
+                                <div class="report-period">
+                                    Reporting Period : <span t-out="data['period']"/>
+                                </div>
+                            </div>
+                            <div class="inst-header-right"/>
+                        </div>
+
+                        <!-- 2x2 Compact Employee Information Box -->
+                        <table class="meta-table o_ignore_layout_styling">
+                            <tr>
+                                <td class="meta-label">Employee Name</td>
+                                <td class="meta-value" t-out="data['employee'].name"/>
+                                <td class="meta-label">Employee ID</td>
+                                <td class="meta-value" t-out="data['employee_code'] or '-'"/>
+                            </tr>
+                            <tr>
+                                <td class="meta-label">Designation</td>
+                                <td class="meta-value" t-out="data['employee'].job_id.name or data['employee'].job_title or '-'"/>
+                                <td class="meta-label">Department</td>
+                                <td class="meta-value" t-out="data['employee'].department_id.name or '-'"/>
+                            </tr>
+                        </table>
+
+                        <!-- Day-by-Day Attendance Table (Balanced to fill ~90% of 1 A4 Page) -->
+                        <table class="line-table o_ignore_layout_styling">
+                            <thead>
+                                <tr>
+                                    <th style="width: 7.5%;">Date</th>
+                                    <th style="width: 5.5%;">Day</th>
+                                    <th style="width: 9.5%;">Scheduled In</th>
+                                    <th style="width: 9.5%;">Scheduled Out</th>
+                                    <th style="width: 9.5%;">Check In</th>
+                                    <th style="width: 9.5%;">Check Out</th>
+                                    <th style="width: 8.5%;">Working Hours</th>
+                                    <th style="width: 7.5%;">Late (Min)</th>
+                                    <th style="width: 8%;">Early Exit (Min)</th>
+                                    <th style="width: 7.5%;">OT Hours</th>
+                                    <th style="width: 17.5%;">Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="data['rows']" t-as="row">
+                                    <td class="text-center" t-out="row['date']"/>
+                                    <td class="text-center" t-out="row['day']"/>
+                                    <td class="text-right" t-out="row['scheduled_in']"/>
+                                    <td class="text-right" t-out="row['scheduled_out']"/>
+                                    <td class="text-right" t-out="row['check_in']"/>
+                                    <td class="text-right" t-out="row['check_out']"/>
+                                    <td class="text-right" t-out="row['working_hours']"/>
+                                    <td class="text-right" t-out="row['late_minutes']"/>
+                                    <td class="text-right" t-out="row['early_exit_minutes']"/>
+                                    <td class="text-right" t-out="row['overtime_hours']"/>
+                                    <td t-out="row['remarks']"/>
+                                </tr>
+                                <tr class="total-row" t-if="summary">
+                                    <td colspan="6" class="text-right">Total</td>
+                                    <td class="text-right" t-out="summary.get('total_working_hours', '0')"/>
+                                    <td class="text-right" t-out="summary.get('total_late_minutes', 0)"/>
+                                    <td class="text-right" t-out="summary.get('total_early_minutes', 0)"/>
+                                    <td class="text-right" t-out="summary.get('total_overtime_hours', '0')"/>
+                                    <td/>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- Bottom Summary Bar -->
+                        <table class="summary-table o_ignore_layout_styling" t-if="summary">
+                            <thead>
+                                <tr>
+                                    <th>Total Days</th>
+                                    <th>Working Days</th>
+                                    <th>Present</th>
+                                    <th>Absent</th>
+                                    <th>On Leave</th>
+                                    <th>Weekend / Off</th>
+                                    <th>Late (Days)</th>
+                                    <th>Early Exit (Days)</th>
+                                    <th>Total Work Hrs</th>
+                                    <th>Total OT Hrs</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td t-out="summary.get('total_days', 0)"/>
+                                    <td t-out="summary.get('working_days', 0)"/>
+                                    <td t-out="summary.get('present_days', 0)"/>
+                                    <td t-out="summary.get('absent_days', 0)"/>
+                                    <td t-out="summary.get('leave_days', 0)"/>
+                                    <td t-out="summary.get('weekend_days', 0)"/>
+                                    <td t-out="summary.get('late_days', 0)"/>
+                                    <td t-out="summary.get('early_days', 0)"/>
+                                    <td t-out="summary.get('total_working_hours', '0')"/>
+                                    <td t-out="summary.get('total_overtime_hours', '0')"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_monthly_attendance">
+        <t t-call="web.basic_layout">
+            <t t-foreach="docs" t-as="doc">
+                <t t-set="company" t-value="data['company']"/>
+                <t t-set="addr_parts" t-value="[p for p in [company.street, company.street2, ('%s-%s' % (company.city, company.zip) if (company.city and company.zip) else (company.city or company.zip)), company.country_id.name] if p]"/>
+                <div class="page" style="padding: 0; margin: 0;">
+                    <style>
+                        body.container,
+                        body.o_body_pdf,
+                        body.o_body_html {
+                            padding-left: 4px !important;
+                            padding-right: 4px !important;
+                            max-width: 100% !important;
+                        }
+                        .dsl-monthly-report {
+                            font-family: 'Liberation Sans', 'DejaVu Sans', Arial, sans-serif;
+                            font-size: 11px;
+                            color: #0f172a;
+                        }
+                        .dsl-monthly-report table::before,
+                        .dsl-monthly-report table::after {
+                            display: none !important;
+                            content: none !important;
+                            border: none !important;
+                        }
+                        .dsl-monthly-report .inst-header {
+                            display: table;
+                            width: 100%;
+                            border-bottom: 2px solid #1e293b;
+                            padding-bottom: 6px;
+                            margin-bottom: 8px;
+                        }
+                        .dsl-monthly-report .inst-header-left {
+                            display: table-cell;
+                            width: 22%;
+                            vertical-align: middle;
+                            text-align: left;
+                        }
+                        .dsl-monthly-report .inst-header-center {
+                            display: table-cell;
+                            width: 56%;
+                            vertical-align: middle;
+                            text-align: center;
+                        }
+                        .dsl-monthly-report .inst-header-right {
+                            display: table-cell;
+                            width: 22%;
+                            vertical-align: bottom;
+                            text-align: right;
+                        }
+                        .dsl-monthly-report .company-name {
+                            font-size: 18px;
+                            font-weight: bold;
+                            color: #0f172a;
+                            line-height: 1.2;
+                            margin: 0;
+                        }
+                        .dsl-monthly-report .company-address {
+                            font-size: 11px;
+                            color: #334155;
+                            line-height: 1.25;
+                            margin-top: 2px;
+                        }
+                        .dsl-monthly-report .report-title-badge {
+                            display: inline-block;
+                            background-color: #1e293b;
+                            color: #ffffff;
+                            font-size: 12px;
+                            font-weight: bold;
+                            padding: 3px 14px;
+                            border-radius: 3px;
+                            text-transform: uppercase;
+                            letter-spacing: 0.5px;
+                            margin-top: 4px;
+                        }
+                        .dsl-monthly-report .report-period {
+                            font-size: 11px;
+                            color: #1e293b;
+                            font-weight: bold;
+                            line-height: 1.25;
+                            margin-top: 4px;
+                        }
+                        .dsl-monthly-report .monthly-table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            margin-top: 0;
+                            table-layout: fixed;
+                        }
+                        .dsl-monthly-report .monthly-table th,
+                        .dsl-monthly-report .monthly-table td {
+                            border: 1px solid #475569 !important;
+                            padding: 5px 5px !important;
+                            font-size: 11px !important;
+                            line-height: 1.2 !important;
+                            vertical-align: middle !important;
+                            word-wrap: break-word;
+                        }
+                        .dsl-monthly-report .monthly-table th {
+                            background-color: #1e293b !important;
+                            color: #ffffff !important;
+                            font-weight: bold !important;
+                            text-align: center !important;
+                            font-size: 11px !important;
+                            padding: 5px 3px !important;
+                            line-height: 1.15 !important;
+                        }
+                        .dsl-monthly-report .monthly-table tr {
+                            page-break-inside: avoid;
+                        }
+                        .dsl-monthly-report .text-right {
+                            text-align: right !important;
+                        }
+                        .dsl-monthly-report .text-center {
+                            text-align: center !important;
+                        }
+                    </style>
+                    <div class="dsl-monthly-report">
+                        <!-- Centered Institutional Header (Div-based, without Tax ID) -->
+                        <div class="inst-header">
+                            <div class="inst-header-left">
+                                <img t-if="company.logo"
+                                     t-att-src="image_data_uri(company.logo)"
+                                     style="height: 58px; max-width: 150px; width: auto; display: block;"
+                                     alt="Logo"/>
+                            </div>
+                            <div class="inst-header-center">
+                                <div class="company-name" t-out="(company.name or '').replace('(DIU)', '').strip()"/>
+                                <div class="company-address" t-if="addr_parts" t-out="', '.join(addr_parts)"/>
+                                <div>
+                                    <span class="report-title-badge">Monthly Attendance Report</span>
+                                </div>
+                                <div class="report-period">
+                                    Reporting Period : <span t-out="data['period']"/>
+                                </div>
+                            </div>
+                            <div class="inst-header-right"/>
+                        </div>
+
+                        <table class="monthly-table o_ignore_layout_styling">
+                            <thead>
+                                <tr>
+                                    <th style="width: 8%;">Emp ID</th>
+                                    <th style="width: 16%;">Name</th>
+                                    <th style="width: 12%;">Dept</th>
+                                    <th style="width: 8%;">Work Days</th>
+                                    <th style="width: 7%;">Present</th>
+                                    <th style="width: 6%;">Leave</th>
+                                    <th style="width: 6%;">Absent</th>
+                                    <th style="width: 7%;">Late (Days)</th>
+                                    <th style="width: 7%;">Early (Days)</th>
+                                    <th style="width: 7%;">Avg Hrs</th>
+                                    <th style="width: 7%;">OT Hrs</th>
+                                    <th style="width: 9%;">Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="data['rows']" t-as="row">
+                                    <td class="text-center" t-out="row['employee_code']"/>
+                                    <td t-out="row['name']"/>
+                                    <td t-out="row['department']"/>
+                                    <td class="text-center" t-out="row['work_days']"/>
+                                    <td class="text-right" t-out="row['present']"/>
+                                    <td class="text-right" t-out="row['leave']"/>
+                                    <td class="text-right" t-out="row['absent']"/>
+                                    <td class="text-right" t-out="row['late_days']"/>
+                                    <td class="text-right" t-out="row['early_days']"/>
+                                    <td class="text-right" t-out="row['avg_hours']"/>
+                                    <td class="text-right" t-out="row['ot_hours']"/>
+                                    <td t-out="row['remarks']"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

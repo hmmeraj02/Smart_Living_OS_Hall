@@ -1,0 +1,438 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="om_account_budget.BudgetAccountsByLayerField">
+        <div t-att-class="className + ' o_budget_accounts_layer_wrapper'">
+
+            <!-- SINGLE CLEAN HEADER BAR (Works in BOTH By Layer & Flat List!) -->
+            <div class="o_bal_header_card" t-if="layerState.groups.length or canPlanHeadwise">
+                <!-- Row 1: Duration + View Switch + Save -->
+                <div class="o_bal_header_top">
+                    <div class="o_bal_header_left">
+                        <t t-if="canPlanHeadwise">
+                            <span class="o_bal_inline_label">
+                                <i class="fa fa-calendar me-1" aria-hidden="true"/> Duration
+                            </span>
+                            <div class="o_bal_date_pair">
+                                <input type="date"
+                                       class="o_bal_date_input"
+                                       t-att-value="layerState.dateFrom"
+                                       t-on-change="(ev) => this.onDurationDateChange('dateFrom', ev)"/>
+                                <span class="o_bal_date_sep">to</span>
+                                <input type="date"
+                                       class="o_bal_date_input"
+                                       t-att-value="layerState.dateTo"
+                                       t-on-change="(ev) => this.onDurationDateChange('dateTo', ev)"/>
+                            </div>
+
+                            <select t-if="periodOptions.length"
+                                    class="o_bal_period_select"
+                                    title="Quick select a budget period"
+                                    t-att-value="activePeriodKey"
+                                    t-on-change="onPeriodSelectChange">
+                                <option value="__custom__" t-att-selected="activePeriodKey === '__custom__'">
+                                    Quick Period...
+                                </option>
+                                <t t-foreach="periodOptions" t-as="opt" t-key="opt.key">
+                                    <option t-att-value="opt.key"
+                                            t-att-selected="opt.key === activePeriodKey">
+                                        <t t-if="opt.isSaved">✓ </t><t t-esc="opt.label"/>
+                                    </option>
+                                </t>
+                            </select>
+                        </t>
+                        <span t-else="" class="o_bal_save_first_hint">
+                            <i class="fa fa-info-circle me-1 text-primary" aria-hidden="true"/>
+                            Save this Budgetary Position to set duration-wise <strong>Planned Amounts</strong>.
+                        </span>
+                    </div>
+
+                    <div class="o_bal_header_right">
+                        <div t-if="layerState.hasLayers" class="o_bal_view_switch" role="group" aria-label="View mode">
+                            <button type="button"
+                                    t-attf-class="o_bal_switch_btn #{layerState.viewMode === 'grouped' ? 'active' : ''}"
+                                    t-on-click.stop.prevent="() => this.setLayerViewMode('grouped')">
+                                <i class="fa fa-sitemap me-1" aria-hidden="true"/> By Layer
+                            </button>
+                            <button type="button"
+                                    t-attf-class="o_bal_switch_btn #{layerState.viewMode === 'flat' ? 'active' : ''}"
+                                    t-on-click.stop.prevent="() => this.setLayerViewMode('flat')">
+                                <i class="fa fa-list me-1" aria-hidden="true"/> Flat List
+                            </button>
+                        </div>
+
+                        <t t-if="canPlanHeadwise and !props.readonly">
+                            <button t-if="layerState.savedPeriods.length"
+                                    type="button"
+                                    class="o_bal_btn_ghost"
+                                    title="Copy planned amounts from the previous saved month"
+                                    t-att-disabled="layerState.copying or layerState.saving"
+                                    t-on-click.stop.prevent="onCopyPreviousMonth">
+                                <i class="fa fa-clone me-1" aria-hidden="true"/>
+                                <t t-if="layerState.copying">Copying...</t>
+                                <t t-else="">Copy Prev</t>
+                            </button>
+
+                            <button t-if="layerState.dirty"
+                                    type="button"
+                                    class="o_bal_btn_discard"
+                                    title="Discard unsaved changes and restore saved values"
+                                    t-att-disabled="layerState.saving"
+                                    t-on-click.stop.prevent="onDiscardChanges">
+                                <i class="fa fa-undo me-1" aria-hidden="true"/> Discard
+                            </button>
+
+                            <button type="button"
+                                    t-attf-class="o_bal_btn_save #{layerState.dirty ? 'is-dirty' : ''}"
+                                    t-att-disabled="layerState.saving"
+                                    t-on-click.stop.prevent="onSaveAndSync">
+                                <i t-attf-class="fa #{layerState.saving ? 'fa-spinner fa-spin' : 'fa-check'} me-1" aria-hidden="true"/>
+                                <t t-if="layerState.saving">Saving...</t>
+                                <t t-elif="layerState.dirty">Save Plan *</t>
+                                <t t-else="">Save Plan</t>
+                            </button>
+                        </t>
+                    </div>
+                </div>
+
+                <!-- Row 2: Thin Search + Saved Chips + Expand/Add -->
+                <div class="o_bal_header_sub">
+                    <div class="o_bal_sub_left">
+                        <div class="o_bal_search_box" t-if="layerState.groups.length">
+                            <i class="fa fa-search o_bal_search_icon" aria-hidden="true"/>
+                            <input type="text"
+                                   class="o_bal_search_input"
+                                   placeholder="Search account or layer..."
+                                   t-att-value="layerState.searchQuery"
+                                   t-on-input="onSearchInput"/>
+                            <button t-if="layerState.searchQuery"
+                                    type="button"
+                                    class="o_bal_search_clear"
+                                    title="Clear search"
+                                    t-on-click.stop.prevent="clearSearch">
+                                <i class="fa fa-times" aria-hidden="true"/>
+                            </button>
+                        </div>
+
+                        <div class="o_bal_saved_inline" t-if="canPlanHeadwise and layerState.savedPeriods.length">
+                            <span class="o_bal_saved_label">Saved:</span>
+                            <t t-foreach="layerState.savedPeriods" t-as="sp" t-key="sp.key">
+                                <button type="button"
+                                        t-attf-class="o_bal_saved_chip #{sp.date_from === layerState.dateFrom and sp.date_to === layerState.dateTo ? 'is-active' : ''}"
+                                        t-on-click.stop.prevent="() => this.onSavedPeriodClick(sp)">
+                                    <t t-esc="sp.label"/> (<t t-esc="sp.total_fmt"/>)
+                                </button>
+                            </t>
+                        </div>
+                    </div>
+
+                    <div class="o_bal_sub_right">
+                        <button t-if="canPlanHeadwise and layerState.groups.length"
+                                type="button"
+                                t-attf-class="o_bal_chip_btn #{layerState.onlyPlanned ? 'is-active' : ''}"
+                                t-on-click.stop.prevent="toggleOnlyPlanned">
+                            <i class="fa fa-filter me-1" aria-hidden="true"/> Planned Only
+                        </button>
+
+                        <button t-if="isGroupedMode and filteredGroups.length"
+                                type="button"
+                                class="o_bal_chip_btn"
+                                t-on-click.stop.prevent="toggleExpandAll">
+                            <i t-attf-class="fa #{allExpanded ? 'fa-compress' : 'fa-expand'} me-1" aria-hidden="true"/>
+                            <t t-if="allExpanded">Collapse All</t>
+                            <t t-else="">Expand All</t>
+                        </button>
+
+                        <button t-if="!props.readonly"
+                                type="button"
+                                class="o_bal_chip_add"
+                                t-on-click.stop.prevent="onAddAccounts">
+                            <i class="fa fa-plus me-1" aria-hidden="true"/> Add Accounts
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LOADING STATE -->
+            <div t-if="layerState.loading and !layerState.groups.length" class="o_bal_state_box">
+                <i class="fa fa-spinner fa-spin me-2" aria-hidden="true"/>
+                Loading accounts...
+            </div>
+
+            <!-- MODE 1: BY REPORTING LAYER (Expandable) -->
+            <div t-elif="isGroupedMode and filteredGroups.length" class="o_bal_table_card">
+                <table class="o_bal_table">
+                    <thead>
+                        <tr>
+                            <th class="o_bal_col_layer">Reporting Layer</th>
+                            <th class="o_bal_col_count text-center">Accounts</th>
+                            <th t-if="canPlanHeadwise" class="o_bal_col_planned text-end">Planned Amount</th>
+                            <th t-if="canPlanHeadwise" class="o_bal_col_actual text-end">Period Actual</th>
+                            <th class="o_bal_col_balance text-end">Current Balance</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="filteredGroups" t-as="grp" t-key="grp.layer_key">
+                            <t t-set="layerPlanned" t-value="getLayerPlannedTotal(grp)"/>
+                            <t t-set="layerPlannedCnt" t-value="getLayerPlannedCount(grp)"/>
+
+                            <tr t-attf-class="o_bal_layer_row #{isLayerExpanded(grp.layer_key) ? 'is-expanded' : ''} #{grp.is_unmapped ? 'is-unmapped' : ''}"
+                                t-on-click.stop.prevent="() => this.toggleLayer(grp.layer_key)">
+                                <td class="o_bal_col_layer">
+                                    <div class="o_bal_layer_cell">
+                                        <span t-attf-class="o_bal_chevron #{isLayerExpanded(grp.layer_key) ? 'is-expanded' : ''}">
+                                            <i t-attf-class="fa #{isLayerExpanded(grp.layer_key) ? 'fa-chevron-down' : 'fa-chevron-right'}" aria-hidden="true"/>
+                                        </span>
+                                        <span t-if="grp.layer_code" class="o_bal_layer_code">
+                                            <t t-esc="grp.layer_code"/>
+                                        </span>
+                                        <div class="o_bal_layer_titles">
+                                            <span class="o_bal_layer_name"><t t-esc="grp.layer_name"/></span>
+                                            <span t-if="grp.parent_label" class="o_bal_layer_parent">
+                                                <t t-esc="grp.parent_label"/>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="o_bal_col_count text-center">
+                                    <span class="o_bal_count_badge">
+                                        <t t-esc="grp.account_count"/>
+                                    </span>
+                                    <span t-if="canPlanHeadwise and layerPlannedCnt > 0" class="o_bal_planned_cnt_badge ms-1">
+                                        <t t-esc="layerPlannedCnt"/> set
+                                    </span>
+                                </td>
+                                <td t-if="canPlanHeadwise"
+                                    t-attf-class="o_bal_col_planned text-end o_bal_num fw-bold #{layerPlanned !== 0 ? 'o_bal_planned_highlight' : 'text-muted'}">
+                                    <t t-esc="formatCurrency(layerPlanned)"/>
+                                </td>
+                                <td t-if="canPlanHeadwise" class="o_bal_col_actual text-end o_bal_num">
+                                    <t t-esc="grp.total_period_actual_fmt"/>
+                                </td>
+                                <td class="o_bal_col_balance text-end o_bal_num fw-bold">
+                                    <t t-esc="grp.total_balance_fmt"/>
+                                </td>
+                            </tr>
+
+                            <!-- EXPANDED ACCOUNTS UNDER THIS REPORTING LAYER -->
+                            <tr t-if="isLayerExpanded(grp.layer_key)" class="o_bal_children_row">
+                                <td t-att-colspan="canPlanHeadwise ? 5 : 3" class="o_bal_children_cell">
+                                    <div class="o_bal_nested_panel">
+                                        <table class="o_bal_nested_table">
+                                            <thead>
+                                                <tr>
+                                                    <th style="width: 11%;">Code</th>
+                                                    <th style="width: 32%;">Account Name</th>
+                                                    <th style="width: 12%;">Type</th>
+                                                    <th t-if="canPlanHeadwise" class="text-end" style="width: 18%;">Planned Amount</th>
+                                                    <th t-if="canPlanHeadwise" class="text-end" style="width: 13%;">Period Actual</th>
+                                                    <th class="text-end" style="width: 14%;">Current Balance</th>
+                                                    <th t-if="!props.readonly" class="text-center" style="width: 34px;"></th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <t t-foreach="grp.accounts" t-as="acc" t-key="acc.id">
+                                                    <tr class="o_bal_acc_row"
+                                                        t-on-click.stop.prevent="() => this.onOpenAccount(acc.id)">
+                                                        <td class="o_bal_acc_code"><t t-esc="acc.code"/></td>
+                                                        <td class="o_bal_acc_name"><t t-esc="acc.name"/></td>
+                                                        <td>
+                                                            <span t-attf-class="o_bal_type_badge o_bal_type_#{acc.type_badge}">
+                                                                <t t-esc="acc.type_label"/>
+                                                            </span>
+                                                        </td>
+                                                        <td t-if="canPlanHeadwise"
+                                                            class="text-end o_bal_plan_cell"
+                                                            t-on-click.stop="">
+                                                            <input t-if="!props.readonly"
+                                                                   type="text"
+                                                                   inputmode="decimal"
+                                                                   autocomplete="off"
+                                                                   placeholder="0.00"
+                                                                   t-attf-class="o_bal_plan_input #{getAccountPlanned(acc) !== 0 ? 'has-value' : ''}"
+                                                                   t-att-value="getAccountPlannedInputValue(acc)"
+                                                                   t-on-input="(ev) => this.onPlannedInput(acc.id, ev)"
+                                                                   t-on-blur="() => this.onPlannedBlur(acc.id)"
+                                                                   t-on-keydown="onPlannedKeydown"/>
+                                                            <span t-else="" class="o_bal_num fw-semibold">
+                                                                <t t-esc="formatCurrency(getAccountPlanned(acc))"/>
+                                                            </span>
+                                                        </td>
+                                                        <td t-if="canPlanHeadwise" class="text-end o_bal_num text-muted">
+                                                            <t t-esc="acc.period_actual_fmt"/>
+                                                        </td>
+                                                        <td class="text-end o_bal_num">
+                                                            <t t-esc="acc.balance_fmt"/>
+                                                        </td>
+                                                        <td t-if="!props.readonly" class="text-center">
+                                                            <button type="button"
+                                                                    class="o_bal_remove_btn"
+                                                                    title="Remove account"
+                                                                    t-on-click.stop.prevent="() => this.onRemoveAccount(acc.id)">
+                                                                <i class="fa fa-times" aria-hidden="true"/>
+                                                            </button>
+                                                        </td>
+                                                    </tr>
+                                                </t>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </td>
+                            </tr>
+                        </t>
+                    </tbody>
+                    <tfoot>
+                        <tr class="o_bal_footer_row">
+                            <td class="fw-bold">
+                                Total (<t t-esc="layerState.totalLayers"/> Layers · <t t-esc="layerState.totalAccounts"/> Accounts)
+                            </td>
+                            <td class="text-center fw-bold">
+                                <t t-if="canPlanHeadwise"><t t-esc="getGrandPlannedCount()"/> set</t>
+                            </td>
+                            <td t-if="canPlanHeadwise" class="text-end o_bal_num fw-bold o_bal_footer_planned">
+                                <t t-esc="formatCurrency(getGrandPlannedTotal())"/>
+                            </td>
+                            <td t-if="canPlanHeadwise" class="text-end o_bal_num fw-bold">
+                                <t t-esc="layerState.grandTotalPeriodActualFmt"/>
+                            </td>
+                            <td class="text-end o_bal_num fw-bold">
+                                <t t-esc="layerState.grandTotalBalanceFmt"/>
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+
+                <div t-if="!props.readonly" class="o_bal_add_footer">
+                    <a href="#" role="button" class="o_bal_add_link" t-on-click.stop.prevent="onAddAccounts">
+                        Add a line
+                    </a>
+                    <span t-if="canPlanHeadwise" class="o_bal_tip_text">
+                        Press <strong>Enter</strong> to move to next account · <strong>Save Plan</strong> auto-syncs to matching Budgets
+                    </span>
+                </div>
+            </div>
+
+            <!-- MODE 2: FLAT LIST (With Editable Planned Amount, Period Actual & Current Balance!) -->
+            <div t-elif="!isGroupedMode and filteredFlatAccounts.length" class="o_bal_table_card">
+                <table class="o_bal_table o_bal_flat_table">
+                    <thead>
+                        <tr>
+                            <th style="width: 10%;">Code</th>
+                            <th t-att-style="layerState.hasLayers ? 'width: 24%;' : 'width: 36%;'">Account Name</th>
+                            <th t-if="layerState.hasLayers" style="width: 18%;">Reporting Layer</th>
+                            <th style="width: 10%;">Type</th>
+                            <th t-if="canPlanHeadwise" class="text-end" style="width: 15%;">Planned Amount</th>
+                            <th t-if="canPlanHeadwise" class="text-end" style="width: 11%;">Period Actual</th>
+                            <th class="text-end" style="width: 12%;">Current Balance</th>
+                            <th t-if="!props.readonly" class="text-center" style="width: 34px;"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="filteredFlatAccounts" t-as="acc" t-key="acc.id">
+                            <tr class="o_bal_acc_row"
+                                t-on-click.stop.prevent="() => this.onOpenAccount(acc.id)">
+                                <td class="o_bal_acc_code"><t t-esc="acc.code"/></td>
+                                <td class="o_bal_acc_name"><t t-esc="acc.name"/></td>
+                                <td t-if="layerState.hasLayers">
+                                    <span t-if="acc.layer_code" class="o_bal_flat_layer_tag">
+                                        <span class="o_bal_flat_layer_code"><t t-esc="acc.layer_code"/></span>
+                                        <t t-esc="acc.layer_name"/>
+                                    </span>
+                                    <span t-else="" class="text-muted small">Unmapped</span>
+                                </td>
+                                <td>
+                                    <span t-attf-class="o_bal_type_badge o_bal_type_#{acc.type_badge}">
+                                        <t t-esc="acc.type_label"/>
+                                    </span>
+                                </td>
+                                <td t-if="canPlanHeadwise"
+                                    class="text-end o_bal_plan_cell"
+                                    t-on-click.stop="">
+                                    <input t-if="!props.readonly"
+                                           type="text"
+                                           inputmode="decimal"
+                                           autocomplete="off"
+                                           placeholder="0.00"
+                                           t-attf-class="o_bal_plan_input #{getAccountPlanned(acc) !== 0 ? 'has-value' : ''}"
+                                           t-att-value="getAccountPlannedInputValue(acc)"
+                                           t-on-input="(ev) => this.onPlannedInput(acc.id, ev)"
+                                           t-on-blur="() => this.onPlannedBlur(acc.id)"
+                                           t-on-keydown="onPlannedKeydown"/>
+                                    <span t-else="" class="o_bal_num fw-semibold">
+                                        <t t-esc="formatCurrency(getAccountPlanned(acc))"/>
+                                    </span>
+                                </td>
+                                <td t-if="canPlanHeadwise" class="text-end o_bal_num text-muted">
+                                    <t t-esc="acc.period_actual_fmt"/>
+                                </td>
+                                <td class="text-end o_bal_num">
+                                    <t t-esc="acc.balance_fmt"/>
+                                </td>
+                                <td t-if="!props.readonly" class="text-center">
+                                    <button type="button"
+                                            class="o_bal_remove_btn"
+                                            title="Remove account"
+                                            t-on-click.stop.prevent="() => this.onRemoveAccount(acc.id)">
+                                        <i class="fa fa-times" aria-hidden="true"/>
+                                    </button>
+                                </td>
+                            </tr>
+                        </t>
+                    </tbody>
+                    <tfoot>
+                        <tr class="o_bal_footer_row">
+                            <td t-att-colspan="layerState.hasLayers ? 4 : 3" class="fw-bold">
+                                Total (<t t-esc="layerState.totalAccounts"/> Accounts<t t-if="canPlanHeadwise"> · <t t-esc="getGrandPlannedCount()"/> planned</t>)
+                            </td>
+                            <td t-if="canPlanHeadwise" class="text-end o_bal_num fw-bold o_bal_footer_planned">
+                                <t t-esc="formatCurrency(getGrandPlannedTotal())"/>
+                            </td>
+                            <td t-if="canPlanHeadwise" class="text-end o_bal_num fw-bold">
+                                <t t-esc="layerState.grandTotalPeriodActualFmt"/>
+                            </td>
+                            <td class="text-end o_bal_num fw-bold">
+                                <t t-esc="layerState.grandTotalBalanceFmt"/>
+                            </td>
+                            <td t-if="!props.readonly"/>
+                        </tr>
+                    </tfoot>
+                </table>
+
+                <div t-if="!props.readonly" class="o_bal_add_footer">
+                    <a href="#" role="button" class="o_bal_add_link" t-on-click.stop.prevent="onAddAccounts">
+                        Add a line
+                    </a>
+                    <span t-if="canPlanHeadwise" class="o_bal_tip_text">
+                        Press <strong>Enter</strong> to move to next account · <strong>Save Plan</strong> auto-syncs to matching Budgets
+                    </span>
+                </div>
+            </div>
+
+            <!-- NO SEARCH / FILTER MATCH -->
+            <div t-elif="layerState.searchQuery or layerState.onlyPlanned" class="o_bal_state_box">
+                <i class="fa fa-search me-2" aria-hidden="true"/>
+                <t t-if="layerState.onlyPlanned and !layerState.searchQuery">
+                    No accounts have a Planned Amount set for this duration yet.
+                </t>
+                <t t-else="">
+                    No accounts or layers match "<strong><t t-esc="layerState.searchQuery"/></strong>".
+                </t>
+            </div>
+
+            <!-- EMPTY ACCOUNTS STATE -->
+            <div t-else="" class="o_bal_state_box">
+                <p class="mb-2 text-muted">
+                    No accounts mapped yet. Select a <strong>Budget Type</strong> above to auto-load accounts, or add accounts manually.
+                </p>
+                <button t-if="!props.readonly"
+                        type="button"
+                        class="o_bal_btn_save"
+                        t-on-click.stop.prevent="onAddAccounts">
+                    <i class="fa fa-plus me-1" aria-hidden="true"/> Add a line
+                </button>
+            </div>
+
+        </div>
+    </t>
+
+</templates>

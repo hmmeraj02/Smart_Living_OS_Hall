@@ -1,0 +1,503 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================
+         HOME PAGE
+    ============================================================ -->
+    <template id="sl_home" name="Smart Living - Home">
+        <t t-call="dsl_sl_website.sl_layout">
+
+            <!-- Hero Section -->
+            <section class="sl-hero">
+                <div class="sl-hero-badge">
+                    <span class="sl-badge-dot"></span>
+                    Redefining Modern Living
+                </div>
+                <h1 class="sl-hero-title">
+                    Welcome to <span class="sl-gradient-text">Smart Living</span>
+                </h1>
+                <p class="sl-hero-subtitle">
+                    A comprehensive ecosystem of intelligent residential solutions —
+                    from student halls to luxury service apartments, all managed through
+                    one seamless platform.
+                </p>
+                <div class="sl-hero-actions">
+                    <a href="/smart-living/about" class="sl-btn sl-btn-primary">
+                        Discover More
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="5" y1="12" x2="19" y2="12"/>
+                            <polyline points="12 5 19 12 12 19"/>
+                        </svg>
+                    </a>
+                    <a href="#sl-facilities" class="sl-btn sl-btn-ghost">Explore Facilities</a>
+                </div>
+                <div class="sl-hero-stats">
+                    <div class="sl-stat-card">
+                        <span class="sl-stat-number">10+</span>
+                        <span class="sl-stat-label">Living Categories</span>
+                    </div>
+                    <div class="sl-stat-card">
+                        <span class="sl-stat-number">5K+</span>
+                        <span class="sl-stat-label">Happy Residents</span>
+                    </div>
+                    <div class="sl-stat-card">
+                        <span class="sl-stat-number">98%</span>
+                        <span class="sl-stat-label">Satisfaction Rate</span>
+                    </div>
+                    <div class="sl-stat-card">
+                        <span class="sl-stat-number">24/7</span>
+                        <span class="sl-stat-label">Support</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Facilities Grid -->
+            <section class="sl-section" id="sl-facilities">
+                <div class="sl-section-header">
+                    <div class="sl-section-badge">OUR FACILITIES</div>
+                    <h2 class="sl-section-title">Everything Within Reach</h2>
+                    <p class="sl-section-desc">
+                        Each facility runs its own smart system — allocation, complaints,
+                        dining and reporting — usable individually or combined via Smart Portal.
+                    </p>
+                </div>
+
+                <div class="sl-facilities-grid">
+
+                    <!-- 1. Hall -->
+                    <a href="/smart-living/hall" class="sl-facility-card sl-card-hall">
+                        <div class="sl-fc-glow"></div>
+                        <div class="sl-fc-top">
+                            <div class="sl-fc-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <rect x="3" y="3" width="18" height="18" rx="2"/>
+                                    <path d="M3 9h18M9 21V9"/>
+                                </svg>
+                            </div>
+                            <div class="sl-fc-meta">
+                                <span class="sl-fc-type">Community</span>
+                                <span class="sl-fc-cap">50–500 residents</span>
+                            </div>
+                        </div>
+                        <div class="sl-fc-body">
+                            <h3 class="sl-fc-title">Hall</h3>
+                            <p class="sl-fc-desc">Traditional residential halls built for community living. Shared dining, common rooms and structured resident programmes keep campus life vibrant.</p>
+                            <div class="sl-fc-features">
+                                <span class="sl-ff sl-ff-blue">Allocation</span>
+                                <span class="sl-ff sl-ff-blue">Notice Board</span>
+                                <span class="sl-ff sl-ff-blue">Complaint</span>
+                                <span class="sl-ff sl-ff-blue">Requisition</span>
+                                <span class="sl-ff sl-ff-blue">Dining</span>
+                                <span class="sl-ff sl-ff-blue">Reporting</span>
+                            </div>
+                        </div>
+                        <div class="sl-fc-footer">
+                            <div class="sl-fc-arrow">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- 2. Apartment -->
+                    <a href="/smart-living/apartment" class="sl-facility-card sl-card-apartment">
+                        <div class="sl-fc-glow"></div>
+                        <div class="sl-fc-top">
+                            <div class="sl-fc-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path d="M2 20h20M4 20V8l8-6 8 6v12"/>
+                                    <rect x="9" y="14" width="6" height="6"/>
+                                </svg>
+                            </div>
+                            <div class="sl-fc-meta">
+                                <span class="sl-fc-type">Private</span>
+                                <span class="sl-fc-cap">Studio – 4BHK</span>
+                            </div>
+                        </div>
+                        <div class="sl-fc-body">
+                            <h3 class="sl-fc-title">Apartment</h3>
+                            <p class="sl-fc-desc">Self-contained modern apartments with full privacy. Residents manage bookings, maintenance requests and cancellations entirely through the digital portal.</p>
+                            <div class="sl-fc-features">
+                                <span class="sl-ff sl-ff-teal">Allocation</span>
+                                <span class="sl-ff sl-ff-teal">Cancellation</span>
+                                <span class="sl-ff sl-ff-teal">Complaint</span>
+                                <span class="sl-ff sl-ff-teal">Venue Booking</span>
+                                <span class="sl-ff sl-ff-teal">Dining</span>
+                                <span class="sl-ff sl-ff-teal">Reporting</span>
+                            </div>
+                        </div>
+                        <div class="sl-fc-footer">
+                            <div class="sl-fc-arrow">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- 3. Co-Living -->
+                    <a href="/smart-living/co-living" class="sl-facility-card sl-card-coliving">
+                        <div class="sl-fc-glow"></div>
+                        <div class="sl-fc-top">
+                            <div class="sl-fc-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                                    <circle cx="9" cy="7" r="4"/>
+                                    <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+                                </svg>
+                            </div>
+                            <div class="sl-fc-meta">
+                                <span class="sl-fc-type">Social</span>
+                                <span class="sl-fc-cap">Shared spaces</span>
+                            </div>
+                        </div>
+                        <div class="sl-fc-body">
+                            <h3 class="sl-fc-title">Co-Living</h3>
+                            <p class="sl-fc-desc">Flexible shared living with private bedrooms and communal kitchens, lounges and workspaces. Venue booking and room transfer requests are handled digitally.</p>
+                            <div class="sl-fc-features">
+                                <span class="sl-ff sl-ff-purple">Allocation</span>
+                                <span class="sl-ff sl-ff-purple">Room Transfer</span>
+                                <span class="sl-ff sl-ff-purple">Requisition</span>
+                                <span class="sl-ff sl-ff-purple">Notice Board</span>
+                                <span class="sl-ff sl-ff-purple">Venue Booking</span>
+                                <span class="sl-ff sl-ff-purple">Dining</span>
+                            </div>
+                        </div>
+                        <div class="sl-fc-footer">
+                            <div class="sl-fc-arrow">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- 4. Corporate Housing -->
+                    <a href="/smart-living/corporate-housing" class="sl-facility-card sl-card-corporate">
+                        <div class="sl-fc-glow"></div>
+                        <div class="sl-fc-top">
+                            <div class="sl-fc-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <rect x="2" y="7" width="20" height="14" rx="2"/>
+                                    <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+                                </svg>
+                            </div>
+                            <div class="sl-fc-meta">
+                                <span class="sl-fc-type">Executive</span>
+                                <span class="sl-fc-cap">Short &amp; long-term</span>
+                            </div>
+                        </div>
+                        <div class="sl-fc-body">
+                            <h3 class="sl-fc-title">Corporate Housing</h3>
+                            <p class="sl-fc-desc">Premium furnished units for business travellers and corporate clients. Includes workspace integration, concierge, and an automated billing and cancellation system.</p>
+                            <div class="sl-fc-features">
+                                <span class="sl-ff sl-ff-gold">Allocation</span>
+                                <span class="sl-ff sl-ff-gold">Cancellation</span>
+                                <span class="sl-ff sl-ff-gold">Complaint</span>
+                                <span class="sl-ff sl-ff-gold">Venue Booking</span>
+                                <span class="sl-ff sl-ff-gold">Reporting</span>
+                            </div>
+                        </div>
+                        <div class="sl-fc-footer">
+                            <div class="sl-fc-arrow">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- 5. Hostel -->
+                    <a href="/smart-living/hostel" class="sl-facility-card sl-card-hostel">
+                        <div class="sl-fc-glow"></div>
+                        <div class="sl-fc-top">
+                            <div class="sl-fc-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path d="M3 22V12l9-9 9 9v10"/>
+                                    <rect x="9" y="15" width="6" height="7"/>
+                                </svg>
+                            </div>
+                            <div class="sl-fc-meta">
+                                <span class="sl-fc-type">Affordable</span>
+                                <span class="sl-fc-cap">4–12 bed dorms</span>
+                            </div>
+                        </div>
+                        <div class="sl-fc-body">
+                            <h3 class="sl-fc-title">Hostel</h3>
+                            <p class="sl-fc-desc">Budget dormitory accommodation with lockers, shared bathrooms and communal kitchens. Meal plans, notice broadcasts and maintenance requests available digitally.</p>
+                            <div class="sl-fc-features">
+                                <span class="sl-ff sl-ff-green">Allocation</span>
+                                <span class="sl-ff sl-ff-green">Complaint</span>
+                                <span class="sl-ff sl-ff-green">Requisition</span>
+                                <span class="sl-ff sl-ff-green">Notice Board</span>
+                                <span class="sl-ff sl-ff-green">Dining</span>
+                                <span class="sl-ff sl-ff-green">Reporting</span>
+                            </div>
+                        </div>
+                        <div class="sl-fc-footer">
+                            <div class="sl-fc-arrow">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- 6. Hotel -->
+                    <a href="/smart-living/hotel" class="sl-facility-card sl-card-hotel">
+                        <div class="sl-fc-glow"></div>
+                        <div class="sl-fc-top">
+                            <div class="sl-fc-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path d="M3 2h18v20H3zM12 2v20M3 12h18"/>
+                                </svg>
+                            </div>
+                            <div class="sl-fc-meta">
+                                <span class="sl-fc-type">Hospitality</span>
+                                <span class="sl-fc-cap">Daily – monthly stay</span>
+                            </div>
+                        </div>
+                        <div class="sl-fc-body">
+                            <h3 class="sl-fc-title">Hotel</h3>
+                            <p class="sl-fc-desc">Full-service hospitality with housekeeping, room service and event facilities. Reservations, room transfers and banquet bookings managed from one dashboard.</p>
+                            <div class="sl-fc-features">
+                                <span class="sl-ff sl-ff-rose">Allocation</span>
+                                <span class="sl-ff sl-ff-rose">Cancellation</span>
+                                <span class="sl-ff sl-ff-rose">Room Transfer</span>
+                                <span class="sl-ff sl-ff-rose">Venue Booking</span>
+                                <span class="sl-ff sl-ff-rose">Dining</span>
+                                <span class="sl-ff sl-ff-rose">Reporting</span>
+                            </div>
+                        </div>
+                        <div class="sl-fc-footer">
+                            <div class="sl-fc-arrow">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- 7. Institutional Housing -->
+                    <a href="/smart-living/institutional-housing" class="sl-facility-card sl-card-institutional">
+                        <div class="sl-fc-glow"></div>
+                        <div class="sl-fc-top">
+                            <div class="sl-fc-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                                </svg>
+                            </div>
+                            <div class="sl-fc-meta">
+                                <span class="sl-fc-type">Academic</span>
+                                <span class="sl-fc-cap">Long-term stays</span>
+                            </div>
+                        </div>
+                        <div class="sl-fc-body">
+                            <h3 class="sl-fc-title">Institutional Housing</h3>
+                            <p class="sl-fc-desc">Residential blocks for research fellows, faculty and visiting academics. Allocation is managed by institution policy with notice broadcasting and meal scheduling.</p>
+                            <div class="sl-fc-features">
+                                <span class="sl-ff sl-ff-orange">Allocation</span>
+                                <span class="sl-ff sl-ff-orange">Requisition</span>
+                                <span class="sl-ff sl-ff-orange">Notice Board</span>
+                                <span class="sl-ff sl-ff-orange">Complaint</span>
+                                <span class="sl-ff sl-ff-orange">Dining</span>
+                                <span class="sl-ff sl-ff-orange">Reporting</span>
+                            </div>
+                        </div>
+                        <div class="sl-fc-footer">
+                            <div class="sl-fc-arrow">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- 8. Residential Township -->
+                    <a href="/smart-living/residential-township" class="sl-facility-card sl-card-township">
+                        <div class="sl-fc-glow"></div>
+                        <div class="sl-fc-top">
+                            <div class="sl-fc-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <rect x="1" y="3" width="15" height="13"/>
+                                    <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/>
+                                    <circle cx="5.5" cy="18.5" r="2.5"/>
+                                    <circle cx="18.5" cy="18.5" r="2.5"/>
+                                </svg>
+                            </div>
+                            <div class="sl-fc-meta">
+                                <span class="sl-fc-type">Township</span>
+                                <span class="sl-fc-cap">1,000+ units</span>
+                            </div>
+                        </div>
+                        <div class="sl-fc-body">
+                            <h3 class="sl-fc-title">Residential Township</h3>
+                            <p class="sl-fc-desc">Large-scale integrated communities with schools, clinics, shops and parks. Complaints and maintenance for the entire township are routed through a central smart hub.</p>
+                            <div class="sl-fc-features">
+                                <span class="sl-ff sl-ff-blue">Allocation</span>
+                                <span class="sl-ff sl-ff-blue">Complaint</span>
+                                <span class="sl-ff sl-ff-blue">Notice Board</span>
+                                <span class="sl-ff sl-ff-blue">Venue Booking</span>
+                                <span class="sl-ff sl-ff-blue">Reporting</span>
+                            </div>
+                        </div>
+                        <div class="sl-fc-footer">
+                            <div class="sl-fc-arrow">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- 9. Service Apartment -->
+                    <a href="/smart-living/service-apartment" class="sl-facility-card sl-card-service">
+                        <div class="sl-fc-glow"></div>
+                        <div class="sl-fc-top">
+                            <div class="sl-fc-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                                </svg>
+                            </div>
+                            <div class="sl-fc-meta">
+                                <span class="sl-fc-type">Serviced</span>
+                                <span class="sl-fc-cap">Weekly – yearly</span>
+                            </div>
+                        </div>
+                        <div class="sl-fc-body">
+                            <h3 class="sl-fc-title">Service Apartment</h3>
+                            <p class="sl-fc-desc">Fully-furnished units with weekly housekeeping and 24/7 concierge. Ideal for relocating families or long business stays with flexible lease and instant room-transfer options.</p>
+                            <div class="sl-fc-features">
+                                <span class="sl-ff sl-ff-violet">Allocation</span>
+                                <span class="sl-ff sl-ff-violet">Cancellation</span>
+                                <span class="sl-ff sl-ff-violet">Room Transfer</span>
+                                <span class="sl-ff sl-ff-violet">Requisition</span>
+                                <span class="sl-ff sl-ff-violet">Dining</span>
+                                <span class="sl-ff sl-ff-violet">Reporting</span>
+                            </div>
+                        </div>
+                        <div class="sl-fc-footer">
+                            <div class="sl-fc-arrow">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- 10. University Residence -->
+                    <a href="/smart-living/university-residence" class="sl-facility-card sl-card-university">
+                        <div class="sl-fc-glow"></div>
+                        <div class="sl-fc-top">
+                            <div class="sl-fc-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path d="M22 10v6M2 10l10-5 10 5-10 5-10-5z"/>
+                                    <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                                </svg>
+                            </div>
+                            <div class="sl-fc-meta">
+                                <span class="sl-fc-type">Campus</span>
+                                <span class="sl-fc-cap">On-campus living</span>
+                            </div>
+                        </div>
+                        <div class="sl-fc-body">
+                            <h3 class="sl-fc-title">University Residence</h3>
+                            <p class="sl-fc-desc">Purpose-built on-campus housing that integrates with university systems. Students can apply, raise complaints, book event halls and view notices all in one place.</p>
+                            <div class="sl-fc-features">
+                                <span class="sl-ff sl-ff-emerald">Allocation</span>
+                                <span class="sl-ff sl-ff-emerald">Complaint</span>
+                                <span class="sl-ff sl-ff-emerald">Requisition</span>
+                                <span class="sl-ff sl-ff-emerald">Notice Board</span>
+                                <span class="sl-ff sl-ff-emerald">Dining</span>
+                                <span class="sl-ff sl-ff-emerald">Reporting</span>
+                            </div>
+                        </div>
+                        <div class="sl-fc-footer">
+                            <div class="sl-fc-arrow">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                            </div>
+                        </div>
+                    </a>
+
+                </div>
+            </section>
+
+            <!-- Smart Features Strip -->
+            <section class="sl-features-strip">
+                <div class="sl-feature-item">
+                    <div class="sl-feature-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                    </div>
+                    <div>
+                        <div class="sl-feature-title">Allocation &amp; Cancellation</div>
+                        <div class="sl-feature-sub">Online booking &amp; instant release</div>
+                    </div>
+                </div>
+                <div class="sl-feature-item">
+                    <div class="sl-feature-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    </div>
+                    <div>
+                        <div class="sl-feature-title">Complaint &amp; Requisition</div>
+                        <div class="sl-feature-sub">Raise, track &amp; resolve issues</div>
+                    </div>
+                </div>
+                <div class="sl-feature-item">
+                    <div class="sl-feature-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    </div>
+                    <div>
+                        <div class="sl-feature-title">Venue &amp; Room Transfer</div>
+                        <div class="sl-feature-sub">Reserve spaces, transfer rooms</div>
+                    </div>
+                </div>
+                <div class="sl-feature-item">
+                    <div class="sl-feature-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+                    </div>
+                    <div>
+                        <div class="sl-feature-title">Smart Dining</div>
+                        <div class="sl-feature-sub">Meal plans &amp; online ordering</div>
+                    </div>
+                </div>
+                <div class="sl-feature-item">
+                    <div class="sl-feature-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    </div>
+                    <div>
+                        <div class="sl-feature-title">Smart Reporting</div>
+                        <div class="sl-feature-sub">Live dashboards &amp; analytics</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Next Actions -->
+            <section class="sl-section sl-next-actions">
+                <div class="sl-section-header">
+                    <div class="sl-section-badge">QUICK ACCESS</div>
+                    <h2 class="sl-section-title">Your Next Steps</h2>
+                </div>
+                <div class="sl-actions-list">
+                    <div class="sl-action-item">
+                        <div class="sl-action-num">01</div>
+                        <div class="sl-action-body">
+                            <div class="sl-action-title">Choose Your Living Type</div>
+                            <div class="sl-action-sub">Browse our 10 facility categories and find your perfect match</div>
+                        </div>
+                        <span class="sl-action-badge sl-badge-blue">Explore</span>
+                        <svg class="sl-action-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="9 18 15 12 9 6"/>
+                        </svg>
+                    </div>
+                    <div class="sl-action-item">
+                        <div class="sl-action-num">02</div>
+                        <div class="sl-action-body">
+                            <div class="sl-action-title">Submit Your Application</div>
+                            <div class="sl-action-sub">Fill out the online form — takes less than 5 minutes</div>
+                        </div>
+                        <span class="sl-action-badge sl-badge-green">Apply</span>
+                        <svg class="sl-action-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="9 18 15 12 9 6"/>
+                        </svg>
+                    </div>
+                    <div class="sl-action-item">
+                        <div class="sl-action-num">03</div>
+                        <div class="sl-action-body">
+                            <div class="sl-action-title">Get Confirmed &amp; Move In</div>
+                            <div class="sl-action-sub">Receive confirmation and access your digital resident portal</div>
+                        </div>
+                        <span class="sl-action-badge sl-badge-purple">Move In</span>
+                        <svg class="sl-action-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="9 18 15 12 9 6"/>
+                        </svg>
+                    </div>
+                </div>
+            </section>
+
+        </t>
+    </template>
+
+</odoo>

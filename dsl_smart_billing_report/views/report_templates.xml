@@ -1,0 +1,486 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Report Action for Portrait PDF -->
+    <record id="action_report_smart_billing_collection" model="ir.actions.report">
+        <field name="name">Smart Billing Collection Report</field>
+        <field name="model">dsl.smart.billing.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">dsl_smart_billing_report.report_smart_billing_collection_document</field>
+        <field name="report_file">dsl_smart_billing_report.report_smart_billing_collection_document</field>
+        <field name="paperformat_id" ref="dsl_smart_billing_report.paperformat_smart_billing_report_portrait"/>
+        <field name="print_report_name">'Collection_Report'</field>
+    </record>
+
+    <!-- QWeb Template -->
+    <template id="report_smart_billing_collection_document">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <t t-set="data" t-value="report_data or {}"/>
+                <t t-set="filters" t-value="data.get('filters', {})"/>
+                <t t-set="is_daily" t-value="data.get('report_mode', 'daily') == 'daily'"/>
+                <div class="page" style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 9.5px; color: #0f172a; padding-top: 5px;">
+
+                    <!-- Header -->
+                    <div class="row mb-3">
+                        <div class="col-12 text-center">
+                            <h4 style="font-weight: 700; margin: 0 0 4px 0; color: #0f172a; text-transform: uppercase;">
+                                <span t-esc="data.get('title', 'Collection Report')"/>
+                            </h4>
+                            <h6 style="color: #475569; font-weight: 600; margin: 0 0 8px 0;">
+                                <t t-if="data.get('start_date') and data.get('end_date')">
+                                    Period: <span t-esc="data.get('start_date', '')"/> To <span t-esc="data.get('end_date', '')"/>
+                                </t>
+                                <t t-elif="data.get('start_date')">
+                                    From: <span t-esc="data.get('start_date', '')"/>
+                                </t>
+                                <t t-elif="data.get('end_date')">
+                                    Till: <span t-esc="data.get('end_date', '')"/>
+                                </t>
+                                <t t-else="">
+                                    Period: All Dates (All Records)
+                                </t>
+                            </h6>
+                        </div>
+                    </div>
+
+                    <!-- Filter Summary on Top -->
+                    <div style="background-color: #f8fafc; border: 1px solid #cbd5e1; border-radius: 4px; padding: 5px 10px; margin-bottom: 12px; font-size: 9px; color: #334155;">
+                        <div class="row">
+                            <div class="col-4">
+                                <strong>Halls:</strong> <span t-esc="filters.get('halls', 'All Halls')"/>
+                            </div>
+                            <div class="col-4">
+                                <strong>Levels:</strong> <span t-esc="filters.get('levels', 'All Levels')"/>
+                            </div>
+                            <div class="col-4">
+                                <strong>Payment Method:</strong> <span t-esc="filters.get('journal', 'All Journals')"/>
+                            </div>
+                        </div>
+                        <div class="row mt-1">
+                            <div class="col-4">
+                                <strong>Payment Type:</strong> <span t-esc="filters.get('payment_type', 'All')"/>
+                            </div>
+                            <div class="col-8">
+                                <strong>Collected By:</strong> <span t-esc="filters.get('users', 'All Users')"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main Data Table -->
+                    <table class="table table-sm table-bordered" style="width: 100%; border-collapse: collapse; margin-bottom: 14px;">
+                        <thead>
+                            <tr style="background-color: #CDCDCD; color: #000000; font-weight: bold; font-size: 9px;">
+                                <t t-if="is_daily">
+                                    <th style="padding: 4px 3px; border: 1px solid #94a3b8; text-align: center; width: 4%;">SL NO</th>
+                                    <th style="padding: 4px 3px; border: 1px solid #94a3b8; text-align: center; width: 10%;">DATE</th>
+                                    <th style="padding: 4px 3px; border: 1px solid #94a3b8; text-align: center; width: 13%;">STUDENT ID</th>
+                                    <th style="padding: 4px 3px; border: 1px solid #94a3b8; text-align: left; width: 18%;">NAME</th>
+                                    <th style="padding: 4px 3px; border: 1px solid #94a3b8; text-align: left; width: 14%;">INVOICE NO</th>
+                                    <th style="padding: 4px 3px; border: 1px solid #94a3b8; text-align: left; width: 11%;">PAYMENT MODE</th>
+                                    <th style="padding: 4px 3px; border: 1px solid #94a3b8; text-align: right; width: 7.5%;">REG. AMOUNT</th>
+                                    <th style="padding: 4px 3px; border: 1px solid #94a3b8; text-align: right; width: 7.5%;">RENT AMOUNT</th>
+                                    <th style="padding: 4px 3px; border: 1px solid #94a3b8; text-align: right; width: 7.5%;">OTHER AMOUNT</th>
+                                    <th style="padding: 4px 3px; border: 1px solid #94a3b8; text-align: right; width: 7.5%;">TOTAL</th>
+                                </t>
+                                <t t-else="">
+                                    <th style="padding: 4px 3px; border: 1px solid #94a3b8; text-align: center; width: 6%;">SL NO</th>
+                                    <th style="padding: 4px 3px; border: 1px solid #94a3b8; text-align: center; width: 14%;">DATE</th>
+                                    <th style="padding: 4px 3px; border: 1px solid #94a3b8; text-align: right; width: 20%;">REG. AMOUNT</th>
+                                    <th style="padding: 4px 3px; border: 1px solid #94a3b8; text-align: right; width: 20%;">RENT AMOUNT</th>
+                                    <th style="padding: 4px 3px; border: 1px solid #94a3b8; text-align: right; width: 20%;">OTHER AMOUNT</th>
+                                    <th style="padding: 4px 3px; border: 1px solid #94a3b8; text-align: right; width: 20%;">TOTAL</th>
+                                </t>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-if="not data.get('lines')">
+                                <tr>
+                                    <td t-att-colspan="is_daily and 10 or 6" class="text-center py-4" style="color: #64748b; font-style: italic;">
+                                        No collection records found for the selected period and criteria.
+                                    </td>
+                                </tr>
+                            </t>
+                            <t t-foreach="data.get('lines', [])" t-as="line">
+                                <tr style="font-size: 9px;">
+                                    <td style="padding: 3px 4px; border: 1px solid #cbd5e1; text-align: center;">
+                                        <span t-esc="line.get('sl_no', '')"/>
+                                    </td>
+                                    <td style="padding: 3px 4px; border: 1px solid #cbd5e1; text-align: center;">
+                                        <span t-esc="line.get('date', '')"/>
+                                    </td>
+                                    <t t-if="is_daily">
+                                        <td style="padding: 3px 4px; border: 1px solid #cbd5e1; text-align: center;">
+                                            <span t-esc="line.get('student_id', '')"/>
+                                        </td>
+                                        <td style="padding: 3px 4px; border: 1px solid #cbd5e1; text-align: left;">
+                                            <span t-esc="line.get('name', '')"/>
+                                        </td>
+                                        <td style="padding: 3px 4px; border: 1px solid #cbd5e1; text-align: left; word-break: break-all;">
+                                            <span t-esc="line.get('invoice_no', '')"/>
+                                        </td>
+                                        <td style="padding: 3px 4px; border: 1px solid #cbd5e1; text-align: left;">
+                                            <span t-esc="line.get('payment_mode', '')"/>
+                                        </td>
+                                    </t>
+                                    <td style="padding: 3px 4px; border: 1px solid #cbd5e1; text-align: right;">
+                                        <span t-esc="'{:,.2f}'.format(line.get('reg_amount', 0.0))"/>
+                                    </td>
+                                    <td style="padding: 3px 4px; border: 1px solid #cbd5e1; text-align: right;">
+                                        <span t-esc="'{:,.2f}'.format(line.get('rent_amount', 0.0))"/>
+                                    </td>
+                                    <td style="padding: 3px 4px; border: 1px solid #cbd5e1; text-align: right;">
+                                        <span t-esc="'{:,.2f}'.format(line.get('other_amount', 0.0))"/>
+                                    </td>
+                                    <td style="padding: 3px 4px; border: 1px solid #cbd5e1; text-align: right; font-weight: bold;">
+                                        <span t-esc="'{:,.2f}'.format(line.get('total', 0.0))"/>
+                                    </td>
+                                </tr>
+                            </t>
+
+                            <!-- Totals Row -->
+                            <t t-if="data.get('lines')">
+                                <tr style="background-color: #f1f5f9; font-weight: bold; font-size: 9px; border-top: 2px solid #000000; border-bottom: 2px solid #000000;">
+                                    <td t-att-colspan="is_daily and 6 or 2" style="padding: 4px; border: 1px solid #94a3b8; text-align: center;">
+                                        <strong>Total</strong>
+                                    </td>
+                                    <td style="padding: 4px; border: 1px solid #94a3b8; text-align: right;">
+                                        <span t-esc="'{:,.2f}'.format(data.get('totals', {}).get('total_reg', 0.0))"/>
+                                    </td>
+                                    <td style="padding: 4px; border: 1px solid #94a3b8; text-align: right;">
+                                        <span t-esc="'{:,.2f}'.format(data.get('totals', {}).get('total_rent', 0.0))"/>
+                                    </td>
+                                    <td style="padding: 4px; border: 1px solid #94a3b8; text-align: right;">
+                                        <span t-esc="'{:,.2f}'.format(data.get('totals', {}).get('total_other', 0.0))"/>
+                                    </td>
+                                    <td style="padding: 4px; border: 1px solid #94a3b8; text-align: right;">
+                                        <span t-esc="'{:,.2f}'.format(data.get('totals', {}).get('grand_total', 0.0))"/>
+                                    </td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+
+                    <!-- Total Summary Box (Bottom Right) -->
+                    <t t-if="data.get('lines')">
+                        <div class="row justify-content-end" style="margin-top: 10px; page-break-inside: avoid;">
+                            <div class="col-6 offset-6">
+                                <table class="table table-sm table-bordered" style="border: 1.5px solid #000000; margin-bottom: 0; font-size: 9px;">
+                                    <tbody>
+                                        <tr>
+                                            <th style="padding: 3px 6px; border: 1px solid #000000; font-weight: bold; background: #f8fafc; width: 60%;">
+                                                Total Registration Fee
+                                            </th>
+                                            <td style="padding: 3px 6px; border: 1px solid #000000; text-align: right; font-weight: bold; width: 40%;">
+                                                <span t-esc="'{:,.2f}'.format(data.get('totals', {}).get('total_reg', 0.0))"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th style="padding: 3px 6px; border: 1px solid #000000; font-weight: bold; background: #f8fafc;">
+                                                Total Rent Fee
+                                            </th>
+                                            <td style="padding: 3px 6px; border: 1px solid #000000; text-align: right; font-weight: bold;">
+                                                <span t-esc="'{:,.2f}'.format(data.get('totals', {}).get('total_rent', 0.0))"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th style="padding: 3px 6px; border: 1px solid #000000; font-weight: bold; background: #f8fafc;">
+                                                Total Other Fee
+                                            </th>
+                                            <td style="padding: 3px 6px; border: 1px solid #000000; text-align: right; font-weight: bold;">
+                                                <span t-esc="'{:,.2f}'.format(data.get('totals', {}).get('total_other', 0.0))"/>
+                                            </td>
+                                        </tr>
+                                        <tr style="background-color: #e2e8f0; font-weight: bold;">
+                                            <th style="padding: 3px 6px; border: 1px solid #000000;">
+                                                Grand Total Collection
+                                            </th>
+                                            <td style="padding: 3px 6px; border: 1px solid #000000; text-align: right;">
+                                                <span t-esc="'{:,.2f}'.format(data.get('totals', {}).get('grand_total', 0.0))"/>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </t>
+
+                    <!-- Three Signatures Option (Prepared By, Checked By, Director / Head - with generous space for signing) -->
+                    <div style="margin-top: 25px; page-break-inside: avoid;">
+                        <table style="width: 100%; border: 1.5px solid #000000; border-collapse: collapse;">
+                            <tr>
+                                <td style="width: 33.33%; border: 1px solid #000000; text-align: center; vertical-align: bottom; height: 80px; padding-bottom: 8px;">
+                                    <div style="border-top: 1.5px solid #000000; width: 75%; margin: 0 auto; padding-top: 4px; font-weight: bold; font-size: 10px; letter-spacing: 0.5px;">
+                                        PREPARED BY
+                                    </div>
+                                </td>
+                                <td style="width: 33.33%; border: 1px solid #000000; text-align: center; vertical-align: bottom; height: 80px; padding-bottom: 8px;">
+                                    <div style="border-top: 1.5px solid #000000; width: 75%; margin: 0 auto; padding-top: 4px; font-weight: bold; font-size: 10px; letter-spacing: 0.5px;">
+                                        CHECKED BY
+                                    </div>
+                                </td>
+                                <td style="width: 33.34%; border: 1px solid #000000; text-align: center; vertical-align: bottom; height: 80px; padding-bottom: 8px;">
+                                    <div style="border-top: 1.5px solid #000000; width: 80%; margin: 0 auto; padding-top: 4px; font-weight: bold; font-size: 10px; letter-spacing: 0.5px;">
+                                        DIRECTOR / HEAD
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <!-- Report Action for Due Report / Student Ledger PDF -->
+    <record id="action_report_smart_billing_due" model="ir.actions.report">
+        <field name="name">Student Ledger Due Report</field>
+        <field name="model">dsl.smart.billing.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">dsl_smart_billing_report.report_smart_billing_due_document</field>
+        <field name="report_file">dsl_smart_billing_report.report_smart_billing_due_document</field>
+        <field name="paperformat_id" ref="dsl_smart_billing_report.paperformat_smart_billing_report_landscape"/>
+        <field name="print_report_name">'Student_Ledger_Due_Report'</field>
+    </record>
+
+    <!-- QWeb Template for Due Report / Student Ledger (Matches Picture 1 & Picture 2) -->
+    <template id="report_smart_billing_due_document">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <t t-set="data" t-value="report_data or {}"/>
+                <t t-set="totals" t-value="data.get('totals', {})"/>
+                <t t-set="notes" t-value="data.get('notes', {})"/>
+                <t t-set="filters" t-value="data.get('filters', {})"/>
+
+                <div class="page" style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 11px; color: #0f172a; padding-top: 5px;">
+
+                    <!-- Top Title Section (Matches Picture 1) -->
+                    <div class="row mb-2">
+                        <div class="col-12 text-center">
+                            <h2 style="font-weight: 700; margin: 0 0 3px 0; color: #00509d; font-size: 22px;">
+                                <span t-esc="data.get('title', 'Student Ledger')"/>
+                            </h2>
+                            <h4 style="font-weight: 700; margin: 0 0 5px 0; color: #00509d; font-size: 16px;">
+                                <span t-esc="data.get('subtitle', 'All Students')"/>
+                            </h4>
+                            <h6 style="color: #334155; font-weight: 600; margin: 0 0 10px 0; font-size: 13px;">
+                                <t t-if="data.get('start_date') and data.get('end_date')">
+                                    From: <span t-esc="data.get('start_date', '')"/> Till: <span t-esc="data.get('end_date', '')"/>
+                                </t>
+                                <t t-elif="data.get('start_date')">
+                                    From: <span t-esc="data.get('start_date', '')"/>
+                                </t>
+                                <t t-elif="data.get('end_date')">
+                                    Till: <span t-esc="data.get('end_date', '')"/>
+                                </t>
+                                <t t-else="">
+                                    All Transactions / All Dates
+                                </t>
+                            </h6>
+                        </div>
+                    </div>
+
+                    <!-- Filter Summary on PDF -->
+                    <div style="background-color: #f8fafc; border: 1px solid #cbd5e1; border-radius: 4px; padding: 5px 12px; margin-bottom: 12px; font-size: 10px; color: #334155;">
+                        <div class="row">
+                            <div class="col-3">
+                                <strong>Halls:</strong> <span t-esc="filters.get('halls', 'All Halls')"/>
+                            </div>
+                            <div class="col-3">
+                                <strong>Semester:</strong> <span t-esc="filters.get('semester', 'All')"/>
+                            </div>
+                            <div class="col-3">
+                                <strong>Semester Year:</strong> <span t-esc="filters.get('semester_year', 'All')"/>
+                            </div>
+                            <div class="col-3">
+                                <strong>Type:</strong> <span t-esc="filters.get('type', 'Dues')"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main Student Ledger Table (Matches Picture 1) -->
+                    <table class="table table-sm table-bordered" style="width: 100%; border-collapse: collapse; margin-bottom: 14px;">
+                        <thead>
+                            <tr style="background-color: #00509d; color: #ffffff; font-weight: bold; font-size: 11px; border-bottom: 3px solid #b38b16;">
+                                <th style="padding: 6px; border: 1px solid #003f7a; text-align: center; width: 4%; color: #ffffff;">SL NO</th>
+                                <th style="padding: 6px; border: 1px solid #003f7a; text-align: center; width: 11%; color: #ffffff;">STUDENT ID</th>
+                                <th style="padding: 6px; border: 1px solid #003f7a; text-align: center; width: 10%; color: #ffffff;">REGISTRATION NO.</th>
+                                <th style="padding: 6px; border: 1px solid #003f7a; text-align: left; width: 18%; color: #ffffff;">STUDENT</th>
+                                <th style="padding: 6px; border: 1px solid #003f7a; text-align: left; width: 20%; color: #ffffff;">HALL / LEVEL / ROOM</th>
+                                <th style="padding: 6px; border: 1px solid #003f7a; text-align: right; width: 10%; color: #ffffff;">DEBIT</th>
+                                <th style="padding: 6px; border: 1px solid #003f7a; text-align: right; width: 10%; color: #ffffff;">CREDIT</th>
+                                <th style="padding: 6px; border: 1px solid #003f7a; text-align: right; width: 11%; color: #ffffff;">BALANCE</th>
+                                <th style="padding: 6px; border: 1px solid #003f7a; text-align: center; width: 6%; color: #ffffff;">DR/CR</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-if="not data.get('lines')">
+                                <tr>
+                                    <td colspan="9" class="text-center py-4" style="color: #64748b; font-style: italic;">
+                                        No student ledger records found for the selected criteria.
+                                    </td>
+                                </tr>
+                            </t>
+                            <t t-foreach="data.get('lines', [])" t-as="line">
+                                <tr style="font-size: 10px;">
+                                    <td style="padding: 4px 6px; border: 1px solid #cbd5e1; text-align: center;">
+                                        <span t-esc="line.get('sl_no', '')"/>
+                                    </td>
+                                    <td style="padding: 4px 6px; border: 1px solid #cbd5e1; text-align: center;">
+                                        <span t-esc="line.get('student_id_string', '')"/>
+                                    </td>
+                                    <td style="padding: 4px 6px; border: 1px solid #cbd5e1; text-align: center;">
+                                        <span t-esc="line.get('reg_no', '')"/>
+                                    </td>
+                                    <td style="padding: 4px 6px; border: 1px solid #cbd5e1; text-align: left;">
+                                        <span t-esc="line.get('student_name', '')"/>
+                                    </td>
+                                    <td style="padding: 4px 6px; border: 1px solid #cbd5e1; text-align: left;">
+                                        <div style="font-weight: 600;" t-esc="line.get('hall_name') or '—'"/>
+                                        <div t-if="line.get('level_name') or line.get('room_name')" style="font-size: 8px; color: #64748b;">
+                                            <span t-if="line.get('level_name')" t-esc="line.get('level_name')"/>
+                                            <span t-if="line.get('level_name') and line.get('room_name')"> - </span>
+                                            <span t-if="line.get('room_name')" t-esc="'Room: ' + line.get('room_name')"/>
+                                        </div>
+                                    </td>
+                                    <td style="padding: 4px 6px; border: 1px solid #cbd5e1; text-align: right; font-weight: bold; color: #d90429;">
+                                        <span t-esc="'{:,.1f}'.format(line.get('debit', 0.0))"/>
+                                    </td>
+                                    <td style="padding: 4px 6px; border: 1px solid #cbd5e1; text-align: right; font-weight: bold; color: #16a34a;">
+                                        <span t-esc="'{:,.1f}'.format(line.get('credit', 0.0))"/>
+                                    </td>
+                                    <td style="padding: 4px 6px; border: 1px solid #cbd5e1; text-align: right;">
+                                        <span t-esc="'{:,.1f}'.format(line.get('balance', 0.0))"/>
+                                    </td>
+                                    <td style="padding: 4px 6px; border: 1px solid #cbd5e1; text-align: center; font-weight: 500;">
+                                        <span t-esc="line.get('dr_cr', '')"/>
+                                    </td>
+                                </tr>
+                            </t>
+
+                            <!-- Totals Row (Matches Picture 2 top) -->
+                            <t t-if="data.get('lines')">
+                                <tr style="font-weight: bold; font-size: 11px; border-top: 1.5px solid #000000; border-bottom: 2px solid #000000;">
+                                    <td colspan="5" style="padding: 6px; border: 1px solid #94a3b8; text-align: left;">
+                                        <strong>Total:</strong>
+                                    </td>
+                                    <td style="padding: 6px; border: 1px solid #94a3b8; text-align: right; font-weight: bold; color: #d90429;">
+                                        <span t-esc="'{:,.2f}'.format(totals.get('total_debit', 0.0))"/>
+                                    </td>
+                                    <td style="padding: 6px; border: 1px solid #94a3b8; text-align: right; font-weight: bold; color: #16a34a;">
+                                        <span t-esc="'{:,.2f}'.format(totals.get('total_credit', 0.0))"/>
+                                    </td>
+                                    <td style="padding: 6px; border: 1px solid #94a3b8; text-align: right; font-weight: bold;">
+                                        <span t-esc="'{:,.2f}'.format(totals.get('total_balance', 0.0))"/>
+                                    </td>
+                                    <td style="padding: 6px; border: 1px solid #94a3b8; text-align: center; font-weight: bold;">
+                                        <span t-esc="totals.get('total_balance_dr_cr', 'Dr')"/>
+                                    </td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+
+                    <!-- Summary Box (Matches Picture 2 middle) -->
+                    <t t-if="data.get('lines')">
+                        <div class="row mt-4 mb-3" style="page-break-inside: avoid;">
+                            <div class="col-5 ms-auto">
+                                <table style="width: 100%; border: 1.5px solid #0f172a; border-collapse: collapse; font-size: 11px;">
+                                    <thead>
+                                        <tr style="border-bottom: 1.5px solid #0f172a;">
+                                            <th colspan="2" style="padding: 6px 10px; text-align: left; font-weight: 700; width: 65%;">
+                                                Total Transactional Students
+                                            </th>
+                                            <th style="padding: 6px 10px; text-align: right; font-weight: 700; width: 35%;">
+                                                <span t-esc="totals.get('total_transactional_students', 0)"/>
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td rowspan="4" style="background-color: #f1f5f9; border-right: 1.5px solid #0f172a; text-align: center; vertical-align: middle; font-weight: 700; width: 35%; padding: 10px;">
+                                                Total Balance
+                                            </td>
+                                            <td style="padding: 6px 10px; border-bottom: 1px solid #cbd5e1; border-right: 1px solid #cbd5e1; font-weight: 600;">
+                                                Total Invoice (Debit)
+                                            </td>
+                                            <td style="padding: 6px 10px; border-bottom: 1px solid #cbd5e1; text-align: right; font-weight: 700;">
+                                                &#9632; <span t-esc="'{:,.2f}'.format(totals.get('total_debit', 0.0))"/> Dr
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding: 6px 10px; border-bottom: 1px solid #cbd5e1; border-right: 1px solid #cbd5e1; font-weight: 600;">
+                                                Total Paid (Credit)
+                                            </td>
+                                            <td style="padding: 6px 10px; border-bottom: 1px solid #cbd5e1; text-align: right; font-weight: 700;">
+                                                &#9632; <span t-esc="'{:,.2f}'.format(totals.get('total_credit', 0.0))"/> Cr
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding: 6px 10px; border-bottom: 1px solid #cbd5e1; border-right: 1px solid #cbd5e1; font-weight: 600;">
+                                                Total Active Dues (Balance)
+                                            </td>
+                                            <td style="padding: 6px 10px; border-bottom: 1px solid #cbd5e1; text-align: right; font-weight: 700;">
+                                                &#9632; <span t-esc="'{:,.2f}'.format(abs(totals.get('total_active_dues', 0.0)))"/> Dr
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding: 6px 10px; border-right: 1px solid #cbd5e1; font-weight: 600;">
+                                                Total Advance
+                                            </td>
+                                            <td style="padding: 6px 10px; text-align: right; font-weight: 700;">
+                                                &#9632; <span t-esc="'{:,.2f}'.format(totals.get('total_advance', 0.0))"/> Cr
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Note Box (Matches Picture 2 bottom) -->
+                        <div style="background-color: #fffbeb; border: 1px solid #fef3c7; border-left: 4px solid #f59e0b; padding: 10px 14px; margin-top: 20px; margin-bottom: 25px; page-break-inside: avoid;">
+                            <div style="font-weight: 700; color: #92400e; margin-bottom: 4px; font-size: 11px;">Note:</div>
+                            <ul style="margin: 0; padding-left: 18px; color: #78350f; font-size: 10px; line-height: 1.6;">
+                                <li>
+                                    Students with Multiple Invoices: <span t-esc="notes.get('multi_inv_students', 0)"/> Students (Total Invoices: <span t-esc="notes.get('total_multi_invoices', 0)"/>)
+                                </li>
+                                <li>
+                                    Students with Multiple Payments: <span t-esc="notes.get('multi_pay_students', 0)"/> Students (Total Payments: <span t-esc="notes.get('total_multi_payments', 0)"/>)
+                                </li>
+                                <li>
+                                    Students with Invoices (No Payment Received Yet): <span t-esc="notes.get('no_pay_students', 0)"/> Student(s)
+                                </li>
+                            </ul>
+                        </div>
+                    </t>
+
+                    <!-- Three Signatures Option (Prepared By, Checked By, Director / Head) -->
+                    <div style="margin-top: 35px; page-break-inside: avoid;">
+                        <table style="width: 100%; border: 1.5px solid #000000; border-collapse: collapse;">
+                            <tr>
+                                <td style="width: 33.33%; border: 1px solid #000000; text-align: center; vertical-align: bottom; height: 95px; padding-bottom: 10px;">
+                                    <div style="border-top: 1.5px solid #000000; width: 75%; margin: 0 auto; padding-top: 5px; font-weight: bold; font-size: 11px; letter-spacing: 0.5px;">
+                                        PREPARED BY
+                                    </div>
+                                </td>
+                                <td style="width: 33.33%; border: 1px solid #000000; text-align: center; vertical-align: bottom; height: 95px; padding-bottom: 10px;">
+                                    <div style="border-top: 1.5px solid #000000; width: 75%; margin: 0 auto; padding-top: 5px; font-weight: bold; font-size: 11px; letter-spacing: 0.5px;">
+                                        CHECKED BY
+                                    </div>
+                                </td>
+                                <td style="width: 33.34%; border: 1px solid #000000; text-align: center; vertical-align: bottom; height: 95px; padding-bottom: 10px;">
+                                    <div style="border-top: 1.5px solid #000000; width: 80%; margin: 0 auto; padding-top: 5px; font-weight: bold; font-size: 11px; letter-spacing: 0.5px;">
+                                        DIRECTOR / HEAD
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+
+                </div>
+            </t>
+        </t>
+    </template>
+
+</odoo>

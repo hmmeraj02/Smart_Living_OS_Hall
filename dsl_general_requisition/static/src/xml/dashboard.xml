@@ -1,0 +1,438 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="dsl_general_requisition.Dashboard" owl="1">
+        <div class="o_action dsl-sc-action-root">
+            <div class="dsl-sc-dash">
+                <div class="dsl-sc-container">
+
+                <!-- ── Shared Dashboard Header ── -->
+                <div class="dsl-dash-header">
+                    <div class="dsl-dash-title">
+                        <h1>
+                            Supply Chain Dashboard
+                            <span t-att-class="scopeBadgeClass">
+                                <i class="fa fa-lock me-1"/>
+                                <t t-esc="state.user.scope_label"/>
+                            </span>
+                            <t t-if="state.user.has_all_access and state.teams.length">
+                                <span class="dsl-admin-filter">
+                                    <button type="button"
+                                            t-att-class="!state.selectedTeamId ? 'on' : ''"
+                                            t-on-click="() => this.onSelectTeam(false)">All</button>
+                                    <t t-foreach="state.teams" t-as="tm" t-key="tm.id">
+                                        <button type="button"
+                                                t-att-class="state.selectedTeamId === tm.id ? 'on' : ''"
+                                                t-on-click="() => this.onSelectTeam(tm.id)">
+                                            <t t-esc="tm.name"/>
+                                        </button>
+                                    </t>
+                                </span>
+                            </t>
+                        </h1>
+                        <div class="dsl-dash-sub">
+                            Logged in as <b><t t-esc="state.user.name"/></b>
+                            (<t t-esc="state.user.role_title"/>)
+                            · <t t-esc="state.monthLabel"/>
+                            · Showing your records &amp; records forwarded to your Requisition Team
+                        </div>
+                    </div>
+                    <div class="dsl-quick-actions">
+                        <button type="button" class="dsl-btn" t-on-click="onRefresh" title="Refresh Dashboard">
+                            <i class="fa fa-refresh"/> Refresh
+                        </button>
+                        <button type="button" class="dsl-btn dsl-btn-primary" t-on-click="onNewRequisition">
+                            <i class="fa fa-plus"/> New Requisition
+                        </button>
+                        <button type="button" class="dsl-btn dsl-btn-teal" t-on-click="onNewSrf">
+                            <i class="fa fa-truck"/> Issue Stock (SRF)
+                        </button>
+                        <button type="button" class="dsl-btn" t-on-click="onNewPo">
+                            <i class="fa fa-shopping-cart"/> New PO
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Loading indicator -->
+                <t t-if="state.loading">
+                    <div class="dsl-loading">
+                        <i class="fa fa-spinner fa-spin me-2"/> Loading Supply Chain metrics...
+                    </div>
+                </t>
+
+                <t t-else="">
+                    <!-- ── 4 Simple KPI Cards ── -->
+                    <div class="dsl-kpi-grid-4">
+                        <div class="dsl-kpi-card dsl-clickable"
+                             t-on-click="() => this.openList('dsl.general.requisition', 'Main Requisitions')">
+                            <div class="dsl-kpi-top">
+                                <span class="dsl-kpi-label">Requisitions</span>
+                                <span class="dsl-kpi-icon dsl-b-purple"><i class="fa fa-file-text-o"/></span>
+                            </div>
+                            <div class="dsl-kpi-val">
+                                <t t-esc="state.kpis.req_active"/> <small>Active</small>
+                            </div>
+                            <div class="dsl-kpi-foot">
+                                <span><i class="fa fa-clock-o me-1"/> <t t-esc="state.kpis.req_waiting"/> Need Approval</span>
+                                <span><i class="fa fa-building-o me-1"/> <t t-esc="state.kpis.req_hall"/> Hall Req</span>
+                            </div>
+                        </div>
+
+                        <div class="dsl-kpi-card dsl-clickable"
+                             t-on-click="() => this.openList('product.template', 'Products', [['type', '=', 'consu']], 'kanban,list,form')">
+                            <div class="dsl-kpi-top">
+                                <span class="dsl-kpi-label">Inventory &amp; Stock Value</span>
+                                <span class="dsl-kpi-icon dsl-b-green"><i class="fa fa-cubes"/></span>
+                            </div>
+                            <div class="dsl-kpi-val">
+                                <t t-esc="state.currencySymbol"/> <t t-esc="state.kpis.stock_value"/>
+                            </div>
+                            <div class="dsl-kpi-foot">
+                                <span><t t-esc="state.kpis.prod_count"/> Products (<t t-esc="state.kpis.stock_units"/> In-Stock)</span>
+                                <span class="dsl-text-danger fw-bold"><i class="fa fa-exclamation-triangle me-1"/> <t t-esc="state.kpis.low_stock"/> Low</span>
+                            </div>
+                        </div>
+
+                        <div class="dsl-kpi-card dsl-clickable"
+                             t-on-click="() => this.openList('purchase.order', 'Purchase Orders')">
+                            <div class="dsl-kpi-top">
+                                <span class="dsl-kpi-label">Purchase Orders (PO)</span>
+                                <span class="dsl-kpi-icon dsl-b-blue"><i class="fa fa-shopping-cart"/></span>
+                            </div>
+                            <div class="dsl-kpi-val">
+                                <t t-esc="state.kpis.po_active"/> <small>Open POs</small>
+                            </div>
+                            <div class="dsl-kpi-foot">
+                                <span><i class="fa fa-truck me-1"/> <t t-esc="state.kpis.po_to_receive"/> Ready to Receive</span>
+                                <span><t t-esc="state.currencySymbol"/> <t t-esc="state.kpis.po_amount"/></span>
+                            </div>
+                        </div>
+
+                        <div class="dsl-kpi-card dsl-clickable"
+                             t-on-click="() => this.openList('dsl.product.issue', 'Store Requisition Forms (SRF)')">
+                            <div class="dsl-kpi-top">
+                                <span class="dsl-kpi-label">Store Delivery &amp; Disposal</span>
+                                <span class="dsl-kpi-icon dsl-b-amber"><i class="fa fa-exchange"/></span>
+                            </div>
+                            <div class="dsl-kpi-val">
+                                <t t-esc="state.kpis.issued_units"/> <small>Issued (Month)</small>
+                            </div>
+                            <div class="dsl-kpi-foot">
+                                <span><t t-esc="state.kpis.srf_month"/> SRFs Delivered</span>
+                                <span><i class="fa fa-recycle me-1"/> <t t-esc="state.kpis.disp_pending"/> Disposal Pending</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ── 2-Column Action Workspace ── -->
+                    <div class="dsl-split-2">
+                        <!-- Left: My Pending Actions -->
+                        <div class="dsl-panel dsl-panel-flex">
+                            <div class="dsl-panel-head">
+                                <h3>
+                                    <i class="fa fa-bolt text-warning"/> My Pending Actions
+                                    <span class="dsl-count-pill"><t t-esc="state.pendingActions.length"/></span>
+                                </h3>
+                                <span class="dsl-muted-sm">Items waiting for your action</span>
+                            </div>
+                            <div class="dsl-table-wrap dsl-flex-grow">
+                                <table class="dsl-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Reference</th>
+                                            <th>Area</th>
+                                            <th>Details</th>
+                                            <th>Status</th>
+                                            <th class="dsl-r">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-if="!state.pendingActions.length">
+                                            <tr>
+                                                <td colspan="5" class="dsl-empty">No pending actions in your scope.</td>
+                                            </tr>
+                                        </t>
+                                        <t t-foreach="pagedPendingActions" t-as="act" t-key="act.model + '_' + act.id + '_' + act.status">
+                                            <tr>
+                                                <td>
+                                                    <b><t t-esc="act.ref"/></b>
+                                                    <div class="dsl-sub-sm"><t t-esc="act.date"/></div>
+                                                </td>
+                                                <td><t t-esc="act.module"/></td>
+                                                <td><t t-esc="act.detail"/></td>
+                                                <td><span t-att-class="'dsl-badge dsl-' + act.badge"><t t-esc="act.status"/></span></td>
+                                                <td class="dsl-r">
+                                                    <button type="button"
+                                                            class="dsl-btn dsl-btn-sm dsl-btn-primary"
+                                                            t-on-click="() => this.openRecord(act.model, act.id)">
+                                                        <t t-esc="act.btn"/> →
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <t t-if="state.pendingActions.length > state.pendingPageSize">
+                                <div class="dsl-pager">
+                                    <span class="dsl-muted-sm">Showing <t t-esc="pendingRangeLabel"/></span>
+                                    <div class="dsl-pager-btns">
+                                        <button type="button" class="dsl-pg-btn"
+                                                t-att-disabled="state.pendingPage &lt;= 1"
+                                                t-on-click="prevPendingPage">
+                                            <i class="fa fa-chevron-left"/>
+                                        </button>
+                                        <span class="dsl-pg-num"><t t-esc="state.pendingPage"/> / <t t-esc="pendingTotalPages"/></span>
+                                        <button type="button" class="dsl-pg-btn"
+                                                t-att-disabled="state.pendingPage &gt;= pendingTotalPages"
+                                                t-on-click="nextPendingPage">
+                                            <i class="fa fa-chevron-right"/>
+                                        </button>
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+
+                        <!-- Right: Low / Out-of-Stock Alerts (Smart Filter + Pagination + View All) -->
+                        <div class="dsl-panel dsl-panel-flex">
+                            <div class="dsl-panel-head dsl-panel-head-wrap">
+                                <h3>
+                                    <i class="fa fa-exclamation-circle text-danger"/> Low / Out-of-Stock Alert
+                                    <span class="dsl-count-pill dsl-pill-danger"><t t-esc="state.stockAlerts.length"/></span>
+                                </h3>
+                                <div class="dsl-alert-tools">
+                                    <div class="dsl-mini-filter">
+                                        <button type="button"
+                                                t-att-class="state.alertFilter === 'all' ? 'on' : ''"
+                                                t-on-click="() => this.setAlertFilter('all')">
+                                            All (<t t-esc="state.stockAlerts.length"/>)
+                                        </button>
+                                        <button type="button"
+                                                t-att-class="state.alertFilter === 'demand' ? 'on' : ''"
+                                                t-on-click="() => this.setAlertFilter('demand')">
+                                            Has Demand (<t t-esc="urgentAlertCount"/>)
+                                        </button>
+                                    </div>
+                                    <button type="button"
+                                            class="dsl-view-all-btn"
+                                            t-if="filteredStockAlerts.length"
+                                            t-on-click="openAllLowStock">
+                                        View All →
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="dsl-table-wrap dsl-flex-grow">
+                                <table class="dsl-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Product</th>
+                                            <th class="dsl-r">In Stock</th>
+                                            <th class="dsl-r">Req. Demand</th>
+                                            <th>Alert</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-if="!filteredStockAlerts.length">
+                                            <tr>
+                                                <td colspan="4" class="dsl-empty">
+                                                    <t t-if="state.alertFilter === 'demand'">No low-stock products with pending requisition demand.</t>
+                                                    <t t-else="">All products in your scope have healthy stock levels.</t>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                        <t t-foreach="pagedStockAlerts" t-as="st" t-key="st.id">
+                                            <tr class="dsl-clickable" t-on-click="() => this.openRecord('product.template', st.id)">
+                                                <td>
+                                                    <b><t t-esc="st.name"/></b>
+                                                    <div class="dsl-sub-sm">Code: <t t-esc="st.code"/></div>
+                                                </td>
+                                                <td class="dsl-r"><b><t t-esc="st.stock"/></b></td>
+                                                <td class="dsl-r"><t t-esc="st.req_demand"/></td>
+                                                <td><span t-att-class="'dsl-badge dsl-' + st.badge"><t t-esc="st.status"/></span></td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <t t-if="filteredStockAlerts.length > state.alertPageSize">
+                                <div class="dsl-pager">
+                                    <span class="dsl-muted-sm">Showing <t t-esc="alertRangeLabel"/></span>
+                                    <div class="dsl-pager-btns">
+                                        <button type="button" class="dsl-pg-btn"
+                                                t-att-disabled="state.alertPage &lt;= 1"
+                                                t-on-click="prevAlertPage">
+                                            <i class="fa fa-chevron-left"/>
+                                        </button>
+                                        <span class="dsl-pg-num"><t t-esc="state.alertPage"/> / <t t-esc="alertTotalPages"/></span>
+                                        <button type="button" class="dsl-pg-btn"
+                                                t-att-disabled="state.alertPage &gt;= alertTotalPages"
+                                                t-on-click="nextAlertPage">
+                                            <i class="fa fa-chevron-right"/>
+                                        </button>
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+
+                    <!-- ── Bottom Recent Records (4 Tabs) ── -->
+                    <div class="dsl-panel">
+                        <div class="dsl-tab-bar">
+                            <button type="button"
+                                    t-att-class="state.activeTab === 'req' ? 'dsl-tab-btn on' : 'dsl-tab-btn'"
+                                    t-on-click="() => this.setTab('req')">
+                                Recent Requisitions (<t t-esc="state.recent.req.length"/>)
+                            </button>
+                            <button type="button"
+                                    t-att-class="state.activeTab === 'srf' ? 'dsl-tab-btn on' : 'dsl-tab-btn'"
+                                    t-on-click="() => this.setTab('srf')">
+                                Deliveries / SRF (<t t-esc="state.recent.srf.length"/>)
+                            </button>
+                            <button type="button"
+                                    t-att-class="state.activeTab === 'po' ? 'dsl-tab-btn on' : 'dsl-tab-btn'"
+                                    t-on-click="() => this.setTab('po')">
+                                Purchase Orders (<t t-esc="state.recent.po.length"/>)
+                            </button>
+                            <button type="button"
+                                    t-att-class="state.activeTab === 'disp' ? 'dsl-tab-btn on' : 'dsl-tab-btn'"
+                                    t-on-click="() => this.setTab('disp')">
+                                Disposal Approval (<t t-esc="state.recent.disp.length"/>)
+                            </button>
+                        </div>
+
+                        <div class="dsl-table-wrap">
+                            <!-- Tab 1: Requisitions -->
+                            <t t-if="state.activeTab === 'req'">
+                                <table class="dsl-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Requisition No</th>
+                                            <th>Date</th>
+                                            <th>Hall / Dept</th>
+                                            <th>Requested Items</th>
+                                            <th>Requisition Team</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-if="!state.recent.req.length">
+                                            <tr><td colspan="6" class="dsl-empty">No requisitions found.</td></tr>
+                                        </t>
+                                        <t t-foreach="state.recent.req" t-as="r" t-key="r.id">
+                                            <tr class="dsl-clickable" t-on-click="() => this.openRecord('dsl.general.requisition', r.id)">
+                                                <td><b><t t-esc="r.ref"/></b></td>
+                                                <td><t t-esc="r.date"/></td>
+                                                <td><t t-esc="r.hall"/></td>
+                                                <td><t t-esc="r.items"/></td>
+                                                <td><span class="dsl-badge dsl-b-gray"><t t-esc="r.team"/></span></td>
+                                                <td><span t-att-class="'dsl-badge dsl-' + r.badge"><t t-esc="r.status"/></span></td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </t>
+
+                            <!-- Tab 2: Deliveries / SRF -->
+                            <t t-if="state.activeTab === 'srf'">
+                                <table class="dsl-table">
+                                    <thead>
+                                        <tr>
+                                            <th>SRF No</th>
+                                            <th>Date</th>
+                                            <th>Requisition</th>
+                                            <th>Recipient / Hall</th>
+                                            <th>Delivered Items</th>
+                                            <th class="dsl-r">Qty</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-if="!state.recent.srf.length">
+                                            <tr><td colspan="7" class="dsl-empty">No deliveries / SRFs found.</td></tr>
+                                        </t>
+                                        <t t-foreach="state.recent.srf" t-as="r" t-key="r.id">
+                                            <tr class="dsl-clickable" t-on-click="() => this.openRecord('dsl.product.issue', r.id)">
+                                                <td><b><t t-esc="r.ref"/></b></td>
+                                                <td><t t-esc="r.date"/></td>
+                                                <td><t t-esc="r.req"/></td>
+                                                <td><t t-esc="r.recipient"/></td>
+                                                <td><t t-esc="r.items"/></td>
+                                                <td class="dsl-r"><b><t t-esc="r.qty"/></b></td>
+                                                <td><span t-att-class="'dsl-badge dsl-' + r.badge"><t t-esc="r.status"/></span></td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </t>
+
+                            <!-- Tab 3: Purchase Orders -->
+                            <t t-if="state.activeTab === 'po'">
+                                <table class="dsl-table">
+                                    <thead>
+                                        <tr>
+                                            <th>PO Reference</th>
+                                            <th>Date</th>
+                                            <th>Vendor</th>
+                                            <th>Items</th>
+                                            <th class="dsl-r">Total Amount</th>
+                                            <th>Bill Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-if="!state.recent.po.length">
+                                            <tr><td colspan="6" class="dsl-empty">No purchase orders found.</td></tr>
+                                        </t>
+                                        <t t-foreach="state.recent.po" t-as="r" t-key="r.id">
+                                            <tr class="dsl-clickable" t-on-click="() => this.openRecord('purchase.order', r.id)">
+                                                <td><b><t t-esc="r.ref"/></b></td>
+                                                <td><t t-esc="r.date"/></td>
+                                                <td><t t-esc="r.vendor"/></td>
+                                                <td><t t-esc="r.items"/></td>
+                                                <td class="dsl-r"><b><t t-esc="state.currencySymbol"/> <t t-esc="r.amount"/></b></td>
+                                                <td><span t-att-class="'dsl-badge dsl-' + r.badge"><t t-esc="r.bill"/></span></td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </t>
+
+                            <!-- Tab 4: Disposal Approvals -->
+                            <t t-if="state.activeTab === 'disp'">
+                                <table class="dsl-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Reference</th>
+                                            <th>Date</th>
+                                            <th>Type</th>
+                                            <th>Disposal Subject</th>
+                                            <th>Department</th>
+                                            <th class="dsl-r">Value</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-if="!state.recent.disp.length">
+                                            <tr><td colspan="7" class="dsl-empty">No disposal approvals found.</td></tr>
+                                        </t>
+                                        <t t-foreach="state.recent.disp" t-as="r" t-key="r.id">
+                                            <tr class="dsl-clickable" t-on-click="() => this.openRecord('disposal.approval', r.id)">
+                                                <td><b><t t-esc="r.ref"/></b></td>
+                                                <td><t t-esc="r.date"/></td>
+                                                <td><t t-esc="r.type"/></td>
+                                                <td><t t-esc="r.subject"/></td>
+                                                <td><t t-esc="r.dept"/></td>
+                                                <td class="dsl-r"><b><t t-esc="state.currencySymbol"/> <t t-esc="r.val"/></b></td>
+                                                <td><span t-att-class="'dsl-badge dsl-' + r.badge"><t t-esc="r.status"/></span></td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </t>
+                        </div>
+                    </div>
+                </t>
+
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- ══ Inherit Student Form — Add Hall Allocation Smart Button ═══ -->
+    <record id="view_dsl_student_form_hall_allocation" model="ir.ui.view">
+        <field name="name">dsl.student.form.hall.allocation</field>
+        <field name="model">dsl.student</field>
+        <field name="inherit_id" ref="dsl_student.view_dsl_student_form"/>
+        <field name="arch" type="xml">
+            <!-- Insert after the Invoices smart button -->
+            <button name="action_open_invoices" position="after">
+                <button name="action_open_hall_allocations"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-home"
+                        invisible="hall_allocation_count == 0">
+                    <field name="hall_allocation_count"
+                           widget="statinfo"
+                           string="Hall History"/>
+                </button>
+            </button>
+        </field>
+    </record>
+</odoo>

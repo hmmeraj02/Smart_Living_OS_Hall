@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- "Import Room Fees" under Smart Hall → Configuration (Room Rent schedule) -->
+    <menuitem id="menu_dsl_hall_fee_importer"
+              name="Import Room Fees"
+              parent="dsl_hall_core.menu_dsl_master_importer"
+              action="action_dsl_hall_fee_import_wizard"
+              sequence="35"
+              groups="dsl_hall_core.group_hall_admin,dsl_hall_core.group_hall_provost"/>
+
+    <!-- "Import Student Dues" under Smart Hall → Configuration (Student Invoicing) -->
+    <menuitem id="menu_dsl_hall_due_importer"
+              name="Import Student Dues"
+              parent="dsl_hall_core.menu_dsl_master_importer"
+              action="action_dsl_hall_due_import_wizard"
+              sequence="36"
+              groups="dsl_hall_core.group_hall_admin,dsl_hall_core.group_hall_provost,dsl_hall_core.group_accounts_officer"/>
+
+</odoo>

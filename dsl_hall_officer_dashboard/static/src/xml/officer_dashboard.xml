@@ -1,0 +1,707 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <t t-name="dsl_hall_officer_dashboard.OfficerDashboard">
+        <div class="hod_dashboard_wrapper">
+
+            <!-- Mobile Backdrop for Off-Canvas Drawer -->
+            <div t-if="state.mobileSidebarOpen" class="hod_mobile_backdrop" t-on-click="closeMobileSidebar"/>
+
+            <!-- ============================================================
+                 1. COLLAPSIBLE & RESPONSIVE SIDEBAR
+                 ============================================================ -->
+            <aside t-attf-class="hod_sidebar {{ state.sidebarCollapsed ? 'collapsed' : '' }} {{ state.mobileSidebarOpen ? 'mobile_open' : '' }}">
+                <!-- Header / Brand -->
+                <div class="hod_sidebar_header">
+                    <div class="hod_sidebar_brand" t-on-click="openAllApps" title="Open All Menus / Apps" style="cursor: pointer;">
+                        <div class="hod_brand_icon">
+                            <i class="fa fa-id-badge"/>
+                        </div>
+                        <div class="hod_brand_text_wrap" t-if="!state.sidebarCollapsed">
+                            <span class="hod_brand_title">Hall Officer</span>
+                            <span class="hod_brand_subtitle">Operational Command</span>
+                        </div>
+                    </div>
+                    <!-- Desktop collapse toggle -->
+                    <button class="hod_sidebar_toggle d-none d-lg-flex" t-on-click="toggleSidebar" title="Toggle Sidebar">
+                        <i t-attf-class="fa {{ state.sidebarCollapsed ? 'fa-angle-right' : 'fa-angle-left' }}"/>
+                    </button>
+                    <!-- Mobile close button -->
+                    <button class="hod_mobile_close d-lg-none" t-on-click="closeMobileSidebar" title="Close Sidebar">
+                        <i class="fa fa-times"/>
+                    </button>
+                </div>
+
+                <!-- Officer Profile Card -->
+                <div class="hod_sidebar_user" t-if="state.user and !state.sidebarCollapsed">
+                    <img class="hod_user_avatar" t-att-src="state.user.avatar_url" alt="User Avatar"/>
+                    <div class="hod_user_meta">
+                        <div class="hod_user_name" t-esc="state.user.name"/>
+                        <span class="hod_user_badge" t-esc="state.user.role"/>
+                    </div>
+                </div>
+
+                <!-- Navigation Links -->
+                <nav class="hod_sidebar_nav">
+                    <!-- Overview / All Sections -->
+                    <button t-attf-class="hod_nav_btn {{ state.activeTab === 'all' ? 'active' : '' }}"
+                            t-on-click="() => this.switchTab('all')"
+                            title="All Desk Modules Overview">
+                        <span class="hod_nav_icon icon_all"><i class="fa fa-th-large"/></span>
+                        <span class="hod_nav_label" t-if="!state.sidebarCollapsed">Desk Overview</span>
+                    </button>
+
+                    <!-- Hall Summary -->
+                    <button t-attf-class="hod_nav_btn {{ state.activeTab === 'summary' ? 'active' : '' }}"
+                            t-on-click="() => this.switchTab('summary')"
+                            title="Hall Summary &amp; Capacity">
+                        <span class="hod_nav_icon icon_summary"><i class="fa fa-university"/></span>
+                        <span class="hod_nav_label" t-if="!state.sidebarCollapsed">Hall Summary</span>
+                    </button>
+
+
+                    <!-- Student Leave -->
+                    <button t-attf-class="hod_nav_btn {{ state.activeTab === 'leave' ? 'active' : '' }}"
+                            t-on-click="() => this.switchTab('leave')"
+                            title="Student Leave Approvals &amp; Tracking">
+                        <span class="hod_nav_icon icon_leave"><i class="fa fa-calendar-check-o"/></span>
+                        <span class="hod_nav_label" t-if="!state.sidebarCollapsed">Student Leave</span>
+                        <span class="hod_nav_badge badge_warning" t-if="!state.sidebarCollapsed and state.studentLeave.kpis and state.studentLeave.kpis.pending_leaves_count > 0"
+                              t-esc="state.studentLeave.kpis.pending_leaves_count"/>
+                    </button>
+
+                    <!-- Helpdesk -->
+                    <button t-attf-class="hod_nav_btn {{ state.activeTab === 'helpdesk' ? 'active' : '' }}"
+                            t-on-click="() => this.switchTab('helpdesk')"
+                            title="Helpdesk Support &amp; Grievances">
+                        <span class="hod_nav_icon icon_helpdesk"><i class="fa fa-life-ring"/></span>
+                        <span class="hod_nav_label" t-if="!state.sidebarCollapsed">Helpdesk</span>
+                        <span class="hod_nav_badge badge_info" t-if="!state.sidebarCollapsed and state.helpdesk.kpis and state.helpdesk.kpis.open_tickets_count > 0"
+                              t-esc="state.helpdesk.kpis.open_tickets_count"/>
+                    </button>
+
+                    <!-- Maintenance -->
+                    <button t-attf-class="hod_nav_btn {{ state.activeTab === 'maintenance' ? 'active' : '' }}"
+                            t-on-click="() => this.switchTab('maintenance')"
+                            title="Facility Maintenance Work Orders">
+                        <span class="hod_nav_icon icon_maintenance"><i class="fa fa-wrench"/></span>
+                        <span class="hod_nav_label" t-if="!state.sidebarCollapsed">Maintenance</span>
+                        <span class="hod_nav_badge badge_secondary" t-if="!state.sidebarCollapsed and state.maintenance.kpis and state.maintenance.kpis.pending_requests > 0"
+                              t-esc="state.maintenance.kpis.pending_requests"/>
+                    </button>
+
+                    <!-- Hall Notice -->
+                    <button t-attf-class="hod_nav_btn {{ state.activeTab === 'notice' ? 'active' : '' }}"
+                            t-on-click="() => this.switchTab('notice')"
+                            title="Hall Notice Board">
+                        <span class="hod_nav_icon icon_notice"><i class="fa fa-bullhorn"/></span>
+                        <span class="hod_nav_label" t-if="!state.sidebarCollapsed">Hall Notices</span>
+                    </button>
+                </nav>
+
+                <!-- Sidebar Footer Quick Actions -->
+                <div class="hod_sidebar_footer" t-if="!state.sidebarCollapsed">
+                    <button class="hod_btn_quick_action" t-on-click="openNewNotice">
+                        <i class="fa fa-bullhorn me-1"/> New Notice
+                    </button>
+                </div>
+            </aside>
+
+            <!-- ============================================================
+                 2. MAIN DASHBOARD CONTENT AREA
+                 ============================================================ -->
+            <main class="hod_main_content">
+
+                <!-- ── TOP BAR (STICKY & RESPONSIVE) ─────────────────────── -->
+                <header class="hod_top_bar">
+                    <div class="hod_top_left">
+                        <!-- Mobile Hamburger Toggle -->
+                        <button class="hod_mobile_toggle d-lg-none" t-on-click="toggleMobileSidebar" title="Open Navigation Menu">
+                            <i class="fa fa-bars"/>
+                        </button>
+                        <div class="hod_title_block">
+                            <h1 class="hod_hall_name">
+                                <i class="fa fa-university me-2 text-primary"/>
+                                <span t-esc="state.activeHallName"/>
+                            </h1>
+                            <p class="hod_hall_sub">Hall Officer Desk &amp; Operational Cockpit</p>
+                        </div>
+                    </div>
+
+                    <div class="hod_top_controls">
+                        <!-- Hall Selector Dropdown -->
+                        <div class="hod_control_group hod_hall_selector" t-if="state.halls and state.halls.length > 1">
+                            <label><i class="fa fa-filter me-1"/> Select Hall:</label>
+                            <select class="form-select form-select-sm" t-on-change="onHallChange">
+                                <option value="all" t-att-selected="state.selectedHallId === null or state.selectedHallId === 'all'">
+                                    All Assigned Halls
+                                </option>
+                                <t t-foreach="state.halls" t-as="h" t-key="h.id">
+                                    <option t-att-value="h.id" t-att-selected="state.selectedHallId === h.id" t-esc="h.name"/>
+                                </t>
+                            </select>
+                        </div>
+
+                        <!-- Time Period Filter Pills -->
+                        <div class="hod_period_pills">
+                            <button t-attf-class="hod_pill_btn {{ state.selectedPeriod === 'today' ? 'active' : '' }}"
+                                    t-on-click="() => this.onPeriodChange('today')">Today</button>
+                            <button t-attf-class="hod_pill_btn {{ state.selectedPeriod === 'week' ? 'active' : '' }}"
+                                    t-on-click="() => this.onPeriodChange('week')">Week</button>
+                            <button t-attf-class="hod_pill_btn {{ state.selectedPeriod === 'month' ? 'active' : '' }}"
+                                    t-on-click="() => this.onPeriodChange('month')">Month</button>
+                            <button t-attf-class="hod_pill_btn {{ state.selectedPeriod === 'all' ? 'active' : '' }}"
+                                    t-on-click="() => this.onPeriodChange('all')">All</button>
+                        </div>
+
+                        <!-- Refresh Button -->
+                        <button class="hod_btn_refresh" t-on-click="refreshData" title="Refresh Dashboard Data">
+                            <i t-attf-class="fa fa-refresh {{ state.loading ? 'fa-spin' : '' }}"/>
+                        </button>
+                    </div>
+                </header>
+
+                <!-- ── BODY CONTAINER ────────────────────────────────────── -->
+                <div class="hod_body_container">
+
+                    <!-- Loading Indicator -->
+                    <div class="hod_loading_overlay" t-if="state.loading">
+                        <div class="spinner-border text-primary" role="status"/>
+                        <span class="ms-2">Loading Hall Officer Desk...</span>
+                    </div>
+
+                    <!-- ========================================================
+                         A. EXECUTIVE KPI RIBBON (ALWAYS VISIBLE OR ALL TAB)
+                         ======================================================== -->
+                    <div class="hod_kpi_ribbon" t-if="state.activeTab === 'all' or state.activeTab === 'summary'">
+                        <!-- KPI Card 1: Capacity & Occupancy -->
+                        <div class="hod_kpi_card kpi_card_primary" t-on-click="() => this.switchTab('summary')">
+                            <div class="hod_kpi_icon_wrap">
+                                <i class="fa fa-bed"/>
+                            </div>
+                            <div class="hod_kpi_details">
+                                <span class="hod_kpi_label">Seat Occupancy</span>
+                                <div class="hod_kpi_val_row">
+                                    <span class="hod_kpi_val" t-esc="state.hallSummary.occupancy_rate + '%'"/>
+                                    <span class="hod_kpi_subval">
+                                        (<span t-esc="state.hallSummary.booked_seats"/> / <span t-esc="state.hallSummary.total_seats"/>)
+                                    </span>
+                                </div>
+                                <div class="hod_progress_bar">
+                                    <div class="hod_progress_fill" t-attf-style="width: {{ occupancyWidth }}%"/>
+                                </div>
+                                <span class="hod_kpi_hint">
+                                    <strong t-esc="state.hallSummary.available_seats"/> available in <strong t-esc="state.hallSummary.total_rooms"/> rooms
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- KPI Card 2: Active Residents & Allocations -->
+                        <div class="hod_kpi_card kpi_card_success" t-on-click="() => this.switchTab('summary')">
+                            <div class="hod_kpi_icon_wrap">
+                                <i class="fa fa-users"/>
+                            </div>
+                            <div class="hod_kpi_details">
+                                <span class="hod_kpi_label">Active Residents</span>
+                                <div class="hod_kpi_val_row">
+                                    <span class="hod_kpi_val" t-esc="state.hallSummary.active_residents || 0"/>
+                                    <span class="hod_kpi_subval text-success">Allocated Students</span>
+                                </div>
+                                <span class="hod_kpi_hint">
+                                    <strong t-esc="state.hallSummary.alloc_pending_officer || 0"/> pending alloc | 
+                                    <strong t-esc="state.hallSummary.transfer_pending || 0"/> transfers
+                                </span>
+                                <span class="hod_kpi_subval mt-1">
+                                    Renew: <strong t-esc="state.hallSummary.renew_pending || 0"/> | Vacate: <strong t-esc="state.hallSummary.cancel_pending || 0"/>
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- KPI Card 3: Student Leave Approvals -->
+                        <div class="hod_kpi_card kpi_card_warning" t-on-click="() => this.switchTab('leave')">
+                            <div class="hod_kpi_icon_wrap">
+                                <i class="fa fa-calendar-check-o"/>
+                            </div>
+                            <div class="hod_kpi_details">
+                                <span class="hod_kpi_label">Student Leave Desk</span>
+                                <div class="hod_kpi_val_row">
+                                    <span class="hod_kpi_val" t-esc="state.studentLeave.kpis ? state.studentLeave.kpis.pending_leaves_count : 0"/>
+                                    <span class="hod_kpi_subval text-danger">Pending Approvals</span>
+                                </div>
+                                <span class="hod_kpi_hint">
+                                    <strong t-esc="state.studentLeave.kpis ? state.studentLeave.kpis.currently_away_count : 0"/> currently away | 
+                                    <strong t-esc="state.studentLeave.kpis ? state.studentLeave.kpis.expected_today_count : 0"/> expected today
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- KPI Card 4: Helpdesk & Maintenance -->
+                        <div class="hod_kpi_card kpi_card_info" t-on-click="() => this.switchTab('helpdesk')">
+                            <div class="hod_kpi_icon_wrap">
+                                <i class="fa fa-life-ring"/>
+                            </div>
+                            <div class="hod_kpi_details">
+                                <span class="hod_kpi_label">Grievance &amp; Work Orders</span>
+                                <div class="hod_kpi_val_row">
+                                    <span class="hod_kpi_val" t-esc="state.helpdesk.kpis ? state.helpdesk.kpis.open_tickets_count : 0"/>
+                                    <span class="hod_kpi_subval">Open Tickets</span>
+                                </div>
+                                <span class="hod_kpi_hint">
+                                    <strong t-esc="state.helpdesk.kpis ? state.helpdesk.kpis.urgent_tickets_count : 0"/> urgent tickets | 
+                                    <strong t-esc="state.maintenance.kpis ? state.maintenance.kpis.pending_requests : 0"/> pending repairs
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ========================================================
+                         SECTION 1: HALL SUMMARY & ALLOCATION PIPELINE
+                         ======================================================== -->
+                    <section class="hod_section_card" t-if="state.activeTab === 'all' or state.activeTab === 'summary'">
+                        <div class="hod_section_header">
+                            <div class="hod_sec_title">
+                                <i class="fa fa-university text-primary me-2"/>
+                                <h3>Hall Summary &amp; Room Allocations Pipeline</h3>
+                            </div>
+                            <div class="hod_sec_actions">
+                                <button class="btn btn-outline-primary btn-sm" t-on-click="() => this.openListView('dsl.room', 'Hall Rooms', [['sl_id', 'in', state.halls.map(h => h.id)]])">
+                                    <i class="fa fa-list me-1"/> View Rooms
+                                </button>
+                                <button class="btn btn-outline-primary btn-sm" t-on-click="() => this.openListView('dsl.sl.allocation.request', 'Allocation Requests')">
+                                    <i class="fa fa-external-link me-1"/> All Allocations
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Pipeline Cards Grid -->
+                        <div class="hod_pipeline_grid">
+                            <!-- New Allocations -->
+                            <div class="hod_pipeline_tile">
+                                <div class="hod_tile_top">
+                                    <span class="hod_tile_label">New Allocations</span>
+                                    <i class="fa fa-user-plus text-primary"/>
+                                </div>
+                                <div class="hod_tile_metric">
+                                    <span class="hod_tile_num text-primary" t-esc="state.hallSummary.alloc_pending_officer"/>
+                                    <span class="hod_tile_badge badge_warning">Pending Verification</span>
+                                </div>
+                                <div class="hod_tile_sub">
+                                    <span>Recommended: <strong t-esc="state.hallSummary.alloc_recommended"/></span>
+                                    <span>Approved: <strong t-esc="state.hallSummary.alloc_approved"/></span>
+                                </div>
+                            </div>
+
+                            <!-- Room Transfers -->
+                            <div class="hod_pipeline_tile">
+                                <div class="hod_tile_top">
+                                    <span class="hod_tile_label">Room Transfers</span>
+                                    <i class="fa fa-exchange text-info"/>
+                                </div>
+                                <div class="hod_tile_metric">
+                                    <span class="hod_tile_num text-info" t-esc="state.hallSummary.transfer_pending"/>
+                                    <span class="hod_tile_badge badge_info">Pending Transfer</span>
+                                </div>
+                                <div class="hod_tile_sub">
+                                    <span>Approved: <strong t-esc="state.hallSummary.transfer_approved"/></span>
+                                </div>
+                            </div>
+
+                            <!-- Allocation Renewals -->
+                            <div class="hod_pipeline_tile">
+                                <div class="hod_tile_top">
+                                    <span class="hod_tile_label">Seat Renewals</span>
+                                    <i class="fa fa-refresh text-success"/>
+                                </div>
+                                <div class="hod_tile_metric">
+                                    <span class="hod_tile_num text-success" t-esc="state.hallSummary.renew_pending"/>
+                                    <span class="hod_tile_badge badge_success">Pending Renewal</span>
+                                </div>
+                            </div>
+
+                            <!-- Seat Cancellations -->
+                            <div class="hod_pipeline_tile">
+                                <div class="hod_tile_top">
+                                    <span class="hod_tile_label">Seat Vacate / Cancel</span>
+                                    <i class="fa fa-user-times text-danger"/>
+                                </div>
+                                <div class="hod_tile_metric">
+                                    <span class="hod_tile_num text-danger" t-esc="state.hallSummary.cancel_pending"/>
+                                    <span class="hod_tile_badge badge_danger">Pending Vacate</span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+
+                    <!-- ========================================================
+                         SECTION 3: STUDENT LEAVE SECTION
+                         ======================================================== -->
+                    <section class="hod_section_card" t-if="state.activeTab === 'all' or state.activeTab === 'leave'">
+                        <div class="hod_section_header">
+                            <div class="hod_sec_title">
+                                <i class="fa fa-calendar-check-o text-warning me-2"/>
+                                <h3>Student Leave Desk &amp; Movements</h3>
+                            </div>
+                            <div class="hod_sec_actions">
+                                <button class="btn btn-outline-primary btn-sm" t-on-click="() => this.openListView('dsl.sl.leave.status', 'All Student Leaves')">
+                                    <i class="fa fa-list me-1"/> All Leave Records
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Leave KPI Counter Pills -->
+                        <div class="hod_leave_pills_row">
+                            <div class="hod_l_pill pill_warning">
+                                <span class="hod_lp_num" t-esc="state.studentLeave.kpis ? state.studentLeave.kpis.pending_leaves_count : 0"/>
+                                <span class="hod_lp_text">Pending Approval</span>
+                            </div>
+                            <div class="hod_l_pill pill_info">
+                                <span class="hod_lp_num" t-esc="state.studentLeave.kpis ? state.studentLeave.kpis.currently_away_count : 0"/>
+                                <span class="hod_lp_text">Currently Away (Departed)</span>
+                            </div>
+                            <div class="hod_l_pill pill_success">
+                                <span class="hod_lp_num" t-esc="state.studentLeave.kpis ? state.studentLeave.kpis.expected_today_count : 0"/>
+                                <span class="hod_lp_text">Expected Return Today</span>
+                            </div>
+                            <div class="hod_l_pill pill_danger">
+                                <span class="hod_lp_num" t-esc="state.studentLeave.kpis ? state.studentLeave.kpis.overdue_returns_count : 0"/>
+                                <span class="hod_lp_text">Overdue Returns</span>
+                            </div>
+                        </div>
+
+                        <!-- Pending Leave Approvals Table with 1-Click Action -->
+                        <div class="hod_table_card mt-3">
+                            <div class="hod_table_header">
+                                <h4><i class="fa fa-clock-o me-1 text-warning"/> Pending Student Leave Requests (Awaiting Officer Approval)</h4>
+                                <span class="hod_scroll_hint d-md-none"><i class="fa fa-arrows-h me-1"/> Swipe ⇄</span>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-hover hod_table hod_table_leave align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th>Ref #</th>
+                                            <th>Student</th>
+                                            <th>Room</th>
+                                            <th>Departure</th>
+                                            <th>Expected Return</th>
+                                            <th>Purpose</th>
+                                            <th>Emergency Phone</th>
+                                            <th class="text-center">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-if="state.studentLeave.pending_leaves and state.studentLeave.pending_leaves.length > 0">
+                                            <tr t-foreach="state.studentLeave.pending_leaves" t-as="lv" t-key="lv.id">
+                                                <td>
+                                                    <a class="hod_table_link" t-on-click="() => this.openRecord('dsl.sl.leave.status', lv.id)" t-esc="lv.name"/>
+                                                </td>
+                                                <td>
+                                                    <div class="hod_cell_main" t-esc="lv.student_name"/>
+                                                    <small class="text-muted" t-esc="lv.student_id"/>
+                                                </td>
+                                                <td><span class="badge bg-light text-dark" t-esc="lv.room"/></td>
+                                                <td>
+                                                    <div t-esc="lv.departure_date"/>
+                                                    <small class="text-muted" t-esc="lv.departure_time"/>
+                                                </td>
+                                                <td>
+                                                    <div t-esc="lv.arrival_date"/>
+                                                    <small class="text-muted" t-esc="lv.arrival_time"/>
+                                                </td>
+                                                <td><span class="hod_text_truncate" t-esc="lv.purpose" t-att-title="lv.purpose"/></td>
+                                                <td t-esc="lv.emergency_contact"/>
+                                                <td class="text-center">
+                                                    <button class="btn btn-success btn-sm me-1 py-1 px-2"
+                                                            t-att-disabled="state.actionLoadingId === 'leave_approve_' + lv.id"
+                                                            t-on-click="() => this.onApproveStudentLeave(lv.id)">
+                                                        <i t-attf-class="fa {{ state.actionLoadingId === 'leave_approve_' + lv.id ? 'fa-spin fa-spinner' : 'fa-check' }} me-1"/>
+                                                        Approve
+                                                    </button>
+                                                    <button class="btn btn-outline-info btn-sm py-1 px-2"
+                                                            t-att-disabled="state.actionLoadingId === 'leave_depart_' + lv.id"
+                                                            t-on-click="() => this.onMarkStudentDeparted(lv.id)"
+                                                            title="Mark Departed / Away">
+                                                        <i t-attf-class="fa {{ state.actionLoadingId === 'leave_depart_' + lv.id ? 'fa-spin fa-spinner' : 'fa-sign-out' }}"/>
+                                                        Depart
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                        <t t-else="">
+                                            <tr>
+                                                <td colspan="8" class="text-center py-4">
+                                                    <div class="hod_empty_state">
+                                                        <div class="hod_empty_icon" style="background: #ecfdf5; color: #10b981; box-shadow: 0 2px 6px rgba(16, 185, 129, 0.15);">
+                                                            <i class="fa fa-check-circle"/>
+                                                        </div>
+                                                        <span class="hod_empty_text">All Caught Up!</span>
+                                                        <span class="hod_empty_sub">No pending student leave requests requiring officer approval.</span>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Today's Expected Arrivals / Returns Table with Mark Returned -->
+                        <div class="hod_table_card mt-3" t-if="state.studentLeave.today_expected_arrivals and state.studentLeave.today_expected_arrivals.length > 0">
+                            <div class="hod_table_header">
+                                <h4><i class="fa fa-sign-in me-1 text-info"/> Expected Returnees Today (Report Back to Hall)</h4>
+                                <span class="hod_scroll_hint d-md-none"><i class="fa fa-arrows-h me-1"/> Swipe ⇄</span>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-hover hod_table hod_table_leave align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th>Ref #</th>
+                                            <th>Student</th>
+                                            <th>Room</th>
+                                            <th>Departed Date</th>
+                                            <th>Expected Return</th>
+                                            <th>Emergency Phone</th>
+                                            <th class="text-center">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="state.studentLeave.today_expected_arrivals" t-as="ar" t-key="ar.id">
+                                            <td>
+                                                <a class="hod_table_link" t-on-click="() => this.openRecord('dsl.sl.leave.status', ar.id)" t-esc="ar.name"/>
+                                            </td>
+                                            <td class="fw-bold" t-esc="ar.student_name"/>
+                                            <td><span class="badge bg-light text-dark" t-esc="ar.room"/></td>
+                                            <td t-esc="ar.departure_date"/>
+                                            <td class="text-primary fw-bold" t-esc="ar.arrival_date"/>
+                                            <td t-esc="ar.emergency_contact"/>
+                                            <td class="text-center">
+                                                <button class="btn btn-outline-success btn-sm py-1 px-2"
+                                                        t-att-disabled="state.actionLoadingId === 'leave_return_' + ar.id"
+                                                        t-on-click="() => this.onMarkStudentReturned(ar.id)">
+                                                    <i t-attf-class="fa {{ state.actionLoadingId === 'leave_return_' + ar.id ? 'fa-spin fa-spinner' : 'fa-check-square-o' }} me-1"/>
+                                                    Mark Returned
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- ========================================================
+                         SECTION 4 & 5: HELPDESK SUPPORT & MAINTENANCE (DUAL COCKPIT)
+                         ======================================================== -->
+                    <div class="hod_dual_grid" t-if="state.activeTab === 'all' or state.activeTab === 'helpdesk' or state.activeTab === 'maintenance'">
+                        
+                        <!-- ── 4. HELPDESK SUPPORT CARD ──────────────────────── -->
+                        <div class="hod_section_card" t-if="state.activeTab === 'all' or state.activeTab === 'helpdesk'">
+                            <div class="hod_section_header">
+                                <div class="hod_sec_title">
+                                    <i class="fa fa-life-ring text-info me-2"/>
+                                    <h3>Helpdesk Support</h3>
+                                </div>
+                                <div class="hod_sec_actions">
+                                    <button class="btn btn-outline-info btn-sm" t-on-click="openNewSupportTicket">
+                                        <i class="fa fa-plus me-1"/> New Ticket
+                                    </button>
+                                    <button class="btn btn-link btn-sm" t-on-click="() => this.openListView('support.ticket', 'Helpdesk Tickets')">
+                                        View All
+                                    </button>
+                                    <span class="hod_scroll_hint d-md-none"><i class="fa fa-arrows-h me-1"/> Swipe ⇄</span>
+                                </div>
+                            </div>
+
+                            <div class="hod_stat_pill_strip">
+                                <span class="badge bg-primary me-2 py-2 px-3">
+                                    Open: <strong t-esc="state.helpdesk.kpis ? state.helpdesk.kpis.open_tickets_count : 0"/>
+                                </span>
+                                <span class="badge bg-danger me-2 py-2 px-3">
+                                    Urgent: <strong t-esc="state.helpdesk.kpis ? state.helpdesk.kpis.urgent_tickets_count : 0"/>
+                                </span>
+                                <span class="badge bg-success py-2 px-3">
+                                    Resolved Today: <strong t-esc="state.helpdesk.kpis ? state.helpdesk.kpis.resolved_today_count : 0"/>
+                                </span>
+                            </div>
+
+                            <div class="table-responsive mt-3">
+                                <table class="table table-hover hod_table align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th>Code</th>
+                                            <th>Subject / Student</th>
+                                            <th>Room</th>
+                                            <th>Category</th>
+                                            <th>Stage</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-if="state.helpdesk.recent_tickets and state.helpdesk.recent_tickets.length > 0">
+                                            <tr t-foreach="state.helpdesk.recent_tickets" t-as="tk" t-key="tk.id">
+                                                <td>
+                                                    <a class="hod_table_link" t-on-click="() => this.openRecord('support.ticket', tk.id)" t-esc="tk.code"/>
+                                                </td>
+                                                <td>
+                                                    <div class="hod_cell_main" t-esc="tk.name"/>
+                                                    <small class="text-muted">Student: <t t-esc="tk.student_id"/></small>
+                                                </td>
+                                                <td><span class="badge bg-light text-dark" t-esc="tk.room_no"/></td>
+                                                <td><span class="text-muted" t-esc="tk.category"/></td>
+                                                <td>
+                                                    <span t-attf-class="badge {{ tk.priority === '2' or tk.priority === '3' ? 'bg-danger' : 'bg-secondary' }}" t-esc="tk.stage"/>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                        <t t-else="">
+                                            <tr>
+                                                <td colspan="5" class="text-center py-4">
+                                                    <div class="hod_empty_state">
+                                                        <div class="hod_empty_icon" style="background: #eef2ff; color: #4f46e5; box-shadow: 0 2px 6px rgba(79, 70, 229, 0.15);">
+                                                            <i class="fa fa-life-ring"/>
+                                                        </div>
+                                                        <span class="hod_empty_text">No Active Support Tickets</span>
+                                                        <span class="hod_empty_sub">All resident grievances and tickets are currently resolved.</span>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- ── 5. MAINTENANCE WORK ORDERS CARD ───────────────── -->
+                        <div class="hod_section_card" t-if="state.activeTab === 'all' or state.activeTab === 'maintenance'">
+                            <div class="hod_section_header">
+                                <div class="hod_sec_title">
+                                    <i class="fa fa-wrench text-secondary me-2"/>
+                                    <h3>Maintenance Section</h3>
+                                </div>
+                                <div class="hod_sec_actions">
+                                    <button class="btn btn-outline-secondary btn-sm" t-on-click="openNewMaintenanceRequest">
+                                        <i class="fa fa-plus me-1"/> New Request
+                                    </button>
+                                    <button class="btn btn-link btn-sm" t-on-click="() => this.openListView('maintenance.request', 'Maintenance Requests')">
+                                        View All
+                                    </button>
+                                    <span class="hod_scroll_hint d-md-none"><i class="fa fa-arrows-h me-1"/> Swipe ⇄</span>
+                                </div>
+                            </div>
+
+                            <div class="hod_stat_pill_strip">
+                                <span class="badge bg-warning text-dark me-2 py-2 px-3">
+                                    Pending: <strong t-esc="state.maintenance.kpis ? state.maintenance.kpis.pending_requests : 0"/>
+                                </span>
+                                <span class="badge bg-info text-dark me-2 py-2 px-3">
+                                    In Progress: <strong t-esc="state.maintenance.kpis ? state.maintenance.kpis.in_progress_requests : 0"/>
+                                </span>
+                                <span class="badge bg-success py-2 px-3">
+                                    Completed: <strong t-esc="state.maintenance.kpis ? state.maintenance.kpis.completed_requests : 0"/>
+                                </span>
+                            </div>
+
+                            <div class="table-responsive mt-3">
+                                <table class="table table-hover hod_table align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th>Code</th>
+                                            <th>Equipment / Facility</th>
+                                            <th>Category</th>
+                                            <th>Assigned</th>
+                                            <th>Stage</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-if="state.maintenance.recent_maintenance and state.maintenance.recent_maintenance.length > 0">
+                                            <tr t-foreach="state.maintenance.recent_maintenance" t-as="mr" t-key="mr.id">
+                                                <td>
+                                                    <a class="hod_table_link" t-on-click="() => this.openRecord('maintenance.request', mr.id)" t-esc="mr.code"/>
+                                                </td>
+                                                <td>
+                                                    <div class="hod_cell_main" t-esc="mr.name"/>
+                                                    <small class="text-muted" t-esc="mr.equipment"/>
+                                                </td>
+                                                <td t-esc="mr.category"/>
+                                                <td class="text-muted" t-esc="mr.responsible"/>
+                                                <td>
+                                                    <span class="badge bg-light text-dark border" t-esc="mr.stage"/>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                        <t t-else="">
+                                            <tr>
+                                                <td colspan="5" class="text-center py-4">
+                                                    <div class="hod_empty_state">
+                                                        <div class="hod_empty_icon" style="background: #ecfeff; color: #0891b2; box-shadow: 0 2px 6px rgba(6, 182, 212, 0.15);">
+                                                            <i class="fa fa-wrench"/>
+                                                        </div>
+                                                        <span class="hod_empty_text">No Pending Maintenance</span>
+                                                        <span class="hod_empty_sub">All facilities and equipment in this hall are operating smoothly.</span>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- ========================================================
+                         SECTION 6: HALL NOTICE BOARD
+                         ======================================================== -->
+                    <section class="hod_section_card" t-if="state.activeTab === 'all' or state.activeTab === 'notice'">
+                        <div class="hod_section_header">
+                            <div class="hod_sec_title">
+                                <i class="fa fa-bullhorn text-danger me-2"/>
+                                <h3>Hall Notice Board &amp; Circulars</h3>
+                            </div>
+                            <div class="hod_sec_actions">
+                                <button class="btn btn-outline-danger btn-sm" t-on-click="openNewNotice">
+                                    <i class="fa fa-plus me-1"/> Publish Notice
+                                </button>
+                                <button class="btn btn-link btn-sm" t-on-click="() => this.openListView('dsl.sl.core.notice', 'Hall Notices')">
+                                    View All Notices
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Notice Cards Feed -->
+                        <div class="hod_notices_grid">
+                            <t t-if="state.hallNotice.recent_notices and state.hallNotice.recent_notices.length > 0">
+                                <div class="hod_notice_card" t-foreach="state.hallNotice.recent_notices" t-as="nt" t-key="nt.id"
+                                     t-on-click="() => this.openRecord('dsl.sl.core.notice', nt.id)">
+                                    <div class="hod_nc_top">
+                                        <span class="badge bg-danger-subtle text-danger" t-esc="nt.code"/>
+                                        <span class="hod_nc_target"><i class="fa fa-users me-1"/> <t t-esc="nt.target"/></span>
+                                    </div>
+                                    <h4 class="hod_nc_title" t-esc="nt.name"/>
+                                    <div class="hod_nc_dates">
+                                        <i class="fa fa-calendar me-1 text-muted"/>
+                                        <span><t t-esc="nt.from_date"/> to <t t-esc="nt.to_date"/></span>
+                                    </div>
+                                </div>
+                            </t>
+                            <t t-else="">
+                                <div class="col-12 py-4 w-100">
+                                    <div class="hod_empty_state">
+                                        <div class="hod_empty_icon" style="background: #fff1f2; color: #e11d48; box-shadow: 0 2px 6px rgba(225, 29, 72, 0.15);">
+                                            <i class="fa fa-bullhorn"/>
+                                        </div>
+                                        <span class="hod_empty_text">No Active Announcements</span>
+                                        <span class="hod_empty_sub">Publish a new circular or notice for hall residents using the Publish Notice button.</span>
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+                    </section>
+
+                </div>
+            </main>
+
+        </div>
+    </t>
+
+</templates>
+

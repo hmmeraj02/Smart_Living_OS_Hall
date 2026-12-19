@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <!-- Search View -->
+        <record id="support_ticket_search_view" model="ir.ui.view">
+            <field name="name">support.ticket.search.view</field>
+            <field name="model">support.ticket</field>
+            <field name="inherit_id" ref="bi_website_support_ticket.view_support_ticket_filter"/>
+            <field name="arch" type="xml">
+                <data>
+                    <xpath expr="//field[@name='sequence']" position="before">
+                        <field name="name" string="Support Ticket Name" filter_domain="[('name','ilike',self)]"/>
+                        <field name="sequence" string="Code"/>
+                        <field name="partner_id"/>
+                        <field name="student_id" string="Registration No / ID"/>
+                        <field name="hall_name" string="Hall"/>
+                        <field name="category_id"/>
+                        <field name="user_id"/>
+                        <field name="team_id"/>
+
+                        <field name="category" string="Category (Old)"/>
+                        <field name="support_team_id" string="Team (Old)"/>
+                        
+                        <group expand="0" string="Group By">
+                            <filter string="Hall" name="group_by_hall_name" domain="[]" context="{'group_by':'hall_name'}"/>
+                            <filter string="Category" name="category_id" domain="[]" context="{'group_by':'category_id'}"/>
+                            <filter string="Responsible" name="user_id" domain="[]" context="{'group_by':'user_id'}"/>
+                            <filter string="Team" name="team_id" domain="[]" context="{'group_by':'team_id'}"/>
+                            <filter string="Team Leader" name="team_leader_id" domain="[]" context="{'group_by':'team_leader_id'}"/>
+                            <filter string="Priority" name="priority" domain="[]" context="{'group_by':'priority'}"/>
+                            <separator/>
+                        </group>
+                    </xpath>
+                </data>
+            </field>
+        </record>
+
+
+        <!-- Tree / List View -->
+        <record id="support_ticket_tree_view" model="ir.ui.view">
+            <field name="name">support.ticket.tree.view</field>
+            <field name="model">support.ticket</field>
+            <field name="inherit_id" ref="bi_website_support_ticket.support_ticket_tree_view"/>
+            <field name="arch" type="xml">
+                <data>
+                    <xpath expr="//field[@name='name']" position="before">
+                        <field name="sequence" string="Code"/>
+                    </xpath>
+
+                    <xpath expr="//field[@name='partner_id']" position="after">
+                        <field name="student_id" string="Registration No / ID" optional="show"/>
+                        <field name="hall_name" string="Hall" optional="show"/>
+                    </xpath>
+
+                    <xpath expr="//field[@name='id']" position="attributes">
+                        <attribute name="column_invisible">True</attribute>
+                    </xpath>
+                </data>
+            </field>
+        </record>
+
+
+        <!-- Form View -->
+        <record id="support_ticket_form_view" model="ir.ui.view">
+            <field name="name">support.ticket.form.view</field>
+            <field name="model">support.ticket</field>
+            <field name="inherit_id" ref="bi_website_support_ticket.support_ticket_form_view"/>
+            <field name="arch" type="xml">
+                <data>
+                    <xpath expr="//button[@name='change_level']" position="attributes">
+                        <attribute name="invisible">is_ticket_closed or not parent_team_id</attribute>
+                    </xpath>
+
+                    <xpath expr="//button[@name='%(bi_website_support_ticket.action_team_forward_wizard)d']" position="attributes">
+                        <attribute name="invisible">is_ticket_closed</attribute>
+                        <attribute name="groups">bi_website_support_ticket.group_support_user,bi_website_support_ticket.group_support_manager,bi_website_support_ticket.group_support_admin</attribute>
+                    </xpath>
+
+                    <xpath expr="//button[@name='create_invoice']" position="attributes">
+                        <attribute name="groups">bi_website_support_ticket.group_support_manager,bi_website_support_ticket.group_support_admin</attribute>
+                    </xpath>
+
+                    <xpath expr="//button[@name='invoice_button']" position="attributes">
+                        <attribute name="groups">bi_website_support_ticket.group_support_manager,bi_website_support_ticket.group_support_admin</attribute>
+                    </xpath>
+
+                    <xpath expr="//field[@name='partner_id']/../.." position="replace">
+                        <group col="3">
+                            <group>
+                                <field name="partner_id" string="Name" required="1" readonly="is_ticket_closed"/>
+                                <field name="category_id" readonly="is_ticket_closed"/>
+                                <field name="phone" widget="phone" readonly="is_ticket_closed"/>
+                            </group>
+                            <group>
+                                <field name="hall_name" string="Hall" readonly="is_ticket_closed"/>
+                                <field name="room_no" required="1" readonly="is_ticket_closed"/>
+                                <field name="is_registration_no" invisible="1"/>
+                                <div class="o_td_label">
+                                    <label for="student_id" string="Registration No" invisible="not is_registration_no"/>
+                                    <label for="student_id" string="ID" invisible="is_registration_no"/>
+                                </div>
+                                <field name="student_id" nolabel="1" required="1" readonly="is_ticket_closed"/>
+                                <field name="seat_no" string="Seat No (Letter and Number)" readonly="is_ticket_closed"/>
+                            </group>
+                            <group>
+                                <field name="email_from" readonly="is_ticket_closed"/>
+                                <field name="priority" widget="priority" readonly="is_ticket_closed"/>
+                            </group>
+                        </group>
+                    </xpath>
+
+                    <xpath expr="//field[@name='support_team_id']" position="before">
+                        <field name="parent_team_id" invisible="1"/>
+                        <field name="team_id" readonly="is_ticket_closed" style="font-weight: bold;"/>
+                    </xpath>
+
+                    <xpath expr="//field[@name='support_team_id']" position="attributes">
+                        <attribute name="invisible">1</attribute>
+                    </xpath>
+
+                    <xpath expr="//field[@name='invoice_option']" position="attributes">
+                        <attribute name="groups">bi_website_support_ticket.group_support_manager,bi_website_support_ticket.group_support_admin</attribute>
+                    </xpath>
+
+                    <xpath expr="//field[@name='emp_timesheet_cost']" position="attributes">
+                        <attribute name="groups">bi_website_support_ticket.group_support_manager,bi_website_support_ticket.group_support_admin</attribute>
+                    </xpath>
+
+                    <xpath expr="//field[@name='manual_cost']" position="attributes">
+                        <attribute name="groups">bi_website_support_ticket.group_support_manager,bi_website_support_ticket.group_support_admin</attribute>
+                    </xpath>
+
+                    <xpath expr="//page[field[@name='support_invoice_id']]" position="attributes">
+                        <attribute name="groups">bi_website_support_ticket.group_support_manager,bi_website_support_ticket.group_support_admin</attribute>
+                    </xpath>
+
+                    <xpath expr="//field[@name='support_invoice_id']" position="attributes">
+                        <attribute name="groups">bi_website_support_ticket.group_support_manager,bi_website_support_ticket.group_support_admin</attribute>
+                    </xpath>
+                </data>
+            </field>
+        </record>
+
+        <!-- Restrict Configuration Menu to Helpdesk Managers -->
+        <menuitem id="bi_website_support_ticket.menu_configuration" name="Configuration" parent="bi_website_support_ticket.menu_support_ticket" groups="bi_website_support_ticket.group_support_manager"/>
+
+
+        <!-- Kanban View -->
+        <record id="support_ticket_kanban_view" model="ir.ui.view">
+            <field name="name">support.ticket.kanban.view</field>
+            <field name="model">support.ticket</field>
+            <field name="arch" type="xml">
+                <kanban default_group_by="stage_id" class="o_kanban_small_column">
+                    <field name="stage_id"/>
+                    <field name="priority"/>
+                    <field name="name"/>
+                    <field name="partner_id"/>
+                    <field name="user_id"/>
+                    <field name="team_id"/>
+                    <field name="sequence"/>
+                    <field name="student_id"/>
+                    <field name="is_registration_no"/>
+                    <field name="hall_name"/>
+                    <progressbar field="priority" colors='{"0": "muted", "1": "warning", "2": "danger"}'/>
+                    <templates>
+                        <t t-name="kanban-box">
+                            <div t-attf-class="oe_kanban_global_click o_has_icon oe_kanban_content oe_kanban_card">
+                                <div class="oe_kanban_details">
+                                    <div class="o_kanban_record_top">
+                                        <div class="o_kanban_record_headings">
+                                            <strong class="o_kanban_record_title"><field name="name"/></strong>
+                                        </div>
+                                    </div>
+                                    <div class="o_kanban_record_body">
+                                        <div t-if="record.sequence.value"><b>Code:</b> <field name="sequence"/></div>
+                                        <div t-if="record.partner_id.value"><b>Customer:</b> <field name="partner_id"/></div>
+                                        <div t-if="record.student_id.value">
+                                            <b t-if="record.is_registration_no.raw_value">Registration No:</b>
+                                            <b t-else="">ID:</b>
+                                            <field name="student_id"/>
+                                        </div>
+                                        <div t-if="record.hall_name.value"><b>Hall:</b> <field name="hall_name"/></div>
+                                        <div t-if="record.user_id.value" style="margin: 6px 0; padding: 4px 8px; background-color: #fff7d6; border-left: 3px solid #f0ad00; font-weight: 600;">
+                                            Responsible: <field name="user_id"/>
+                                        </div>
+                                        <div t-if="record.team_id.value"><b>Team:</b> <field name="team_id"/></div>
+                                    </div>
+                                    <div class="o_kanban_record_bottom">
+                                        <div class="oe_kanban_bottom_left">
+                                            <field name="priority" widget="priority"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </templates>
+                </kanban>
+            </field>
+        </record>
+
+        <!-- Override Actions to support Kanban View -->
+        <record id="bi_website_support_ticket.action_support_ticket" model="ir.actions.act_window">
+            <field name="view_mode">list,kanban,form,calendar,pivot,graph,activity</field>
+        </record>
+
+        <record id="support_ticket_action_view_order_kanban" model="ir.actions.act_window.view">
+            <field name="sequence" eval="2"/>
+            <field name="view_mode">kanban</field>
+            <field name="view_id" ref="daffodil_helpdesk_support_extension.support_ticket_kanban_view"/>
+            <field name="act_window_id" ref="bi_website_support_ticket.action_support_ticket"/>
+        </record>
+
+        <record id="bi_website_support_ticket.action_closed_support_ticket" model="ir.actions.act_window">
+            <field name="view_mode">list,kanban,form</field>
+        </record>
+        
+        <record id="support_ticket_closed_action_view_order_kanban" model="ir.actions.act_window.view">
+            <field name="sequence" eval="2"/>
+            <field name="view_mode">kanban</field>
+            <field name="view_id" ref="daffodil_helpdesk_support_extension.support_ticket_kanban_view"/>
+            <field name="act_window_id" ref="bi_website_support_ticket.action_closed_support_ticket"/>
+        </record>
+        
+    </data>
+</odoo>

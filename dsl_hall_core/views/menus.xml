@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Root Menu -->
+    <menuitem id="menu_dsl_sl_root"
+              name="Smart Hall"
+              web_icon="dsl_hall_core,static/description/icon.png"
+              groups="dsl_hall_core.group_hall_admin,dsl_hall_core.group_accounts_officer,dsl_hall_core.group_hall_officer,dsl_hall_core.group_hall_provost"
+              sequence="15"/>
+
+    <!-- Facility Menu -->
+    <menuitem id="menu_dsl_hall_facility"
+              name="Facility"
+              parent="menu_dsl_sl_root"
+              sequence="7"/>
+
+    <!-- SH-Scoped Actions for Facility Menu -->
+    <record id="action_dsl_sl_hall" model="ir.actions.act_window">
+        <field name="name">Hall</field>
+        <field name="res_model">dsl.sl</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('sl_type_id.search_code', '=', 'SH')]</field>
+        <field name="context">{'default_sl_type_search_code': 'SH'}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_dsl_sl_hall_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_dsl_sl_hall_form')}),
+        ]"/>
+    </record>
+
+    <record id="action_dsl_level_hall" model="ir.actions.act_window">
+        <field name="name">Levels</field>
+        <field name="res_model">dsl.level</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('sl_id.sl_type_id.search_code', '=', 'SH')]</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_dsl_level_hall_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_dsl_level_hall_form')}),
+        ]"/>
+    </record>
+
+    <record id="action_dsl_room_hall" model="ir.actions.act_window">
+        <field name="name">Rooms</field>
+        <field name="res_model">dsl.room</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('sl_id.sl_type_id.search_code', '=', 'SH')]</field>
+        <field name="context">{'default_sl_type_search_code': 'SH'}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_dsl_room_hall_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_dsl_room_hall_form')}),
+        ]"/>
+    </record>
+
+    <record id="action_dsl_room_type_hall" model="ir.actions.act_window">
+        <field name="name">Room Types</field>
+        <field name="res_model">dsl.room.type</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('sl_type_id.search_code', '=', 'SH')]</field>
+        <field name="context">{'default_sl_type_search_code': 'SH'}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('dsl_sl_core.view_dsl_room_type_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_dsl_room_type_hall_form')}),
+        ]"/>
+    </record>
+
+    <!-- Buildings Menu -->
+    <menuitem id="menu_dsl_sl"
+              name="Hall"
+              parent="menu_dsl_hall_facility"
+              action="action_dsl_sl_hall"
+              sequence="10"/>
+
+    <!-- Levels Menu -->
+    <menuitem id="menu_dsl_level"
+              name="Levels"
+              parent="menu_dsl_hall_facility"
+              action="action_dsl_level_hall"
+              sequence="20"/>
+
+    <!-- Rooms Menu -->
+    <menuitem id="menu_dsl_room"
+              name="Rooms"
+              parent="menu_dsl_hall_facility"
+              action="action_dsl_room_hall"
+              sequence="30"/>
+
+    <menuitem id="menu_dsl_room_type"
+              name="Room Types"
+              parent="menu_dsl_hall_facility"
+              action="action_dsl_room_type_hall"
+              sequence="40"/>
+
+    <!-- Server actions (no ir.rule): Admin/Accounts Officer see all; Hall Officer / Provost
+         only see records whose sl_id lists them as responsible officer / provost -->
+    <record id="action_dsl_sl_allocation_server" model="ir.actions.server">
+        <field name="name">Allocation Requests</field>
+        <field name="model_id" ref="model_dsl_sl_allocation_request"/>
+        <field name="state">code</field>
+        <field name="code">
+action = env['ir.actions.act_window']._for_xml_id('dsl_hall_core.action_dsl_sl_allocation')
+user = env.user
+ctx = {}
+if user.has_group('dsl_hall_core.group_hall_officer'):
+    ctx['search_default_my_hall'] = 1
+if user.has_group('dsl_hall_core.group_hall_provost'):
+    ctx['search_default_my_hall_provost'] = 1
+if ctx and not (user.has_group('dsl_hall_core.group_hall_admin') or user.has_group('dsl_hall_core.group_accounts_officer')):
+    action['context'] = ctx
+if not (user.has_group('dsl_hall_core.group_hall_admin') or user.has_group('dsl_hall_core.group_accounts_officer') or user.has_group('dsl_hall_core.group_hall_officer')):
+    parts = []
+    if user.has_group('dsl_hall_core.group_hall_officer'):
+        parts.append(('sl_id.responsible_sl_officer_ids', 'in', [user.id]))
+    if user.has_group('dsl_hall_core.group_hall_provost'):
+        parts.append(('sl_id.responsible_provost_ids', 'in', [user.id]))
+    if parts:
+        action['domain'] = ['|'] * (len(parts) - 1) + parts
+    else:
+        action['domain'] = [('id', '=', False)]
+        </field>
+    </record>
+
+    <record id="action_dsl_sl_allocation_renew_server" model="ir.actions.server">
+        <field name="name">Allocation Renewals</field>
+        <field name="model_id" ref="model_dsl_sl_allocation_renew"/>
+        <field name="state">code</field>
+        <field name="code">
+action = env['ir.actions.act_window']._for_xml_id('dsl_hall_core.action_dsl_sl_allocation_renew')
+user = env.user
+ctx = {}
+if user.has_group('dsl_hall_core.group_hall_officer'):
+    ctx['search_default_my_hall'] = 1
+if user.has_group('dsl_hall_core.group_hall_provost'):
+    ctx['search_default_my_hall_provost'] = 1
+if ctx and not (user.has_group('dsl_hall_core.group_hall_admin') or user.has_group('dsl_hall_core.group_accounts_officer')):
+    action['context'] = ctx
+if not (user.has_group('dsl_hall_core.group_hall_admin') or user.has_group('dsl_hall_core.group_accounts_officer') or user.has_group('dsl_hall_core.group_hall_officer')):
+    parts = []
+    if user.has_group('dsl_hall_core.group_hall_officer'):
+        parts.append(('sl_id.responsible_sl_officer_ids', 'in', [user.id]))
+    if user.has_group('dsl_hall_core.group_hall_provost'):
+        parts.append(('sl_id.responsible_provost_ids', 'in', [user.id]))
+    if parts:
+        action['domain'] = ['|'] * (len(parts) - 1) + parts
+    else:
+        action['domain'] = [('id', '=', False)]
+        </field>
+    </record>
+
+    <record id="action_dsl_sl_allocation_cancel_server" model="ir.actions.server">
+        <field name="name">Allocation Cancellations</field>
+        <field name="model_id" ref="model_dsl_sl_allocation_cancel"/>
+        <field name="state">code</field>
+        <field name="code">
+action = env['ir.actions.act_window']._for_xml_id('dsl_hall_core.action_dsl_sl_allocation_cancel')
+user = env.user
+ctx = {}
+if user.has_group('dsl_hall_core.group_hall_officer'):
+    ctx['search_default_my_hall'] = 1
+if user.has_group('dsl_hall_core.group_hall_provost'):
+    ctx['search_default_my_hall_provost'] = 1
+if ctx and not (user.has_group('dsl_hall_core.group_hall_admin') or user.has_group('dsl_hall_core.group_accounts_officer')):
+    action['context'] = ctx
+if not (user.has_group('dsl_hall_core.group_hall_admin') or user.has_group('dsl_hall_core.group_accounts_officer') or user.has_group('dsl_hall_core.group_hall_officer')):
+    parts = []
+    if user.has_group('dsl_hall_core.group_hall_officer'):
+        parts.append(('sl_id.responsible_sl_officer_ids', 'in', [user.id]))
+    if user.has_group('dsl_hall_core.group_hall_provost'):
+        parts.append(('sl_id.responsible_provost_ids', 'in', [user.id]))
+    if parts:
+        action['domain'] = ['|'] * (len(parts) - 1) + parts
+    else:
+        action['domain'] = [('id', '=', False)]
+        </field>
+    </record>
+
+    <!-- Allocations Menu -->
+    <menuitem id="menu_dsl_allocation"
+              name="Allocations"
+              parent="menu_dsl_sl_root"
+              action="action_dsl_sl_allocation_server"
+              sequence="10"/>
+
+    <menuitem id="menu_dsl_sl_allocation_renew"
+              name="Renewals"
+              parent="menu_dsl_sl_root"
+              action="action_dsl_sl_allocation_renew_server"
+              sequence="20"/>
+
+    <menuitem id="menu_dsl_sl_allocation_cancel"
+              name="Cancellations"
+              parent="menu_dsl_sl_root"
+              action="action_dsl_sl_allocation_cancel_server"
+              sequence="30"/>
+
+        <menuitem id="menu_dsl_student_ledger"
+              name="Student Ledger"
+              parent="menu_dsl_sl_root"
+              action="action_dsl_student_ledger"
+              groups="dsl_hall_core.group_hall_admin,dsl_hall_core.group_accounts_officer,dsl_hall_core.group_hall_provost,dsl_hall_core.group_hall_officer"
+              sequence="35"/>
+
+
+    <menuitem id="menu_dsl_sl_operation"
+              name="Operations"
+              parent="menu_dsl_sl_root"
+              sequence="40"/>
+
+    <record id="action_dsl_sl_room_transfer_server" model="ir.actions.server">
+        <field name="name">Room Transfers</field>
+        <field name="model_id" ref="model_dsl_sl_room_transfer"/>
+        <field name="state">code</field>
+        <field name="code">
+action = env['ir.actions.act_window']._for_xml_id('dsl_hall_core.action_dsl_sl_room_transfer')
+user = env.user
+if not (user.has_group('dsl_hall_core.group_hall_admin') or user.has_group('dsl_hall_core.group_accounts_officer') or user.has_group('dsl_hall_core.group_hall_officer')):
+    parts = []
+    for prefix in ('old_sl_id', 'new_sl_id'):
+        if user.has_group('dsl_hall_core.group_hall_officer'):
+            parts.append((prefix + '.responsible_sl_officer_ids', 'in', [user.id]))
+        if user.has_group('dsl_hall_core.group_hall_provost'):
+            parts.append((prefix + '.responsible_provost_ids', 'in', [user.id]))
+    if parts:
+        action['domain'] = ['|'] * (len(parts) - 1) + parts
+    else:
+        action['domain'] = [('id', '=', False)]
+        </field>
+    </record>
+
+    <menuitem id="menu_dsl_sl_room_transfer"
+              name="Room Transfers"
+              parent="menu_dsl_sl_operation"
+              action="action_dsl_sl_room_transfer_server"
+              sequence="10"/>
+
+    <menuitem id="menu_dsl_all_reports"
+              name="Reports"
+              parent="menu_dsl_sl_root"
+              sequence="90"/>
+
+
+    <!-- Configuration Menu -->
+    <menuitem id="menu_dsl_sl_config"
+              name="Configuration"
+              parent="menu_dsl_sl_root"
+              groups="dsl_hall_core.group_hall_admin,dsl_hall_core.group_hall_provost"
+              sequence="100"/>
+
+    <menuitem id="menu_dsl_sl_settings"
+              name="Settings"
+              parent="menu_dsl_sl_config"
+              action="action_dsl_sl_config_settings"
+              groups="dsl_hall_core.group_hall_admin"
+              sequence="5"/>
+
+    <!-- Action for Email Templates -->
+    <record id="action_dsl_mail_template" model="ir.actions.act_window">
+        <field name="name">Email Templates</field>
+        <field name="res_model">mail.template</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('model', 'in', ['dsl.sl.allocation.request', 'dsl.sl.allocation.renew', 'dsl.sl.allocation.cancel'])]</field>
+    </record>
+
+    <menuitem id="menu_dsl_mail_template"
+              name="Email Templates"
+              parent="menu_dsl_sl_config"
+              action="action_dsl_mail_template"
+              sequence="6"/>
+
+    <menuitem id="menu_dsl_hall_booking_type_config"
+              name="Booking Types"
+              parent="menu_dsl_sl_config"
+              action="action_dsl_hall_booking_type"
+              sequence="10"/>
+
+    <menuitem id="menu_dsl_cancel_reason"
+              name="Cancel Reasons"
+              parent="menu_dsl_sl_config"
+              action="action_dsl_cancel_reason"
+              sequence="15"/>
+
+    <menuitem id="menu_dsl_website_configuration"
+              name="Website Configuration"
+              parent="menu_dsl_sl_config"
+              action="action_dsl_hall_booking_type"
+              sequence="90"/>
+
+    <menuitem id="menu_dsl_hall_facility_config"
+              name="Facilities"
+              parent="menu_dsl_website_configuration"
+              action="action_dsl_hall_facility"
+              sequence="20"/>
+
+    <menuitem id="menu_dsl_hall_faq_config"
+              name="FAQs"
+              parent="menu_dsl_website_configuration"
+              action="action_dsl_hall_faq"
+              sequence="25"/>
+
+    <menuitem id="menu_dsl_master_importer"
+              name="Import"
+              groups="dsl_hall_core.group_hall_admin"
+              parent="menu_dsl_sl_config"
+              action="action_dsl_hall_booking_type"
+              sequence="99"/>
+
+</odoo>

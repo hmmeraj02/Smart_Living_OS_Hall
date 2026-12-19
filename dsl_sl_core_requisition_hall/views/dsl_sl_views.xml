@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Extend Hall-specific dsl.sl form view to show core_requisition_responsible_user_ids -->
+    <record id="view_dsl_sl_hall_requisition_responsible" model="ir.ui.view">
+        <field name="name">dsl.sl.hall.requisition.responsible</field>
+        <field name="model">dsl.sl</field>
+        <field name="inherit_id" ref="dsl_hall_core.view_dsl_sl_hall_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='company_id']" position="after">
+                <field name="core_requisition_responsible_user_ids" widget="many2many_tags"
+                       string="Requisition Responsible Users"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="seq_dsl_smart_billing_collection" model="ir.sequence">
+        <field name="name">Hall Payment Collection</field>
+        <field name="code">dsl.smart.billing.collection</field>
+        <field name="prefix">HPC/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <record id="seq_dsl_smart_billing_refund" model="ir.sequence">
+        <field name="name">Hall Payment Refund</field>
+        <field name="code">dsl.smart.billing.refund</field>
+        <field name="prefix">HREF/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <data noupdate="1">
+        <record id="product_hall_fee_refund" model="product.product">
+            <field name="name">Hall Fee Refund</field>
+            <field name="default_code">HREF01</field>
+            <field name="type">service</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="list_price">0.0</field>
+        </record>
+
+        <record id="product_hall_late_fee" model="product.product">
+            <field name="name">Hall Late Fee</field>
+            <field name="default_code">HLATE01</field>
+            <field name="type">service</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="list_price">0.0</field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ══ LIST VIEW ═════════════════════════════════════════════════ -->
+    <record id="view_dsl_sl_room_transfer_list" model="ir.ui.view">
+        <field name="name">dsl.sl.room.transfer.list</field>
+        <field name="model">dsl.sl.room.transfer</field>
+        <field name="arch" type="xml">
+            <list string="Room Transfers" default_order="id desc"
+                  decoration-info="state == 'submitted'"
+                  decoration-success="state in ('approved', 'done')"
+                  decoration-muted="state == 'done'"
+                  decoration-danger="state == 'rejected'">
+                <field name="name"/>
+                <field name="transfer_date"/>
+                <field name="student_id"/>
+                <field name="transfer_type_id" optional="show"/>
+                <field name="old_sl_id" string="From Hall" optional="show"/>
+                <field name="old_room_id" string="From Room"/>
+                <field name="new_sl_id" string="To Hall" optional="show"/>
+                <field name="new_room_id" string="To Room"/>
+                <field name="transfer_fee" optional="show"/>
+                <field name="payment_date" optional="hide"/>
+                <field name="payment_medium" optional="hide"/>
+                <field name="approved_by" optional="hide"/>
+                <field name="approved_date" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'submitted'"
+                       decoration-success="state in ('approved', 'done')"
+                       decoration-warning="state == 'draft'"
+                       decoration-danger="state == 'rejected'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ══ FORM VIEW ═════════════════════════════════════════════════ -->
+    <record id="view_dsl_sl_room_transfer_form" model="ir.ui.view">
+        <field name="name">dsl.sl.room.transfer.form</field>
+        <field name="model">dsl.sl.room.transfer</field>
+        <field name="arch" type="xml">
+            <form string="Room Transfer Request">
+                <header>
+                    <button name="action_submit"
+                            string="Submit"
+                            type="object"
+                            class="oe_highlight"
+                            invisible="state != 'draft'"
+                            groups="dsl_hall_core.group_hall_officer,dsl_hall_core.group_hall_admin"/>
+                    <button name="action_create_transfer_invoice"
+                            string="Create Transfer Fee Invoice"
+                            type="object"
+                            class="oe_highlight"
+                            invisible="transfer_fee == 0 or invoice_count > 0 or state != 'submitted' or not can_create_invoice"/>
+                    <button name="action_approve"
+                            string="Approve"
+                            type="object"
+                            class="oe_highlight"
+                            invisible="state != 'submitted' or not can_approve"/>
+                    <button name="action_done"
+                            string="Mark as Done"
+                            type="object"
+                            class="oe_highlight"
+                            invisible="state != 'approved'"
+                            groups="dsl_hall_core.group_hall_officer,dsl_hall_core.group_hall_admin"/>
+                    <button name="action_reject"
+                            string="Reject"
+                            type="object"
+                            class="btn-danger"
+                            invisible="not can_reject"/>
+                    <button name="action_reset_draft"
+                            string="Reset to Draft"
+                            type="object"
+                            invisible="state != 'rejected'"
+                            groups="dsl_hall_core.group_hall_officer,dsl_hall_core.group_hall_admin"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,submitted,approved,done"/>
+                </header>
+
+                <sheet>
+                    <field name="active" invisible="1"/>
+                    <field name="is_hall_admin" invisible="1"/>
+                    <field name="is_allocate_approver" invisible="1"/>
+                    <field name="can_edit_draft" invisible="1"/>
+                    <field name="can_approve" invisible="1"/>
+                    <field name="can_reject" invisible="1"/>
+                    <field name="can_create_invoice" invisible="1"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <!-- Smart Buttons -->
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_invoices"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-pencil-square-o"
+                                invisible="invoice_count == 0">
+                            <field name="invoice_count" widget="statinfo" string="Invoices"/>
+                        </button>
+                        <!-- Archive / Unarchive (Hall Admin: all stages; Hall Officer: Draft/Submitted) -->
+                        <button name="toggle_active" type="object"
+                                class="oe_stat_button" icon="fa-archive"
+                                invisible="not active or (not is_hall_admin and state not in ['draft', 'submitted'])"
+                                groups="dsl_hall_core.group_hall_officer,dsl_hall_core.group_hall_admin"
+                                help="Archive this room transfer">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">Archive</span>
+                            </div>
+                        </button>
+                        <button name="toggle_active" type="object"
+                                class="oe_stat_button" icon="fa-archive"
+                                invisible="active or (not is_hall_admin and state not in ['draft', 'submitted'])"
+                                groups="dsl_hall_core.group_hall_officer,dsl_hall_core.group_hall_admin"
+                                help="Restore this room transfer">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">Unarchive</span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group string="Allocation">
+                            <field name="student_id"
+                                   readonly="state != 'draft' or not can_edit_draft"
+                                   options="{'no_open': True, 'no_create': True, 'no_edit': True}"
+                                   placeholder="Search student by name / ID..."/>
+                            <field name="allocation_id"
+                                   readonly="state != 'draft' or not can_edit_draft"
+                                   domain="[('state', '=', 'provost_approved'), ('student_id', '=', student_id)] if student_id else [('state', '=', 'provost_approved')]"
+                                   options="{'no_create': True, 'no_edit': True}"/>
+                            <field name="student_id_string"/>
+                            <field name="student_registration_no"/>
+                        </group>
+                        <group string="Transfer Details">
+                            <field name="transfer_type_id"
+                                   required="state == 'draft' and can_edit_draft"
+                                   readonly="state != 'draft' or not can_edit_draft"
+                                   options="{'no_create': True}"/>
+                            <field name="transfer_date" readonly="state != 'draft' or not can_edit_draft"/>
+                        </group>
+                    </group>
+
+                    <group>
+                        <!-- Current Room (read-only, from allocation) -->
+                        <group string="Current Room">
+                            <field name="old_sl_id" readonly="1" force_save="1" string="Hall" options="{'no_open': True}"/>
+                            <field name="old_level_id" readonly="1" force_save="1" string="Level" options="{'no_open': True}"/>
+                            <field name="old_room_id" readonly="1" force_save="1" string="Room" options="{'no_open': True}"/>
+                        </group>
+
+                        <!-- New Room (editable while draft by Hall Officer / Admin) -->
+                        <group string="New Room">
+                            <field name="new_sl_id"
+                                   readonly="state != 'draft' or not can_edit_draft"
+                                   domain="[('sl_type_id.search_code', '=', 'SH')]"
+                                   options="{'no_open': True}"/>
+                            <field name="new_level_id"
+                                   readonly="state != 'draft' or not can_edit_draft"
+                                   domain="[('sl_id', '=', new_sl_id)]"
+                                   options="{'no_open': True}"/>
+                            <field name="new_room_id"
+                                   readonly="state != 'draft' or not can_edit_draft"
+                                   domain="[('level_id', '=', new_level_id), ('available_count', '>', 0)]"
+                                   options="{'no_open': True}"/>
+                            <field name="new_available_count" readonly="1" string="Available Slots"/>
+                        </group>
+                    </group>
+
+                    <!-- Transfer Fee (optional) -->
+                    <group string="Transfer Fee">
+                        <group>
+                            <field name="is_payment_required" invisible="1"/>
+                            <field name="transfer_fee" readonly="1"/>
+                            <field name="fee_product_id"
+                                   readonly="1"
+                                   invisible="transfer_fee == 0"/>
+                            <field name="is_paid" invisible="not is_payment_required"/>
+                        </group>
+                        <group>
+                            <field name="payment_date"
+                                   readonly="1"
+                                   invisible="not is_payment_required and transfer_fee == 0"/>
+                            <field name="payment_medium"
+                                   readonly="1"
+                                   invisible="not is_payment_required and transfer_fee == 0"/>
+                        </group>
+                    </group>
+
+                    <!-- Documents -->
+                    <group string="Documents" invisible="not allow_attachment">
+                        <field name="allow_attachment" invisible="1"/>
+                        <field name="require_attachment" invisible="1"/>
+                        <field name="attachment_instruction" readonly="1"
+                               invisible="not attachment_instruction"/>
+                        <field name="attachment_ids" widget="many2many_binary"
+                               readonly="state != 'draft' or not can_edit_draft"
+                               required="require_attachment and not document_link and state == 'draft' and can_edit_draft"/>
+                        <field name="document_link" widget="url"
+                               placeholder="https://drive.google.com/..."
+                               readonly="state != 'draft' or not can_edit_draft"
+                               required="require_attachment and not attachment_ids and state == 'draft' and can_edit_draft"/>
+                    </group>
+
+                    <!-- Approval Section -->
+                    <group string="Approval">
+                        <group>
+                            <field name="allocate_approve_type_id"
+                                   readonly="state != 'draft' or not is_hall_admin"
+                                   force_save="1"/>
+                            <field name="allocate_approve_id" readonly="1"/>
+                            <field name="approval_note"
+                                   readonly="state != 'submitted' or not can_approve"
+                                   placeholder="Approval or rejection note..."/>
+                        </group>
+                        <group>
+                            <field name="approved_by" readonly="1"/>
+                            <field name="allocate_approved_date" readonly="1"/>
+                        </group>
+                        <field name="allocate_approve_line_ids" nolabel="1" readonly="1" colspan="2">
+                            <list>
+                                <field name="name"/>
+                                <field name="user_id"/>
+                                <field name="deadline"/>
+                                <field name="state"/>
+                            </list>
+                        </field>
+                    </group>
+
+                    <!-- Reason -->
+                    <group string="Reason">
+                        <field name="reason" nolabel="1" readonly="state != 'draft' or not can_edit_draft"
+                               placeholder="Enter reason for transfer..."/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ══ SEARCH VIEW ═══════════════════════════════════════════════ -->
+    <record id="view_dsl_sl_room_transfer_search" model="ir.ui.view">
+        <field name="name">dsl.sl.room.transfer.search</field>
+        <field name="model">dsl.sl.room.transfer</field>
+        <field name="arch" type="xml">
+            <search string="Search Room Transfers">
+                <field name="student_id"/>
+                <field name="name"/>
+                <field name="transfer_type_id"/>
+                <field name="old_room_id" string="From Room"/>
+                <field name="new_room_id" string="To Room"/>
+                <field name="old_sl_id" string="From Hall"/>
+                <filter string="Draft" name="filter_draft" domain="[('state','=','draft')]"/>
+                <filter string="Submitted" name="filter_submitted" domain="[('state','=','submitted')]"/>
+                <filter string="Approved" name="filter_approved" domain="[('state','=','approved')]"/>
+                <filter string="Rejected" name="filter_rejected" domain="[('state','=','rejected')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="State" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Hall" name="group_sl" context="{'group_by': 'old_sl_id'}"/>
+                    <filter string="Student" name="group_student" context="{'group_by': 'student_id'}"/>
+                    <filter string="Transfer Type" name="group_type" context="{'group_by': 'transfer_type_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ══ WINDOW ACTION ═════════════════════════════════════════════ -->
+    <record id="action_dsl_sl_room_transfer" model="ir.actions.act_window">
+        <field name="name">Room Transfers</field>
+        <field name="res_model">dsl.sl.room.transfer</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

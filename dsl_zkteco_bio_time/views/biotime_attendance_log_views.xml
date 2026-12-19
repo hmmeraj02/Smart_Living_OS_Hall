@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="view_biotime_attendance_log_tree" model="ir.ui.view">
+            <field name="name">biotime.attendance.log.list</field>
+            <field name="model">biotime.attendance.log</field>
+            <field name="arch" type="xml">
+                <list string="Attendance Log" create="0" edit="0" delete="0">
+                    <field name="punch_time"/>
+                    <field name="employee_code" string="BioTime ID"/>
+                    <field name="punch_state"/>
+                    <field name="employee_id"/>
+                    <field name="process_state" widget="badge"
+                           decoration-success="process_state == 'processed'"
+                           decoration-info="process_state == 'pending'"
+                           decoration-warning="process_state == 'skipped'"
+                           decoration-danger="process_state == 'error'"
+                           decoration-muted="process_state == 'unmatched'"/>
+                    <field name="hr_attendance_id" optional="hide"/>
+                    <field name="terminal_alias" optional="show"/>
+                    <field name="terminal_sn" optional="hide"/>
+                    <field name="area_alias" optional="hide"/>
+                    <field name="biotime_transaction_id" optional="hide"/>
+                    <field name="config_id" optional="hide"/>
+                    <field name="synced_at" optional="hide"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_biotime_attendance_log_form" model="ir.ui.view">
+            <field name="name">biotime.attendance.log.form</field>
+            <field name="model">biotime.attendance.log</field>
+            <field name="arch" type="xml">
+                <form string="BioTime Attendance Log" create="0" edit="0" delete="0">
+                    <header>
+                        <button name="action_process_to_hr_attendance" type="object"
+                                string="Rebuild This Day" class="btn-primary"/>
+                        <field name="process_state" widget="statusbar"
+                               statusbar_visible="unmatched,pending,processed,error,skipped"/>
+                    </header>
+                    <sheet>
+                        <group>
+                            <group string="BioTime Transaction">
+                                <field name="config_id"/>
+                                <field name="biotime_transaction_id"/>
+                                <field name="employee_code" string="BioTime ID"/>
+                                <field name="punch_time"/>
+                                <field name="punch_state"/>
+                                <field name="verify_type"/>
+                            </group>
+                            <group string="Odoo Match">
+                                <field name="employee_id"/>
+                                <field name="hr_attendance_id"/>
+                                <field name="process_state"/>
+                                <field name="process_message"/>
+                                <field name="synced_at"/>
+                            </group>
+                        </group>
+                        <group string="Terminal">
+                            <field name="terminal_alias"/>
+                            <field name="terminal_sn"/>
+                            <field name="area_alias"/>
+                            <field name="upload_time"/>
+                        </group>
+                        <group string="Raw API Payload">
+                            <field name="raw_payload" nolabel="1" widget="text"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_biotime_attendance_log_search" model="ir.ui.view">
+            <field name="name">biotime.attendance.log.search</field>
+            <field name="model">biotime.attendance.log</field>
+            <field name="arch" type="xml">
+                <search string="Attendance Log">
+                    <field name="employee_code" string="BioTime ID"/>
+                    <field name="employee_id"/>
+                    <field name="biotime_transaction_id"/>
+                    <field name="terminal_alias"/>
+                    <filter name="unmatched" string="Unmatched" domain="[('process_state','=','unmatched')]"/>
+                    <filter name="pending" string="Pending" domain="[('process_state','=','pending')]"/>
+                    <filter name="processed" string="Processed" domain="[('process_state','=','processed')]"/>
+                    <filter name="middle" string="Middle Punch" domain="[('process_state','=','skipped')]"/>
+                    <filter name="errors" string="Errors" domain="[('process_state','=','error')]"/>
+                    <filter name="today" string="Today"
+                            domain="[('punch_time','&gt;=', context_today().strftime('%Y-%m-%d 00:00:00')),
+                                     ('punch_time','&lt;=', context_today().strftime('%Y-%m-%d 23:59:59'))]"/>
+                    <group expand="0" string="Group By">
+                        <filter name="group_biotime_id" string="BioTime ID" context="{'group_by':'employee_code'}"/>
+                        <filter name="group_employee" string="Employee" context="{'group_by':'employee_id'}"/>
+                        <filter name="group_state" string="Processing State" context="{'group_by':'process_state'}"/>
+                        <filter name="group_date" string="Date" context="{'group_by':'punch_time:day'}"/>
+                        <filter name="group_terminal" string="Terminal" context="{'group_by':'terminal_alias'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="action_biotime_attendance_log" model="ir.actions.act_window">
+            <field name="name">Attendance Log</field>
+            <field name="res_model">biotime.attendance.log</field>
+            <field name="view_mode">list,form</field>
+            <!-- Pin the module's own tree view. This prevents a stale/legacy
+                 database view from being auto-selected after an upgrade. -->
+            <field name="view_id" ref="view_biotime_attendance_log_tree"/>
+            <field name="search_view_id" ref="view_biotime_attendance_log_search"/>
+            <field name="context">{'search_default_today': 1}</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">No BioTime API attendance logs yet.</p>
+                <p>Use BioTime Server → Sync Attendance or Download Selected Month.</p>
+            </field>
+        </record>
+
+        <record id="action_server_process_biotime_logs" model="ir.actions.server">
+            <field name="name">Rebuild Daily HR Attendance</field>
+            <field name="model_id" ref="model_biotime_attendance_log"/>
+            <field name="binding_model_id" ref="model_biotime_attendance_log"/>
+            <field name="binding_view_types">list</field>
+            <field name="state">code</field>
+            <field name="code">action = records.action_process_to_hr_attendance()</field>
+        </record>
+
+    </data>
+</odoo>

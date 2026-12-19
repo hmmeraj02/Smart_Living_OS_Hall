@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- BioTime Data List View -->
+    <record id="view_biotime_data_list" model="ir.ui.view">
+        <field name="name">biotime.data.list</field>
+        <field name="model">biotime.data</field>
+        <field name="arch" type="xml">
+            <list string="BioTime Attendance Logs"
+                  decoration-success="punch_type == 'check_in'"
+                  decoration-warning="punch_type == 'check_out'">
+                <header>
+                    <button name="action_process_to_attendance" string="Process Selected to Attendance"
+                            type="object" class="btn-primary"/>
+                </header>
+                <field name="punch_time"/>
+                <field name="emp_code"/>
+                <field name="employee_id"/>
+                <field name="punch_type" widget="badge"
+                       decoration-success="punch_type == 'check_in'"
+                       decoration-warning="punch_type == 'check_out'"
+                       decoration-info="punch_type not in ('check_in', 'check_out')"/>
+                <field name="terminal_alias"/>
+                <field name="terminal_sn" optional="show"/>
+                <field name="verify_method" optional="show"/>
+                <field name="temperature" optional="hide"/>
+                <field name="is_mask" optional="hide"/>
+                <field name="connection_id" optional="show"/>
+                <field name="attendance_id" optional="show"/>
+                <field name="is_processed" widget="badge"
+                       decoration-success="is_processed == True"
+                       decoration-danger="is_processed == False"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- BioTime Data Form View -->
+    <record id="view_biotime_data_form" model="ir.ui.view">
+        <field name="name">biotime.data.form</field>
+        <field name="model">biotime.data</field>
+        <field name="arch" type="xml">
+            <form string="BioTime Attendance Log">
+                <header>
+                    <button name="action_process_to_attendance" string="Process to HR Attendance"
+                            type="object" class="btn-primary" invisible="is_processed"/>
+                    <field name="is_processed" widget="badge"
+                           decoration-success="is_processed == True"
+                           decoration-danger="is_processed == False"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="emp_code" string="Employee Code"/>
+                        <h1>
+                            <field name="emp_code" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Punch &amp; Employee Info">
+                            <field name="employee_id"/>
+                            <field name="punch_time" readonly="1"/>
+                            <field name="punch_type"/>
+                            <field name="punch_state" readonly="1"/>
+                            <field name="attendance_id"/>
+                            <field name="process_error" invisible="not process_error"/>
+                        </group>
+                        <group string="Terminal &amp; Hardware Info">
+                            <field name="terminal_alias" readonly="1"/>
+                            <field name="terminal_sn" readonly="1"/>
+                            <field name="area_alias" readonly="1"/>
+                            <field name="verify_method"/>
+                            <field name="verify_type" readonly="1"/>
+                            <field name="work_code" readonly="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Health &amp; Screening">
+                            <field name="temperature" readonly="1"/>
+                            <field name="is_mask" readonly="1"/>
+                        </group>
+                        <group string="Geolocation &amp; Mobile">
+                            <field name="latitude" readonly="1"/>
+                            <field name="longitude" readonly="1"/>
+                            <field name="gps_location" readonly="1"/>
+                            <field name="mobile" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="BioTime Technical Details">
+                            <group>
+                                <group>
+                                    <field name="connection_id" readonly="1"/>
+                                    <field name="biotime_id" readonly="1"/>
+                                    <field name="emp_id" readonly="1"/>
+                                    <field name="terminal_id" readonly="1"/>
+                                </group>
+                                <group>
+                                    <field name="upload_time" readonly="1"/>
+                                    <field name="sync_status" readonly="1"/>
+                                    <field name="sync_time" readonly="1"/>
+                                    <field name="company_code" readonly="1"/>
+                                    <field name="crc" readonly="1"/>
+                                    <field name="is_attendance" readonly="1"/>
+                                    <field name="reserved" readonly="1"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- BioTime Data Search View -->
+    <record id="view_biotime_data_search" model="ir.ui.view">
+        <field name="name">biotime.data.search</field>
+        <field name="model">biotime.data</field>
+        <field name="arch" type="xml">
+            <search string="Search BioTime Attendance Logs">
+                <field name="emp_code"/>
+                <field name="employee_id"/>
+                <field name="terminal_sn"/>
+                <field name="terminal_alias"/>
+                <field name="connection_id"/>
+                <filter string="Unprocessed" name="unprocessed" domain="[('is_processed', '=', False)]"/>
+                <filter string="Processed" name="processed" domain="[('is_processed', '=', True)]"/>
+                <separator/>
+                <filter string="Check-In" name="check_in" domain="[('punch_type', '=', 'check_in')]"/>
+                <filter string="Check-Out" name="check_out" domain="[('punch_type', '=', 'check_out')]"/>
+                <separator/>
+                <filter string="Today" name="today"
+                        domain="[('punch_time', '&gt;=', context_today().strftime('%Y-%m-%d 00:00:00')),
+                                 ('punch_time', '&lt;=', context_today().strftime('%Y-%m-%d 23:59:59'))]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Employee" name="group_by_employee" context="{'group_by': 'employee_id'}"/>
+                    <filter string="Punch Date" name="group_by_punch_date" context="{'group_by': 'punch_time:day'}"/>
+                    <filter string="Punch Type" name="group_by_punch_type" context="{'group_by': 'punch_type'}"/>
+                    <filter string="Terminal" name="group_by_terminal" context="{'group_by': 'terminal_alias'}"/>
+                    <filter string="Connection" name="group_by_connection" context="{'group_by': 'connection_id'}"/>
+                    <filter string="Status" name="group_by_status" context="{'group_by': 'is_processed'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action for BioTime Data -->
+    <record id="action_biotime_data" model="ir.actions.act_window">
+        <field name="name">BioTime Attendance Logs</field>
+        <field name="res_model">biotime.data</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_biotime_data_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No BioTime Attendance Logs Found!
+            </p>
+            <p>
+                Punch records fetched from your BioTime server will appear here. They can be automatically or manually processed into native Odoo HR Attendance records.
+            </p>
+        </field>
+    </record>
+</odoo>
+

@@ -1,0 +1,114 @@
+# Translation of Odoo Server.
+# This file contains translations for Creative International Student Hall Website.
+msgid ""
+msgstr ""
+"Project-Id-Version: dsl_creative_website 18.0\n"
+"Language: bn\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: dsl_creative_website
+msgid "Home"
+msgstr "হোম"
+
+#. module: dsl_creative_website
+msgid "Accommodation"
+msgstr "আবাসন"
+
+#. module: dsl_creative_website
+msgid "Apply"
+msgstr "আবেদন"
+
+#. module: dsl_creative_website
+msgid "Apply for Hall"
+msgstr "হলের জন্য আবেদন করুন"
+
+#. module: dsl_creative_website
+msgid "Fees & Payments"
+msgstr "ফি ও পেমেন্ট"
+
+#. module: dsl_creative_website
+msgid "Dining & Food"
+msgstr "ডাইনিং ও খাবার"
+
+#. module: dsl_creative_website
+msgid "Maintenance"
+msgstr "রক্ষণাবেক্ষণ"
+
+#. module: dsl_creative_website
+msgid "Safety & Security"
+msgstr "নিরাপত্তা ও সুরক্ষা"
+
+#. module: dsl_creative_website
+msgid "Student Life"
+msgstr "শিক্ষার্থী জীবন"
+
+#. module: dsl_creative_website
+msgid "Help & Support"
+msgstr "সহায়তা ও সাপোর্ট"
+
+#. module: dsl_creative_website
+msgid "Complaint & Grievance"
+msgstr "অভিযোগ ও আপত্তি"
+
+#. module: dsl_creative_website
+msgid "Emergency Help"
+msgstr "জরুরি সহায়তা"
+
+#. module: dsl_creative_website
+msgid "Contact"
+msgstr "যোগাযোগ"
+
+#. module: dsl_creative_website
+msgid "Sign In"
+msgstr "সাইন ইন"
+
+#. module: dsl_creative_website
+msgid "About Creative International"
+msgstr "ক্রিয়েটিভ ইন্টারন্যাশনাল সম্পর্কে"
+
+#. module: dsl_creative_website
+msgid "How Hall Life Works"
+msgstr "হল জীবন কীভাবে পরিচালিত হয়"
+
+#. module: dsl_creative_website
+msgid "Rooms & Facilities"
+msgstr "রুম ও সুবিধাসমূহ"
+
+#. module: dsl_creative_website
+msgid "Utilities & Smart Hall"
+msgstr "ইউটিলিটি ও স্মার্ট হল"
+
+#. module: dsl_creative_website
+msgid "Rules, Policies & Governance"
+msgstr "নিয়ম, নীতিমালা ও গভর্ন্যান্স"
+
+#. module: dsl_creative_website
+msgid "Notices & Updates"
+msgstr "নোটিশ ও আপডেট"
+
+#. module: dsl_creative_website
+msgid "Frequently Asked Questions"
+msgstr "সচরাচর জিজ্ঞাসিত প্রশ্ন"
+
+#. module: dsl_creative_website
+msgid "Start Hall Application"
+msgstr "হল আবেদন শুরু করুন"
+
+#. module: dsl_creative_website
+msgid "Get Support"
+msgstr "সহায়তা নিন"
+
+#. module: dsl_creative_website
+msgid "Open My Hall Portal"
+msgstr "আমার হল পোর্টাল খুলুন"
+
+#. module: dsl_creative_website
+msgid "Submit Complaint Securely"
+msgstr "নিরাপদভাবে অভিযোগ জমা দিন"
+
+#. module: dsl_creative_website
+msgid "Contact Hall Support"
+msgstr "হল সাপোর্টে যোগাযোগ করুন"

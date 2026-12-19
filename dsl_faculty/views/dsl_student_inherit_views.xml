@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ───────────────────────────────────────────────
+         Inherit dsl.student Form View
+         Add Supervisor History tab
+    ─────────────────────────────────────────────────── -->
+    <record id="view_dsl_student_form_supervisor_inherit" model="ir.ui.view">
+        <field name="name">dsl.student.form.supervisor.inherit</field>
+        <field name="model">dsl.student</field>
+        <field name="inherit_id" ref="dsl_student.view_dsl_student_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Add Current Supervisor field in System Relations group -->
+            <field name="partner_id" position="after">
+                <field name="active_supervisor_id" readonly="1"/>
+                <field name="active_co_supervisor_id" readonly="1"/>
+            </field>
+
+            <!-- Append Supervisor History tab inside the notebook -->
+            <notebook position="inside">
+                <page string="👨‍🏫 Supervisor History" name="supervisor_history" id="page_supervisor_history">
+                    <field name="supervisor_history_ids"
+                           context="{'active_test': False, 'default_student_id': id}"
+                           nolabel="1">
+                        <list string="Supervisor History"
+                                  decoration-muted="not active"
+                                  editable="bottom">
+                            <field name="active" column_invisible="1"/>
+                            <field name="faculty_id" string="Supervisor"/>
+                            <field name="co_faculty_id"/>
+                            <field name="start_date"/>
+                            <field name="end_date"/>
+                            <field name="active"
+                                   string="Current"
+                                   widget="boolean_toggle"
+                                   optional="show"/>
+                        </list>
+                    </field>
+                </page>
+            </notebook>
+
+        </field>
+    </record>
+
+    <!-- ───────────────────────────────────────────────
+         dsl.student.supervisor – Standalone Form View
+    ─────────────────────────────────────────────────── -->
+    <record id="view_dsl_student_supervisor_form" model="ir.ui.view">
+        <field name="name">dsl.student.supervisor.form</field>
+        <field name="model">dsl.student.supervisor</field>
+        <field name="arch" type="xml">
+            <form string="Supervisor History">
+                <sheet>
+                    <group>
+                        <group string="Assignment">
+                            <field name="student_id"/>
+                            <field name="faculty_id" string="Supervisor"/>
+                            <field name="active" widget="boolean_toggle"/>
+                        </group>
+                        <group string="Duration">
+                            <field name="start_date"/>
+                            <field name="end_date"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ───────────────────────────────────────────────
+         dsl.student.supervisor – List View
+    ─────────────────────────────────────────────────── -->
+    <record id="view_dsl_student_supervisor_list" model="ir.ui.view">
+        <field name="name">dsl.student.supervisor.list</field>
+        <field name="model">dsl.student.supervisor</field>
+        <field name="arch" type="xml">
+            <list string="Supervisor History" decoration-muted="not active">
+                <field name="active" column_invisible="1"/>
+                <field name="student_id"/>
+                <field name="faculty_id" string="Supervisor"/>
+                <field name="start_date"/>
+                <field name="end_date"/>
+                <field name="active" string="Active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ───────────────────────────────────────────────
+         dsl.student.supervisor – Search View
+    ─────────────────────────────────────────────────── -->
+    <record id="view_dsl_student_supervisor_search" model="ir.ui.view">
+        <field name="name">dsl.student.supervisor.search</field>
+        <field name="model">dsl.student.supervisor</field>
+        <field name="arch" type="xml">
+            <search string="Search Supervisor History">
+                <field name="student_id" string="Student"/>
+                <field name="faculty_id" string="Supervisor"/>
+                <separator/>
+                <filter string="Active" name="filter_active" domain="[('active','=',True)]"/>
+                <filter string="Inactive" name="filter_inactive" domain="[('active','=',False)]"/>
+                <separator/>
+                <group expand="0" string="Group By">
+                    <filter string="Student" name="group_student"
+                            context="{'group_by': 'student_id'}"/>
+                    <filter string="Supervisor" name="group_faculty"
+                            context="{'group_by': 'faculty_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+</odoo>

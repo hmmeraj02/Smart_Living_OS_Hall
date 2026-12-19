@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ───────────────────────────────────────────────
+         Semester — Form View (matches reference image)
+    ─────────────────────────────────────────────────── -->
+    <record id="view_dsl_semester_form" model="ir.ui.view">
+        <field name="name">dsl.semester.form</field>
+        <field name="model">dsl.semester</field>
+        <field name="arch" type="xml">
+            <form string="Semester">
+                <sheet>
+
+                    <div class="oe_button_box" name="button_box">
+                        <button name="toggle_active" type="object"
+                                class="oe_stat_button" icon="fa-archive" invisible="not active"
+                                help="Archive this semester">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">Archive</span>
+                            </div>
+                        </button>
+                        <button name="toggle_active" type="object"
+                                class="oe_stat_button" icon="fa-archive" invisible="active"
+                                help="Restore this semester">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">Unarchive</span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <div class="oe_title">
+                        <label for="code" class="text-muted small" string="Code: "/>
+                        <field name="code" readonly="1"/>
+                        <br/>
+                        <label for="name" string="Semester"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. Spring"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="name" invisible="1"/>
+                            <field name="semester_no"/>
+                            <field name="semester_type_id"/>
+                        </group>
+                        <group>
+                            <field name="start_month"/>
+                            <field name="end_month"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+
+                    <group>
+                        <field name="note"
+                               placeholder="e.g. Trimester Academic Schedule (Please do not update or change it. If you change or update it all previous data will be hampered.)"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ───────────────────────────────────────────────
+         Semester — List View
+    ─────────────────────────────────────────────────── -->
+    <record id="view_dsl_semester_list" model="ir.ui.view">
+        <field name="name">dsl.semester.list</field>
+        <field name="model">dsl.semester</field>
+        <field name="arch" type="xml">
+            <list string="Semesters" decoration-muted="not active">
+                <field name="active" column_invisible="1"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="semester_no"/>
+                <field name="semester_type_id"/>
+                <field name="start_month"/>
+                <field name="end_month"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ───────────────────────────────────────────────
+         Semester — Kanban View
+    ─────────────────────────────────────────────────── -->
+    <record id="view_dsl_semester_kanban" model="ir.ui.view">
+        <field name="name">dsl.semester.kanban</field>
+        <field name="model">dsl.semester</field>
+        <field name="arch" type="xml">
+            <kanban sample="1" quick_create="false"
+                    default_group_by="semester_type_id">
+
+                <field name="id"/>
+                <field name="name"/>
+                <field name="semester_no"/>
+                <field name="semester_type_id"/>
+                <field name="start_month"/>
+                <field name="end_month"/>
+                <field name="active"/>
+
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex flex-column gap-1">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <strong class="fs-5" style="color:#1a73a7;">
+                                    <field name="name"/>
+                                </strong>
+                                <span class="badge text-bg-info rounded-pill">
+                                    #<field name="semester_no"/>
+                                </span>
+                            </div>
+                            <div class="text-muted small">
+                                <i class="fa fa-bookmark me-1"/>
+                                <field name="semester_type_id"/>
+                            </div>
+                            <div class="d-flex gap-3 mt-1 small">
+                                <t t-if="record.start_month.raw_value">
+                                    <span>
+                                        <i class="fa fa-play text-success me-1"/>
+                                        <field name="start_month"/>
+                                    </span>
+                                </t>
+                                <t t-if="record.end_month.raw_value">
+                                    <span>
+                                        <i class="fa fa-stop text-danger me-1"/>
+                                        <field name="end_month"/>
+                                    </span>
+                                </t>
+                            </div>
+                            <div t-if="!record.active.raw_value"
+                                 class="badge text-bg-warning mt-1"
+                                 style="width:fit-content;font-size:0.7rem;">
+                                Archived
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ───────────────────────────────────────────────
+         Semester — Search View
+    ─────────────────────────────────────────────────── -->
+    <record id="view_dsl_semester_search" model="ir.ui.view">
+        <field name="name">dsl.semester.search</field>
+        <field name="model">dsl.semester</field>
+        <field name="arch" type="xml">
+            <search string="Search Semesters">
+                <field name="name" string="Name / Type"
+                       filter_domain="['|',
+                           ('name','ilike',self),
+                           ('semester_type_id.name','ilike',self)]"/>
+                <field name="semester_type_id" string="Semester Type"/>
+                <separator/>
+                <filter string="Active" name="filter_active" domain="[('active','=',True)]"/>
+                <filter string="Archived" name="filter_archived" domain="[('active','=',False)]"/>
+                <separator/>
+                <group expand="0" string="Group By">
+                    <filter string="Semester Type" name="group_type" context="{'group_by': 'semester_type_id'}"/>
+                    <filter string="Start Month" name="group_start" context="{'group_by': 'start_month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ───────────────────────────────────────────────
+         Semester — Action
+    ─────────────────────────────────────────────────── -->
+    <record id="action_dsl_semester" model="ir.actions.act_window">
+        <field name="name">Semesters</field>
+        <field name="res_model">dsl.semester</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="search_view_id" ref="view_dsl_semester_search"/>
+        <field name="context">{'search_default_filter_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first semester!
+            </p>
+        </field>
+    </record>
+
+</odoo>

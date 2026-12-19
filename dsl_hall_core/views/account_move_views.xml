@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_move_form_inherit_hall_core" model="ir.ui.view">
+        <field name="name">account.move.form.inherit.hall.core</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@id='other_tab']//field[@name='delivery_date']" position="after">
+                <field name="semester_type_id" readonly="state != 'draft'" options="{'no_create': True, 'no_open': True}" invisible="move_type == 'entry'"/>
+                <field name="semester_id" readonly="state != 'draft'" options="{'no_create': True, 'no_open': True}" invisible="move_type == 'entry'"/>
+                <field name="semester_year" readonly="state != 'draft'" invisible="move_type == 'entry'"/>
+                <field name="start_date" readonly="state != 'draft'" invisible="move_type == 'entry'"/>
+                <field name="end_date" readonly="state != 'draft'" invisible="move_type == 'entry'"/>
+            </xpath>
+            <xpath expr="//page[@id='other_tab']//group[@name='accounting_info_group']" position="inside">
+                <field name="sl_allocation_id" readonly="state != 'draft'" invisible="not sl_allocation_id"/>
+                <field name="sl_allocation_renew_id" readonly="state != 'draft'" invisible="not sl_allocation_renew_id"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

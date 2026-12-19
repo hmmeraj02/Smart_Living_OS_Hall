@@ -1,0 +1,57 @@
+/*== Custom CSS ==*/
+
+.o_action_manager {
+    overflow: auto !important;
+}
+
+.student_accounts_custom_dashboards {
+    padding-top: 15px;
+    background-color: #f8faff !important;
+}
+
+.container-fluid.o_student_accounts_dashboard {
+    padding: 0px !important;
+}
+
+.sa-stat-icon-blue {
+    background: #5ebade !important;
+    color: #fff;
+}
+
+.sa-stat-icon-green {
+    background: #70cac1 !important;
+    color: #fff;
+}
+
+.sa-stat-icon-purple {
+    background: #b298e1 !important;
+    color: #fff;
+}
+
+.sa-stat-icon-orange {
+    background: #ff8762 !important;
+    color: #fff;
+}
+
+/*.sa-stat-icon-purple {*/
+/*    background: #b298e1 !important;*/
+/*    color: #fff;*/
+/*}*/
+
+/*.sa-stat-icon-orange {*/
+/*    background: #ff8762 !important;*/
+/*    color: #fff;*/
+/*}*/
+
+/*.sa-dashboard-card {*/
+/*    transition: transform 0.2s ease, box-shadow 0.2s ease;*/
+/*    will-change: transform, box-shadow;*/
+/*    box-shadow: 0 10px 40px 0 rgb(62 57 107 / 7%), 0 2px 9px 0 rgb(62 57 107 / 6%);*/
+/*}*/
+
+.sa-dashboard-icons {
+    text-shadow: 3px 6px rgb(62 57 115 / 20%);
+}
+
+
+

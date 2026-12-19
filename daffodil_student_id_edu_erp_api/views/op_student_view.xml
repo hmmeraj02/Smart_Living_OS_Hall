@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    
+    <!-- Form View -->
+    <record id="op_student_form_view" model="ir.ui.view">
+        <field name="name">dsl.student.form.view</field>
+        <field name="model">dsl.student</field>
+        <field name="priority" eval="7"/>
+        <field name="inherit_id" ref="dsl_student.view_dsl_student_form"/>
+        <field name="arch" type="xml">
+            <data>
+
+                <!-- Header Section -->
+                <xpath expr="//header" position="inside">
+                    <button type="object"
+                            class="oe_highlight"
+                            string="Sync from EduERP (Student Info)"
+                            name="sync_student_profile_data_from_eduerp"/>
+                </xpath>
+
+            </data>
+        </field>
+    </record>
+
+</odoo>

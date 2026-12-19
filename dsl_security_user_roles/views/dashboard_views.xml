@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="dsl_security_dashboard_view_form" model="ir.ui.view">
+        <field name="name">dsl.security.dashboard.form</field>
+        <field name="model">dsl.security.dashboard</field>
+        <field name="arch" type="xml">
+            <form string="User Roles Dashboard" create="0" edit="0" delete="0">
+                <sheet class="dsl_security_dashboard_sheet">
+                    <div class="dsl_dashboard_header">
+                        <div>
+                            <h1>User Role Dashboard</h1>
+                            <p>Manage employee onboarding, permissions, role assignments, hidden menus, and system settings.</p>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button name="action_new_onboarding" type="object" string="New Onboarding" class="btn btn-primary" groups="dsl_security_user_roles.group_access_control_user"/>
+                            <button name="action_create_role" type="object" string="New Role" class="btn btn-secondary" groups="dsl_security_user_roles.group_access_control_hr"/>
+                        </div>
+                    </div>
+                    <div class="dsl_kpi_grid">
+                        <button name="action_open_users" type="object" class="dsl_kpi_card dsl_kpi_red">
+                            <span>Total Internal Users</span>
+                            <strong>
+                                <field name="internal_user_count"/>
+                            </strong>
+                        </button>
+                        <button name="action_open_portal_users" type="object" class="dsl_kpi_card dsl_kpi_blue">
+                            <span>Total Portal Users</span>
+                            <strong>
+                                <field name="portal_user_count"/>
+                            </strong>
+                        </button>
+                        <button name="action_open_roles" type="object" class="dsl_kpi_card dsl_kpi_pink">
+                            <span>Total Roles</span>
+                            <strong>
+                                <field name="role_count"/>
+                            </strong>
+                        </button>
+                        <button name="action_open_active_sessions" type="object" class="dsl_kpi_card dsl_kpi_green">
+                            <span>Active Sessions</span>
+                            <strong>
+                                <field name="active_session_count"/>
+                            </strong>
+                        </button>
+                    </div>
+                    <div class="dsl_split_grid">
+                        <div class="dsl_panel">
+                            <h2>Role Assignment</h2>
+                            <div class="dsl_metric_rows">
+                                <button name="action_open_users" type="object" class="dsl_metric_row">
+                                    <span>Assigned Users</span>
+                                    <strong>
+                                        <field name="assigned_user_count"/>
+                                    </strong>
+                                </button>
+                                <button name="action_open_users" type="object" class="dsl_metric_row">
+                                    <span>Users With Hidden Menus</span>
+                                    <strong>
+                                        <field name="hidden_menu_user_count"/>
+                                    </strong>
+                                </button>
+                                <div class="dsl_metric_row">
+                                    <span>Hidden Menu Rules</span>
+                                    <strong>
+                                        <field name="hidden_menu_count"/>
+                                    </strong>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="dsl_panel">
+                            <h2>Role Status</h2>
+                            <div class="dsl_status_bars">
+                                <button name="action_open_roles" type="object" class="dsl_status_bar">
+                                    <span>Active Roles</span>
+                                    <strong>
+                                        <field name="active_role_count"/>
+                                    </strong>
+                                </button>
+                                <button name="action_open_archived_roles" type="object" class="dsl_status_bar dsl_status_muted">
+                                    <span>Archived Roles</span>
+                                    <strong>
+                                        <field name="inactive_role_count"/>
+                                    </strong>
+                                </button>
+                            </div>
+                            <div class="dsl_pie_chart_grid">
+                                <field name="role_status_chart_html" widget="html" nolabel="1"/>
+                                <field name="user_role_chart_html" widget="html" nolabel="1"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="dsl_panel dsl_onboarding_summary_panel" groups="dsl_security_user_roles.group_access_control_user">
+                        <field name="onboarding_filter" invisible="1"/>
+                        <div class="dsl_onboarding_panel_header">
+                            <div>
+                                <h2>Employee Onboarding Summary</h2>
+                                <p class="dsl_onboarding_panel_sub">Click any status card below to filter this table, or click Open on a row to view details.</p>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button name="action_open_onboarding" type="object" string="View All" class="btn btn-secondary btn-sm"/>
+                                <button name="action_new_onboarding" type="object" string="+ New Onboarding" class="btn btn-primary btn-sm"/>
+                            </div>
+                        </div>
+                        <div class="dsl_onboarding_stat_row">
+                            <button name="action_filter_onboarding_all" type="object" class="dsl_ob_stat dsl_ob_stat_total">
+                                <span><span class="dsl_ob_active_dot" invisible="onboarding_filter != 'all'"/>Total</span>
+                                <strong><field name="onboarding_count"/></strong>
+                            </button>
+                            <button name="action_open_onboarding_draft" type="object" class="dsl_ob_stat dsl_ob_stat_draft">
+                                <span><span class="dsl_ob_active_dot" invisible="onboarding_filter != 'draft'"/>Draft</span>
+                                <strong><field name="onboarding_draft_count"/></strong>
+                            </button>
+                            <button name="action_open_onboarding_overview" type="object" class="dsl_ob_stat dsl_ob_stat_overview">
+                                <span><span class="dsl_ob_active_dot" invisible="onboarding_filter != 'overview'"/>Overview</span>
+                                <strong><field name="onboarding_overview_count"/></strong>
+                            </button>
+                            <button name="action_open_onboarding_validated" type="object" class="dsl_ob_stat dsl_ob_stat_validated">
+                                <span><span class="dsl_ob_active_dot" invisible="onboarding_filter != 'validated'"/>Validated</span>
+                                <strong><field name="onboarding_validated_count"/></strong>
+                            </button>
+                        </div>
+                        <div class="dsl_onboarding_table_wrap">
+                            <field name="onboarding_ids" nolabel="1" readonly="1">
+                                <list create="0" delete="0"
+                                      decoration-info="state == 'draft'"
+                                      decoration-warning="state == 'overview'"
+                                      decoration-success="state == 'validated'">
+                                    <field name="display_title" string="Employee"/>
+                                    <field name="employee_code" optional="show"/>
+                                    <field name="login_email"/>
+                                    <field name="security_role_ids" widget="many2many_tags"/>
+                                    <field name="department_id" optional="show"/>
+                                    <field name="job_id" optional="show"/>
+                                    <field name="date_start"/>
+                                    <field name="payment_type" optional="show"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="wage" widget="monetary" optional="show"/>
+                                    <field name="state" widget="badge"
+                                           decoration-info="state == 'draft'"
+                                           decoration-warning="state == 'overview'"
+                                           decoration-success="state == 'validated'"/>
+                                    <button name="action_open_onboarding_record"
+                                            type="object"
+                                            string="Open"
+                                            icon="fa-external-link"
+                                            class="btn btn-sm btn-link"/>
+                                </list>
+                            </field>
+                        </div>
+                    </div>
+                    <div class="dsl_action_grid" groups="dsl_security_user_roles.group_access_control_hr">
+                        <button name="action_create_role" type="object" class="dsl_action_card">
+                            <i class="fa fa-id-badge"/>
+                            <span>Create Role</span>
+                            <strong>
+                                <field name="role_count"/>
+                            </strong>
+                        </button>
+                        <button name="action_open_role_assignment" type="object" class="dsl_action_card">
+                            <i class="fa fa-exchange"/>
+                            <span>Role Assignment</span>
+                            <strong>
+                                <field name="assigned_user_count"/>
+                            </strong>
+                        </button>
+                        <button name="action_open_roles" type="object" class="dsl_action_card">
+                            <i class="fa fa-shield"/>
+                            <span>Review Roles</span>
+                            <strong>
+                                <field name="role_count"/>
+                            </strong>
+                        </button>
+                        <button name="action_open_archived_users" type="object" class="dsl_action_card" groups="dsl_security_user_roles.group_user_role_manager">
+                            <i class="fa fa-archive"/>
+                            <span>Archived Users</span>
+                            <strong>
+                                <field name="archived_user_count"/>
+                            </strong>
+                        </button>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="dsl_security_dashboard_action" model="ir.actions.act_window">
+        <field name="name">Dashboard</field>
+        <field name="res_model">dsl.security.dashboard</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+    <record id="action_security_role_users" model="ir.actions.act_window">
+        <field name="name">Users</field>
+        <field name="res_model">res.users</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[(&apos;share&apos;, &apos;=&apos;, False)]</field>
+        <field name="context">{&apos;form_view_ref&apos;: &apos;base.view_users_form&apos;}</field>
+    </record>
+    <record id="action_security_role_portal_users" model="ir.actions.act_window">
+        <field name="name">Portal Users</field>
+        <field name="res_model">res.users</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[(&apos;share&apos;, &apos;=&apos;, True)]</field>
+        <field name="context">{&apos;form_view_ref&apos;: &apos;base.view_users_form&apos;}</field>
+    </record>
+    <record id="action_security_role_archived_users" model="ir.actions.act_window">
+        <field name="name">Archived Users</field>
+        <field name="res_model">res.users</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[(&apos;share&apos;, &apos;=&apos;, False), (&apos;active&apos;, &apos;=&apos;, False)]</field>
+        <field name="context">{&apos;active_test&apos;: False, &apos;form_view_ref&apos;: &apos;base.view_users_form&apos;}</field>
+    </record>
+    <record id="res_device_active_session_view_list" model="ir.ui.view">
+        <field name="name">res.device.active.session.list</field>
+        <field name="model">res.device</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" default_order="last_activity desc">
+                <field name="user_id"/>
+                <field name="display_name" string="Device"/>
+                <field name="ip_address"/>
+                <field name="first_activity"/>
+                <field name="last_activity"/>
+                <field name="country" optional="hidden"/>
+                <field name="city" optional="hidden"/>
+                <button type="object" name="action_revoke_session" string="Log Out" class="btn btn-secondary"/>
+            </list>
+        </field>
+    </record>
+    <menuitem id="menu_dsl_security_root" name="Access Control" sequence="25" web_icon="dsl_security_user_roles,static/description/icon.png" groups="dsl_security_user_roles.group_access_control_user"/>
+    <menuitem id="menu_dsl_security_dashboard" name="Dashboard" parent="menu_dsl_security_root" action="dsl_security_dashboard_action" sequence="10" groups="dsl_security_user_roles.group_access_control_user"/>
+    <menuitem id="menu_dsl_security_users" name="Users" parent="menu_dsl_security_root" action="action_security_role_users" sequence="30" groups="dsl_security_user_roles.group_user_role_manager"/>
+</odoo>

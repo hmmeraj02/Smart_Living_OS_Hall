@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="salary_wizard_form" model="ir.ui.view">
+        <field name="name">diu_payroll.salary_wizard.form</field>
+        <field name="model">diu_payroll.salary_wizard</field>
+        <field name="arch" type="xml">
+            <form string="Salary Deduction Upload">
+                <group>
+                    <group>
+                        <field name="payslip_run_id"/>
+                    </group>
+                    <group>
+                        <field name="code"/>
+                    </group>
+                </group>
+                <group>
+                    <group>
+                        <field name="file_data" filename="code"/>
+                    </group>
+                </group>
+                <footer>
+                    <button class="btn-primary" name="generate" string="Generate" type="object"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_salary_wizard" model="ir.actions.act_window">
+        <field name="name">Salary Deduction Import</field>
+        <field name="res_model">diu_payroll.salary_wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem
+        id="menu_diu_payroll_tools"
+        name="Payroll Tools"
+        parent="hr_payroll_community.menu_hr_payroll_community_root"
+        groups="hr_payroll_community.group_hr_payroll_community_user"
+        sequence="30"/>
+
+    <menuitem
+        id="menu_hr_payslip_view_salary_wizard"
+        name="Salary Deduction Import"
+        action="action_salary_wizard"
+        parent="menu_diu_payroll_tools"
+        groups="hr_payroll_community.group_hr_payroll_community_user"
+        sequence="1"/>
+</odoo>

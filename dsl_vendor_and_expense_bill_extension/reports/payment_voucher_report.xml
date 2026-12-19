@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Report Action: Payment Voucher -->
+    <record id="action_report_payment_voucher" model="ir.actions.report">
+        <field name="name">Payment Voucher</field>
+        <field name="model">account.move</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">dsl_vendor_and_expense_bill_extension.report_payment_voucher</field>
+        <field name="report_file">dsl_vendor_and_expense_bill_extension.report_payment_voucher</field>
+        <field name="binding_model_id" ref="account.model_account_move"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="dsl_bill_and_budget.paperformat_portrait_custom"/>
+    </record>
+
+    <!-- QWeb Template: Payment Voucher -->
+    <template id="report_payment_voucher">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.basic_layout">
+                    <div class="page" style="font-family: Arial, sans-serif; font-size: 15px; color: #000;">
+
+                        <!-- Payment Voucher Title Box -->
+                        <div style="text-align: center; border: 2px solid #000; padding: 5px 12px; margin: 0 auto 10px; width: 220px; font-weight: bold; font-size: 18px; letter-spacing: 0.5px;">
+                            Payment Voucher
+                        </div>
+
+                        <!-- Project Name -->
+                        <p style="text-align: center; font-size: 16px; margin-bottom: 14px;">
+                            <strong>Project: <t t-esc="(doc.company_id.name or '').replace('(DIU)', '').strip()"/></strong>
+                        </p>
+
+                        <!-- Voucher No & Date (Plain text with left and right alignment, no table, no borders) -->
+                        <div style="width: 100%; margin-bottom: 12px; font-size: 15px; clear: both; overflow: hidden;">
+                            <div style="float: left; font-weight: bold;">
+                                Voucher No: <span style="font-weight: normal;"><t t-esc="doc.name"/></span>
+                            </div>
+                            <div style="float: right; font-weight: bold;">
+                                Date: <span style="font-weight: normal;"><t t-esc="doc.invoice_date or doc.date"/></span>
+                            </div>
+                        </div>
+
+                        <!-- ================= 1. Bill Section ================= -->
+                        <div style="text-align: center; font-weight: bold; font-size: 18px; margin: 15px 0 6px 0;">
+                            Bill
+                        </div>
+
+                        <table class="table table-sm table-bordered" style="width: 100%; border: 1px solid #000; border-collapse: collapse; margin-bottom: 15px; font-size: 14px;">
+                            <thead>
+                                <tr style="border-bottom: 1px solid #000;">
+                                    <th style="border: 1px solid #000; text-align: center; padding: 6px; width: 26%;">Account Head</th>
+                                    <th style="border: 1px solid #000; text-align: center; padding: 6px; width: 22%;">Partner</th>
+                                    <th style="border: 1px solid #000; text-align: center; padding: 6px; width: 28%;">Description</th>
+                                    <th style="border: 1px solid #000; text-align: right; padding: 6px; width: 12%;">Dr</th>
+                                    <th style="border: 1px solid #000; text-align: right; padding: 6px; width: 12%;">Cr</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-set="bill_lines" t-value="doc._get_payment_voucher_bill_lines()"/>
+                                <t t-foreach="bill_lines" t-as="bline">
+                                    <tr>
+                                        <td style="border: 1px solid #000; padding: 5px 6px;">
+                                            <t t-esc="bline.account_id.name"/>
+                                        </td>
+                                        <td style="border: 1px solid #000; padding: 5px 6px;">
+                                            <t t-esc="bline.partner_id.name or doc.partner_id.name or ''"/>
+                                        </td>
+                                        <td style="border: 1px solid #000; padding: 5px 6px;">
+                                            <t t-esc="bline.name or ''"/>
+                                        </td>
+                                        <td style="border: 1px solid #000; padding: 5px 6px; text-align: right;">
+                                            <t t-if="bline.debit" t-esc="doc.format_amount(bline.debit)"/>
+                                            <t t-else="">0</t>
+                                        </td>
+                                        <td style="border: 1px solid #000; padding: 5px 6px; text-align: right;">
+                                            <t t-if="bline.credit" t-esc="doc.format_amount(bline.credit)"/>
+                                            <t t-else="">0</t>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                            <tfoot>
+                                <tr style="font-weight: bold; border-top: 1px solid #000;">
+                                    <td colspan="3" style="border: 1px solid #000; padding: 5px 6px; text-align: left;">Total</td>
+                                    <td style="border: 1px solid #000; padding: 5px 6px; text-align: right;">
+                                        <t t-esc="doc.format_amount(sum(bill_lines.mapped('debit')))"/>
+                                    </td>
+                                    <td style="border: 1px solid #000; padding: 5px 6px; text-align: right;">
+                                        <t t-esc="doc.format_amount(sum(bill_lines.mapped('credit')))"/>
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+
+                        <!-- ================= 2. Payment Section ================= -->
+                        <div style="text-align: center; font-weight: bold; font-size: 18px; margin: 15px 0 6px 0;">
+                            Payment
+                        </div>
+
+                        <table class="table table-sm table-bordered" style="width: 100%; border: 1px solid #000; border-collapse: collapse; margin-bottom: 15px; font-size: 14px;">
+                            <thead>
+                                <tr style="border-bottom: 1px solid #000;">
+                                    <th style="border: 1px solid #000; text-align: center; padding: 6px; width: 23%;">Account</th>
+                                    <th style="border: 1px solid #000; text-align: center; padding: 6px; width: 12%;">Cheque No</th>
+                                    <th style="border: 1px solid #000; text-align: center; padding: 6px; width: 20%;">Partner</th>
+                                    <th style="border: 1px solid #000; text-align: center; padding: 6px; width: 21%;">Label</th>
+                                    <th style="border: 1px solid #000; text-align: right; padding: 6px; width: 12%;">Dr</th>
+                                    <th style="border: 1px solid #000; text-align: right; padding: 6px; width: 12%;">Cr</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-set="pay_lines" t-value="doc._get_payment_voucher_payment_lines()"/>
+                                <t t-if="pay_lines">
+                                    <t t-foreach="pay_lines" t-as="pline">
+                                        <tr>
+                                            <td style="border: 1px solid #000; padding: 5px 6px;">
+                                                <t t-esc="pline.account_id.name"/>
+                                            </td>
+                                            <td style="border: 1px solid #000; padding: 5px 6px; text-align: center;">
+                                                <t t-esc="doc._get_line_cheque_no(pline)"/>
+                                            </td>
+                                            <td style="border: 1px solid #000; padding: 5px 6px;">
+                                                <t t-esc="pline.partner_id.name or doc.partner_id.name or ''"/>
+                                            </td>
+                                            <td style="border: 1px solid #000; padding: 5px 6px;">
+                                                <t t-esc="pline.name or ''"/>
+                                            </td>
+                                            <td style="border: 1px solid #000; padding: 5px 6px; text-align: right;">
+                                                <t t-if="pline.debit" t-esc="doc.format_amount(pline.debit)"/>
+                                                <t t-else="">0</t>
+                                            </td>
+                                            <td style="border: 1px solid #000; padding: 5px 6px; text-align: right;">
+                                                <t t-if="pline.credit" t-esc="doc.format_amount(pline.credit)"/>
+                                                <t t-else="">0</t>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </t>
+                                <t t-else="">
+                                    <tr>
+                                        <td colspan="6" style="border: 1px solid #000; padding: 8px; text-align: center; color: #555;">
+                                            No payment has been registered or reconciled yet.
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                            <tfoot>
+                                <tr style="font-weight: bold; border-top: 1px solid #000;">
+                                    <td colspan="4" style="border: 1px solid #000; padding: 5px 6px; text-align: left;">Total</td>
+                                    <td style="border: 1px solid #000; padding: 5px 6px; text-align: right;">
+                                        <t t-if="pay_lines" t-esc="doc.format_amount(sum(pay_lines.mapped('debit')))"/>
+                                        <t t-else="">0.00</t>
+                                    </td>
+                                    <td style="border: 1px solid #000; padding: 5px 6px; text-align: right;">
+                                        <t t-if="pay_lines" t-esc="doc.format_amount(sum(pay_lines.mapped('credit')))"/>
+                                        <t t-else="">0.00</t>
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+
+                        <!-- ================= 3. Footer Section ================= -->
+                        <!-- In Words -->
+                        <div style="margin-top: 14px; margin-bottom: 8px; font-size: 15px;">
+                            <strong>In Words: </strong>
+                            <span style="font-weight: normal;"><t t-esc="doc._get_voucher_amount_in_words()"/></span>
+                        </div>
+
+                        <!-- Narration -->
+                        <div style="margin-top: 6px; margin-bottom: 25px; font-size: 15px;">
+                            <strong>Narration: </strong>
+                            <span style="font-weight: normal;"><t t-esc="doc._get_voucher_narration()"/></span>
+                        </div>
+
+                        <!-- Received By (No line next to it) -->
+                        <div style="margin-top: 25px; margin-bottom: 100px; font-size: 15px;">
+                            <strong>Received By:</strong>
+                        </div>
+
+                        <!-- Approval Signatures (Pure DIV floats, NO tables, NO boxes, strictly 1 single horizontal line) -->
+                        <t t-if="doc.company_id.concern_type == 'specific_concern_2'">
+                            <div style="width: 100%; padding-top: 20px; clear: both; overflow: hidden;">
+                                <div style="float: left; width: 25%; text-align: center;">
+                                    <div style="border-top: 1px solid #000; width: 85%; margin: 0 auto 6px auto;"></div>
+                                    <div style="font-weight: bold; font-size: 14px;">Prepared by</div>
+                                </div>
+                                <div style="float: left; width: 25%; text-align: center;">
+                                    <div style="border-top: 1px solid #000; width: 85%; margin: 0 auto 6px auto;"></div>
+                                    <div style="font-weight: bold; font-size: 14px;">Manager(F &amp; A)</div>
+                                </div>
+                                <div style="float: left; width: 25%; text-align: center;">
+                                    <div style="border-top: 1px solid #000; width: 85%; margin: 0 auto 6px auto;"></div>
+                                    <div style="font-weight: bold; font-size: 14px;">CFO</div>
+                                </div>
+                                <div style="float: left; width: 25%; text-align: center;">
+                                    <div style="border-top: 1px solid #000; width: 85%; margin: 0 auto 6px auto;"></div>
+                                    <div style="font-weight: bold; font-size: 14px;">Chairman</div>
+                                </div>
+                            </div>
+                        </t>
+                        <t t-else="">
+                            <!-- Default / specific_concern_1 (Creative International / DIU) - ALL 5 on 1 single line -->
+                            <div style="width: 100%; padding-top: 20px; clear: both; overflow: hidden;">
+                                <div style="float: left; width: 20%; text-align: center;">
+                                    <div style="border-top: 1px solid #000; width: 85%; margin: 0 auto 6px auto;"></div>
+                                    <div style="font-weight: bold; font-size: 14px;">Prepared by</div>
+                                </div>
+                                <div style="float: left; width: 20%; text-align: center;">
+                                    <div style="border-top: 1px solid #000; width: 85%; margin: 0 auto 6px auto;"></div>
+                                    <div style="font-weight: bold; font-size: 14px;">Checked by</div>
+                                </div>
+                                <div style="float: left; width: 20%; text-align: center;">
+                                    <div style="border-top: 1px solid #000; width: 85%; margin: 0 auto 6px auto;"></div>
+                                    <div style="font-weight: bold; font-size: 14px;">Additional Director</div>
+                                </div>
+                                <div style="float: left; width: 20%; text-align: center;">
+                                    <div style="border-top: 1px solid #000; width: 85%; margin: 0 auto 6px auto;"></div>
+                                    <div style="font-weight: bold; font-size: 14px;">Director</div>
+                                </div>
+                                <div style="float: left; width: 20%; text-align: center;">
+                                    <div style="border-top: 1px solid #000; width: 85%; margin: 0 auto 6px auto;"></div>
+                                    <div style="font-weight: bold; font-size: 14px;">Chairman</div>
+                                </div>
+                            </div>
+                        </t>
+
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_dsl_sl_core_notice_portal,dsl.sl.core.notice portal read,dsl_sl_notice.model_dsl_sl_core_notice,base.group_portal,1,0,0,0
+access_dsl_sl_core_notice_user,dsl.sl.core.notice user read,dsl_sl_notice.model_dsl_sl_core_notice,base.group_user,1,0,0,0

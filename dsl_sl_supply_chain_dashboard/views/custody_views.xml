@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Tree / List View -->
+        <record id="view_dsl_sl_supply_chain_custody_tree" model="ir.ui.view">
+            <field name="name">dsl.sl.supply.chain.custody.tree</field>
+            <field name="model">dsl.sl.supply.chain.custody</field>
+            <field name="arch" type="xml">
+                <list string="Custody Handover Receipts" decoration-success="state == 'verified'" decoration-info="state == 'in_transit'" decoration-danger="goods_condition == 'damaged'">
+                    <field name="name"/>
+                    <field name="handover_date"/>
+                    <field name="requisition_id"/>
+                    <field name="hall_id"/>
+                    <field name="room_id"/>
+                    <field name="receiver_name"/>
+                    <field name="receiver_id_card"/>
+                    <field name="receiver_designation"/>
+                    <field name="total_qty_received"/>
+                    <field name="goods_condition" widget="badge" decoration-success="goods_condition == 'intact'" decoration-warning="goods_condition == 'minor_defect'" decoration-danger="goods_condition == 'damaged'"/>
+                    <field name="verification_method"/>
+                    <field name="state" widget="badge" decoration-success="state == 'verified'" decoration-info="state == 'in_transit'"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- Form View -->
+        <record id="view_dsl_sl_supply_chain_custody_form" model="ir.ui.view">
+            <field name="name">dsl.sl.supply.chain.custody.form</field>
+            <field name="model">dsl.sl.supply.chain.custody</field>
+            <field name="arch" type="xml">
+                <form string="Custody Handover Receipt">
+                    <header>
+                        <button name="action_confirm_receipt" type="object" string="Verify &amp; Confirm Receipt" class="btn-primary" invisible="state == 'verified'"/>
+                        <field name="state" widget="statusbar" statusbar_visible="draft,in_transit,verified"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_title">
+                            <label for="name" string="GRN / Handover Receipt No"/>
+                            <h1><field name="name"/></h1>
+                        </div>
+                        <group>
+                            <group string="Handover Logistics">
+                                <field name="requisition_id"/>
+                                <field name="picking_id"/>
+                                <field name="hall_id"/>
+                                <field name="room_id"/>
+                                <field name="handover_date"/>
+                            </group>
+                            <group string="Recipient Accountability ('Who Received That')">
+                                <field name="receiver_name"/>
+                                <field name="receiver_id_card"/>
+                                <field name="receiver_designation"/>
+                                <field name="receiver_phone"/>
+                                <field name="goods_condition"/>
+                                <field name="verification_method"/>
+                                <field name="received_by_user_id"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Received Goods" name="lines">
+                                <field name="line_ids">
+                                    <list editable="bottom">
+                                        <field name="product_id"/>
+                                        <field name="qty_requested"/>
+                                        <field name="qty_dispatched"/>
+                                        <field name="qty_received"/>
+                                        <field name="uom_id"/>
+                                        <field name="condition_note"/>
+                                    </list>
+                                </field>
+                                <group class="oe_subtotal_footer">
+                                    <field name="total_qty_received"/>
+                                </group>
+                            </page>
+                            <page string="Inspection Remarks &amp; Sign-off" name="notes">
+                                <field name="notes" placeholder="Inspection notes, condition details, or installation remarks..."/>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <!-- Search View -->
+        <record id="view_dsl_sl_supply_chain_custody_search" model="ir.ui.view">
+            <field name="name">dsl.sl.supply.chain.custody.search</field>
+            <field name="model">dsl.sl.supply.chain.custody</field>
+            <field name="arch" type="xml">
+                <search string="Search Custody Receipts">
+                    <field name="name"/>
+                    <field name="receiver_name"/>
+                    <field name="receiver_id_card"/>
+                    <field name="hall_id"/>
+                    <field name="requisition_id"/>
+                    <filter name="filter_verified" string="Verified &amp; Received" domain="[('state', '=', 'verified')]"/>
+                    <filter name="filter_damaged" string="Damaged / Discrepancy" domain="[('goods_condition', '=', 'damaged')]"/>
+                    <group expand="0" string="Group By">
+                        <filter name="group_by_hall" string="Destination Hall" context="{'group_by': 'hall_id'}"/>
+                        <filter name="group_by_condition" string="Goods Condition" context="{'group_by': 'goods_condition'}"/>
+                        <filter name="group_by_receiver" string="Recipient" context="{'group_by': 'receiver_name'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <!-- Action -->
+        <record id="action_dsl_sl_supply_chain_custody" model="ir.actions.act_window">
+            <field name="name">Custody Handover Ledger</field>
+            <field name="res_model">dsl.sl.supply.chain.custody</field>
+            <field name="view_mode">list,form</field>
+            <field name="search_view_id" ref="view_dsl_sl_supply_chain_custody_search"/>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Create the first custody handover receipt
+                </p>
+                <p>
+                    Track who received university hall inventory with staff/student ID and condition sign-off.
+                </p>
+            </field>
+        </record>
+    </data>
+</odoo>

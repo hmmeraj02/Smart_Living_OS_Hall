@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="hr_leave_view_form_inherit_dsl" model="ir.ui.view">
+            <field name="name">hr.leave.view.form.inherit.dsl</field>
+            <field name="model">hr.leave</field>
+            <field name="inherit_id" ref="hr_holidays.hr_leave_view_form"/>
+            <field name="arch" type="xml">
+
+                <!-- Replace Approve button with Wizard opener -->
+                <xpath expr="//button[@name='action_approve']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//button[@name='action_approve']" position="after">
+                    <button string="Approve" name="open_approval_wizard" type="object" class="oe_highlight"
+                            invisible="not can_approve or state != 'confirm'"/>
+                </xpath>
+
+                <!-- Replace Validate button with Wizard opener -->
+                <xpath expr="//button[@name='action_validate']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//button[@name='action_validate']" position="after">
+                    <button string="Validate" name="open_validation_wizard" type="object"
+                            groups="dsl_hr_holidays_approval.group_hr_holidays_team_admin,hr_holidays.group_hr_holidays_manager" class="oe_highlight"
+                            invisible="not can_approve or state != 'validate1'"/>
+                </xpath>
+
+                <!-- Replace Refuse button with Wizard opener -->
+                <xpath expr="//button[@name='action_refuse']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//button[@name='action_refuse']" position="after">
+                    <button string="Refuse" name="open_refuse_wizard" type="object"
+                            invisible="not can_approve or state not in ('confirm', 'validate', 'validate1')"/>
+                </xpath>
+
+                <!-- Display First Approver and Second Approver fields -->
+                <xpath expr="//group[@name='col_left']" position="inside">
+                    <field name="first_approver_id" string="First Approval"
+                           invisible="not first_approver_id"
+                           readonly="1"/>
+                    <field name="second_approver_id" string="Second Approval"
+                           invisible="not second_approver_id"
+                           readonly="1"/>
+                </xpath>
+
+                <!-- Invisible helper fields for UI dynamics -->
+                <xpath expr="//sheet" position="inside">
+                    <field name="doc_count" invisible="1"/>
+                    <field name="enable_sick_leave_doc" invisible="1"/>
+                    <field name="is_sick_leave_doc_required" invisible="1"/>
+                </xpath>
+
+                <!-- Document smart button in sheet -->
+                <xpath expr="//sheet/*[1]" position="before">
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_documents" type="object" class="oe_stat_button" icon="fa-paperclip">
+                            <div class="o_stat_info">
+                                <field name="doc_count" class="o_stat_value"/>
+                                <span class="o_stat_text">Documents</span>
+                            </div>
+                        </button>
+                    </div>
+                </xpath>
+
+                <!-- Support sick leave document uploads via native supported_attachment_ids -->
+                <xpath expr="//label[@for='supported_attachment_ids']" position="attributes">
+                    <attribute name="invisible">not leave_type_support_document and not enable_sick_leave_doc</attribute>
+                </xpath>
+                <xpath expr="//field[@name='supported_attachment_ids']" position="attributes">
+                    <attribute name="invisible">not leave_type_support_document and not enable_sick_leave_doc</attribute>
+                    <attribute name="required">is_sick_leave_doc_required</attribute>
+                </xpath>
+
+            </field>
+        </record>
+
+        <!-- Inherit List / Tree View for Leave Requests -->
+        <record id="hr_leave_view_tree_inherit_dsl" model="ir.ui.view">
+            <field name="name">hr.leave.view.tree.inherit.dsl</field>
+            <field name="model">hr.leave</field>
+            <field name="inherit_id" ref="hr_holidays.hr_leave_view_tree"/>
+            <field name="arch" type="xml">
+
+                <xpath expr="//button[@name='action_approve']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//button[@name='action_approve']" position="after">
+                    <button string="Approve" name="open_approval_wizard" type="object" icon="fa-check text-success"
+                            invisible="not can_approve or state != 'confirm'"/>
+                </xpath>
+
+                <xpath expr="//button[@name='action_validate']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//button[@name='action_validate']" position="after">
+                    <button string="Validate" name="open_validation_wizard" type="object" icon="fa-check text-success"
+                            invisible="not can_approve or state != 'validate1'"/>
+                </xpath>
+
+                <xpath expr="//button[@name='action_refuse']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//button[@name='action_refuse']" position="after">
+                    <button string="Refuse" name="open_refuse_wizard" type="object" icon="fa-ban text-danger"
+                            invisible="not can_approve or state not in ('confirm', 'validate', 'validate1')"/>
+                </xpath>
+
+            </field>
+        </record>
+
+        <!-- Search view inherit: People I Supervise filter -->
+        <record id="view_hr_holidays_filter_inherit_dsl" model="ir.ui.view">
+            <field name="name">hr.holidays.filter.inherit.dsl</field>
+            <field name="model">hr.leave</field>
+            <field name="inherit_id" ref="hr_holidays.view_hr_holidays_filter"/>
+            <field name="arch" type="xml">
+                <xpath expr="//filter[@name='my_team']" position="after">
+                    <filter string="People I Supervise" name="supervised_people"
+                        domain="[('employee_id.supervisor_id.user_id', '=', uid)]"
+                        help="Time off of people you are supervisor of"/>
+                </xpath>
+            </field>
+        </record>
+
+    </data>
+</odoo>

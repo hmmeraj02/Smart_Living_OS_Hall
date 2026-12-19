@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="payroll_group_insurance_wizard_form" model="ir.ui.view">
+        <field name="name">diu_payroll_group_insurance.report.wizard.form</field>
+        <field name="model">diu_payroll_group_insurance.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Group Insurance Report">
+                <group invisible="state != 'choose'">
+                    <group>
+                        <field name="start_date"/>
+                        <field name="year" invisible="1"/>
+                    </group>
+                    <group>
+                        <field name="end_date"/>
+                        <field name="month" invisible="1"/>
+                        <field name="state" invisible="1"/>
+                    </group>
+                </group>
+                <group invisible="state != 'choose'">
+                    <group>
+                        <field name="view_by"/>
+                    </group>
+                </group>
+                <div invisible="view_by == 'pdf' or state == 'choose'">
+                    <h2>Report Generated Successfully</h2>
+                    <p>Click here to download: <field name="file_data" readonly="1" filename="file_name"/></p>
+                </div>
+                <footer invisible="state != 'choose'">
+                    <button string="Show Report" class="btn-primary" type="object" name="print_report"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+                <footer invisible="state == 'choose'">
+                    <button string="Close" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_group_insurance_wizard" model="ir.actions.act_window">
+        <field name="name">Group Insurance Report</field>
+        <field name="res_model">diu_payroll_group_insurance.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem
+        id="menu_hr_payslip_view_group_insurance_wizard"
+        name="Group Insurance Report"
+        action="action_group_insurance_wizard"
+        parent="hr_payslip_monthly_report.menu_hr_payslip_reports"
+        groups="hr_payroll_community.group_hr_payroll_community_user"
+        sequence="4"/>
+</odoo>

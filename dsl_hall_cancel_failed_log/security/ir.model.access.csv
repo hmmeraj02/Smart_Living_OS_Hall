@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_dsl_hall_cancel_failed_row_user,dsl.hall.cancel.failed.row.user,model_dsl_hall_cancel_failed_row,base.group_user,1,1,1,1
+access_dsl_hall_cancel_failed_row_admin,dsl.hall.cancel.failed.row.admin,model_dsl_hall_cancel_failed_row,dsl_hall_core.group_hall_admin,1,1,1,1
+access_dsl_hall_cancel_failed_row_provost,dsl.hall.cancel.failed.row.provost,model_dsl_hall_cancel_failed_row,dsl_hall_core.group_hall_provost,1,1,1,1
+

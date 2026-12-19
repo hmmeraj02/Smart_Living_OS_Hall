@@ -1,0 +1,331 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================== -->
+    <!-- 1. PRODUCT KANBAN CARD CUSTOMIZATION (Page 3)                 -->
+    <!-- ============================================================== -->
+    <record id="product_template_kanban_view_inherit_dsl" model="ir.ui.view">
+        <field name="name">product.template.kanban.inherit.dsl</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="stock.product_template_kanban_stock_view"/>
+        <field name="priority" eval="99"/>
+        <field name="arch" type="xml">
+            <!-- Add total_amount_bdt to kanban fields -->
+            <xpath expr="//kanban" position="inside">
+                <field name="total_amount_bdt"/>
+                <field name="default_code"/>
+                <field name="qty_available"/>
+                <field name="uom_id"/>
+            </xpath>
+
+            <!-- Replace standard list_price line with Code, In Stock, and Total Amount -->
+            <xpath expr="//field[@name='list_price']/parent::span" position="replace">
+                <div class="mt-1 small">
+                    <div t-if="record.default_code.value">
+                        <span class="text-muted">Code:</span> <field name="default_code"/>
+                    </div>
+                    <div>
+                        <span class="text-muted">In Stock:</span> <field name="qty_available"/> <field name="uom_id"/>
+                    </div>
+                    <div class="fw-bold text-primary">
+                        <span class="text-muted fw-normal">Total Amount:</span> <field name="total_amount_bdt" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                    </div>
+                </div>
+            </xpath>
+
+            <!-- Hide duplicate on hand line added by stock -->
+            <xpath expr="//div[@groups='stock.group_stock_user']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+        </field>
+    </record>
+
+
+    <!-- ============================================================== -->
+    <!-- 2. PRODUCT FORM VIEW CUSTOMIZATION (Pages 4, 5, 6, 7)         -->
+    <!-- ============================================================== -->
+    <record id="product_template_form_view_inherit_dsl" model="ir.ui.view">
+        <field name="name">product.template.form.inherit.dsl</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_only_form_view"/>
+        <field name="priority" eval="98"/>
+        <field name="arch" type="xml">
+
+            <!-- Clean KPI Card Strip placed directly under Smart Living / Sales / Purchase options (Page 4 / P4) -->
+            <xpath expr="//div[@name='options']" position="after">
+                <div class="dsl-prod-kpis">
+                    <div class="dsl-prod-kpi" invisible="product_variant_count &gt; 1">
+                        <span class="dsl-kpi-lbl">Product Code</span>
+                        <div class="dsl-kpi-num">
+                            <field name="default_code" placeholder="e.g. P002" nolabel="1"/>
+                        </div>
+                    </div>
+                    <div class="dsl-prod-kpi dsl-kpi-green">
+                        <span class="dsl-kpi-lbl">In Stock</span>
+                        <div class="dsl-kpi-num">
+                            <field name="qty_available" readonly="1" nolabel="1"/>
+                            <span class="dsl-kpi-uom"><field name="uom_name" readonly="1" nolabel="1"/></span>
+                        </div>
+                    </div>
+                    <div class="dsl-prod-kpi dsl-kpi-red">
+                        <span class="dsl-kpi-lbl">Stock Out</span>
+                        <div class="dsl-kpi-num">
+                            <field name="stock_out_qty" readonly="1" nolabel="1"/>
+                            <span class="dsl-kpi-uom"><field name="uom_name" readonly="1" nolabel="1"/></span>
+                        </div>
+                    </div>
+                    <div class="dsl-prod-kpi dsl-kpi-teal ms-auto">
+                        <span class="dsl-kpi-lbl">Total Inventory Value</span>
+                        <div class="dsl-kpi-num">
+                            <field name="total_amount_bdt" widget="monetary" options="{'currency_field': 'currency_id'}" readonly="1" nolabel="1"/>
+                        </div>
+                    </div>
+                </div>
+            </xpath>
+
+            <!-- Reorganize General Information Tab to match P4 HTML Design -->
+            <!-- Tag group_general so any duplicate Code field from other extensions stays hidden -->
+            <xpath expr="//page[@name='general_information']//group[@name='group_general']" position="attributes">
+                <attribute name="class" add="dsl-prod-general-left" separator=" "/>
+            </xpath>
+            <xpath expr="//page[@name='general_information']//group[@name='group_standard_price']" position="attributes">
+                <attribute name="class" add="dsl-prod-general-right" separator=" "/>
+            </xpath>
+
+            <!-- Hide standard default_code in group_standard_price (edited in top Product Code KPI card) -->
+            <xpath expr="//group[@name='group_standard_price']//field[@name='default_code']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <!-- Hide Sales Price unless 'Sales' checkbox is ticked; remove dangling 'per' span -->
+            <xpath expr="//group[@name='group_standard_price']//label[@for='list_price']" position="attributes">
+                <attribute name="invisible">not sale_ok</attribute>
+            </xpath>
+            <xpath expr="//group[@name='group_standard_price']//div[@name='list_price_uom']" position="attributes">
+                <attribute name="invisible">not sale_ok</attribute>
+            </xpath>
+            <xpath expr="//div[@name='list_price_uom']//span[@name='uom_span']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <!-- Left Column (group_general): Category, Unit, Cost -->
+            <xpath expr="//group[@name='group_general']/field[@name='active']" position="after">
+                <xpath expr="//group[@name='group_standard_price']//field[@name='categ_id']" position="move"/>
+                <xpath expr="//div[@name='list_price_uom']//field[@name='uom_id']" position="move"/>
+                <xpath expr="//group[@name='group_standard_price']//label[@for='standard_price']" position="move"/>
+                <xpath expr="//group[@name='group_standard_price']//div[@name='standard_price_uom']" position="move"/>
+            </xpath>
+            <xpath expr="//group[@name='group_general']//field[@name='uom_id']" position="attributes">
+                <attribute name="string">Unit</attribute>
+                <attribute name="class"></attribute>
+                <attribute name="style"></attribute>
+            </xpath>
+
+            <!-- Right Column (group_standard_price): Attachment, Track Inventory, Product Type at top -->
+            <xpath expr="//group[@name='group_standard_price']//label[@for='list_price']" position="before">
+                <field name="product_attachment_file" filename="product_attachment_filename" widget="binary" string="Attachment"/>
+                <field name="product_attachment_filename" invisible="1"/>
+                <xpath expr="//group[@name='group_general']//label[@for='is_storable']" position="move"/>
+                <xpath expr="//group[@name='group_general']//field[@name='is_storable']/parent::div" position="move"/>
+                <xpath expr="//group[@name='group_general']//field[@name='type']" position="move"/>
+                <xpath expr="//group[@name='group_general']//field[@name='combo_ids']" position="move"/>
+            </xpath>
+
+            <!-- Put 'Details Information of Products' cleanly BEFORE 'Internal Notes' (Page 4 / P4) -->
+            <xpath expr="//page[@name='general_information']//group[@name='internal_notes']" position="before">
+                <div class="dsl-prod-note-section">
+                    <div class="dsl-prod-section-title">Details Information of Products</div>
+                    <div class="dsl-prod-note-box">
+                        <field name="details_info" nolabel="1" placeholder="Enter detailed technical specifications, model serials, warranty guidelines, or capacity details..."/>
+                    </div>
+                </div>
+            </xpath>
+
+            <xpath expr="//page[@name='general_information']//group[@name='internal_notes']" position="attributes">
+                <attribute name="class" add="dsl-prod-internal-notes" separator=" "/>
+            </xpath>
+
+            <!-- ========================================================== -->
+            <!-- Purchase Tab (Page 5 / Option A: Native Odoo Style)        -->
+            <!-- ========================================================== -->
+            <xpath expr="//page[@name='purchase']//field[@name='seller_ids']" position="before">
+                <separator string="Purchase History"/>
+                <field name="purchase_line_ids" readonly="1" nolabel="1">
+                    <list string="Purchase Orders" default_order="date_order desc" create="0" delete="0">
+                        <field name="date_order" string="Date" widget="date" width="110px"/>
+                        <field name="order_id" string="PO Reference" optional="hide" width="120px"/>
+                        <field name="name" string="Products Details"/>
+                        <field name="partner_id" string="Company / Vendor" width="200px"/>
+                        <field name="product_qty" string="Quantity" sum="Total Quantity" width="100px"/>
+                        <field name="unit_price_inc_tax" string="Unit Price (Inc. VAT &amp; AIT)" width="195px"/>
+                        <field name="price_total" string="Total Amount" sum="Total Amount" widget="monetary" options="{'currency_field': 'currency_id'}" width="140px"/>
+                        <field name="bill_status" string="Bill Status"
+                               decoration-success="bill_status == 'paid'"
+                               decoration-warning="bill_status in ('invoiced', 'waiting')"
+                               decoration-info="bill_status == 'draft'"
+                               widget="badge"
+                               width="115px"/>
+                        <field name="currency_id" column_invisible="True"/>
+                    </list>
+                </field>
+                <separator string="Vendor Pricelist" class="mt-4"/>
+            </xpath>
+
+            <!-- ========================================================== -->
+            <!-- Inventory Lifecycle & Movement Tab (Page 6 / Native Style) -->
+            <!-- ========================================================== -->
+            <xpath expr="//page[@name='inventory']/group[@name='inventory']" position="before">
+                <!-- Top 3 Compact Lifecycle KPIs (matching Header KPI style & HTML P6) -->
+                <div class="dsl-prod-kpis mt-1 mb-3">
+                    <div class="dsl-prod-kpi dsl-kpi-teal">
+                        <span class="dsl-kpi-lbl">Total Purchase Quantity</span>
+                        <div class="dsl-kpi-num">
+                            <field name="total_purchase_quantity" readonly="1" nolabel="1"/>
+                        </div>
+                    </div>
+                    <div class="dsl-prod-kpi dsl-kpi-amber">
+                        <span class="dsl-kpi-lbl">Total using/used Quantity</span>
+                        <div class="dsl-kpi-num">
+                            <field name="total_used_quantity" readonly="1" nolabel="1"/>
+                        </div>
+                    </div>
+                    <div class="dsl-prod-kpi dsl-kpi-red">
+                        <span class="dsl-kpi-lbl">Total Disposal Quantity</span>
+                        <div class="dsl-kpi-num">
+                            <field name="total_disposal_quantity" readonly="1" nolabel="1"/>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Department / Building Wise Analytics -->
+                <separator string="Department / Building Wise"/>
+                <group>
+                    <group>
+                        <field name="filter_department_id" string="Select Department" options="{'no_create': True}"/>
+                        <label for="filter_date_from" string="Date Range"/>
+                        <div class="o_row">
+                            <field name="filter_date_from" placeholder="Start Date"/>
+                            <span class="mx-1 text-muted">→</span>
+                            <field name="filter_date_to" placeholder="End Date"/>
+                        </div>
+                    </group>
+                    <group>
+                        <field name="dept_disposal_quantity" string="Total Disposal Qty" readonly="1"/>
+                        <field name="dept_used_quantity" string="Total Using/Used Qty" readonly="1"/>
+                        <field name="dept_purchase_quantity" string="Total Purchase Qty" readonly="1"/>
+                    </group>
+                </group>
+
+                <!-- Movement History Audit Table (Native Full-Width + Column Sums) -->
+                <separator string="Date Range (For Report)"/>
+                <field name="movement_audit_ids" readonly="1" nolabel="1">
+                    <list string="Stock Movement Log" create="0" delete="0">
+                        <field name="date" string="Date" width="110px"/>
+                        <field name="responsible" string="Responsible" width="170px"/>
+                        <field name="purchase_qty" string="Purchase Quantity" sum="Total Purchase" width="155px"/>
+                        <field name="delivery_qty" string="Delivery Quantity" sum="Total Delivery" width="155px"/>
+                        <field name="disposal_qty" string="Disposal Quantity" sum="Total Disposal" width="155px"/>
+                        <field name="remarks" string="Remarks"/>
+                    </list>
+                </field>
+
+                <!-- Clean Divider before Default Odoo Inventory Operations & Logistics -->
+                <separator string="Inventory Operations &amp; Logistics" class="mt-4"/>
+            </xpath>
+
+            <!-- ========================================================== -->
+            <!-- Delivery Tab & Requisition Sync (Page 7 / Native Style)    -->
+            <!-- ========================================================== -->
+            <xpath expr="//page[@name='inventory']" position="after">
+                <page string="Delivery" name="page_dsl_delivery">
+                    <field name="quick_delivery_allowed_req_ids" invisible="1"/>
+                    <field name="quick_delivery_allowed_employee_ids" invisible="1"/>
+
+                    <!-- Top 2-Column Native Report Groups -->
+                    <group>
+                        <group string="Report By Search">
+                            <field name="delivery_search_department_id" string="Department" options="{'no_create': True}"/>
+                            <label for="delivery_search_date_from" string="Date Range"/>
+                            <div class="o_row">
+                                <field name="delivery_search_date_from" placeholder="Start Date"/>
+                                <span class="mx-1 text-muted">→</span>
+                                <field name="delivery_search_date_to" placeholder="End Date"/>
+                            </div>
+                            <field name="delivery_search_delivered_qty" string="Delivered" readonly="1"/>
+                            <field name="delivery_search_demand_qty" string="New Demand" readonly="1"/>
+                        </group>
+                        <group string="Total Inventory Report">
+                            <field name="available_for_delivery" string="Available for Delivery" readonly="1"/>
+                            <field name="total_delivered_qty" string="Delivered" readonly="1"/>
+                            <field name="total_new_demand_qty" string="New Demand" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <!-- Input for Delivery (Restricted to Store Keeper / CI Manager) -->
+                    <div groups="dsl_general_requisition.group_requisition_store_keeper,dsl_general_requisition.group_requisition_manager">
+                        <separator string="Input for Delivery"/>
+                        <group>
+                            <group>
+                                <field name="quick_delivery_requisition_id"
+                                       string="Requisition (Optional)"
+                                       domain="[('id', 'in', quick_delivery_allowed_req_ids)]"
+                                       options="{'no_create': True}"
+                                       placeholder="Link an approved requisition (optional)..."/>
+                                <field name="quick_delivery_date" string="Date"/>
+                                <field name="quick_delivery_details" string="Details (2-4 Words)" placeholder="e.g. Hall A replacement"/>
+                            </group>
+                            <group>
+                                <field name="quick_delivery_department_id" string="Department" options="{'no_create': True}"/>
+                                <field name="quick_delivery_employee_id"
+                                       string="Recipient Employee"
+                                       domain="[('id', 'in', quick_delivery_allowed_employee_ids)]"
+                                       options="{'no_create': True}"/>
+                                <label for="quick_delivery_qty" string="Quantity"/>
+                                <div class="o_row">
+                                    <field name="quick_delivery_qty" class="oe_inline"/>
+                                    <button name="action_quick_deliver"
+                                            string="Deliver"
+                                            type="object"
+                                            class="btn btn-primary btn-sm ms-2"
+                                            icon="fa-truck"
+                                            confirm="Confirm stock delivery from Central Store? This will create and validate a Store Requisition Form (SRF)."/>
+                                </div>
+                            </group>
+                        </group>
+                    </div>
+
+                    <!-- Full-Width Native Delivery Report (Dynamically Filtered by Report By Search) -->
+                    <separator string="Delivery Report"/>
+                    <field name="filtered_delivery_issue_line_ids" readonly="1" nolabel="1">
+                        <list string="Delivered Items" create="0" delete="0">
+                            <field name="delivery_date" string="Date" widget="date" width="110px"/>
+                            <field name="requisition_no" string="Requisition Number" width="160px"/>
+                            <field name="employee_id" string="Employee Name"/>
+                            <field name="department_id" string="Department" width="180px"/>
+                            <field name="qty_issue" string="Quantity" sum="Total Quantity" width="110px"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- Clean Goods-Only Supply Chain Products Action (Excludes Accounting/Service GL Items) -->
+    <record id="action_supply_chain_products" model="ir.actions.act_window">
+        <field name="name">Products</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('type', '=', 'consu')]</field>
+        <field name="context">{'search_default_goods': 1, 'default_type': 'consu', 'default_is_storable': True}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Supply Chain Product!
+            </p>
+            <p>
+                Shared catalog across Inventory, Requisition, and Purchase. Only physical goods/assets appear here.
+            </p>
+        </field>
+    </record>
+
+</odoo>

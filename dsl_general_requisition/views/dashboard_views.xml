@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_dsl_requisition_dashboard" model="ir.actions.client">
+        <field name="name">Supply Chain Dashboard</field>
+        <field name="tag">dsl_general_requisition.dashboard</field>
+    </record>
+</odoo>

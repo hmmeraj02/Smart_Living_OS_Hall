@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+     <menuitem id="menu_multi_approval_root" name="Bill &amp; Budget"
+              web_icon="dsl_bill_and_budget,static/description/icon.png"
+              sequence="10"
+    />
+
+
+    <menuitem id="menu_multi_approval" name="Bill Dashboard"
+              parent="menu_multi_approval_root"
+              action="action_bill_budget_dashboard"
+              groups="dsl_bill_and_budget.bill_and_budget_user"
+              sequence="1"
+    />
+
+    <menuitem id="menu_bill_budget_configuration" name="Configuration"
+              parent="menu_multi_approval_root"
+              sequence="100"
+              groups="dsl_bill_and_budget.bill_and_budget_user"
+    />
+
+
+<!--    <menuitem id="menu_user_limit" name="Amount Limit"-->
+<!--              parent="menu_bill_budget_configuration" sequence="20"-->
+<!--              action="amount_approver_limit_action"-->
+<!--              groups="dsl_bill_and_budget.bill_and_budget_user"-->
+<!--    />-->
+
+<!--    <menuitem id="menu_job_center" name="Job Center"-->
+<!--              parent="menu_multi_approval" sequence="40"-->
+<!--              action="job_center_name"-->
+<!--    />-->
+
+<!--    <menuitem id="menu_job_create" name="Job Create"-->
+<!--              parent="menu_multi_approval" sequence="50"-->
+<!--              action="job_create_name"-->
+<!--    />-->
+
+<!--    <menuitem id="menu_job_summary" name="Budget Summary"-->
+<!--              parent="menu_multi_approval" sequence="60"-->
+<!--              action="job_summary_name"-->
+<!--    />-->
+
+<!--    <menuitem id="menu_work_order" name="Work Order"-->
+<!--              parent="menu_multi_approval" sequence="70"-->
+<!--              action="work_order_number"-->
+<!--    />-->
+
+<!--    <menuitem id="menu_job_advance" name="Advance Request &amp; Approve"-->
+<!--              parent="menu_multi_approval" sequence="80"-->
+<!--              action="job_advance_name"-->
+<!--    />-->
+
+<!--    <menuitem id="menu_job_advance_taken" name="Approved Advance Amount Summary"-->
+<!--              parent="menu_multi_approval" sequence="90"-->
+<!--              action="approve_advance_summary"-->
+<!--    />-->
+
+<!--    <menuitem id="menu_bil_generate" name="Bill And Adjustment"-->
+<!--              parent="menu_multi_approval" sequence="100"-->
+<!--              action="menu_bill_generate"-->
+<!--    />-->
+
+
+</odoo>

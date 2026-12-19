@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Task Form View: Checklist Toggle, Circular Gauge & Checklist Tab -->
+    <record id="view_task_form_checklist_inherit" model="ir.ui.view">
+        <field name="name">project.task.form.checklist.inherit</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_form2"/>
+        <field name="priority" eval="30"/>
+        <field name="arch" type="xml">
+            <!-- Checklist Checkbox & Circular Progress Gauge on Form -->
+            <xpath expr="//field[@name='tag_ids']" position="after">
+                <field name="check_box" string="Checklist"/>
+                <field name="maximum_rate" invisible="1"/>
+                <field name="progress_rate" string="Checklist Progress" widget="gauge"
+                       style="width:220px;height:160px;cursor:pointer;"
+                       options="{'max_field': 'maximum_rate'}"
+                       invisible="not check_box"/>
+            </xpath>
+
+            <!-- Checklist Notebook Page (visible only when Checklist is checked) -->
+            <xpath expr="//notebook" position="inside">
+                <page name="checklist_info" string="Checklist" invisible="not check_box">
+                    <div class="row align-items-center mb-3">
+                        <div class="col-md-6 d-flex align-items-center">
+                            <span class="fw-bold me-2">Progress:</span>
+                            <field name="progress_rate" widget="progressbar" class="w-50"/>
+                        </div>
+                        <div class="col-md-6 text-end text-muted" invisible="checklist_total == 0">
+                            <span>Completed: </span>
+                            <strong><field name="checklist_done" class="oe_inline"/> / <field name="checklist_total" class="oe_inline"/></strong>
+                        </div>
+                    </div>
+                    <field name="info_checklist">
+                        <list editable="bottom" decoration-success="status == 'done'" decoration-danger="status == 'cancel'" decoration-info="status == 'progress'">
+                            <field name="sequence" widget="handle"/>
+                            <field name="name" string="Work / Task Item" required="1"/>
+                            <field name="description" string="Description" optional="show"/>
+                            <field name="status" widget="badge" decoration-success="status == 'done'" decoration-danger="status == 'cancel'" decoration-info="status == 'progress'" decoration-muted="status == 'draft'"/>
+                            <button name="action_done" string="Done" type="object" icon="fa-check text-success" invisible="status in ['done', 'cancel']" title="Mark as Done"/>
+                            <button name="action_cancel" string="Cancel" type="object" icon="fa-times text-danger" invisible="status in ['done', 'cancel']" title="Cancel this item"/>
+                            <button name="action_progress" string="In Progress" type="object" icon="fa-play text-primary" invisible="status in ['progress', 'done']" title="Start Progress"/>
+                            <button name="action_reset" string="Reset" type="object" icon="fa-undo text-muted" invisible="status == 'draft'" title="Reset to Draft"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Task Kanban View: Circular Percentpie on Card when Checklist is active -->
+    <record id="view_task_kanban_checklist_inherit" model="ir.ui.view">
+        <field name="name">project.task.kanban.checklist.inherit</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_kanban"/>
+        <field name="arch" type="xml">
+            <xpath expr="//footer" position="inside">
+                <field name="check_box" invisible="1"/>
+                <field name="progress_rate" widget="percentpie" invisible="not check_box" class="ms-1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Task List View: Checklist Progress Column -->
+    <record id="view_task_tree_checklist_inherit" model="ir.ui.view">
+        <field name="name">project.task.list.checklist.inherit</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.project_task_view_tree_base"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='stage_id']" position="before">
+                <field name="progress_rate" string="Checklist %" widget="progressbar" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

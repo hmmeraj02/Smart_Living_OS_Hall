@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ── Dining Type Sequence ─────────────────────────────────── -->
+    <record id="seq_dsl_sl_dining_type" model="ir.sequence">
+        <field name="name">Dining Type Sequence</field>
+        <field name="code">dsl.sl.dining.type</field>
+        <field name="prefix">DT/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <!-- ── Dining Menu Sequence ─────────────────────────────────── -->
+    <record id="seq_dsl_sl_dining_menu" model="ir.sequence">
+        <field name="name">Dining Menu Sequence</field>
+        <field name="code">dsl.sl.dining.menu</field>
+        <field name="prefix">DM/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <!-- ── Dining Session Sequence ──────────────────────────────── -->
+    <record id="seq_dsl_sl_dining_session" model="ir.sequence">
+        <field name="name">Dining Session Sequence</field>
+        <field name="code">dsl.sl.dining.session</field>
+        <field name="prefix">DS/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <!-- ── Dining Registration Sequence ─────────────────────────── -->
+    <record id="seq_dsl_sl_dining_registration" model="ir.sequence">
+        <field name="name">Dining Registration Sequence</field>
+        <field name="code">dsl.sl.dining.registration</field>
+        <field name="prefix">DR/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <!-- ── Meal Off Sequence ─────────────────────────────────────── -->
+    <record id="seq_dsl_sl_dining_meal_off" model="ir.sequence">
+        <field name="name">Dining Meal Off Sequence</field>
+        <field name="code">dsl.sl.dining.meal.off</field>
+        <field name="prefix">MO/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <!-- ── Guest Meal Sequence ───────────────────────────────────── -->
+    <record id="seq_dsl_sl_dining_guest_meal" model="ir.sequence">
+        <field name="name">Dining Guest Meal Sequence</field>
+        <field name="code">dsl.sl.dining.guest.meal</field>
+        <field name="prefix">GM/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <!-- ── Dining Order Sequence ─────────────────────────────────── -->
+    <record id="seq_dsl_sl_dining_order" model="ir.sequence">
+        <field name="name">Dining Order Sequence</field>
+        <field name="code">dsl.sl.dining.order</field>
+        <field name="prefix">DO/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <!-- ── Dining Registration No Sequence ──────────────────────── -->
+    <record id="seq_dsl_sl_dining_registration_no" model="ir.sequence">
+        <field name="name">Dining Registration No Sequence</field>
+        <field name="code">dsl.sl.dining.registration.no</field>
+        <field name="prefix">DN</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+</odoo>

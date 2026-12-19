@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ════════════════════════════════════════════════════════════════════════
+         Inherit dsl.student form — add Program Code, Faculty & Programs
+    ════════════════════════════════════════════════════════════════════════ -->
+    <record id="view_dsl_student_form_subject_ext" model="ir.ui.view">
+        <field name="name">dsl.student.form.subject.ext</field>
+        <field name="model">dsl.student</field>
+        <field name="inherit_id" ref="dsl_student.view_dsl_student_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@id='page_academic']/group/group" position="after">
+                <group>
+                    <field name="subject_id" string="Program Code"
+                           context="{'show_subject_code_only': True}"
+                           options="{'no_create': True, 'no_open': True}"/>
+                    <field name="department_id" string="Faculty"
+                           readonly="1" force_save="1"
+                           options="{'no_open': True}"/>
+                    <field name="program_name" string="Programs"
+                           readonly="1"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+
+</odoo>

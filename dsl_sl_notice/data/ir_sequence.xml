@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_dsl_sl_notice" model="ir.sequence">
+            <field name="name">Smart Living Room Notice</field>
+            <field name="code">dsl.sl.core.notice</field>
+            <field name="prefix">RNTC/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="number_increment">1</field>
+        </record>
+    </data>
+    <data noupdate="0">
+        <function model="dsl.sl.core.notice" name="_fix_existing_notice_attachments"/>
+    </data>
+</odoo>

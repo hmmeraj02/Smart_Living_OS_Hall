@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_dsl_sl_leave_status" model="ir.sequence">
+            <field name="name">Student Leave Status Sequence</field>
+            <field name="code">dsl.sl.leave.status</field>
+            <field name="prefix">SL/LV/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+</odoo>
+

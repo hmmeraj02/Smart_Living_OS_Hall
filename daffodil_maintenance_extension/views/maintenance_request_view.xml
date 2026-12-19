@@ -1,0 +1,456 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <!-- Search View -->
+        <record id="maintenance_request_search_view" model="ir.ui.view">
+            <field name="name">maintenance.request.search.view</field>
+            <field name="model">maintenance.request</field>
+            <field name="priority" eval="7"/>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="name" string="Title"/>
+                    <field name="request_date" string="Request Date"/>
+                    <field name="employee_id" string="Request By"/>
+                    <field name="equipment_team_line_id" string="Request To (Team)"/>
+                    <field name="maintenance_team_id" invisible="1"/>
+                    <field name="responsible_employee_id" string="Responsible Person"/>
+                    <field name="schedule_date" string="Deadline"/>
+                    <field name="priority"/>
+                    <field name="stage_id" string="Status"/>
+                    <field name="category_id" string="Category"/>
+                    <filter string="My Maintenances" name="my_maintenances" domain="[('user_id', '=', uid)]"/>
+                    <separator/>
+                    <filter string="To Do" name="todo" domain="[('stage_id.done', '=', False)]"/>
+                    <separator/>
+                    <filter string="Blocked" name="kanban_state_block" domain="[('kanban_state', '=', 'blocked')]"/>
+                    <filter string="Ready" name="done" domain="[('kanban_state', '=', 'done')]"/>
+                    <separator/>
+                    <filter string="New Stage" name="stage_new" domain="[('stage_id.stage_type', '=', 'new')]"/>
+                    <filter string="In Progress Stage" name="stage_progress" domain="[('stage_id.stage_type', '=', 'progress')]"/>
+                    <filter string="Pending Stage" name="stage_pending" domain="[('stage_id.stage_type', '=', 'pending')]"/>
+                    <filter string="Completed Stage" name="stage_done" domain="[('stage_id.stage_type', '=', 'done')]"/>
+                    <separator/>
+                    <filter string="High-priority" name="high_priority" domain="[('priority', '=', '3')]"/>
+                    <separator/>
+                    <filter string="Unscheduled" name="unscheduled" domain="[('schedule_date', '=', False)]"/>
+                    <separator/>
+                    <filter string="Unread Messages" name="message_needaction" domain="[('message_needaction', '=', True)]"/>
+                    <separator/>
+                    <filter string="Archived" name="inactive" domain="[('archive', '=', True)]"/>
+                    <group expand="0" string="Group By...">
+                        <filter string="Request Date" name="request_date" domain="[]" context="{'group_by': 'request_date'}"/>
+                        <filter string="Request By" name="employee_id" domain="[]" context="{'group_by': 'employee_id'}"/>
+                        <filter string="Request To" name="equipment_team_line_id" domain="[]" context="{'group_by': 'equipment_team_line_id'}"/>
+                        <filter string="Responsible Person" name="responsible_employee_id" domain="[]" context="{'group_by': 'responsible_employee_id'}"/>
+                        <filter string="Category" name="groupby_category" domain="[]" context="{'group_by' : 'category_id'}"/>
+                        <filter string="Deadline" name="schedule_date" domain="[]" context="{'group_by' : 'schedule_date'}"/>
+                        <filter string="Priority" name="priority" domain="[]" context="{'group_by' : 'priority'}"/>
+                        <filter string="Status" name="stage_id" domain="[]" context="{'group_by' : 'stage_id'}"/>
+                        <filter string="Created By" name="created_by" domain="[]" context="{'group_by': 'owner_user_id'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>        
+        
+
+        <!-- Tree / List View -->
+        <record id="maintenance_request_tree_view" model="ir.ui.view">
+            <field name="name">maintenance.request.tree.view</field>
+            <field name="model">maintenance.request</field>
+            <field name="inherit_id" ref="maintenance.hr_equipment_request_view_tree"/>
+            <field name="arch" type="xml">
+                <data>
+                    
+                    <xpath expr="//field[@name='name']" position="before">
+                        <field name="code" string="Ticket Code"/>
+                        <xpath expr="//field[@name='request_date']" position="move"/>
+                    </xpath>
+
+                    <xpath expr="//field[@name='request_date']" position="attributes">
+                        <attribute name="string">Date</attribute>
+                        <attribute name="groups"></attribute>
+                    </xpath>
+
+                    <xpath expr="//field[@name='name']" position="attributes">
+                        <attribute name="string">Title</attribute>
+                    </xpath>
+
+                    <xpath expr="//field[@name='user_id']" position="before">
+                        <field name="equipment_team_line_id" string="Request To"/>
+                    </xpath>
+
+                    <xpath expr="//field[@name='user_id']" position="after">
+                        <field name="custom_responsible_name" string="Responsible Person"/>
+                    </xpath>
+
+                    <xpath expr="//field[@name='user_id']" position="attributes">
+                        <attribute name="column_invisible">True</attribute>
+                    </xpath>
+
+                    <xpath expr="//field[@name='category_id']" position="attributes">
+                        <attribute name="column_invisible">True</attribute>
+                    </xpath>
+
+                    <xpath expr="//field[@name='stage_id']" position="before">
+                        <field name="schedule_date" string="Deadline"/>
+                        <field name="priority"/>
+                    </xpath>
+
+                    <xpath expr="//field[@name='stage_id']" position="attributes">
+                        <attribute name="string">Status</attribute>
+                    </xpath>
+
+                    <xpath expr="//field[@name='company_id']" position="attributes">
+                        <attribute name="column_invisible">True</attribute>
+                    </xpath>
+
+                </data>
+            </field>
+        </record>
+        
+        <record id="maintenance_request_2_tree_view" model="ir.ui.view">
+            <field name="name">maintenance.request.tree.view.2</field>
+            <field name="model">maintenance.request</field>
+            <field name="inherit_id" ref="hr_maintenance.maintenance_request_view_tree_inherit_hr"/>
+            <field name="arch" type="xml">
+                <data>
+                    <xpath expr="//field[@name='employee_id']" position="attributes">
+                        <attribute name="column_invisible">True</attribute>
+                    </xpath>
+                    <xpath expr="//field[@name='employee_id']" position="after">
+                        <field name="custom_employee_name" string="Request By"/>
+                    </xpath>
+                </data>
+            </field>
+        </record>
+
+
+        <record id="maintenance_request_kanban_view" model="ir.ui.view">
+            <field name="name">maintenance.request.kanban.view</field>
+            <field name="model">maintenance.request</field>
+            <field name="inherit_id" ref="maintenance.hr_equipment_request_view_kanban"/>
+            <field name="arch" type="xml">
+                <data>
+                    <xpath expr="//progressbar" position="before">
+                        <field name="code"/>
+                        <field name="custom_employee_name"/>
+                    </xpath>
+                    <xpath expr="//field[@name='name']" position="before">
+                        <span t-if="record.code.raw_value"><field name="code"/> - </span>
+                    </xpath>
+                </data>
+            </field>
+        </record>
+
+        <record id="maintenance_request_kanban_view_2" model="ir.ui.view">
+            <field name="name">maintenance.request.kanban.view.2</field>
+            <field name="model">maintenance.request</field>
+            <field name="inherit_id" ref="hr_maintenance.maintenance_request_view_kanban_inherit_hr"/>
+            <field name="arch" type="xml">
+                <data>
+                    <xpath expr="//field[@name='employee_id']" position="replace">
+                        <span t-if="record.custom_employee_name.raw_value"><field name="custom_employee_name"/><br/></span>
+                    </xpath>
+                </data>
+            </field>
+        </record>
+
+        <!-- Form View -->
+        <record id="maintenance_request_form_view" model="ir.ui.view">
+            <field name="name">maintenance.request.form.view</field>
+            <field name="model">maintenance.request</field>
+            <field name="inherit_id" ref="maintenance.hr_equipment_request_view_form"/>
+            <field name="arch" type="xml">
+                <data>
+
+                    <xpath expr="//div[@class='oe_title']" position="replace">
+                        <div class="oe_title">
+                            <h2>
+                                <span class="o_form_label me-2">Ticket Code:</span>
+                                <field name="code" class="oe_inline" readonly="1"/>
+                            </h2>
+                            <label for="name" class="oe_edit_only" string="Title"/>
+                            <h1>
+                                <field name="name" placeholder="Maintenance Request"/>
+                            </h1>
+                        </div>
+                    </xpath>
+
+                    <xpath expr="//field[@name='employee_id']" position="attributes">
+                        <attribute name="string">Request By</attribute>
+                        <attribute name="readonly">1</attribute>
+                    </xpath>
+
+                    <xpath expr="//field[@name='maintenance_team_id']" position="attributes">
+                        <attribute name="invisible">1</attribute>
+                        <attribute name="required">0</attribute>
+                        <attribute name="force_save">1</attribute>
+                    </xpath>
+                    <xpath expr="//field[@name='maintenance_team_id']" position="after">
+                        <field name="equipment_team_line_id" string="Request To (Team)" required="1" options="{'no_create': True, 'no_create_edit': True}"/>
+                    </xpath>
+
+                    <xpath expr="//field[@name='user_id']" position="before">
+                        <field name="responsible_employee_id" string="Responsible Person" context="{'default_company_id': company_id}" required="1" options="{'no_create': True, 'no_create_edit': True}"/>
+                    </xpath>
+
+                    <xpath expr="//field[@name='user_id']" position="attributes">
+                        <attribute name="invisible">1</attribute>
+                    </xpath>
+
+                    <xpath expr="//field[@name='schedule_date']" position="attributes">
+                        <attribute name="string">Deadline</attribute>
+                    </xpath>
+
+                    <xpath expr="//group//field[@name='category_id']" position="attributes">
+                        <attribute name="invisible">0</attribute>
+                        <attribute name="readonly">0</attribute>
+                        <attribute name="options">{'no_open': True}</attribute>
+                        <attribute name="context">{'default_company_id': company_id}</attribute>
+                        <attribute name="groups"></attribute>
+                        <attribute name="required">1</attribute>
+                    </xpath>
+
+                    <xpath expr="//field[@name='equipment_id']" position="before">
+                        <xpath expr="//group//field[@name='category_id']" position="move"/>
+                    </xpath>
+
+                    <xpath expr="//field[@name='equipment_id']" position="attributes">
+                        <attribute name="domain">[('category_id', '=', category_id)]</attribute>
+                        <attribute name="context">{'default_company_id': company_id, 'default_category_id': category_id}</attribute>
+                        <attribute name="required">1</attribute>
+                    </xpath>
+                    
+                    <xpath expr="//notebook/page[1]" position="attributes">
+                        <attribute name="string">Description</attribute>
+                    </xpath>
+
+                    <xpath expr="//field[@name='description']" position="after">
+                        <field name="description_html" placeholder="Write"/>
+                    </xpath>
+
+                    <xpath expr="//field[@name='description']" position="attributes">
+                        <attribute name="invisible">1</attribute>
+                    </xpath>
+
+                    <xpath expr="//notebook/page[2]" position="attributes">
+                        <attribute name="invisible">1</attribute>
+                    </xpath>
+
+                    <xpath expr="//field[@name='maintenance_type']" position="attributes">
+                        <attribute name="invisible">1</attribute>
+                    </xpath>
+
+                    <xpath expr="//field[@name='request_date']" position="after">
+                        <xpath expr="//field[@name='priority']" position="move"/>
+                    </xpath>
+
+                    <xpath expr="//group//field[@name='company_id']" position="attributes">
+                        <attribute name="invisible">1</attribute>
+                    </xpath>
+
+                    <xpath expr="//field[@name='email_cc']" position="attributes">
+                        <attribute name="invisible">1</attribute>
+                    </xpath>
+
+                </data>
+            </field>
+        </record>
+
+        <!-- Equipment Kanban View -->
+        <record id="maintenance_equipment_kanban_inherit" model="ir.ui.view">
+            <field name="name">maintenance.equipment.kanban.inherit</field>
+            <field name="model">maintenance.equipment</field>
+            <field name="inherit_id" ref="maintenance.hr_equipment_view_kanban"/>
+            <field name="arch" type="xml">
+                <xpath expr="//templates//t[@t-name='card']/footer" position="before">
+                    <field name="category_id" invisible="1"/>
+                    <field name="equipment_team_line_ids" invisible="1"/>
+                    <div class="mt-2 d-flex flex-wrap align-items-center">
+                        <span t-if="record.category_id.raw_value" class="badge rounded-pill text-bg-info me-2 mb-1" style="font-size: 12px; padding: 4px 10px;">
+                            <i class="fa fa-tags"/> <field name="category_id"/>
+                        </span>
+                        <span t-if="record.equipment_team_line_ids.raw_value and record.equipment_team_line_ids.raw_value.length &gt; 0" class="badge rounded-pill text-bg-success mb-1" style="font-size: 12px; padding: 4px 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.15);">
+                            <i class="fa fa-users"/> <t t-esc="record.equipment_team_line_ids.raw_value.length"/> Team(s)
+                        </span>
+                    </div>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- Equipment Form View -->
+        <record id="maintenance_equipment_form_team_page_view" model="ir.ui.view">
+            <field name="name">maintenance.equipment.form.team.page.view</field>
+            <field name="model">maintenance.equipment</field>
+            <field name="inherit_id" ref="maintenance.hr_equipment_view_form"/>
+            <field name="arch" type="xml">
+                <data>
+                    <xpath expr="//field[@name='maintenance_team_id']" position="attributes">
+                        <attribute name="invisible">1</attribute>
+                    </xpath>
+
+                    <xpath expr="//page[@name='product_information']" position="after">
+                        <page string="Execution Team" name="maintenance_team_members">
+                            <group string="Execution Teams">
+                                <field name="equipment_team_line_ids" nolabel="1">
+                                    <list editable="bottom">
+                                        <field name="name" required="1" string="Exec. Team Name"/>
+                                        <field name="responsible_employee_id"/>
+                                        <field name="team_ids" string="Maintenance Teams" widget="many2many_tags"/>
+                                        <field name="member_ids" string="Team Members" widget="many2many_tags" readonly="1" force_save="1"/>
+                                        <field name="extra_member_ids" string="Extra Members" widget="many2many_tags" options="{'no_create_edit': True, 'no_create': True}"/>
+                                    </list>
+                                </field>
+                            </group>
+                        </page>
+                    </xpath>
+                </data>
+            </field>
+        </record>
+
+        <!-- Equipment Form View Inherit: Used By standard dropdown instead of radio -->
+        <record id="maintenance_equipment_view_form_inherit_assign_to" model="ir.ui.view">
+            <field name="name">maintenance.equipment.view.form.inherit.assign.to</field>
+            <field name="model">maintenance.equipment</field>
+            <field name="inherit_id" ref="hr_maintenance.maintenance_equipment_view_form_inherit_hr"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='equipment_assign_to']" position="attributes">
+                    <attribute name="widget"/>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- Stage Tree View Inherit -->
+        <record id="hr_equipment_stage_view_tree_inherit" model="ir.ui.view">
+            <field name="name">equipment.stage.tree.inherit</field>
+            <field name="model">maintenance.stage</field>
+            <field name="inherit_id" ref="maintenance.hr_equipment_stage_view_tree"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='done']" position="after">
+                    <field name="stage_type"/>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- Equipment Category Form View Inherit -->
+        <record id="maintenance_equipment_category_form_inherit" model="ir.ui.view">
+            <field name="name">maintenance.equipment.category.form.inherit</field>
+            <field name="model">maintenance.equipment.category</field>
+            <field name="inherit_id" ref="maintenance.hr_equipment_category_view_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='technician_user_id']" position="attributes">
+                    <attribute name="domain">[('share', '=', False)]</attribute>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- Category Kanban Dashboard View -->
+        <record id="maintenance_equipment_category_kanban_dashboard" model="ir.ui.view">
+            <field name="name">maintenance.equipment.category.kanban.dashboard</field>
+            <field name="model">maintenance.equipment.category</field>
+            <field name="arch" type="xml">
+                <kanban highlight_color="color" class="oe_background_grey o_kanban_dashboard" create="0">
+                    <field name="id"/>
+                    <field name="name"/>
+                    <field name="color"/>
+                    <field name="new_request_count"/>
+                    <field name="in_progress_count"/>
+                    <field name="pending_count"/>
+                    <field name="completed_count"/>
+                    <templates>
+                        <t t-name="card">
+                            <div class="o_kanban_card_header">
+                                <div class="o_kanban_card_header_title w-100 text-center">
+                                    <div class="o_primary" style="font-size: 18px; font-weight: bold;">
+                                        <a name="%(maintenance.hr_equipment_request_action)d" type="action" context="{'search_default_category_id': id, 'default_category_id': id}">
+                                            <field name="name"/>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="container o_kanban_card_content mt-2">
+                                <div class="row">
+                                    <div class="col-6">
+                                        <a name="%(maintenance.hr_equipment_request_action)d" type="action" context="{'search_default_category_id': id, 'default_category_id': id, 'search_default_stage_new': 1}">
+                                            <div class="btn btn-outline-primary w-100 text-start py-2 mb-2" style="font-size: 15px;">
+                                                New: <b><field name="new_request_count"/></b>
+                                            </div>
+                                        </a>
+                                    </div>
+                                    <div class="col-6">
+                                        <a name="%(maintenance.hr_equipment_request_action)d" type="action" context="{'search_default_category_id': id, 'default_category_id': id, 'search_default_stage_progress': 1}">
+                                            <div class="btn btn-outline-warning w-100 text-start py-2 mb-2" style="font-size: 15px;">
+                                                In Progress: <b><field name="in_progress_count"/></b>
+                                            </div>
+                                        </a>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-6">
+                                        <a name="%(maintenance.hr_equipment_request_action)d" type="action" context="{'search_default_category_id': id, 'default_category_id': id, 'search_default_stage_pending': 1}">
+                                            <div class="btn btn-outline-info w-100 text-start py-2" style="font-size: 15px;">
+                                                Pending: <b><field name="pending_count"/></b>
+                                            </div>
+                                        </a>
+                                    </div>
+                                    <div class="col-6">
+                                        <a name="%(maintenance.hr_equipment_request_action)d" type="action" context="{'search_default_category_id': id, 'default_category_id': id, 'search_default_stage_done': 1}">
+                                            <div class="btn btn-outline-success w-100 text-start py-2" style="font-size: 15px;">
+                                                Completed: <b><field name="completed_count"/></b>
+                                            </div>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </templates>
+                </kanban>
+            </field>
+        </record>
+
+
+        <!-- Category Dashboard Action -->
+        <record id="maintenance_dashboard_action_custom" model="ir.actions.act_window">
+            <field name="name">Maintenance Dashboard</field>
+            <field name="res_model">maintenance.equipment.category</field>
+            <field name="view_mode">kanban,form</field>
+            <field name="view_id" ref="maintenance_equipment_category_kanban_dashboard"/>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    No equipment categories found. Let's create one!
+                </p>
+            </field>
+        </record>
+
+
+        <!-- Action -->
+        <record id="maintenance.hr_equipment_request_action" model="ir.actions.act_window">
+            <field name="view_mode">list,kanban,form,pivot,graph,calendar</field>
+            <field name="view_id" ref="maintenance.hr_equipment_request_view_tree"/>
+            <field name="search_view_id" ref="daffodil_maintenance_extension.maintenance_request_search_view"/>
+        </record>
+
+
+        <!-- Override Menuitem -->
+        <menuitem
+            id="maintenance.menu_m_dashboard"
+            name="Dashboard"
+            parent="maintenance.menu_maintenance_title"
+            groups="daffodil_maintenance_extension.group_maintenance_manager,maintenance.group_equipment_manager"
+            action="maintenance_dashboard_action_custom"
+            sequence="0"/>
+        
+        <!-- Restrict Activity Assigned To to Internal Users Only -->
+        <record id="mail_activity_view_form_popup_restrict_internal" model="ir.ui.view">
+            <field name="name">mail.activity.view.form.popup.restrict.internal</field>
+            <field name="model">mail.activity</field>
+            <field name="inherit_id" ref="mail.mail_activity_view_form_popup"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='user_id']" position="attributes">
+                    <attribute name="domain">[('share', '=', False)]</attribute>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

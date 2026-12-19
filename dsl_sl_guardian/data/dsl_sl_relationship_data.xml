@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Default relationship types — noupdate so user edits are preserved on upgrade -->
+    <record id="rel_father"        model="dsl.sl.relationship"><field name="name">Father</field></record>
+    <record id="rel_mother"        model="dsl.sl.relationship"><field name="name">Mother</field></record>
+    <record id="rel_brother"       model="dsl.sl.relationship"><field name="name">Brother</field></record>
+    <record id="rel_sister"        model="dsl.sl.relationship"><field name="name">Sister</field></record>
+    <record id="rel_uncle"         model="dsl.sl.relationship"><field name="name">Uncle</field></record>
+    <record id="rel_aunt"          model="dsl.sl.relationship"><field name="name">Aunt</field></record>
+    <record id="rel_grandfather"   model="dsl.sl.relationship"><field name="name">Grandfather</field></record>
+    <record id="rel_grandmother"   model="dsl.sl.relationship"><field name="name">Grandmother</field></record>
+    <record id="rel_spouse"        model="dsl.sl.relationship"><field name="name">Spouse</field></record>
+    <record id="rel_legal_guardian" model="dsl.sl.relationship"><field name="name">Legal Guardian</field></record>
+</odoo>

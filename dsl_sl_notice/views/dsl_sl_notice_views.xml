@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ══ FORM VIEW ═════════════════════════════════════════════════ -->
+    <record id="view_dsl_sl_notice_form" model="ir.ui.view">
+        <field name="name">dsl.sl.core.notice.form</field>
+        <field name="model">dsl.sl.core.notice</field>
+        <field name="arch" type="xml">
+            <form string="Room Notice">
+                <header>
+                    <button name="action_publish" string="Publish &amp; Send Email"
+                            type="object" class="oe_highlight"
+                            invisible="is_published"/>
+                    <button name="action_unpublish" string="Unpublish"
+                            type="object"
+                            invisible="not is_published"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <!-- Published status button -->
+                        <button name="action_publish" type="object"
+                                class="oe_stat_button" icon="fa-globe"
+                                invisible="is_published">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">Unpublished</span>
+                            </div>
+                        </button>
+                        <button name="action_unpublish" type="object"
+                                class="oe_stat_button" icon="fa-globe"
+                                invisible="not is_published">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text text-success">Published</span>
+                            </div>
+                        </button>
+                        <!-- Recipients count button -->
+                        <button name="action_view_recipients" type="object"
+                                class="oe_stat_button" icon="fa-users">
+                            <field name="recipient_count" widget="statinfo" string="Recipients"/>
+                        </button>
+                    </div>
+
+                    <div class="oe_title">
+                        <h1><field name="code" readonly="1"/></h1>
+                        <h3><field name="name" placeholder="Notice Title..."/></h3>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="from_date"/>
+                            <field name="to_date"/>
+                        </group>
+                        <group>
+                        <field name="sl_type_id"/>
+                            <field name="sl_type_code" invisible="1"/>
+                            <field name="target"/>
+
+                            <!-- By Hall -->
+                            <field name="sl_ids" widget="many2many_tags"
+                                   invisible="target != 'by_hall'"
+                                   required="target == 'by_hall'"/>
+
+                            <!-- By Level -->
+                            <field name="level_ids" widget="many2many_tags"
+                                   invisible="target != 'by_level'"
+                                   required="target == 'by_level'"/>
+
+                            <!-- By Room -->
+                            <field name="room_ids" widget="many2many_tags"
+                                   invisible="target != 'by_room'"
+                                   required="target == 'by_room'"/>
+
+                            <!-- By User (domain restricted to allocated users) -->
+                            <field name="all_allocated_user_ids" invisible="1"/>
+                            <field name="user_ids" widget="many2many_tags"
+                                   domain="[('id', 'in', all_allocated_user_ids)]"
+                                   invisible="target != 'by_user'"
+                                   required="target == 'by_user'"
+                                   options="{'no_create': True}"/>
+
+                            <!-- By Gender -->
+<!--                            <field name="gender"-->
+<!--                                   invisible="target != 'by_gender'"-->
+<!--                                   required="target == 'by_gender'"/>-->
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Notice Content" name="content">
+                            <field name="description"
+                                   options="{'collaborative': true, 'resizable': true}"/>
+                            <separator string="Attachments"/>
+                            <field name="attachment_ids" widget="many2many_binary"/>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note" placeholder="Internal note..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ══ LIST VIEW ════════════════════════════════════════════════ -->
+    <record id="view_dsl_sl_notice_list" model="ir.ui.view">
+        <field name="name">dsl.sl.core.notice.list</field>
+        <field name="model">dsl.sl.core.notice</field>
+        <field name="arch" type="xml">
+            <list string="Room Notices">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="target"/>
+                <field name="from_date"/>
+                <field name="to_date"/>
+                <field name="recipient_count" string="Recipients"/>
+                <field name="create_uid" string="Created By"/>
+                <field name="is_published" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ══ SEARCH VIEW ══════════════════════════════════════════════ -->
+    <record id="view_dsl_sl_notice_search" model="ir.ui.view">
+        <field name="name">dsl.sl.core.notice.search</field>
+        <field name="model">dsl.sl.core.notice</field>
+        <field name="arch" type="xml">
+            <search string="Search Notices">
+                <field name="code"/>
+                <field name="name"/>
+                <filter string="Published"   name="filter_published"   domain="[('is_published', '=', True)]"/>
+                <filter string="Unpublished" name="filter_unpublished" domain="[('is_published', '=', False)]"/>
+                <filter string="My Notices"  name="filter_mine"        domain="[('create_uid', '=', uid)]"/>
+                <separator/>
+                <filter string="All Rooms"   name="filter_all"         domain="[('target', '=', 'all')]"/>
+                <filter string="By Hall"     name="filter_by_hall"     domain="[('target', '=', 'by_hall')]"/>
+                <filter string="By Level"    name="filter_by_level"    domain="[('target', '=', 'by_level')]"/>
+                <filter string="By Room"     name="filter_by_room"     domain="[('target', '=', 'by_room')]"/>
+                <filter string="By User"     name="filter_by_user"     domain="[('target', '=', 'by_user')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Target"    name="group_target"    context="{'group_by': 'target'}"/>
+                    <filter string="Published" name="group_published" context="{'group_by': 'is_published'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ══ ACTION ═══════════════════════════════════════════════════ -->
+    <record id="action_dsl_sl_notice" model="ir.actions.act_window">
+        <field name="name">Room Notices</field>
+        <field name="res_model">dsl.sl.core.notice</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first room notice
+            </p>
+        </field>
+    </record>
+
+</odoo>

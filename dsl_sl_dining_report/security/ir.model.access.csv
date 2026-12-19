@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_dining_due_report_wizard_user,dsl.sl.dining.due.report.wizard user,model_dsl_sl_dining_due_report_wizard,dsl_sl_dining.group_dining_user,1,1,1,1
+access_dining_due_report_wizard_manager,dsl.sl.dining.due.report.wizard manager,model_dsl_sl_dining_due_report_wizard,dsl_sl_dining.group_dining_manager,1,1,1,1
+access_dining_due_report_wizard_admin,dsl.sl.dining.due.report.wizard admin,model_dsl_sl_dining_due_report_wizard,dsl_sl_dining.group_dining_admin,1,1,1,1

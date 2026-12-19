@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_dsl_sl_central_dashboard_admin,dsl.sl.central.dashboard.admin,model_dsl_sl_central_dashboard,group_central_dashboard_admin,1,1,1,1

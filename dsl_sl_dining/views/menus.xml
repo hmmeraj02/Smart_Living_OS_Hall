@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ══ Root Menu ════════════════════════════════════════════════ -->
+    <menuitem id="menu_dining_root"
+              name="Hall Dining"
+              web_icon="dsl_sl_dining,static/description/icon.png"
+              groups="dsl_sl_dining.group_dining_user"
+              sequence="22"/>
+
+    <!-- ══ Registration ════════════════════════════════════════════ -->
+    <menuitem id="menu_dining_registration"
+              name="Registration"
+              parent="menu_dining_root"
+              action="action_dining_registration"
+              sequence="10"/>
+
+    <!-- ══ Session ══════════════════════════════════════════════════ -->
+    <menuitem id="menu_dining_session"
+              name="Session"
+              parent="menu_dining_root"
+              action="action_dining_session"
+              sequence="20"/>
+
+    <!-- ══ Meal Off ══════════════════════════════════════════════════ -->
+    <menuitem id="menu_dining_meal_off"
+              name="Meal Off"
+              parent="menu_dining_root"
+              action="action_dining_meal_off"
+              sequence="30"/>
+
+    <!-- ══ Guest Meal ════════════════════════════════════════════════ -->
+    <menuitem id="menu_dining_guest_meal"
+              name="Guest Meal"
+              parent="menu_dining_root"
+              action="action_dining_guest_meal"
+              sequence="40"/>
+
+    <!-- ══ Order ════════════════════════════════════════════════════ -->
+    <menuitem id="menu_dining_order"
+              name="Order"
+              parent="menu_dining_root"
+              action="action_dining_order"
+              sequence="50"/>
+
+    <!-- ══ Purchase ═════════════════════════════════════════════════ -->
+    <menuitem id="menu_dining_purchase"
+              name="Purchase"
+              parent="menu_dining_root"
+              groups="dsl_sl_dining.group_dining_admin"
+              sequence="55"/>
+
+    <!-- Purchase > Purchase Orders -->
+    <menuitem id="menu_dining_purchase_order"
+              name="Purchase Orders"
+              parent="menu_dining_purchase"
+              action="action_dining_purchase_order"
+              sequence="10"/>
+
+    <!-- Purchase > Vendors -->
+    <menuitem id="menu_dining_vendor"
+              name="Vendors"
+              parent="menu_dining_purchase"
+              action="action_dining_vendor"
+              sequence="20"/>
+
+    <!-- ══ Configuration ════════════════════════════════════════════ -->
+    <menuitem id="menu_dining_config"
+              name="Configuration"
+              parent="menu_dining_root"
+              groups="dsl_sl_dining.group_dining_admin"
+              sequence="100"/>
+
+    <!-- Type (under Configuration) -->
+    <menuitem id="menu_dining_config_type"
+              name="Type"
+              parent="menu_dining_config"
+              action="action_dining_type"
+              sequence="10"/>
+
+    <!-- Food Menu (under Configuration) -->
+    <menuitem id="menu_dining_config_menu"
+              name="Food Menu"
+              parent="menu_dining_config"
+              action="action_dining_menu"
+              sequence="20"/>
+
+    <!-- Settings (under Configuration) -->
+    <menuitem id="menu_dining_config_settings"
+              name="Settings"
+              parent="menu_dining_config"
+              action="action_dining_config_settings"
+              sequence="90"/>
+
+    <!-- ══ Kitchen ═══════════════════════════════════════════════════ -->
+    <menuitem id="menu_dining_kitchen"
+              name="Kitchen"
+              parent="menu_dining_root"
+              groups="dsl_sl_dining.group_dining_admin"
+              sequence="60"/>
+
+    <!-- Kitchen > Order (is_dining MRP Productions) -->
+    <menuitem id="menu_dining_kitchen_order"
+              name="Order"
+              parent="menu_dining_kitchen"
+              action="action_kitchen_mrp_production"
+              sequence="10"/>
+
+    <!-- Kitchen > Bill of Materials (is_dining BoMs) -->
+    <menuitem id="menu_dining_kitchen_bom"
+              name="Bill of Materials"
+              parent="menu_dining_kitchen"
+              action="dsl_sl_dining.action_kitchen_dining_bom"
+              sequence="20"/>
+
+</odoo>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="payroll_salary_deduction_wizard_form" model="ir.ui.view">
+        <field name="name">diu_payroll_salary_deduction.report.wizard.form</field>
+        <field name="model">diu_payroll_salary_deduction.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Salary Deduction Report">
+                <group invisible="state != 'choose'">
+                    <group>
+                        <field name="year"/>
+                    </group>
+                    <group>
+                        <field name="month"/>
+                        <field name="state" invisible="1"/>
+                    </group>
+                </group>
+                <group invisible="state != 'choose'">
+                    <group>
+                        <field name="view_by"/>
+                    </group>
+                </group>
+                <div invisible="view_by == 'pdf' or state == 'choose'">
+                    <h2>Report Generated Successfully</h2>
+                    <p>Click here to download: <field name="file_data" readonly="1" filename="file_name"/></p>
+                </div>
+                <footer invisible="state != 'choose'">
+                    <button string="Show Report" class="btn-primary" type="object" name="print_report"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+                <footer invisible="state == 'choose'">
+                    <button string="Close" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_salary_deduction_wizard" model="ir.actions.act_window">
+        <field name="name">Salary Deduction Report</field>
+        <field name="res_model">diu_payroll_salary_deduction.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem
+        id="menu_hr_payslip_view_salary_deduction_wizard"
+        name="Salary Deduction Report"
+        action="action_salary_deduction_wizard"
+        parent="hr_payslip_monthly_report.menu_hr_payslip_reports"
+        groups="hr_payroll_community.group_hr_payroll_community_user"
+        sequence="7"/>
+</odoo>

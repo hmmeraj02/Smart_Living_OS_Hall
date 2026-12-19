@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_core_complain_user,dsl.sl.core.complain user,model_dsl_sl_core_complain,dsl_sl_core_complain.group_core_complain_user,1,1,1,0
+access_core_complain_manager,dsl.sl.core.complain manager,model_dsl_sl_core_complain,dsl_sl_core_complain.group_core_complain_manager,1,1,1,1
+access_core_complain_category_user,dsl.sl.core.complain.category user,model_dsl_sl_core_complain_category,dsl_sl_core_complain.group_core_complain_user,1,0,0,0
+access_core_complain_category_manager,dsl.sl.core.complain.category manager,model_dsl_sl_core_complain_category,dsl_sl_core_complain.group_core_complain_manager,1,1,1,1

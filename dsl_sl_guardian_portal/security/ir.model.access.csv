@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_dsl_sl_core_notice_guardian_portal,dsl.sl.core.notice guardian portal,dsl_sl_notice.model_dsl_sl_core_notice,base.group_portal,1,0,0,0
+access_dsl_sl_core_complain_guardian_portal,dsl.sl.core.complain guardian portal,dsl_sl_core_complain.model_dsl_sl_core_complain,base.group_portal,1,0,1,0
+access_dsl_sl_core_complain_cat_guardian_portal,dsl.sl.core.complain.category guardian portal,dsl_sl_core_complain.model_dsl_sl_core_complain_category,base.group_portal,1,0,0,0
+access_dsl_sl_allocation_guardian_portal,dsl.sl.allocation.request guardian portal,dsl_hall_core.model_dsl_sl_allocation_request,base.group_portal,1,0,0,0
+access_dsl_sl_renew_guardian_portal,dsl.sl.allocation.renew guardian portal,dsl_hall_core.model_dsl_sl_allocation_renew,base.group_portal,1,0,0,0
+access_dsl_sl_cancel_guardian_portal,dsl.sl.allocation.cancel guardian portal,dsl_hall_core.model_dsl_sl_allocation_cancel,base.group_portal,1,0,0,0

@@ -1,0 +1,1390 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+<!-- ══ SIDEBAR INJECTION ══════════════════════════════════════════════
+     Injects COMPLAINTS section directly above My Profile link.
+════════════════════════════════════════════════════════════════════ -->
+<template id="portal_complain_sidebar_block" name="Complaints Sidebar Block"
+          inherit_id="dsl_sl_core_portal.portal_user_sidebar">
+    <xpath expr="//a[contains(@href,'/my/sl/profile')]" position="before">
+        <t t-if="(partner and partner.sl_partner_type and partner.sl_partner_type != 'student') or (env and env.user.partner_id.sl_partner_type and env.user.partner_id.sl_partner_type != 'student')">
+            <a href="/my/complaints"
+               t-attf-class="#{page_name in ('sl_complaints',) and 'active' or ''}">
+                <i class="fa fa-exclamation-circle nav-icon"/> Complaints
+            </a>
+        </t>
+    </xpath>
+</template>
+
+
+<!-- ══ COMPLAINT LIST ════════════════════════════════════════════════ -->
+<template id="portal_complain_list" name="Complaints">
+    <t t-call="portal.portal_layout">
+        <t t-set="page_name" t-value="'sl_complaints'"/>
+        <div class="sidebar-overlay"/>
+
+        <div class="ci-portal-container">
+            <t t-call="dsl_sl_core_portal.portal_header_bar"/>
+
+            <div class="sl-portal-wrapper">
+                <t t-call="dsl_sl_core_portal.portal_user_sidebar"/>
+
+                <div class="sl-portal-main">
+
+                    <t t-call="dsl_sl_core_portal.portal_user_breadcrumb_bar">
+                        <li class="active">Complaints</li>
+                    </t>
+
+                    <div class="ci-page-header">
+                        <div class="ci-page-title-wrap">
+                            <h1 class="ci-page-title">
+                                <i class="fa fa-exclamation-circle"/> Complaints &amp; Issues
+                            </h1>
+                            <p class="ci-page-subtitle">Report hall maintenance issues and monitor resolution progress</p>
+                        </div>
+                        <div class="ci-page-actions">
+                            <a href="/my/complaint/new" class="portal-btn portal-btn-primary">
+                                <i class="fa fa-plus"/> New Complaint
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- ── Stats bar ── -->
+                    <div class="ci-sub-stats-grid">
+                        <div class="ci-sub-stat-card">
+                            <div class="ci-sub-stat-info">
+                                <span class="ci-sub-stat-label">Total Reported</span>
+                                <span class="ci-sub-stat-value"><t t-esc="complaint_count"/></span>
+                            </div>
+                            <div class="ci-sub-stat-icon blue">
+                                <i class="fa fa-list"/>
+                            </div>
+                        </div>
+                        <t t-set="open_count" t-value="len([c for c in complaints if c.state in ('new','in_progress','pending')])"/>
+                        <div class="ci-sub-stat-card">
+                            <div class="ci-sub-stat-info">
+                                <span class="ci-sub-stat-label">In Progress / Pending</span>
+                                <span class="ci-sub-stat-value"><t t-esc="open_count"/></span>
+                            </div>
+                            <div class="ci-sub-stat-icon amber">
+                                <i class="fa fa-clock-o"/>
+                            </div>
+                        </div>
+                        <t t-set="done_count" t-value="len([c for c in complaints if c.state == 'completed'])"/>
+                        <div class="ci-sub-stat-card">
+                            <div class="ci-sub-stat-info">
+                                <span class="ci-sub-stat-label">Resolved Issues</span>
+                                <span class="ci-sub-stat-value"><t t-esc="done_count"/></span>
+                            </div>
+                            <div class="ci-sub-stat-icon green">
+                                <i class="fa fa-check-circle"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ── Complaints table ── -->
+                    <div class="ci-table-card">
+                        <div class="portal-section-header">
+                            <div class="portal-section-title">
+                                <i class="fa fa-history"/> Complaint History
+                            </div>
+                        </div>
+                        <div class="ci-table-responsive">
+                            <t t-if="not complaints">
+                                <div style="text-align:center;padding:48px 20px;color:#9ca3af;">
+                                    <i class="fa fa-inbox" style="font-size:38px;margin-bottom:12px;display:block;opacity:0.4;"/>
+                                    <div style="font-size:15px;font-weight:700;color:var(--ci-ink);">No complaints reported</div>
+                                    <div style="font-size:13px;margin-top:4px;">Have an issue in your room or hall? Submit a complaint above.</div>
+                                </div>
+                            </t>
+                            <t t-if="complaints">
+                                <table class="ci-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Code</th>
+                                            <th>Title</th>
+                                            <th>Category</th>
+                                            <th>Type</th>
+                                            <th>Date</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="complaints" t-as="c">
+                                            <tr>
+                                                <td>
+                                                    <a t-attf-href="/my/complaint/#{c.id}"
+                                                       style="font-weight:700;color:var(--ci-blue);text-decoration:none;">
+                                                        <t t-esc="c.code"/>
+                                                    </a>
+                                                </td>
+                                                <td><strong><t t-esc="c.name"/></strong></td>
+                                                <td><t t-esc="c.complain_category_id.name or '—'"/></td>
+                                                <td><t t-esc="c.sl_type_id.name or '—'"/></td>
+                                                <td>
+                                                    <t t-if="c.complain_date">
+                                                        <t t-esc="c.complain_date" t-options='{"widget":"date"}'/>
+                                                    </t>
+                                                    <t t-else="">—</t>
+                                                </td>
+                                                <td>
+                                                    <t t-set="cs" t-value="c.state"/>
+                                                    <span t-attf-class="ci-pill #{'ci-pill-blue' if cs == 'new' else ('ci-pill-amber' if cs == 'in_progress' else ('ci-pill-orange' if cs == 'pending' else ('ci-pill-green' if cs == 'completed' else 'ci-pill-red')))}">
+                                                        <t t-esc="cs.replace('_',' ').title()"/>
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </t>
+                        </div>
+                    </div>
+
+                </div><!-- /.sl-portal-main -->
+            </div><!-- /.sl-portal-wrapper -->
+        </div><!-- /.ci-portal-container -->
+    </t>
+</template>
+
+
+<!-- ══ COMPLAINT DETAIL ══════════════════════════════════════════════ -->
+<template id="portal_complain_detail" name="Complaint Detail">
+    <t t-call="portal.portal_layout">
+        <t t-set="page_name" t-value="'sl_complaints'"/>
+        <div class="sidebar-overlay"/>
+
+        <div class="ci-portal-container">
+            <t t-call="dsl_sl_core_portal.portal_header_bar"/>
+
+            <div class="sl-portal-wrapper">
+                <t t-call="dsl_sl_core_portal.portal_user_sidebar"/>
+
+                <div class="sl-portal-main">
+
+                <t t-call="dsl_sl_core_portal.portal_user_breadcrumb_bar">
+                    <li><a href="/my/complaints">Complaints</a></li>
+                    <li class="separator"><i class="fa fa-chevron-right"/></li>
+                    <li class="active"><t t-esc="complaint.code"/></li>
+                </t>
+
+                <!-- ── State variables ── -->
+                <t t-set="cs" t-value="complaint.state"/>
+                <t t-set="state_grad" t-value="
+                    'linear-gradient(135deg,#1e3a5f 0%,#2563eb 100%)' if cs == 'new' else
+                    'linear-gradient(135deg,#78350f 0%,#d97706 100%)' if cs == 'in_progress' else
+                    'linear-gradient(135deg,#9a3412 0%,#ea580c 100%)' if cs == 'pending' else
+                    'linear-gradient(135deg,#064e3b 0%,#059669 100%)' if cs == 'completed' else
+                    'linear-gradient(135deg,#7f1d1d 0%,#dc2626 100%)'"/>
+                <t t-set="state_color" t-value="
+                    '#2563eb' if cs == 'new' else
+                    '#d97706' if cs == 'in_progress' else
+                    '#ea580c' if cs == 'pending' else
+                    '#059669' if cs == 'completed' else
+                    '#dc2626'"/>
+
+                <!-- ── Hero banner ── -->
+                <div t-att-style="'background:' + state_grad + ';border-radius:16px;padding:28px 32px 24px;color:#fff;margin-bottom:20px;box-shadow:0 8px 32px rgba(0,0,0,.18);'"
+                     style="position:relative;overflow:hidden;">
+                    <!-- subtle pattern overlay -->
+                    <div style="position:absolute;top:-40px;right:-40px;width:220px;height:220px;
+                                background:rgba(255,255,255,.05);border-radius:50%;pointer-events:none;"/>
+                    <div style="position:absolute;bottom:-60px;right:60px;width:140px;height:140px;
+                                background:rgba(255,255,255,.04);border-radius:50%;pointer-events:none;"/>
+
+                    <div style="position:relative;z-index:1;">
+                        <!-- top row: label + back button -->
+                        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;opacity:.7;">
+                                <i class="fa fa-exclamation-circle" style="margin-right:5px;"/>Complaint
+                            </div>
+                            <a href="/my/complaints"
+                               style="display:inline-flex;align-items:center;gap:6px;
+                                      background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.35);
+                                      border-radius:8px;padding:5px 14px;color:#fff;text-decoration:none;
+                                      font-size:12px;font-weight:600;backdrop-filter:blur(4px);
+                                      transition:background .15s;">
+                                <i class="fa fa-arrow-left"/> Back to List
+                            </a>
+                        </div>
+
+                        <!-- title -->
+                        <div style="font-size:24px;font-weight:800;line-height:1.25;margin-bottom:14px;
+                                    letter-spacing:-.2px;max-width:600px;">
+                            <t t-esc="complaint.name"/>
+                        </div>
+
+                        <!-- meta chips row -->
+                        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+                            <!-- status -->
+                            <span style="background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.3);
+                                         border-radius:20px;padding:4px 14px;font-size:12px;font-weight:700;letter-spacing:.3px;">
+                                <t t-esc="cs.replace('_',' ').title()"/>
+                            </span>
+                            <!-- category -->
+                            <t t-if="complaint.complain_category_id">
+                                <span style="background:rgba(0,0,0,.15);border-radius:20px;padding:4px 12px;
+                                             font-size:12px;font-weight:500;opacity:.9;">
+                                    <i class="fa fa-tag" style="margin-right:4px;opacity:.7;"/>
+                                    <t t-esc="complaint.complain_category_id.name"/>
+                                </span>
+                            </t>
+                            <!-- date -->
+                            <t t-if="complaint.complain_date">
+                                <span style="font-size:12px;opacity:.75;">
+                                    <i class="fa fa-calendar" style="margin-right:4px;"/>
+                                    <t t-esc="complaint.complain_date" t-options='{"widget":"date"}'/>
+                                </span>
+                            </t>
+                            <!-- ref -->
+                            <span style="margin-left:auto;font-size:12px;font-weight:700;opacity:.85;letter-spacing:.5px;">
+                                Ref: <t t-esc="complaint.code"/>
+                            </span>
+                        </div>
+                    </div>
+                </div><!-- /hero -->
+
+                <!-- ── Info row ── -->
+                <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+                             gap:12px;margin-bottom:16px;">
+
+                    <!-- Category chip -->
+                    <div style="background:#fff;border:1.5px solid #e5e7eb;border-radius:12px;
+                                padding:14px 18px;display:flex;align-items:center;gap:12px;
+                                box-shadow:0 1px 4px rgba(0,0,0,.04);">
+                        <div t-att-style="'width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:' + state_color + '1a;flex-shrink:0;'">
+                            <i class="fa fa-tag" t-att-style="'color:' + state_color + ';font-size:15px;'"/>
+                        </div>
+                        <div>
+                            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#9ca3af;margin-bottom:2px;">Category</div>
+                            <div style="font-size:13px;font-weight:600;color:#111827;">
+                                <t t-esc="complaint.complain_category_id.name or '—'"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SL Type chip -->
+                    <div style="background:#fff;border:1.5px solid #e5e7eb;border-radius:12px;
+                                padding:14px 18px;display:flex;align-items:center;gap:12px;
+                                box-shadow:0 1px 4px rgba(0,0,0,.04);">
+                        <div t-att-style="'width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:' + state_color + '1a;flex-shrink:0;'">
+                            <i class="fa fa-building" t-att-style="'color:' + state_color + ';font-size:15px;'"/>
+                        </div>
+                        <div>
+                            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#9ca3af;margin-bottom:2px;">SL Type</div>
+                            <div style="font-size:13px;font-weight:600;color:#111827;">
+                                <t t-esc="complaint.sl_type_id.name or '—'"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Location chip (only if set) -->
+                    <t t-if="complaint.sl_id">
+                        <div style="background:#fff;border:1.5px solid #e5e7eb;border-radius:12px;
+                                    padding:14px 18px;display:flex;align-items:center;gap:12px;
+                                    box-shadow:0 1px 4px rgba(0,0,0,.04);">
+                            <div t-att-style="'width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:' + state_color + '1a;flex-shrink:0;'">
+                                <i class="fa fa-map-marker" t-att-style="'color:' + state_color + ';font-size:15px;'"/>
+                            </div>
+                            <div>
+                                <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#9ca3af;margin-bottom:2px;">Location</div>
+                                <div style="font-size:13px;font-weight:600;color:#111827;">
+                                    <t t-esc="complaint.sl_id.name"/>
+                                </div>
+                                <t t-if="complaint.level_id or complaint.room_id">
+                                    <div style="font-size:11px;color:#6b7280;margin-top:2px;">
+                                        <t t-if="complaint.level_id">Level <t t-esc="complaint.level_id.name"/></t>
+                                        <t t-if="complaint.level_id and complaint.room_id"> · </t>
+                                        <t t-if="complaint.room_id">Room <t t-esc="complaint.room_id.name"/></t>
+                                    </div>
+                                </t>
+                            </div>
+                        </div>
+                    </t>
+
+                    <!-- Status chip -->
+                    <div style="background:#fff;border:1.5px solid #e5e7eb;border-radius:12px;
+                                padding:14px 18px;display:flex;align-items:center;gap:12px;
+                                box-shadow:0 1px 4px rgba(0,0,0,.04);">
+                        <div t-att-style="'width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:' + state_color + '1a;flex-shrink:0;'">
+                            <i class="fa fa-circle" t-att-style="'color:' + state_color + ';font-size:12px;'"/>
+                        </div>
+                        <div>
+                            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#9ca3af;margin-bottom:2px;">Status</div>
+                            <div t-att-style="'font-size:13px;font-weight:700;color:' + state_color + ';'">
+                                <t t-esc="cs.replace('_',' ').title()"/>
+                            </div>
+                        </div>
+                    </div>
+                </div><!-- /info row -->
+
+                <!-- ── Allocation injection (hall/residence) ── -->
+                <div id="complain_allocation_section" style="display:contents;">
+                    <!-- Hall module injects hall allocation card here -->
+                    <!-- Residence module injects residence allocation card here -->
+                </div>
+
+                <!-- ── Complaint body ── -->
+                <div style="background:#fff;border:1.5px solid #e5e7eb;border-radius:14px;
+                             margin-bottom:16px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.04);">
+                    <div t-att-style="'background:' + state_grad + ';padding:13px 22px;display:flex;align-items:center;gap:10px;'">
+                        <i class="fa fa-align-left" style="color:rgba(255,255,255,.9);"/>
+                        <span style="color:#fff;font-size:13px;font-weight:700;">Complaint Details</span>
+                    </div>
+                    <div style="padding:22px 24px;line-height:1.85;font-size:14px;color:#374151;
+                                white-space:pre-line;min-height:80px;">
+                        <t t-esc="complaint.complain_body or '—'"/>
+                    </div>
+                </div>
+
+                <!-- ── Response ── -->
+                <div style="background:#fff;border:1.5px solid #e5e7eb;border-radius:14px;
+                             overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.04);">
+                    <t t-if="complaint.state == 'completed' and complaint.response_note">
+                        <div style="background:linear-gradient(135deg,#064e3b 0%,#059669 100%);padding:13px 22px;display:flex;align-items:center;gap:10px;">
+                            <i class="fa fa-check-circle" style="color:rgba(255,255,255,.9);"/>
+                            <span style="color:#fff;font-size:13px;font-weight:700;">Response</span>
+                        </div>
+                        <div style="padding:20px 24px;">
+                            <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;
+                                        background:#f0fdf4;border-radius:10px;border:1px solid #bbf7d0;margin-bottom:16px;">
+                                <i class="fa fa-check-circle" style="font-size:22px;color:#16a34a;flex-shrink:0;"/>
+                                <div>
+                                    <div style="font-size:13px;font-weight:700;color:#15803d;">Complaint Resolved</div>
+                                    <div style="font-size:12px;color:#166534;margin-top:2px;">
+                                        Responded by <strong><t t-esc="complaint.response_user_id.name or '—'"/></strong>
+                                        <t t-if="complaint.response_date">
+                                            · <t t-esc="complaint.response_date" t-options='{"widget":"date"}'/>
+                                        </t>
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="background:#f8fafc;border-radius:10px;padding:18px;
+                                        color:#374151;font-size:14px;line-height:1.85;white-space:pre-line;
+                                        border:1px solid #e2e8f0;">
+                                <t t-esc="complaint.response_note"/>
+                            </div>
+                        </div>
+                    </t>
+                    <t t-else="">
+                        <div style="padding:13px 22px;border-bottom:1px solid #f3f4f6;display:flex;align-items:center;gap:10px;">
+                            <i class="fa fa-reply" style="color:#6b7280;"/>
+                            <span style="font-size:13px;font-weight:700;color:#374151;">Response</span>
+                        </div>
+                        <div style="padding:40px 24px;text-align:center;">
+                            <div style="width:60px;height:60px;background:linear-gradient(135deg,#fef3c7,#fde68a);
+                                        border-radius:50%;display:flex;align-items:center;justify-content:center;
+                                        margin:0 auto 14px;box-shadow:0 4px 12px rgba(251,191,36,.3);">
+                                <i class="fa fa-hourglass-half" style="font-size:24px;color:#d97706;"/>
+                            </div>
+                            <div style="font-size:16px;font-weight:700;color:#1f2937;margin-bottom:6px;">Awaiting Response</div>
+                            <div style="font-size:13px;color:#6b7280;max-width:320px;margin:0 auto;line-height:1.6;">
+                                Your complaint has been received. We will review and respond shortly.
+                            </div>
+                        </div>
+                    </t>
+                </div>
+
+                <!-- ── Attachments ── -->
+                <t t-if="attachments">
+                    <div style="background:#fff;border:1.5px solid #e5e7eb;border-radius:14px;
+                                 margin-top:16px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.04);">
+                        <div style="padding:13px 22px;border-bottom:1px solid #f3f4f6;
+                                    display:flex;align-items:center;gap:10px;">
+                            <i class="fa fa-paperclip" style="color:#6b7280;"/>
+                            <span style="font-size:13px;font-weight:700;color:#374151;">Attachments</span>
+                            <span style="margin-left:4px;background:#f3f4f6;border-radius:20px;
+                                         padding:2px 10px;font-size:12px;color:#6b7280;font-weight:600;">
+                                <t t-esc="len(attachments)"/>
+                            </span>
+                        </div>
+                        <div style="padding:16px 20px;display:flex;flex-wrap:wrap;gap:8px;">
+                            <t t-foreach="attachments" t-as="att">
+                                <a t-att-href="'/web/content/%d?download=true' % att.id"
+                                   target="_blank"
+                                   style="display:inline-flex;align-items:center;gap:8px;padding:8px 14px;
+                                          background:#f9fafb;border:1.5px solid #e5e7eb;border-radius:10px;
+                                          text-decoration:none;max-width:260px;">
+                                    <div style="width:30px;height:30px;background:#eff6ff;border-radius:8px;
+                                                display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                        <i class="fa fa-file-o" style="color:#2563eb;font-size:14px;"/>
+                                    </div>
+                                    <div style="overflow:hidden;">
+                                        <div style="font-size:12px;font-weight:600;color:#374151;
+                                                    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                                            <t t-esc="att.name"/>
+                                        </div>
+                                        <div style="font-size:11px;color:#9ca3af;margin-top:1px;">
+                                            <t t-if="att.file_size">
+                                                <t t-esc="'%.1f KB' % (att.file_size / 1024.0)"/>
+                                            </t>
+                                        </div>
+                                    </div>
+                                    <i class="fa fa-download" style="color:#9ca3af;font-size:12px;flex-shrink:0;"/>
+                                </a>
+                            </t>
+                        </div>
+                    </div>
+                </t>
+
+            </div><!-- /.sl-portal-main -->
+        </div><!-- /.sl-portal-wrapper -->
+        </div><!-- /.ci-portal-container -->
+    </t>
+</template>
+
+
+<!-- ══ NEW COMPLAINT FORM ════════════════════════════════════════════ -->
+<template id="portal_complain_new" name="New Complaint">
+    <t t-call="portal.portal_layout">
+        <t t-set="page_name" t-value="'sl_complaints'"/>
+        <div class="sidebar-overlay"/>
+
+        <div class="ci-portal-container">
+            <t t-call="dsl_sl_core_portal.portal_header_bar"/>
+
+            <div class="sl-portal-wrapper">
+                <t t-call="dsl_sl_core_portal.portal_user_sidebar"/>
+
+                <div class="sl-portal-main">
+
+                <t t-call="dsl_sl_core_portal.portal_user_breadcrumb_bar">
+                    <li><a href="/my/complaints">Complaints</a></li>
+                    <li class="separator"><i class="fa fa-chevron-right"/></li>
+                    <li class="active">New Complaint</li>
+                </t>
+
+                <!-- Scoped Modern Styles for Complaint Submission -->
+                <style><![CDATA[
+                    .ci-complain-form-wrapper {
+                        max-width: 880px;
+                        margin: 0 auto;
+                        padding-bottom: 40px;
+                    }
+                    .ci-form-card {
+                        background: #ffffff;
+                        border-radius: 16px;
+                        border: 1px solid #e2e8f0;
+                        box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.07);
+                        overflow: hidden;
+                    }
+                    .ci-form-card-header {
+                        background: linear-gradient(135deg, #071f3a 0%, #0b5db5 100%);
+                        padding: 24px 28px;
+                        color: #ffffff;
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-between;
+                        gap: 16px;
+                        flex-wrap: wrap;
+                    }
+                    .ci-form-header-title {
+                        font-size: 20px;
+                        font-weight: 700;
+                        color: #ffffff;
+                        margin: 0 0 4px 0;
+                        display: flex;
+                        align-items: center;
+                        gap: 10px;
+                    }
+                    .ci-form-header-desc {
+                        font-size: 13px;
+                        color: #bfdbfe;
+                        margin: 0;
+                    }
+                    .ci-form-header-badge {
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 6px;
+                        background: rgba(255, 255, 255, 0.15);
+                        backdrop-filter: blur(4px);
+                        border: 1px solid rgba(255, 255, 255, 0.25);
+                        padding: 6px 14px;
+                        border-radius: 999px;
+                        font-size: 12px;
+                        font-weight: 600;
+                        color: #ffffff;
+                    }
+                    .ci-form-body {
+                        padding: 28px 32px;
+                    }
+                    @media (max-width: 768px) {
+                        .ci-form-body {
+                            padding: 20px 16px;
+                        }
+                    }
+
+                    /* Field Grouping */
+                    .ci-form-group {
+                        margin-bottom: 24px;
+                    }
+                    .ci-field-header {
+                        margin-bottom: 8px;
+                    }
+                    .ci-field-label {
+                        font-size: 14.5px;
+                        font-weight: 700;
+                        color: #0f172a;
+                        margin-bottom: 3px;
+                        display: flex;
+                        align-items: center;
+                        gap: 8px;
+                    }
+                    .ci-field-label i {
+                        color: #0b5db5;
+                        font-size: 15px;
+                    }
+                    .ci-field-req {
+                        color: #ef4444;
+                        margin-left: 2px;
+                    }
+                    .ci-field-hint {
+                        font-size: 12.5px;
+                        color: #64748b;
+                        display: block;
+                        line-height: 1.4;
+                    }
+
+                    /* Category Chips Grid */
+                    .ci-cat-chips-grid {
+                        display: grid;
+                        grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+                        gap: 10px;
+                        margin-bottom: 12px;
+                    }
+                    .ci-cat-chip-btn {
+                        display: flex;
+                        align-items: center;
+                        gap: 10px;
+                        padding: 10px 14px;
+                        background: #f8fafc;
+                        border: 1.5px solid #e2e8f0;
+                        border-radius: 12px;
+                        color: #334155;
+                        font-size: 13px;
+                        font-weight: 600;
+                        cursor: pointer;
+                        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+                        user-select: none;
+                        text-align: left;
+                        width: 100%;
+                    }
+                    .ci-cat-chip-btn:hover {
+                        background: #eff6ff;
+                        border-color: #93c5fd;
+                        color: #0b5db5;
+                        transform: translateY(-1px);
+                    }
+                    .ci-cat-chip-btn.active {
+                        background: #eff6ff;
+                        border-color: #0b5db5;
+                        color: #0b5db5;
+                        box-shadow: 0 0 0 1px #0b5db5, 0 3px 10px rgba(11, 93, 181, 0.12);
+                    }
+                    .ci-cat-chip-icon {
+                        width: 32px;
+                        height: 32px;
+                        border-radius: 8px;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        font-size: 14px;
+                        background: #ffffff;
+                        border: 1px solid #e2e8f0;
+                        color: #475569;
+                        flex-shrink: 0;
+                        transition: all 0.2s ease;
+                    }
+                    .ci-cat-chip-btn.active .ci-cat-chip-icon {
+                        background: #0b5db5;
+                        color: #ffffff;
+                        border-color: #0b5db5;
+                    }
+                    .ci-cat-chip-name {
+                        flex: 1;
+                        white-space: nowrap;
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                    }
+                    .ci-cat-chip-check {
+                        font-size: 12px;
+                        color: #0b5db5;
+                        display: none;
+                        margin-left: auto;
+                    }
+                    .ci-cat-chip-btn.active .ci-cat-chip-check {
+                        display: inline-block;
+                    }
+
+                    /* Select Fallback / Dropdown Row */
+                    .ci-cat-select-container {
+                        position: relative;
+                        display: flex;
+                        align-items: center;
+                    }
+                    .ci-cat-select-icon {
+                        position: absolute;
+                        left: 14px;
+                        color: #64748b;
+                        pointer-events: none;
+                        font-size: 14px;
+                    }
+                    .ci-cat-select-dropdown {
+                        width: 100%;
+                        padding: 10px 14px 10px 38px;
+                        background: #f8fafc;
+                        border: 1.5px solid #cbd5e1;
+                        border-radius: 10px;
+                        font-size: 13.5px;
+                        font-weight: 600;
+                        color: #1e293b;
+                        cursor: pointer;
+                        transition: all 0.2s ease;
+                    }
+                    .ci-cat-select-dropdown:focus {
+                        border-color: #0b5db5;
+                        background: #ffffff;
+                        box-shadow: 0 0 0 3px rgba(11, 93, 181, 0.12);
+                        outline: none;
+                    }
+
+                    /* Complaint Title Input */
+                    .ci-title-input-wrap {
+                        position: relative;
+                        display: flex;
+                        align-items: center;
+                    }
+                    .ci-title-input-icon {
+                        position: absolute;
+                        left: 14px;
+                        color: #0b5db5;
+                        font-size: 15px;
+                        pointer-events: none;
+                    }
+                    .ci-title-input {
+                        width: 100%;
+                        padding: 12px 16px 12px 42px;
+                        border: 1.5px solid #cbd5e1;
+                        border-radius: 10px;
+                        font-size: 15px;
+                        font-weight: 600;
+                        color: #0f172a;
+                        background: #ffffff;
+                        transition: all 0.2s ease;
+                    }
+                    .ci-title-input:focus {
+                        border-color: #0b5db5;
+                        box-shadow: 0 0 0 4px rgba(11, 93, 181, 0.12);
+                        outline: none;
+                    }
+
+                    /* Quick Suggestions Pill Box */
+                    .ci-suggestions-box {
+                        margin-top: 10px;
+                        background: #fafcff;
+                        border: 1px dashed #bfdbfe;
+                        border-radius: 10px;
+                        padding: 10px 14px;
+                    }
+                    .ci-suggestions-title {
+                        font-size: 11.5px;
+                        font-weight: 700;
+                        color: #3b82f6;
+                        text-transform: uppercase;
+                        letter-spacing: 0.4px;
+                        margin-bottom: 8px;
+                        display: flex;
+                        align-items: center;
+                        gap: 6px;
+                    }
+                    .ci-suggestions-list {
+                        display: flex;
+                        flex-wrap: wrap;
+                        gap: 6px;
+                    }
+                    .ci-suggestion-btn {
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 5px;
+                        padding: 5px 13px;
+                        background: #ffffff;
+                        border: 1px solid #cbd5e1;
+                        border-radius: 20px;
+                        font-size: 12px;
+                        font-weight: 600;
+                        color: #334155;
+                        cursor: pointer;
+                        transition: all 0.18s ease;
+                        user-select: none;
+                    }
+                    .ci-suggestion-btn:hover {
+                        background: #eff6ff;
+                        border-color: #0b5db5;
+                        color: #0b5db5;
+                        transform: translateY(-1px);
+                    }
+
+                    /* Details Textarea Toolbar */
+                    .ci-details-toolbar {
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-between;
+                        width: 100%;
+                        flex-wrap: wrap;
+                        gap: 8px;
+                        margin-bottom: 4px;
+                    }
+                    .ci-insert-template-btn {
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 6px;
+                        padding: 4px 12px;
+                        background: #eff6ff;
+                        border: 1px solid #bfdbfe;
+                        border-radius: 8px;
+                        color: #1d4ed8;
+                        font-size: 12px;
+                        font-weight: 600;
+                        cursor: pointer;
+                        transition: all 0.2s ease;
+                    }
+                    .ci-insert-template-btn:hover {
+                        background: #dbeafe;
+                        border-color: #93c5fd;
+                    }
+                    .ci-details-textarea {
+                        width: 100%;
+                        padding: 14px 16px;
+                        border: 1.5px solid #cbd5e1;
+                        border-radius: 10px;
+                        font-size: 14px;
+                        line-height: 1.6;
+                        color: #0f172a;
+                        background: #ffffff;
+                        transition: all 0.2s ease;
+                        resize: vertical;
+                        min-height: 135px;
+                        font-family: inherit;
+                    }
+                    .ci-details-textarea:focus {
+                        border-color: #0b5db5;
+                        box-shadow: 0 0 0 4px rgba(11, 93, 181, 0.12);
+                        outline: none;
+                    }
+                    .ci-details-footer {
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-between;
+                        margin-top: 6px;
+                        font-size: 12px;
+                        color: #64748b;
+                    }
+                    .ci-char-badge {
+                        font-weight: 700;
+                        color: #0b5db5;
+                    }
+
+                    /* File Upload Dropzone */
+                    .ci-upload-dropzone {
+                        display: flex;
+                        flex-direction: column;
+                        align-items: center;
+                        justify-content: center;
+                        gap: 8px;
+                        padding: 24px 20px;
+                        border: 2px dashed #cbd5e1;
+                        border-radius: 12px;
+                        background: #f8fafc;
+                        cursor: pointer;
+                        transition: all 0.2s ease;
+                        text-align: center;
+                    }
+                    .ci-upload-dropzone:hover {
+                        border-color: #0b5db5;
+                        background: #eff6ff;
+                    }
+                    .ci-upload-icon-box {
+                        width: 44px;
+                        height: 44px;
+                        background: #ffffff;
+                        border-radius: 10px;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+                    }
+                    .ci-upload-icon-box i {
+                        font-size: 20px;
+                        color: #0b5db5;
+                    }
+
+                    /* Actions */
+                    .ci-form-actions-bar {
+                        display: flex;
+                        align-items: center;
+                        justify-content: flex-end;
+                        gap: 12px;
+                        margin-top: 30px;
+                        padding-top: 20px;
+                        border-top: 1px solid #f1f5f9;
+                    }
+                    .ci-btn-back {
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 6px;
+                        padding: 10px 20px;
+                        background: #ffffff;
+                        border: 1.5px solid #cbd5e1;
+                        border-radius: 10px;
+                        font-size: 13.5px;
+                        font-weight: 600;
+                        color: #475569;
+                        text-decoration: none;
+                        transition: all 0.2s ease;
+                    }
+                    .ci-btn-back:hover {
+                        background: #f1f5f9;
+                        color: #0f172a;
+                        text-decoration: none;
+                    }
+                    .ci-btn-submit-main {
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 8px;
+                        padding: 11px 26px;
+                        background: linear-gradient(135deg, #0b5db5 0%, #071f3a 100%);
+                        color: #ffffff;
+                        border: none;
+                        border-radius: 10px;
+                        font-size: 14px;
+                        font-weight: 700;
+                        cursor: pointer;
+                        box-shadow: 0 3px 12px rgba(11, 93, 181, 0.25);
+                        transition: all 0.2s ease;
+                    }
+                    .ci-btn-submit-main:hover {
+                        transform: translateY(-1px);
+                        box-shadow: 0 5px 16px rgba(11, 93, 181, 0.35);
+                    }
+                ]]></style>
+
+                <div class="ci-complain-form-wrapper">
+
+                    <!-- Page Header Bar -->
+                    <div class="ci-page-header" style="margin-bottom:20px;">
+                        <div class="ci-page-title-wrap">
+                            <h1 class="ci-page-title">
+                                <i class="fa fa-exclamation-circle text-primary"/> Submit New Complaint
+                            </h1>
+                            <p class="ci-page-subtitle">Report a facility, room fixture, or maintenance issue directly to hall administration</p>
+                        </div>
+                        <div class="ci-page-actions">
+                            <a href="/my/complaints" class="ci-btn-back">
+                                <i class="fa fa-arrow-left"/> Back to Complaints
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Error Banner -->
+                    <t t-if="error">
+                        <div style="background:#fee2e2;border:1px solid #fca5a5;border-radius:12px;padding:14px 18px;color:#991b1b;margin-bottom:20px;font-size:14px;display:flex;align-items:center;gap:10px;">
+                            <i class="fa fa-exclamation-triangle" style="font-size:18px;"/>
+                            <div>
+                                <strong>Submission Alert:</strong> <t t-esc="error"/>
+                            </div>
+                        </div>
+                    </t>
+
+                    <form action="/my/complaint/new/submit" method="post" enctype="multipart/form-data" id="ci-complaint-form">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                        <div class="ci-form-card">
+                            <div class="ci-form-card-header">
+                                <div>
+                                    <h2 class="ci-form-header-title">
+                                        <i class="fa fa-pencil-square-o"/> Complaint Ticket Information
+                                    </h2>
+                                    <p class="ci-form-header-desc">
+                                        Fill in the issue details below. Your ticket will be dispatched to the hall maintenance department.
+                                    </p>
+                                </div>
+                                <div class="ci-form-header-badge">
+                                    <i class="fa fa-bolt"/> Rapid Support
+                                </div>
+                            </div>
+
+                            <div class="ci-form-body">
+
+                                <!-- ══ Location / Allocation Hook Container (preserved for modules) ══ -->
+                                <div id="complain_form_allocation_fields">
+                                    <t t-if="scanned_level">
+                                        <!-- Hidden inputs — auto-filled from scanned Level QR Code -->
+                                        <input type="hidden" name="level_id" t-att-value="scanned_level.id"/>
+                                        <input type="hidden" name="sl_id"    t-att-value="scanned_level.sl_id.id or ''"/>
+
+                                        <!-- Read-only display card for scanned location -->
+                                        <div class="ci-form-group">
+                                            <div class="ci-field-header">
+                                                <label class="ci-field-label">
+                                                    <i class="fa fa-qrcode" style="color:#16a34a;"/> Scanned QR Location
+                                                </label>
+                                            </div>
+                                            <div style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:12px;padding:16px 20px;">
+                                                <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+                                                    <i class="fa fa-check-circle" style="color:#16a34a;font-size:13px;"/>
+                                                    <span style="font-size:11px;font-weight:700;color:#16a34a;text-transform:uppercase;letter-spacing:.5px;">
+                                                        Location Verified via QR Code
+                                                    </span>
+                                                </div>
+                                                <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;">
+                                                    <div style="background:#fff;border:1px solid #bbf7d0;border-radius:10px;padding:10px 14px;">
+                                                        <div style="font-size:10px;font-weight:700;color:#16a34a;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px;">Building</div>
+                                                        <div style="font-size:13px;font-weight:600;color:#111827;"><t t-esc="scanned_level.sl_id.name or '—'"/></div>
+                                                    </div>
+                                                    <div style="background:#fff;border:1px solid #bbf7d0;border-radius:10px;padding:10px 14px;">
+                                                        <div style="font-size:10px;font-weight:700;color:#16a34a;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px;">Level / Floor</div>
+                                                        <div style="font-size:13px;font-weight:700;color:#15803d;"><t t-esc="scanned_level.name"/></div>
+                                                    </div>
+                                                    <t t-if="scanned_level.room_ids">
+                                                        <div style="background:#fff;border:1px solid #bbf7d0;border-radius:10px;padding:10px 14px;">
+                                                            <div style="font-size:10px;font-weight:700;color:#16a34a;text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px;">Room (Optional)</div>
+                                                            <select name="room_id" style="width:100%;font-size:13px;padding:4px 8px;border-radius:6px;border:1px solid #cbd5e1;background:#fff;">
+                                                                <option value="">— Entire Floor / Common Area —</option>
+                                                                <t t-foreach="scanned_level.room_ids" t-as="rm">
+                                                                    <option t-att-value="rm.id"><t t-esc="rm.name"/></option>
+                                                                </t>
+                                                            </select>
+                                                        </div>
+                                                    </t>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </t>
+                                </div>
+
+                                <!-- ══ 1. INPUT FIELD: CATEGORY ══ -->
+                                <div class="ci-form-group">
+                                    <div class="ci-field-header">
+                                        <label class="ci-field-label" for="category_id">
+                                            <i class="fa fa-th-large"/> Category <span class="ci-field-req">*</span>
+                                        </label>
+                                        <span class="ci-field-hint">Select a category below or choose from the dropdown list</span>
+                                    </div>
+
+                                    <!-- Interactive Visual Category Chips Grid -->
+                                    <div class="ci-cat-chips-grid" id="ci-cat-chips-container">
+                                        <t t-foreach="categories" t-as="cat">
+                                            <button type="button" class="ci-cat-chip-btn" t-att-data-id="cat.id" t-att-data-name="cat.name">
+                                                <span class="ci-cat-chip-icon">
+                                                    <i class="fa fa-tag"/>
+                                                </span>
+                                                <span class="ci-cat-chip-name"><t t-esc="cat.name"/></span>
+                                                <i class="fa fa-check ci-cat-chip-check"/>
+                                            </button>
+                                        </t>
+                                    </div>
+
+                                    <!-- Dropdown Selector (Two-way synchronized with chips) -->
+                                    <div class="ci-cat-select-container">
+                                        <i class="fa fa-list-ul ci-cat-select-icon"/>
+                                        <select id="category_id" name="category_id" class="ci-cat-select-dropdown" required="required">
+                                            <option value="">— Select Category From Dropdown —</option>
+                                            <t t-foreach="categories" t-as="cat">
+                                                <option t-att-value="cat.id" t-att-data-name="cat.name"><t t-esc="cat.name"/></option>
+                                            </t>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <!-- ══ 2. INPUT FIELD: COMPLAINT TITLE ══ -->
+                                <div class="ci-form-group">
+                                    <div class="ci-field-header">
+                                        <label class="ci-field-label" for="name">
+                                            <i class="fa fa-bullhorn"/> Complaint Title <span class="ci-field-req">*</span>
+                                        </label>
+                                        <span class="ci-field-hint">Brief summary of the issue (or click a quick suggestion below)</span>
+                                    </div>
+
+                                    <div class="ci-title-input-wrap">
+                                        <i class="fa fa-pencil ci-title-input-icon"/>
+                                        <input type="text" id="name" name="name"
+                                               class="ci-title-input"
+                                               placeholder="e.g. Ceiling fan not working in Room 302"
+                                               autocomplete="off"
+                                               required="required"/>
+                                    </div>
+
+                                    <!-- Quick Suggestions Pills -->
+                                    <div class="ci-suggestions-box" id="ci-title-suggestions">
+                                        <div class="ci-suggestions-title">
+                                            <i class="fa fa-magic"/> Quick Suggestions <span style="font-weight:400;color:#64748b;text-transform:none;">(click to auto-fill)</span>:
+                                        </div>
+                                        <div class="ci-suggestions-list" id="ci-suggestions-list">
+                                            <!-- Dynamically populated based on category -->
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- ══ 3. INPUT FIELD: COMPLAINT DETAILS ══ -->
+                                <div class="ci-form-group">
+                                    <div class="ci-field-header">
+                                        <div class="ci-details-toolbar">
+                                            <label class="ci-field-label" for="complain_body" style="margin-bottom:0;">
+                                                <i class="fa fa-align-left"/> Complaint Details <span class="ci-field-req">*</span>
+                                            </label>
+                                            <button type="button" class="ci-insert-template-btn" id="ci-insert-template-btn">
+                                                <i class="fa fa-file-text-o"/> Insert Details Template
+                                            </button>
+                                        </div>
+                                        <span class="ci-field-hint">Describe the problem thoroughly (exact location, fixture, when it started)</span>
+                                    </div>
+
+                                    <textarea id="complain_body" name="complain_body"
+                                              class="ci-details-textarea"
+                                              rows="5"
+                                              placeholder="Describe your issue in detail. For example: The ceiling fan in Room 302 makes loud rattling noises and stops spinning. Started today morning..."
+                                              required="required"></textarea>
+
+                                    <div class="ci-details-footer">
+                                        <div>
+                                            <i class="fa fa-info-circle text-primary"/> Mentioning the exact desk/fixture helps our maintenance team fix it faster.
+                                        </div>
+                                        <div>
+                                            <span class="ci-char-badge" id="ci-char-counter">0</span> characters
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- ══ 4. ATTACHMENTS (OPTIONAL) ══ -->
+                                <div class="ci-form-group">
+                                    <div class="ci-field-header">
+                                        <label class="ci-field-label" for="attachments">
+                                            <i class="fa fa-paperclip"/> Supporting Photos / Documents
+                                            <span style="font-size:12px;color:#64748b;font-weight:400;margin-left:6px;">(optional)</span>
+                                        </label>
+                                        <span class="ci-field-hint">Upload photos or screenshots of the broken equipment (max 10 MB per file)</span>
+                                    </div>
+
+                                    <label for="attachments" class="ci-upload-dropzone" id="ci-attach-dropzone">
+                                        <div class="ci-upload-icon-box">
+                                            <i class="fa fa-cloud-upload"/>
+                                        </div>
+                                        <div>
+                                            <div style="font-size:14px;font-weight:700;color:#1e293b;">Click to upload photos or files</div>
+                                            <div id="ci-attach-hint" style="font-size:12px;color:#64748b;margin-top:2px;">
+                                                JPG, PNG, PDF, DOCX — up to 10 MB each
+                                            </div>
+                                        </div>
+                                        <input type="file" id="attachments" name="attachments"
+                                               multiple="multiple"
+                                               accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.gif,.webp,.txt"
+                                               style="display:none;"/>
+                                    </label>
+
+                                    <div id="ci-attach-list" style="margin-top:10px;display:none;"/>
+                                </div>
+
+                                <!-- ══ FORM ACTIONS ══ -->
+                                <div class="ci-form-actions-bar">
+                                    <a href="/my/complaints" class="ci-btn-back">
+                                        <i class="fa fa-times"/> Cancel
+                                    </a>
+                                    <button type="submit" id="ci-submit-btn" class="ci-btn-submit-main">
+                                        <span id="ci-btn-text"><i class="fa fa-paper-plane"/> Submit Complaint</span>
+                                        <span id="ci-btn-loading" style="display:none;"><i class="fa fa-circle-o-notch fa-spin"/> Submitting...</span>
+                                    </button>
+                                </div>
+
+                            </div><!-- /.ci-form-body -->
+                        </div><!-- /.ci-form-card -->
+                    </form>
+
+                </div><!-- /.ci-complain-form-wrapper -->
+
+                <!-- Client-Side Form Enhancements Script -->
+                <script type="text/javascript"><![CDATA[
+                document.addEventListener('DOMContentLoaded', function() {
+                    // Category icon dictionary
+                    var catIcons = {
+                        'cleanliness': 'fa-trash-o',
+                        'damp': 'fa-tint',
+                        'drug': 'fa-ban',
+                        'electric equipment': 'fa-plug',
+                        'electricity': 'fa-bolt',
+                        'food quantity': 'fa-cutlery',
+                        'internet/wifi': 'fa-wifi',
+                        'logistics support': 'fa-cube',
+                        'maintenance': 'fa-wrench',
+                        'mosquito': 'fa-bug',
+                        'ragging': 'fa-hand-stop-o',
+                        'roommate': 'fa-users',
+                        'safety & security': 'fa-shield',
+                        'safety &amp; security': 'fa-shield',
+                        'smoking': 'fa-fire-extinguisher',
+                        'washroom/toilet': 'fa-bath',
+                        'water': 'fa-tint',
+                        'others': 'fa-ellipsis-h'
+                    };
+
+                    // Category-specific quick title suggestions
+                    var titleSuggestionsMap = {
+                        'electricity': [
+                            'Ceiling fan not working',
+                            'Tube light / LED bulb fused',
+                            'Power switch / wall socket broken',
+                            'Sparking sound from switch board',
+                            'Low voltage in room'
+                        ],
+                        'electric equipment': [
+                            'Electric kettle / heater issue',
+                            'Exhaust fan not running',
+                            'Air cooler / AC malfunctioning',
+                            'Extension board short circuit'
+                        ],
+                        'internet/wifi': [
+                            'No Wi-Fi signal in room',
+                            'Wi-Fi connected but no internet access',
+                            'Frequent Wi-Fi disconnections',
+                            'Slow internet browsing speed',
+                            'Portal login page not loading'
+                        ],
+                        'water': [
+                            'Tap water leaking continuously',
+                            'No running water in bathroom',
+                            'Low water pressure on upper floor',
+                            'Dirty / muddy water coming from tap'
+                        ],
+                        'washroom/toilet': [
+                            'Washroom drainage / basin clogged',
+                            'Toilet flush tank not filling',
+                            'Shower head broken / leaking',
+                            'Washroom door latch damaged'
+                        ],
+                        'cleanliness': [
+                            'Room / corridor floor cleaning needed',
+                            'Corridor dustbin overflowing',
+                            'Washroom deep cleaning required',
+                            'Cobwebs and dust in corner'
+                        ],
+                        'maintenance': [
+                            'Room door lock / handle damaged',
+                            'Study table / chair broken',
+                            'Bed frame or mattress damaged',
+                            'Window glass or latch broken',
+                            'Cupboard / wardrobe hinge broken'
+                        ],
+                        'logistics support': [
+                            'Additional chair / study table request',
+                            'Curtain rod missing or loose',
+                            'Room light cover replacement'
+                        ],
+                        'damp': [
+                            'Wall dampness / water seepage',
+                            'Ceiling leaking during rain',
+                            'Musty smell from wet walls'
+                        ],
+                        'mosquito': [
+                            'Mosquito fogging / spray needed',
+                            'Window insect mesh torn',
+                            'Severe mosquito infestation in room'
+                        ],
+                        'safety & security': [
+                            'Main entrance lock problem',
+                            'Missing belongings inquiry',
+                            'Corridor CCTV check request'
+                        ],
+                        'roommate': [
+                            'Roommate dispute / noise issue',
+                            'Room transfer request consultation'
+                        ],
+                        'default': [
+                            'Ceiling fan or light issue',
+                            'Water leakage or washroom issue',
+                            'Wi-Fi connection problem',
+                            'Door lock or furniture repair',
+                            'Room cleaning service needed'
+                        ]
+                    };
+
+                    // Elements
+                    var catSelect = document.getElementById('category_id');
+                    var catChips = document.querySelectorAll('.ci-cat-chip-btn');
+                    var titleInput = document.getElementById('name');
+                    var suggestionsList = document.getElementById('ci-suggestions-list');
+                    var detailsTextarea = document.getElementById('complain_body');
+                    var templateBtn = document.getElementById('ci-insert-template-btn');
+                    var charCounter = document.getElementById('ci-char-counter');
+                    var attachInp = document.getElementById('attachments');
+                    var attachZone = document.getElementById('ci-attach-dropzone');
+                    var attachHint = document.getElementById('ci-attach-hint');
+                    var attachList = document.getElementById('ci-attach-list');
+                    var submitBtn = document.getElementById('ci-submit-btn');
+                    var btnText = document.getElementById('ci-btn-text');
+                    var btnLoading = document.getElementById('ci-btn-loading');
+                    var form = document.getElementById('ci-complaint-form');
+
+                    // 1. Assign dynamic icons to category chips
+                    catChips.forEach(function(chip) {
+                        var name = (chip.getAttribute('data-name') || '').toLowerCase().trim();
+                        var iconBox = chip.querySelector('.ci-cat-chip-icon i');
+                        if (iconBox) {
+                            var iconClass = 'fa-tag';
+                            for (var key in catIcons) {
+                                if (name.indexOf(key) !== -1 || key.indexOf(name) !== -1) {
+                                    iconClass = catIcons[key];
+                                    break;
+                                }
+                            }
+                            iconBox.className = 'fa ' + iconClass;
+                        }
+                    });
+
+                    // 2. Render suggestions based on category
+                    function renderSuggestions(catName) {
+                        if (!suggestionsList) return;
+                        suggestionsList.innerHTML = '';
+                        var normName = (catName || '').toLowerCase().trim();
+                        var suggestions = titleSuggestionsMap['default'];
+
+                        for (var key in titleSuggestionsMap) {
+                            if (key !== 'default' && (normName.indexOf(key) !== -1 || key.indexOf(normName) !== -1)) {
+                                suggestions = titleSuggestionsMap[key];
+                                break;
+                            }
+                        }
+
+                        suggestions.forEach(function(text) {
+                            var btn = document.createElement('button');
+                            btn.type = 'button';
+                            btn.className = 'ci-suggestion-btn';
+                            btn.innerHTML = '<i class="fa fa-plus-circle" style="color:#0b5db5;font-size:11px;"></i> ' + text;
+                            btn.addEventListener('click', function(e) {
+                                e.preventDefault();
+                                if (titleInput) {
+                                    titleInput.value = text;
+                                    titleInput.focus();
+                                    // Visual flash indicator
+                                    titleInput.style.borderColor = '#0b5db5';
+                                    titleInput.style.backgroundColor = '#eff6ff';
+                                    setTimeout(function() {
+                                        titleInput.style.backgroundColor = '#ffffff';
+                                    }, 300);
+                                }
+                            });
+                            suggestionsList.appendChild(btn);
+                        });
+                    }
+
+                    // 3. Category selection handler (chip <-> select 2-way sync)
+                    function selectCategory(catId, catName) {
+                        catChips.forEach(function(chip) {
+                            if (chip.getAttribute('data-id') === String(catId)) {
+                                chip.classList.add('active');
+                            } else {
+                                chip.classList.remove('active');
+                            }
+                        });
+
+                        if (catSelect && catSelect.value !== String(catId)) {
+                            catSelect.value = catId;
+                        }
+
+                        renderSuggestions(catName);
+                    }
+
+                    // Click on chips
+                    catChips.forEach(function(chip) {
+                        chip.addEventListener('click', function(e) {
+                            e.preventDefault();
+                            var id = this.getAttribute('data-id');
+                            var name = this.getAttribute('data-name');
+                            selectCategory(id, name);
+                        });
+                    });
+
+                    // Change on select dropdown
+                    if (catSelect) {
+                        catSelect.addEventListener('change', function() {
+                            var selectedOpt = catSelect.options[catSelect.selectedIndex];
+                            var catName = selectedOpt ? selectedOpt.getAttribute('data-name') || selectedOpt.text : '';
+                            selectCategory(catSelect.value, catName);
+                        });
+                    }
+
+                    // Initial suggestions render
+                    renderSuggestions('');
+
+                    // 4. Details template insertion
+                    if (templateBtn && detailsTextarea) {
+                        templateBtn.addEventListener('click', function(e) {
+                            e.preventDefault();
+                            var template = "• Exact Location / Fixture: \n• Issue Description: \n• Started Since: ";
+                            var currentVal = detailsTextarea.value.trim();
+                            if (currentVal.length === 0) {
+                                detailsTextarea.value = template;
+                            } else {
+                                detailsTextarea.value = currentVal + "\n\n" + template;
+                            }
+                            detailsTextarea.focus();
+                            updateCharCount();
+                        });
+                    }
+
+                    // 5. Character Counter
+                    function updateCharCount() {
+                        if (charCounter && detailsTextarea) {
+                            charCounter.textContent = detailsTextarea.value.length;
+                        }
+                    }
+                    if (detailsTextarea) {
+                        detailsTextarea.addEventListener('input', updateCharCount);
+                        updateCharCount();
+                    }
+
+                    // 6. File Attachments Dropzone
+                    if (attachInp && attachZone) {
+                        attachInp.addEventListener('change', function() {
+                            var files = Array.from(attachInp.files);
+                            if (!files.length) {
+                                if (attachHint) attachHint.textContent = 'JPG, PNG, PDF, DOCX — up to 10 MB each';
+                                attachZone.style.borderColor = '#cbd5e1';
+                                attachZone.style.background = '#f8fafc';
+                                if (attachList) attachList.style.display = 'none';
+                                return;
+                            }
+                            if (attachHint) attachHint.textContent = files.length + ' file' + (files.length > 1 ? 's' : '') + ' selected';
+                            attachZone.style.borderColor = '#0b5db5';
+                            attachZone.style.background = '#eff6ff';
+                            if (attachList) {
+                                attachList.style.display = 'block';
+                                attachList.innerHTML = files.map(function(f) {
+                                    var kb = (f.size / 1024).toFixed(1);
+                                    return '<div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:6px;font-size:12.5px;">' +
+                                           '<i class="fa fa-file-image-o" style="color:#0b5db5;font-size:14px;"></i>' +
+                                           '<span style="flex:1;color:#1e293b;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + f.name + '</span>' +
+                                           '<span style="color:#64748b;font-size:11px;">' + kb + ' KB</span></div>';
+                                }).join('');
+                            }
+                        });
+                    }
+
+                    // 7. Prevent double submit
+                    if (form && submitBtn) {
+                        form.addEventListener('submit', function() {
+                            if (btnText && btnLoading) {
+                                btnText.style.display = 'none';
+                                btnLoading.style.display = 'inline-flex';
+                                submitBtn.disabled = true;
+                            }
+                        });
+                    }
+                });
+                ]]></script>
+
+            </div><!-- /.sl-portal-main -->
+        </div><!-- /.sl-portal-wrapper -->
+        </div><!-- /.ci-portal-container -->
+    </t>
+</template>
+
+</odoo>

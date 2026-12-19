@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Supply Chain Executive Overview Report -->
+        <record id="action_report_supply_chain_overview" model="ir.actions.report">
+            <field name="name">Supply Chain Executive Brief</field>
+            <field name="model">res.users</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">dsl_sl_supply_chain_dashboard.report_supply_chain_overview</field>
+            <field name="report_file">dsl_sl_supply_chain_dashboard.report_supply_chain_overview</field>
+            <field name="print_report_name">'Supply_Chain_Executive_Brief_%s' % (object.name)</field>
+        </record>
+
+        <!-- Handover Custody Challan / GRN Report -->
+        <record id="action_report_supply_chain_custody_receipt" model="ir.actions.report">
+            <field name="name">Custody Handover Receipt (GRN)</field>
+            <field name="model">dsl.sl.supply.chain.custody</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">dsl_sl_supply_chain_dashboard.report_custody_receipt_document</field>
+            <field name="report_file">dsl_sl_supply_chain_dashboard.report_custody_receipt_document</field>
+            <field name="print_report_name">'Handover_Receipt_%s' % (object.name)</field>
+        </record>
+    </data>
+</odoo>

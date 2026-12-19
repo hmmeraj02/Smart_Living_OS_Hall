@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_dsl_student_eduerp_sync_wizard,dsl.student.eduerp.sync.wizard,model_dsl_student_eduerp_sync_wizard,dsl_student.group_dsl_student_manager,1,1,1,1
+access_dsl_student_eduerp_sync_line,dsl.student.eduerp.sync.line,model_dsl_student_eduerp_sync_line,dsl_student.group_dsl_student_manager,1,1,1,1
+access_dsl_student_eduerp_sync_config,dsl.student.eduerp.sync.config,model_dsl_student_eduerp_sync_config,dsl_student.group_dsl_student_manager,1,1,1,0
+access_dsl_student_eduerp_sync_cursor,dsl.student.eduerp.sync.cursor,model_dsl_student_eduerp_sync_cursor,dsl_student.group_dsl_student_manager,1,1,1,1
+access_dsl_student_eduerp_sync_log,dsl.student.eduerp.sync.log,model_dsl_student_eduerp_sync_log,dsl_student.group_dsl_student_manager,1,1,1,0
+access_dsl_student_eduerp_sync_conflict,dsl.student.eduerp.sync.conflict,model_dsl_student_eduerp_sync_conflict,dsl_student.group_dsl_student_manager,1,1,1,1

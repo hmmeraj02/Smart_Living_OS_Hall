@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Paper Format A5 -->
+        <record id="paperformat_smart_billing_a5" model="report.paperformat">
+            <field name="name">Smart Billing A5</field>
+            <field name="default" eval="True"/>
+            <field name="format">A5</field>
+            <field name="page_height">0</field>
+            <field name="page_width">0</field>
+            <field name="orientation">Portrait</field>
+            <field name="margin_top">10</field>
+            <field name="margin_bottom">10</field>
+            <field name="margin_left">10</field>
+            <field name="margin_right">10</field>
+            <field name="header_line" eval="False"/>
+            <field name="header_spacing">5</field>
+            <field name="dpi">90</field>
+        </record>
+
+        <!-- Report Action -->
+        <record id="action_report_smart_billing_receipt" model="ir.actions.report">
+            <field name="name">Money Receipt (A5)</field>
+            <field name="model">dsl.smart.billing.collection</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">dsl_smart_billing.report_smart_billing_receipt</field>
+            <field name="report_file">dsl_smart_billing.report_smart_billing_receipt</field>
+            <field name="print_report_name">'Receipt - %s' % (object.name)</field>
+            <field name="binding_model_id" ref="model_dsl_smart_billing_collection"/>
+            <field name="binding_type">report</field>
+            <field name="paperformat_id" ref="paperformat_smart_billing_a5"/>
+        </record>
+
+        <!-- Report Template -->
+        <template id="report_smart_billing_receipt">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="doc">
+                    <t t-call="web.basic_layout">
+                        <div class="page receipt-doc">
+                            <style>
+                                .receipt-doc { font-family: 'Helvetica Neue', Arial, 'Lohit Bengali', sans-serif; color: #1c2430; font-size: 11px; }
+                                .receipt-doc .letterhead { display: flex; align-items: center; gap: 10px; border-bottom: 2px solid #1c2430; padding-bottom: 8px; margin-bottom: 8px; }
+                                .receipt-doc .crest { flex: 0 0 auto; position: relative; width: 44px; height: 44px; border-radius: 50%; border: 1.4px solid #16233f; overflow: hidden; }
+                                .receipt-doc .crest img { width: 100%; height: 100%; object-fit: cover; }
+                                .receipt-doc .crest span { display: block; width: 100%; height: 44px; line-height: 44px; text-align: center; font-family: Georgia, 'Times New Roman', serif; font-weight: 700; font-size: 16px; color: #16233f; }
+                                .receipt-doc .institution { flex: 1 1 auto; min-width: 0; }
+                                .receipt-doc .institution .name { font-family: Georgia, 'Times New Roman', serif; font-weight: 700; font-size: 18px; color: #16233f; line-height: 1.15; margin: 0; }
+                                .receipt-doc .institution .tagline { font-size: 9px; letter-spacing: 1.4px; text-transform: uppercase; color: #a9822f; font-weight: 700; margin-top: 2px; }
+                                .receipt-doc .doc-tag { flex: 0 0 auto; text-align: right; }
+                                .receipt-doc .doc-tag .label { font-size: 8px; letter-spacing: 1.5px; text-transform: uppercase; color: #5b6472; }
+                                .receipt-doc .doc-tag .value { font-family: Georgia, serif; font-weight: 700; font-size: 13px; color: #16233f; margin-top: 1px; }
+                                .receipt-doc table.status-row { width: 100%; margin-bottom: 8px; font-size: 9.5px; color: #5b6472; }
+                                .receipt-doc table.status-row td { vertical-align: middle; padding: 0; }
+                                .receipt-doc table.status-row td.status-cell { text-align: right; white-space: nowrap; }
+                                .receipt-doc .status-row b { color: #1c2430; }
+                                .receipt-doc .pill { display: inline-block; font-size: 8.5px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #2c6e49; background: #e3efe6; border: 1px solid #bcd9c4; padding: 2px 9px; border-radius: 2px; }
+                                .receipt-doc .particulars { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+                                .receipt-doc .particulars td { width: 50%; padding: 3px 8px 3px 0; vertical-align: top; font-size: 11px; }
+                                .receipt-doc .particulars .k { display: block; font-size: 7.5px; letter-spacing: 1px; text-transform: uppercase; color: #5b6472; margin-bottom: 1px; }
+                                .receipt-doc .meta-bar { width: 100%; border-collapse: collapse; margin-bottom: 10px; border-top: 1px solid #d8d2c4; border-bottom: 1px solid #d8d2c4; padding: 4px 0; }
+                                .receipt-doc .meta-bar td { vertical-align: top; padding: 4px 8px 4px 0; }
+                                .receipt-doc .meta-bar .k { display: block; font-size: 7.5px; letter-spacing: 1px; text-transform: uppercase; color: #5b6472; margin-bottom: 2px; }
+                                .receipt-doc .meta-bar .v { font-size: 10.5px; font-weight: 600; color: #16233f; }
+                                .receipt-doc table.ledger { width: 100%; border-collapse: collapse; font-size: 10.5px; margin-top: 2px; }
+                                .receipt-doc table.ledger thead th { text-align: left; font-size: 8px; letter-spacing: 1px; text-transform: uppercase; color: #5b6472; border-bottom: 1.4px solid #1c2430; padding: 5px 4px; }
+                                .receipt-doc table.ledger th.num, .receipt-doc table.ledger td.num { text-align: right; }
+                                .receipt-doc table.ledger td { padding: 6px 4px; border-bottom: 1px solid #d8d2c4; }
+                                .receipt-doc table.totals { width: 100%; border-collapse: collapse; }
+                                .receipt-doc table.totals td { padding: 4px; font-size: 10.5px; border-bottom: 1px solid #d8d2c4; }
+                                .receipt-doc table.totals tr.grand td { border-top: 1.6px solid #1c2430; border-bottom: none; padding-top: 7px; font-weight: 700; color: #16233f; font-size: 12.5px; }
+                                .receipt-doc .prepared-by { margin-top: 32px; text-align: right; }
+                                .receipt-doc .prepared-by .name { font-weight: 600; font-size: 11.5px; color: #1c2430; }
+                                .receipt-doc .prepared-by .label { font-size: 8px; letter-spacing: 1.2px; text-transform: uppercase; color: #5b6472; margin-top: 1px; }
+                                .receipt-doc .fine-print { margin-top: 12px; padding-top: 6px; border-top: 1px solid #d8d2c4; font-size: 7.5px; color: #5b6472; }
+                            </style>
+
+                            <div class="letterhead">
+                                <div class="crest">
+                                    <img t-if="doc.company_id.logo and not doc.company_id.uses_default_logo" t-att-src="image_data_uri(doc.company_id.logo)"/>
+                                    <span t-else="" t-esc="(doc.company_id.name or '?')[:1].upper()"/>
+                                </div>
+                                <div class="institution">
+                                    <p class="name" t-field="doc.company_id.name"/>
+                                    <div class="tagline" t-if="doc.company_id.hall_receipt_tagline" t-field="doc.company_id.hall_receipt_tagline"/>
+                                </div>
+                                <div class="doc-tag">
+                                    <div class="label">Money Receipt</div>
+                                    <div class="value" t-field="doc.name"/>
+                                </div>
+                            </div>
+
+                            <table class="status-row">
+                                <tr>
+                                    <td>
+                                        <t t-if="doc.collection_type == 'advance_payment'">
+                                            Payment Ref <b><span t-esc="doc.payment_id.name or doc.name"/></b>
+                                        </t>
+                                        <t t-else="">
+                                            Invoice <b><span t-esc="', '.join(doc.allocation_ids.mapped('invoice_id.name')) or (doc.invoice_ids and ', '.join(doc.invoice_ids.mapped('name'))) or '-'"/></b>
+                                        </t>
+                                        &#183; Date <b t-field="doc.collection_date"/>
+                                    </td>
+                                    <td class="status-cell"><span class="pill" t-field="doc.state"/></td>
+                                </tr>
+                            </table>
+
+                            <!-- Top Metadata: Semester Type, Semester, Semester Year like in invoice -->
+                            <table class="meta-bar">
+                                <tr>
+                                    <td t-if="doc.collection_date">
+                                        <span class="k">Receipt Date</span>
+                                        <span class="v" t-field="doc.collection_date"/>
+                                    </td>
+                                    <td t-if="doc.invoice_ids and doc.invoice_ids[:1].invoice_date_due">
+                                        <span class="k">Due Date</span>
+                                        <span class="v" t-field="doc.invoice_ids[:1].invoice_date_due"/>
+                                    </td>
+                                    <td t-if="doc.semester_type_id">
+                                        <span class="k">Semester Type</span>
+                                        <span class="v" t-field="doc.semester_type_id.name"/>
+                                    </td>
+                                    <td t-if="doc.semester_id">
+                                        <span class="k">Semester</span>
+                                        <span class="v" t-field="doc.semester_id.name"/>
+                                    </td>
+                                    <td t-if="doc.semester_year">
+                                        <span class="k">Semester Year</span>
+                                        <span class="v" t-field="doc.semester_year"/>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <table class="particulars">
+                                <tr>
+                                    <td><span class="k">Student Name</span><span t-field="doc.student_id.name"/></td>
+                                    <td><span class="k">Student ID</span><span t-field="doc.student_number"/></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="k">Registration No.</span><span t-field="doc.student_id.student_registration_no"/></td>
+                                    <td><span class="k">Hall</span><span t-field="doc.sl_id.name"/></td>
+                                </tr>
+                            </table>
+
+                            <table class="ledger">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 30%;">Reference / Invoice</th>
+                                        <th>Fee / Hall</th>
+                                        <th class="num" style="width: 24%;">Applied Payment</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-if="doc.collection_type == 'advance_payment'">
+                                        <tr>
+                                            <td><span t-esc="doc.payment_id.name or doc.name"/></td>
+                                            <td>
+                                                <span>Advance Payment</span>
+                                                <t t-if="doc.sl_id"> / <span t-field="doc.sl_id.name"/></t>
+                                            </td>
+                                            <td class="num"><span t-field="doc.collection_amount" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td>
+                                        </tr>
+                                    </t>
+                                    <t t-elif="doc.allocation_ids">
+                                        <t t-foreach="doc.allocation_ids" t-as="line">
+                                            <tr>
+                                                <td><span t-field="line.invoice_id.name"/></td>
+                                                <td>
+                                                    <t t-if="doc.is_other_fee and doc.other_fee_product_id">
+                                                        <span t-field="doc.other_fee_product_id.name"/>
+                                                        <t t-if="line.sl_id or doc.sl_id"> / </t>
+                                                    </t>
+                                                    <t t-elif="line.fee_id and line.fee_id.fee_structure_id">
+                                                        <span t-field="line.fee_id.fee_structure_id.name"/> / 
+                                                    </t>
+                                                    <t t-elif="line.invoice_id.sl_allocation_id">
+                                                        <span>Allocation / </span>
+                                                    </t>
+                                                    <t t-elif="line.invoice_id.sl_allocation_renew_id">
+                                                        <span>Renewal / </span>
+                                                    </t>
+                                                    <t t-else="">
+                                                        <span>Hall Fee / </span>
+                                                    </t>
+                                                    <span t-esc="(line.sl_id or doc.sl_id).name if (line.sl_id or doc.sl_id) else ''"/>
+                                                </td>
+                                                <td class="num"><span t-field="line.amount" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td>
+                                            </tr>
+                                        </t>
+                                    </t>
+                                    <t t-else="">
+                                        <t t-foreach="doc.invoice_ids" t-as="inv">
+                                            <tr>
+                                                <td><span t-field="inv.name"/></td>
+                                                <td>Hall Fee / <span t-field="doc.sl_id.name"/></td>
+                                                <td class="num"><span t-field="doc.collection_amount" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td>
+                                            </tr>
+                                        </t>
+                                    </t>
+                                </tbody>
+                            </table>
+
+                            <!-- Bottom Row: Payment Communication, Duration & Note on left, Totals on right -->
+                            <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+                                <tr>
+                                    <td style="width: 52%; vertical-align: top; padding-right: 15px;">
+                                        <div t-if="doc.collection_type == 'advance_payment'" style="margin-bottom: 5px; font-size: 10px;">
+                                            <strong>Payment Type: </strong>
+                                            <span>Advance Payment</span>
+                                        </div>
+                                        <div t-elif="doc.allocation_ids and doc.allocation_ids[:1].invoice_id" style="margin-bottom: 5px; font-size: 10px;">
+                                            <strong>Payment Communication: </strong>
+                                            <span t-esc="', '.join(doc.allocation_ids.mapped('invoice_id.name'))"/>
+                                        </div>
+                                        <div t-elif="doc.invoice_ids" style="margin-bottom: 5px; font-size: 10px;">
+                                            <strong>Payment Communication: </strong>
+                                            <span t-esc="', '.join(doc.invoice_ids.mapped('name'))"/>
+                                        </div>
+                                        <div t-if="doc.duration" style="margin-bottom: 5px; font-size: 10px;">
+                                            <strong>Duration: </strong>
+                                            <span t-esc="doc.duration"/>
+                                        </div>
+                                        <div t-if="doc.notes" style="margin-top: 6px; font-size: 9.5px; color: #374151; white-space: pre-line;">
+                                            <span t-field="doc.notes"/>
+                                        </div>
+                                    </td>
+                                    <td style="width: 48%; vertical-align: top;">
+                                        <table class="totals">
+                                            <tr t-if="doc.collection_type != 'advance_payment'">
+                                                <td>Total Amount</td>
+                                                <td class="num"><span t-field="doc.total_amount" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td>
+                                            </tr>
+                                            <tr>
+                                                <td>Collection Amount</td>
+                                                <td class="num"><span t-field="doc.collection_amount" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td>
+                                            </tr>
+                                            <tr t-if="doc.collection_type != 'advance_payment'">
+                                                <td>Balance Due</td>
+                                                <td class="num"><span t-field="doc.due_amount" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td>
+                                            </tr>
+                                            <tr class="grand">
+                                                <td>Total Paid</td>
+                                                <td class="num"><span t-field="doc.collection_amount" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <div class="prepared-by">
+                                <div class="name" t-esc="doc.collected_by_id.name or doc.create_uid.name"/>
+                                <div class="label">Bill Prepared By</div>
+                            </div>
+
+                            <p class="fine-print">This is a system-generated receipt from the Hall Management System and is valid without a physical stamp. Retain this copy for your records.</p>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </template>
+    </data>
+</odoo>

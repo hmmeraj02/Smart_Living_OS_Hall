@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+
+    <!-- Complaints menu under Hall Management -->
+    <menuitem id="menu_dsl_sl_core_complain_hall"
+              name="Complaints"
+              parent="dsl_hall_core.menu_dsl_sl_operation"
+              action="action_dsl_hall_complain_core"
+              sequence="30"
+              groups="dsl_sl_core_complain.group_core_complain_user,dsl_sl_core_complain.group_core_complain_manager"/>
+
+    <!-- Complain Categories under Hall Management Configuration -->
+    <menuitem id="menu_dsl_sl_core_complain_category_hall"
+              name="Complain Categories"
+              parent="dsl_hall_core.menu_dsl_sl_config"
+              action="dsl_sl_core_complain.action_dsl_sl_core_complain_category"
+              sequence="25"
+              groups="dsl_sl_core_complain.group_core_complain_manager"/>
+</odoo>

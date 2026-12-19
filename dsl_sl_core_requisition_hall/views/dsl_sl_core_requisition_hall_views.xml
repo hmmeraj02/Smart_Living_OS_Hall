@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- ══ HALL FORM VIEW — with student_id + allocation_id ══════════ -->
+    <record id="view_dsl_sl_core_requisition_hall_form" model="ir.ui.view">
+        <field name="name">dsl.sl.core.requisition.hall.form</field>
+        <field name="model">dsl.sl.core.requisition</field>
+        <field name="arch" type="xml">
+            <form string="Hall Requisition">
+                <header>
+                    <button name="action_in_progress" string="In Progress" type="object"
+                            class="oe_highlight"
+                            invisible="state != 'new' or not can_act"/>
+                    <button name="action_pending" string="Mark Pending" type="object"
+                            invisible="state != 'in_progress' or not can_act"/>
+                    <button name="action_in_progress" string="Resume" type="object"
+                            class="oe_highlight"
+                            invisible="state != 'pending' or not can_act"/>
+                    <button name="action_complete" string="Complete" type="object"
+                            class="oe_highlight"
+                            invisible="state not in ['in_progress', 'pending'] or not can_act"/>
+                    <button name="action_cancel" string="Cancel" type="object"
+                            invisible="state in ['completed', 'cancelled'] or not can_act"/>
+                    <button name="action_reset_new" string="Reset to New" type="object"
+                            invisible="state != 'cancelled' or not can_act"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="new,in_progress,pending,completed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="code" readonly="1"/>
+                        </h1>
+                        <h3>
+                            <field name="name" placeholder="Requisition Title..."/>
+                        </h3>
+                    </div>
+                    <!-- invisible domain helpers — computed from sl_id/level_id/room_id -->
+                    <field name="allocated_student_ids" invisible="1"/>
+                    <field name="filtered_allocation_ids" invisible="1"/>
+
+                    <group>
+                        <group string="Student Info">
+                            <field name="student_id"
+                                   domain="[('id', 'in', allocated_student_ids)]"
+                                   options="{'no_create': True}"/>
+                            <field name="allocation_id"
+                                   domain="[('id', 'in', filtered_allocation_ids)]"
+                                   options="{'no_create': True}"/>
+                            <field name="user_id" readonly="1"/>
+                        </group>
+                        <group string="Details">
+                            <field name="requisition_date"/>
+                            <field name="sl_type_id"
+                                   domain="[('search_code', '=', 'SH')]"
+                                   options="{'no_create': True, 'no_open': True}"
+                                   required="1"/>
+                            <field name="responsible_user_ids" widget="many2many_tags" readonly="1" force_save="1"/>
+                        </group>
+                    </group>
+
+                    <group string="Location">
+                        <group>
+                            <field name="sl_id" domain="[('sl_search_code', '=', 'SH')]"/>
+                            <field name="level_id" domain="[('sl_id', '=', sl_id)]"/>
+                            <field name="room_id" domain="[('level_id', '=', level_id)]"/>
+                        </group>
+                    </group>
+
+
+                    <group string="Response">
+                        <group>
+                            <field name="response_user_id" readonly="1"/>
+                            <field name="response_date" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="response_note"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Items" name="lines">
+                            <field name="requisition_line_ids" required="1">
+                                <list editable="bottom">
+                                    <field name="product_id" domain="[('is_sl_product', '=', True)]"/>
+                                    <field name="quantity"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                            <field name="note" placeholder="Internal note..."/>
+                        </page>
+                        <page string="Student Info" name="student_info">
+                            <group>
+                                <field name="student_id_string" readonly="1"/>
+                                <field name="student_registration_no" readonly="1"/>
+                                <field name="student_phone" readonly="1"/>
+                                <field name="student_email" readonly="1"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ══ HALL LIST VIEW ══════════════════════════════════════════════ -->
+    <record id="view_dsl_sl_core_requisition_hall_list" model="ir.ui.view">
+        <field name="name">dsl.sl.core.requisition.hall.list</field>
+        <field name="model">dsl.sl.core.requisition</field>
+        <field name="arch" type="xml">
+            <list string="Hall Requisitions">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="student_id"/>
+                <field name="student_id_string" optional="hide"/>
+                <field name="sl_id"/>
+                <field name="level_id" optional="hide"/>
+                <field name="room_id"/>
+                <field name="requisition_date" optional="hide"/>
+                <field name="response_user_id" optional="hide"/>
+                <field name="response_date" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'new'"
+                       decoration-success="state == 'completed'"
+                       decoration-warning="state == 'in_progress'"
+                       decoration-danger="state in ['pending','cancelled']"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ══ HALL ACTION ═════════════════════════════════════════════════ -->
+    <record id="action_hall_core_requisition" model="ir.actions.act_window">
+        <field name="name">Requisitions</field>
+        <field name="res_model">dsl.sl.core.requisition</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('sl_type_code', '=', 'SH')]</field>
+        <field name="context">{'default_sl_type_search_code': 'SH'}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('dsl_sl_core_requisition_hall.view_dsl_sl_core_requisition_hall_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('dsl_sl_core_requisition_hall.view_dsl_sl_core_requisition_hall_form')}),
+        ]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new hall requisition
+            </p>
+        </field>
+    </record>
+
+</odoo>

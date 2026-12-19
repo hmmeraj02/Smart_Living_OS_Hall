@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- Form view -->
+        <record id="view_normal_balance_sheet_report_wizard_form" model="ir.ui.view">
+            <field name="name">normal.balance.sheet.report.wizard.meta.form</field>
+            <field name="model">normal.balance.sheet.report.wizard.meta</field>
+            <field name="priority" eval="8" />
+            <field name="arch" type="xml">
+                <form string="Payment Report Wizard">
+                        <h3><b>Balance Sheet Report Filter</b></h3>
+                        <group>
+                            <group>
+                                <field name="from_date"/>
+                                <field name='to_date'/>
+                            </group>
+                            <group>
+                                <field name="display_debit_credit"/>
+                                <field name="entry_post_status" widget="radio"/>
+                                <field name="report_type" widget="radio"/>
+                            </group>
+                        </group>
+                    <footer>
+                        <button string="Execute" type="object" name="done" class="oe_highlight" />
+                        <button string="Close" class="oe_link"  special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        
+        <!-- This action window for configuration -->
+
+        <record model="ir.actions.act_window" id="action_view_normal_balance_sheet_report_wizard">
+            <field name="name">Balance Sheet</field>
+            <field name="res_model">normal.balance.sheet.report.wizard.meta</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+            <field name="domain">[]</field>
+            <field name="help" type="html">
+                <p class="oe_view_nocontent_create">Create new Configuration
+                </p>
+            </field>
+        </record>
+
+
+        <menuitem id='menu_meta_normal_balance_sheet_report_wizard' name='Balance Sheet - Normal' parent="account.menu_finance_reports" action="action_view_normal_balance_sheet_report_wizard"/>
+        
+    </data>
+</odoo>

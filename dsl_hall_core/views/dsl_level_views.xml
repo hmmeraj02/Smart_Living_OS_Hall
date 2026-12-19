@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_dsl_level_list_inherit_hall" model="ir.ui.view">
+        <field name="name">dsl.sl.list.inherit.hall</field>
+        <field name="model">dsl.sl</field>
+        <field name="inherit_id" ref="dsl_sl_core.view_dsl_level_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='capacity']" position="after">
+                <field name="total_allocated" sum="total" groups="dsl_hall_core.group_accounts_officer,dsl_hall_core.group_hall_officer,dsl_hall_core.group_hall_provost,dsl_hall_core.group_hall_admin"/>
+                <field name="available_count" sum="total" groups="dsl_hall_core.group_accounts_officer,dsl_hall_core.group_hall_officer,dsl_hall_core.group_hall_provost,dsl_hall_core.group_hall_admin"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_dsl_level_form_inherit_hall" model="ir.ui.view">
+        <field name="name">dsl.sl.form.inherit.hall</field>
+        <field name="model">dsl.level</field>
+        <field name="inherit_id" ref="dsl_sl_core.view_dsl_level_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='capacity']" position="after">
+                <field name="total_allocated" groups="dsl_hall_core.group_accounts_officer,dsl_hall_core.group_hall_officer,dsl_hall_core.group_hall_provost,dsl_hall_core.group_hall_admin"/>
+                <field name="available_count" groups="dsl_hall_core.group_accounts_officer,dsl_hall_core.group_hall_officer,dsl_hall_core.group_hall_provost,dsl_hall_core.group_hall_admin"/>
+            </xpath>
+            <xpath expr="//field[@name='sl_id']" position="attributes">
+                <attribute name="domain">[('sl_type_id.search_code', '=', context.get('sl_type_filter', False))]</attribute>
+            </xpath>
+        </field>
+    </record>
+
+
+</odoo>

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ══ LIST ═══════════════════════════════════════════════════ -->
+    <record id="view_dining_vendor_list" model="ir.ui.view">
+        <field name="name">dsl.sl.dining.vendor.list</field>
+        <field name="model">dsl.sl.dining.vendor</field>
+        <field name="arch" type="xml">
+            <list string="Dining Vendors">
+                <field name="partner_id"/>
+                <field name="note"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ══ FORM ═══════════════════════════════════════════════════ -->
+    <record id="view_dining_vendor_form" model="ir.ui.view">
+        <field name="name">dsl.sl.dining.vendor.form</field>
+        <field name="model">dsl.sl.dining.vendor</field>
+        <field name="arch" type="xml">
+            <form string="Dining Vendor">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="partner_id" placeholder="Select Vendor…"/></h1>
+                    </div>
+                    <group>
+                        <field name="note" nolabel="1" placeholder="Internal note…"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ══ SEARCH ═════════════════════════════════════════════════ -->
+    <record id="view_dining_vendor_search" model="ir.ui.view">
+        <field name="name">dsl.sl.dining.vendor.search</field>
+        <field name="model">dsl.sl.dining.vendor</field>
+        <field name="arch" type="xml">
+            <search string="Search Vendors">
+                <field name="partner_id"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- ══ ACTION ══════════════════════════════════════════════════ -->
+    <record id="action_dining_vendor" model="ir.actions.act_window">
+        <field name="name">Dining Vendors</field>
+        <field name="res_model">dsl.sl.dining.vendor</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- ══ PURCHASE ORDER ACTION ════════════════════════════════════ -->
+    <record id="action_dining_purchase_order" model="ir.actions.act_window">
+        <field name="name">Purchase Orders</field>
+        <field name="res_model">purchase.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[("dining_order_id", "!=", False)]</field>
+    </record>
+
+</odoo>

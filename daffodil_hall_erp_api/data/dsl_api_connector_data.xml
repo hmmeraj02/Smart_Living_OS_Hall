@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <record id="connector_hall_erp_push" model="dsl.api.connector">
+            <field name="code">hall_erp_push</field>
+            <field name="name">Hall ERP - Reverse Student Push</field>
+            <field name="module_name">daffodil_hall_erp_api</field>
+            <field name="base_url">https://hall.diu.edu.bd</field>
+            <field name="auth_type">none</field>
+            <field name="config_json">{"test_method": "GET", "test_path": "/system/student/check/DEMO-008", "test_body": {"jsonrpc": "2.0", "method": "call"}}</field>
+            <field name="timeout">20</field>
+        </record>
+
+    </data>
+</odoo>

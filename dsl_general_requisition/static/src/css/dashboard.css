@@ -1,0 +1,718 @@
+/* =========================================================================
+   Supply Chain Dashboard (Option 1: Clean KPI & Action List)
+   Strictly scoped under .dsl-sc-dash for Odoo 18 backend safety
+   ========================================================================= */
+
+.o_action.dsl-sc-action-root {
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+}
+
+.dsl-sc-dash {
+    --sc-primary: #714b67;
+    --sc-primary-soft: #f4eef2;
+    --sc-teal: #017e84;
+    --sc-blue: #2563eb;
+    --sc-blue-soft: #eff6ff;
+    --sc-amber: #d97706;
+    --sc-amber-soft: #fffbeb;
+    --sc-green: #16a34a;
+    --sc-green-soft: #f0fdf4;
+    --sc-red: #dc2626;
+    --sc-red-soft: #fef2f2;
+    --sc-card: #ffffff;
+    --sc-border: #e5e7eb;
+    --sc-text: #1f2937;
+    --sc-muted: #6b7280;
+
+    flex: 1 1 0%;
+    min-height: 0;
+    height: 100%;
+    background: #f3f4f6;
+    overflow-y: auto !important;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    padding: 18px 20px 48px;
+    color: var(--sc-text);
+    font-size: 13.5px;
+    line-height: 1.5;
+}
+
+.dsl-sc-container {
+    max-width: 1280px;
+    margin: 0 auto;
+}
+
+.dsl-loading {
+    background: var(--sc-card);
+    border: 1px solid var(--sc-border);
+    border-radius: 10px;
+    padding: 40px;
+    text-align: center;
+    color: var(--sc-muted);
+    font-weight: 600;
+}
+
+/* Header */
+.dsl-dash-header {
+    background: var(--sc-card);
+    border: 1px solid var(--sc-border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.dsl-dash-title h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: #111827;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.dsl-dash-sub {
+    margin-top: 4px;
+    font-size: 12.5px;
+    color: var(--sc-muted);
+}
+
+.dsl-scope-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 11px;
+    border-radius: 999px;
+}
+
+.dsl-scope-it { background: var(--sc-blue-soft); color: var(--sc-blue); border: 1px solid #bfdbfe; }
+.dsl-scope-civil { background: var(--sc-amber-soft); color: var(--sc-amber); border: 1px solid #fde68a; }
+.dsl-scope-admin { background: var(--sc-green-soft); color: var(--sc-green); border: 1px solid #bbf7d0; }
+
+.dsl-admin-filter {
+    display: inline-flex;
+    background: #f3f4f6;
+    border: 1px solid var(--sc-border);
+    border-radius: 7px;
+    padding: 2px;
+    gap: 2px;
+    margin-left: 4px;
+}
+
+.dsl-admin-filter button {
+    border: none;
+    background: transparent;
+    padding: 4px 10px;
+    font-size: 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    color: #4b5563;
+    font-weight: 500;
+}
+
+.dsl-admin-filter button.on {
+    background: #fff;
+    color: var(--sc-primary);
+    font-weight: 700;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+/* Quick Action Buttons */
+.dsl-quick-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.dsl-btn {
+    border: 1px solid var(--sc-border);
+    background: #fff;
+    color: #374151;
+    padding: 7px 13px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s;
+}
+
+.dsl-btn:hover { background: #f9fafb; }
+
+.dsl-btn-primary {
+    background: var(--sc-primary);
+    color: #fff;
+    border-color: var(--sc-primary);
+}
+.dsl-btn-primary:hover { background: #5d3d55; }
+
+.dsl-btn-teal {
+    background: var(--sc-teal);
+    color: #fff;
+    border-color: var(--sc-teal);
+}
+.dsl-btn-teal:hover { background: #01686d; }
+
+.dsl-btn-sm {
+    padding: 4px 9px;
+    font-size: 11.5px;
+    border-radius: 5px;
+}
+
+/* 4 KPI Cards */
+.dsl-kpi-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+@media (max-width: 1024px) {
+    .dsl-kpi-grid-4 { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 580px) {
+    .dsl-kpi-grid-4 { grid-template-columns: 1fr; }
+}
+
+.dsl-kpi-card {
+    background: var(--sc-card);
+    border: 1px solid var(--sc-border);
+    border-radius: 10px;
+    padding: 15px 16px;
+    transition: box-shadow 0.15s, transform 0.15s;
+}
+
+.dsl-kpi-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    transform: translateY(-1px);
+}
+
+.dsl-kpi-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.dsl-kpi-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--sc-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.dsl-kpi-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+}
+
+.dsl-kpi-val {
+    font-size: 24px;
+    font-weight: 700;
+    color: #111827;
+    line-height: 1.2;
+}
+
+.dsl-kpi-val small {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--sc-muted);
+    margin-left: 4px;
+}
+
+.dsl-kpi-foot {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--sc-border);
+    font-size: 12px;
+    color: #4b5563;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.dsl-text-danger { color: var(--sc-red); }
+
+/* 2-Column Action Workspace */
+.dsl-split-2 {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+@media (max-width: 980px) {
+    .dsl-split-2 { grid-template-columns: 1fr; }
+}
+
+.dsl-panel {
+    background: var(--sc-card);
+    border: 1px solid var(--sc-border);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.dsl-panel-flex {
+    display: flex;
+    flex-direction: column;
+}
+
+.dsl-flex-grow {
+    flex: 1 1 auto;
+}
+
+.dsl-panel-head-wrap {
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.dsl-alert-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.dsl-mini-filter {
+    display: inline-flex;
+    background: #eef0f3;
+    border: 1px solid var(--sc-border);
+    border-radius: 6px;
+    padding: 2px;
+    gap: 2px;
+}
+
+.dsl-mini-filter button {
+    border: none;
+    background: transparent;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #4b5563;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.dsl-mini-filter button.on {
+    background: #ffffff;
+    color: var(--sc-primary);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.dsl-view-all-btn {
+    border: none;
+    background: transparent;
+    color: var(--sc-primary);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 2px 4px;
+}
+
+.dsl-view-all-btn:hover {
+    text-decoration: underline;
+}
+
+/* Compact Pagination Footer */
+.dsl-pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 14px;
+    background: #fafafa;
+    border-top: 1px solid var(--sc-border);
+}
+
+.dsl-pager-btns {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.dsl-pg-btn {
+    border: 1px solid var(--sc-border);
+    background: #ffffff;
+    color: #374151;
+    width: 26px;
+    height: 26px;
+    border-radius: 5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 11px;
+}
+
+.dsl-pg-btn:hover:not(:disabled) {
+    background: #f3f4f6;
+    border-color: #cbd5e1;
+}
+
+.dsl-pg-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.dsl-pg-num {
+    font-size: 12px;
+    font-weight: 600;
+    color: #374151;
+    min-width: 40px;
+    text-align: center;
+}
+
+.dsl-panel-head {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--sc-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #fafafa;
+}
+
+.dsl-panel-head h3 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: #1f2937;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.dsl-count-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #e5e7eb;
+    color: #374151;
+}
+
+.dsl-pill-danger {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.dsl-muted-sm {
+    font-size: 12px;
+    color: var(--sc-muted);
+}
+
+.dsl-sub-sm {
+    font-size: 11px;
+    color: var(--sc-muted);
+}
+
+/* Tables */
+.dsl-table-wrap {
+    overflow-x: auto;
+}
+
+.dsl-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.dsl-table th {
+    text-align: left;
+    padding: 9px 14px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--sc-muted);
+    text-transform: uppercase;
+    background: #f9fafb;
+    border-bottom: 1px solid var(--sc-border);
+    white-space: nowrap;
+}
+
+.dsl-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.dsl-table tr:last-child td { border-bottom: none; }
+.dsl-table tr:hover td { background: #fcfcfd; }
+
+.dsl-r { text-align: right !important; }
+.dsl-clickable { cursor: pointer; }
+
+.dsl-empty {
+    text-align: center;
+    padding: 24px !important;
+    color: var(--sc-muted);
+    font-style: italic;
+}
+
+/* Badges */
+.dsl-badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.dsl-b-blue { background: var(--sc-blue-soft); color: var(--sc-blue); }
+.dsl-b-amber { background: var(--sc-amber-soft); color: var(--sc-amber); }
+.dsl-b-green { background: var(--sc-green-soft); color: var(--sc-green); }
+.dsl-b-red { background: var(--sc-red-soft); color: var(--sc-red); }
+.dsl-b-purple { background: var(--sc-primary-soft); color: var(--sc-primary); }
+.dsl-b-gray { background: #f3f4f6; color: #4b5563; }
+
+/* Recent Tabs */
+.dsl-tab-bar {
+    display: flex;
+    gap: 4px;
+    padding: 8px 14px 0;
+    border-bottom: 1px solid var(--sc-border);
+    background: #fafafa;
+    flex-wrap: wrap;
+}
+
+.dsl-tab-btn {
+    border: 1px solid transparent;
+    border-bottom: none;
+    background: transparent;
+    padding: 8px 14px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--sc-muted);
+    cursor: pointer;
+    border-radius: 6px 6px 0 0;
+}
+
+.dsl-tab-btn.on {
+    background: #fff;
+    color: var(--sc-primary);
+    border-color: var(--sc-border);
+    margin-bottom: -1px;
+}
+
+/* =========================================================================
+   Product Form View Polish (Matching Supply_Chain_Design_Merged.html P4)
+   ========================================================================= */
+
+.dsl-prod-kpis {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 12px 0 14px;
+    align-items: stretch;
+}
+
+.dsl-prod-kpi {
+    border: 1px solid #d8dadd;
+    border-radius: 6px;
+    padding: 7px 14px;
+    background: #fafafa;
+    min-width: 145px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.dsl-prod-kpi .dsl-kpi-lbl {
+    font-size: 11px;
+    color: #6c757d;
+    font-weight: 500;
+    margin-bottom: 2px;
+}
+
+.dsl-prod-kpi .dsl-kpi-num {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1f2937;
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+}
+
+.dsl-prod-kpi .dsl-kpi-num input {
+    font-weight: 700;
+    font-size: 15px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    max-width: 130px;
+}
+
+.dsl-prod-kpi .dsl-kpi-uom {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.dsl-prod-kpi.dsl-kpi-green .dsl-kpi-num { color: #28a745; }
+.dsl-prod-kpi.dsl-kpi-red .dsl-kpi-num { color: #dc3545; }
+.dsl-prod-kpi.dsl-kpi-teal .dsl-kpi-num { color: #017e84; }
+.dsl-prod-kpi.dsl-kpi-amber .dsl-kpi-num { color: #e67e22; }
+
+/* Hide any duplicate default_code inserted into group_general by other extensions */
+.dsl-prod-general-left .o_wrap_field:has([name="default_code"]) {
+    display: none !important;
+}
+
+/* Clean bordered boxes for Details Information & Internal Notes (P4) */
+.dsl-prod-note-section {
+    margin: 14px 0 12px;
+}
+
+.dsl-prod-section-title {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: #714b67;
+    border-bottom: 1px solid #d8dadd;
+    padding-bottom: 4px;
+    margin-bottom: 8px;
+}
+
+.dsl-prod-note-box {
+    border: 1px solid #d8dadd;
+    border-radius: 5px;
+    background: #fcfcfc;
+    padding: 10px 12px;
+    min-height: 76px;
+}
+
+.dsl-prod-note-box textarea {
+    background: transparent !important;
+    border: none !important;
+    min-height: 54px;
+}
+
+.dsl-prod-internal-notes {
+    margin-top: 8px !important;
+}
+
+.dsl-prod-internal-notes .o_horizontal_separator {
+    color: #714b67 !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    border-bottom: 1px solid #d8dadd;
+    padding-bottom: 4px;
+    margin-bottom: 8px !important;
+}
+
+.dsl-prod-internal-notes .o_field_widget[name="description"] {
+    border: 1px solid #d8dadd;
+    border-radius: 5px;
+    background: #fcfcfc;
+    padding: 10px 12px;
+    min-height: 62px;
+    width: 100%;
+}
+
+/* Keep Unit Price (Inc. VAT & AIT) header readable without breaking native Odoo list styling */
+.o_field_one2many[name="purchase_line_ids"] .o_list_table thead th[data-name="unit_price_inc_tax"] {
+    min-width: 195px !important;
+    max-width: none !important;
+}
+
+.o_field_one2many[name="purchase_line_ids"] .o_list_table thead th[data-name="unit_price_inc_tax"] span {
+    overflow: visible !important;
+    text-overflow: unset !important;
+}
+
+/* Keep Inventory Movement Audit quantity headers readable without truncation */
+.o_field_one2many[name="movement_audit_ids"] .o_list_table thead th[data-name="purchase_qty"],
+.o_field_one2many[name="movement_audit_ids"] .o_list_table thead th[data-name="delivery_qty"],
+.o_field_one2many[name="movement_audit_ids"] .o_list_table thead th[data-name="disposal_qty"] {
+    min-width: 155px !important;
+    max-width: none !important;
+}
+
+.o_field_one2many[name="movement_audit_ids"] .o_list_table thead th[data-name="purchase_qty"] span,
+.o_field_one2many[name="movement_audit_ids"] .o_list_table thead th[data-name="delivery_qty"] span,
+.o_field_one2many[name="movement_audit_ids"] .o_list_table thead th[data-name="disposal_qty"] span {
+    overflow: visible !important;
+    text-overflow: unset !important;
+}
+
+/* Multi-line committee leadership column in Disposal Committee list view */
+.o_list_table td.dsl-pre-line,
+.o_list_table td[name="leadership_summary"] {
+    white-space: pre-line !important;
+    line-height: 1.45;
+}
+
+/* VAT & AIT Pill Switch Styles on Purchase Order (matching Bill & Budget) */
+.dsl_po_tax_type_badge {
+    margin-bottom: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+}
+.dsl_po_tax_type_badge .d-flex.flex-wrap {
+    margin-bottom: 0 !important;
+    gap: 4px !important;
+}
+.dsl_po_tax_type_badge .o_selection_badge {
+    margin-bottom: 0 !important;
+    font-size: 11px !important;
+    padding: 2px 10px !important;
+    border-radius: 12px !important;
+    font-weight: 500 !important;
+    background-color: #f1f3f5 !important;
+    border: 1px solid #ced4da !important;
+    color: #495057 !important;
+    cursor: pointer !important;
+    transition: all 0.15s ease-in-out !important;
+}
+.dsl_po_tax_type_badge .o_selection_badge:hover {
+    background-color: #e9ecef !important;
+    border-color: #adb5bd !important;
+    color: #212529 !important;
+}
+.dsl_po_tax_type_badge .o_selection_badge.active {
+    background-color: #0d6efd !important;
+    border-color: #0d6efd !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+    box-shadow: 0 1px 3px rgba(13, 110, 253, 0.35) !important;
+}
+.dsl_po_tax_type_badge span[raw-value="included"] {
+    display: inline-block;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 10px;
+    background-color: #e8f5e9;
+    color: #2e7d32;
+    border: 1px solid #c8e6c9;
+}
+.dsl_po_tax_type_badge span[raw-value="excluded"] {
+    display: inline-block;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 10px;
+    background-color: #fff3e0;
+    color: #e65100;
+    border: 1px solid #ffe0b2;
+}

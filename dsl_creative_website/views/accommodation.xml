@@ -1,0 +1,520 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         Accommodation Overview Page (/accommodation)
+         ═══════════════════════════════════════════════════════════════════════ -->
+    <template id="accommodation_overview" name="Creative International Accommodation Overview">
+        <t t-call="dsl_creative_website.creative_page_shell">
+            <t t-set="page_title">Accommodation Overview</t>
+            <t t-set="page_description">Explore Creative International student residential halls, room categories, facilities and living capacities.</t>
+
+            <!-- Page Hero -->
+            <section class="ci-page-hero">
+                <div class="container ci-page-hero-grid">
+                    <div>
+                        <div class="ci-eyebrow">Student Residential Life</div>
+                        <h1>Accommodation Overview</h1>
+                        <p>Explore our modern residential halls, room categories, living capacities, and community environments designed for your academic journey and personal growth.</p>
+                        <div class="ci-page-hero-actions">
+                            <a href="/my/hall/allocation/new" class="ci-btn ci-btn-primary ci-btn-lg">Apply for Allocation <i class="fa fa-arrow-right ms-1"/></a>
+                            <a href="/accommodation/facilities" class="ci-btn ci-btn-outline ci-btn-lg">Rooms &amp; Facilities</a>
+                        </div>
+                    </div>
+                    <div class="ci-page-icon-panel">
+                        <span><i class="fa fa-bed"/></span>
+                        <div><small>Creative International</small><strong>Residential Halls</strong></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- KPI Summary Bar -->
+            <section class="ci-section-kpi-bar py-4 border-bottom">
+                <div class="container">
+                    <div class="ci-kpi-stats-grid">
+                        <div class="ci-kpi-stat-item">
+                            <i class="fa fa-building text-primary"/>
+                            <div>
+                                <h3 t-esc="len(halls)"/>
+                                <span>Student Halls</span>
+                            </div>
+                        </div>
+                        <div class="ci-kpi-stat-item">
+                            <i class="fa fa-th-large text-info"/>
+                            <div>
+                                <h3 t-esc="total_levels"/>
+                                <span>Total Levels / Floors</span>
+                            </div>
+                        </div>
+                        <div class="ci-kpi-stat-item">
+                            <i class="fa fa-home text-warning"/>
+                            <div>
+                                <h3 t-esc="total_rooms"/>
+                                <span>Residential Rooms</span>
+                            </div>
+                        </div>
+                        <div class="ci-kpi-stat-item">
+                            <i class="fa fa-users text-success"/>
+                            <div>
+                                <h3 t-esc="total_capacity"/>
+                                <span>Total Bed Capacity</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Student Halls Section -->
+            <section class="ci-section">
+                <div class="container">
+                    <div class="ci-section-heading mb-4">
+                        <span class="ci-badge ci-badge-primary">Hall Directory</span>
+                        <h2 class="mt-2">Our Student Halls</h2>
+                        <p class="text-muted">Select a residential hall to explore detailed room breakdown, floor layouts, amenities, and photo galleries.</p>
+                    </div>
+
+                    <div t-if="halls" class="ci-hall-grid">
+                        <article t-foreach="halls" t-as="hall" class="ci-hall-card">
+                            <div class="ci-hall-media">
+                                <img t-if="hall.picture" t-attf-src="/web/image/dsl.sl/#{hall.id}/picture" t-att-alt="hall.name" class="ci-hall-cover-img" loading="lazy"/>
+                                <img t-elif="hall.image_ids" t-attf-src="/web/image/dsl.sl.image/#{hall.image_ids[0].id}/image" t-att-alt="hall.name" class="ci-hall-cover-img" loading="lazy"/>
+                                <div t-else="" class="ci-hall-media-placeholder">
+                                    <i class="fa fa-building-o fa-3x"/>
+                                </div>
+                                <div class="ci-hall-badges">
+                                    <span class="ci-hall-badge-type" t-if="hall.sl_type">
+                                        <t t-if="hall.sl_type == 'male'"><i class="fa fa-male me-1"/> Male Hall</t>
+                                        <t t-elif="hall.sl_type == 'female'"><i class="fa fa-female me-1"/> Female Hall</t>
+                                        <t t-else=""><i class="fa fa-users me-1"/> Co-Ed / Combine</t>
+                                    </span>
+                                    <span class="ci-hall-badge-code" t-if="hall.code" t-esc="hall.code"/>
+                                </div>
+                            </div>
+                            <div class="ci-hall-body">
+                                <h3 class="ci-hall-title">
+                                    <a t-attf-href="/accommodation/#{hall.id}" t-esc="hall.name"/>
+                                </h3>
+                                <div class="ci-hall-metrics">
+                                    <t t-set="h_stat" t-value="hall_stats.get(hall.id, {}) if hall_stats else {}"/>
+                                    <div class="ci-hall-metric-item">
+                                        <i class="fa fa-users"/>
+                                        <span><strong t-esc="h_stat.get('capacity', hall.capacity or 0)"/> Beds</span>
+                                    </div>
+                                    <div class="ci-hall-metric-item">
+                                        <i class="fa fa-bars"/>
+                                        <span><strong t-esc="hall.level_count or len(hall.level_ids)"/> Floors</span>
+                                    </div>
+                                    <div class="ci-hall-metric-item">
+                                        <i class="fa fa-door-open fa-home"/>
+                                        <span><strong t-esc="h_stat.get('room_count', hall.room_count or 0)"/> Rooms</span>
+                                    </div>
+                                </div>
+                                <p class="ci-hall-preview" t-if="hall.note">
+                                    <t t-esc="hall.note[:140]"/>...
+                                </p>
+                                <p class="ci-hall-preview text-muted" t-else="">
+                                    Modern student hall offering comfortable rooms, active common spaces, high-speed WiFi, and 24/7 security.
+                                </p>
+                                <div class="ci-hall-footer">
+                                    <a t-attf-href="/accommodation/#{hall.id}" class="ci-btn ci-btn-primary ci-btn-sm">
+                                        Explore Hall <i class="fa fa-arrow-right ms-1"/>
+                                    </a>
+                                    <a href="/my/hall/allocation/new" class="ci-btn ci-btn-outline ci-btn-sm">
+                                        Apply
+                                    </a>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                    <div t-else="" class="ci-empty-state">
+                        <i class="fa fa-building-o fa-3x mb-3 text-muted"/>
+                        <h3>No Student Halls Available</h3>
+                        <p>Residential halls will appear here once published in the system.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Hall Journey Cards -->
+            <section class="ci-section ci-bg-light border-top">
+                <div class="container">
+                    <div class="ci-section-heading mb-4">
+                        <span class="ci-badge ci-badge-secondary">Student Journey</span>
+                        <h2 class="mt-2">How Hall Life Works</h2>
+                        <p class="text-muted">A streamlined, transparent allocation and residency lifecycle from application to graduation.</p>
+                    </div>
+                    <div class="ci-info-grid">
+                        <article class="ci-info-card">
+                            <span class="ci-info-number">01</span>
+                            <h3>Explore &amp; Select</h3>
+                            <p>Review hall locations, room categories, fees, capacity, and facilities to choose your preferred living space.</p>
+                        </article>
+                        <article class="ci-info-card">
+                            <span class="ci-info-number">02</span>
+                            <h3>Submit Application</h3>
+                            <p>Complete your online hall allocation application with academic info, room preference, and contact details.</p>
+                        </article>
+                        <article class="ci-info-card">
+                            <span class="ci-info-number">03</span>
+                            <h3>Review &amp; Allocation</h3>
+                            <p>Applications undergo transparent review by hall authorities, followed by bed allocation and offer issuance.</p>
+                        </article>
+                        <article class="ci-info-card">
+                            <span class="ci-info-number">04</span>
+                            <h3>Check-In &amp; Living</h3>
+                            <p>Complete room clearance, receive digital keys, and enjoy community dining, maintenance, and support services.</p>
+                        </article>
+                    </div>
+                </div>
+            </section>
+        </t>
+    </template>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         Student Hall Detail Page (/accommodation/<id>)
+         Reference: https://www.du.ac.bd/hall/HSM
+         ═══════════════════════════════════════════════════════════════════════ -->
+    <template id="hall_detail" name="Creative International Student Hall Detail">
+        <t t-call="dsl_creative_website.creative_page_shell">
+            <t t-set="page_title" t-value="hall.name or 'Student Hall'"/>
+            <t t-set="page_description" t-value="hall.name + ' - Student accommodation, floor capacity, room information and photo gallery.'"/>
+
+            <!-- Hall Hero Header -->
+            <section class="ci-page-hero ci-hall-detail-hero">
+                <div class="container">
+                    <div class="ci-breadcrumb mb-3">
+                        <a href="/" class="ci-breadcrumb-link">Home</a>
+                        <span class="ci-breadcrumb-sep"><i class="fa fa-angle-right"/></span>
+                        <a href="/accommodation" class="ci-breadcrumb-link">Accommodation</a>
+                        <span class="ci-breadcrumb-sep"><i class="fa fa-angle-right"/></span>
+                        <span class="ci-breadcrumb-current" t-esc="hall.name"/>
+                    </div>
+                    <div class="ci-page-hero-grid">
+                        <div>
+                            <div class="ci-hall-meta-tags mb-2">
+                                <span class="ci-hall-badge-code" t-if="hall.code"><i class="fa fa-hashtag me-1"/><t t-esc="hall.code"/></span>
+                                <span class="ci-hall-badge-type" t-if="hall.sl_type">
+                                    <t t-if="hall.sl_type == 'male'"><i class="fa fa-male me-1"/> Male Hall</t>
+                                    <t t-elif="hall.sl_type == 'female'"><i class="fa fa-female me-1"/> Female Hall</t>
+                                    <t t-else=""><i class="fa fa-users me-1"/> Co-Ed / Combine</t>
+                                </span>
+                                <span class="ci-notice-badge-type" t-if="hall.sl_type_id" t-esc="hall.sl_type_id.name"/>
+                            </div>
+                            <h1 class="ci-hall-hero-title" t-esc="hall.name"/>
+                            <p class="ci-hall-hero-subtitle">
+                                Official residential hall of Creative International, providing secure living, academic study facilities, dining, and vibrant student community.
+                            </p>
+                            <div class="ci-page-hero-actions">
+                                <a href="/my/hall/allocation/new" class="ci-btn ci-btn-primary ci-btn-lg">
+                                    <i class="fa fa-bed me-1"/> Apply for This Hall
+                                </a>
+                                <a href="/support" class="ci-btn ci-btn-outline ci-btn-lg">
+                                    <i class="fa fa-life-ring me-1"/> Help &amp; Support
+                                </a>
+                            </div>
+                        </div>
+                        <div class="ci-page-icon-panel">
+                            <span><i class="fa fa-building-o"/></span>
+                            <div>
+                                <small>Creative International</small>
+                                <strong t-esc="hall.name"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Key Statistics Bar -->
+            <section class="ci-hall-kpi-band py-4 border-bottom bg-white">
+                <div class="container">
+                    <div class="ci-hall-kpi-grid">
+                        <div class="ci-kpi-card">
+                            <div class="ci-kpi-icon-wrap ci-kpi-blue">
+                                <i class="fa fa-users"/>
+                            </div>
+                            <div class="ci-kpi-content">
+                                <h3 t-esc="hall_capacity if hall_capacity is not None else (hall.capacity or 0)"/>
+                                <span>Total Bed Capacity</span>
+                            </div>
+                        </div>
+                        <div class="ci-kpi-card">
+                            <div class="ci-kpi-icon-wrap ci-kpi-green">
+                                <i class="fa fa-bars"/>
+                            </div>
+                            <div class="ci-kpi-content">
+                                <h3 t-esc="hall.level_count or len(hall.level_ids)"/>
+                                <span>Total Levels / Floors</span>
+                            </div>
+                        </div>
+                        <div class="ci-kpi-card">
+                            <div class="ci-kpi-icon-wrap ci-kpi-purple">
+                                <i class="fa fa-door-open fa-home"/>
+                            </div>
+                            <div class="ci-kpi-content">
+                                <h3 t-esc="hall_room_count if hall_room_count is not None else (hall.room_count or len(hall.room_ids))"/>
+                                <span>Residential Rooms</span>
+                            </div>
+                        </div>
+                        <div class="ci-kpi-card" t-if="hall_available_count">
+                            <div class="ci-kpi-icon-wrap ci-kpi-amber">
+                                <i class="fa fa-check-circle"/>
+                            </div>
+                            <div class="ci-kpi-content">
+                                <h3 t-esc="hall_available_count"/>
+                                <span>Available Beds</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Main Hall Content Blocks -->
+            <section class="ci-section">
+                <div class="container">
+                    <div class="ci-hall-content-stack">
+
+                        <!-- BLOCK 1: About Us / Hall Description -->
+                        <div class="ci-hall-panel-card">
+                            <div class="ci-hall-panel-head">
+                                <div class="ci-panel-title-wrap">
+                                    <span class="ci-panel-icon ci-icon-info"><i class="fa fa-info-circle"/></span>
+                                    <div>
+                                        <h2>About <t t-esc="hall.name"/></h2>
+                                        <p>Overview, heritage, mission, and resident environment.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="ci-hall-panel-body">
+                                <div t-if="hall.note" class="ci-hall-description-content">
+                                    <p style="white-space: pre-line;" t-esc="hall.note"/>
+                                </div>
+                                <div t-else="" class="ci-hall-description-content">
+                                    <p>
+                                        <strong><t t-esc="hall.name"/></strong> is a premier residential facility designed to provide an enriching, disciplined, and secure living environment for university students. The hall combines comfortable accommodation, modern amenities, academic study zones, and active communal life.
+                                    </p>
+                                    <p>
+                                        Equipped with high-speed internet, library and reading rooms, recreational areas, dining facilities, and 24/7 security surveillance, the hall strives to nurture leadership, scholarship, and community camaraderie among its residents.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- BLOCK 2: Message from the Provost -->
+                        <div t-if="('message_from_provost' in hall._fields and hall.message_from_provost) or ('responsible_provost_ids' in hall._fields and hall.responsible_provost_ids)" class="ci-hall-panel-card">
+                            <div class="ci-hall-panel-head">
+                                <div class="ci-panel-title-wrap">
+                                    <span class="ci-panel-icon ci-icon-provost"><i class="fa fa-quote-left"/></span>
+                                    <div>
+                                        <h2>Message from the Provost</h2>
+                                        <p>Leadership greeting, resident values, and guidance for hall members.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="ci-hall-panel-body">
+                                <div class="ci-provost-message-layout">
+                                    <!-- Provost Profile Card(s) -->
+                                    <div class="ci-provost-profile-sidebar" t-if="'responsible_provost_ids' in hall._fields and hall.responsible_provost_ids">
+                                        <div t-foreach="hall.responsible_provost_ids" t-as="provost" class="ci-provost-card">
+                                            <div class="ci-provost-photo-frame">
+                                                <img t-if="provost.partner_id.image_1920" t-attf-src="/web/image/res.partner/#{provost.partner_id.id}/image_1920" t-att-alt="provost.partner_id.name or provost.name" class="ci-provost-photo"/>
+                                                <img t-elif="provost.partner_id.image_128" t-attf-src="/web/image/res.partner/#{provost.partner_id.id}/image_128" t-att-alt="provost.partner_id.name or provost.name" class="ci-provost-photo"/>
+                                                <div t-else="" class="ci-provost-photo-placeholder">
+                                                    <i class="fa fa-user-circle"/>
+                                                </div>
+                                            </div>
+                                            <div class="ci-provost-details">
+                                                <span class="ci-badge ci-badge-provost mb-1">Provost</span>
+                                                <h3 class="ci-provost-name" t-esc="provost.partner_id.name or provost.name"/>
+                                                <small class="ci-provost-hall-tag" t-esc="hall.name"/>
+                                                
+                                                <div class="ci-provost-contacts mt-3">
+                                                    <t t-set="p_mobile" t-value="provost.partner_id.mobile or provost.partner_id.phone or (provost.mobile if 'mobile' in provost._fields else False)"/>
+                                                    <t t-set="p_email" t-value="provost.partner_id.email or (provost.email if 'email' in provost._fields else False)"/>
+                                                    <div t-if="p_mobile" class="ci-provost-contact-row">
+                                                        <i class="fa fa-phone"/>
+                                                        <a t-attf-href="tel:#{p_mobile}" t-esc="p_mobile"/>
+                                                    </div>
+                                                    <div t-if="p_email" class="ci-provost-contact-row">
+                                                        <i class="fa fa-envelope-o"/>
+                                                        <a t-attf-href="mailto:#{p_email}" t-esc="p_email"/>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Message Quote Content -->
+                                    <div class="ci-provost-quote-container">
+                                        <div class="ci-quote-decoration">
+                                            <i class="fa fa-quote-left"/>
+                                        </div>
+                                        <div t-if="'message_from_provost' in hall._fields and hall.message_from_provost" class="ci-provost-quote-body">
+                                            <p style="white-space: pre-line;" t-esc="hall.message_from_provost"/>
+                                        </div>
+                                        <div t-else="" class="ci-provost-quote-body">
+                                            <p>
+                                                "Welcome to <strong><t t-esc="hall.name"/></strong>. Our hall represents a vibrant community committed to academic integrity, mutual respect, safety, and personal growth. We encourage all residents to take full advantage of our academic and extra-curricular opportunities while maintaining discipline and camaraderie."
+                                            </p>
+                                        </div>
+                                        <div class="ci-provost-signature-strip" t-if="'responsible_provost_ids' in hall._fields and hall.responsible_provost_ids">
+                                            <span class="ci-signature-title">
+                                                — Office of the Provost, <t t-esc="hall.name"/>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- BLOCK 3: Capacity, Levels & Floor Information -->
+                        <div class="ci-hall-panel-card">
+                            <div class="ci-hall-panel-head">
+                                <div class="ci-panel-title-wrap">
+                                    <span class="ci-panel-icon ci-icon-structure"><i class="fa fa-th-large"/></span>
+                                    <div>
+                                        <h2>Floor &amp; Level Information</h2>
+                                        <p>Comprehensive breakdown of floor levels, room counts, and accommodation capacities.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="ci-hall-panel-body">
+                                <!-- Level / Floor Overview Cards -->
+                                <div t-if="hall.level_ids" class="ci-level-summary-grid">
+                                    <div t-foreach="hall.level_ids" t-as="lvl" class="ci-level-pill-card">
+                                        <t t-set="lvl_stat" t-value="level_stats.get(lvl.id, {}) if level_stats else {}"/>
+                                        <div class="ci-level-pill-header">
+                                            <i class="fa fa-layer-group fa-bars text-primary me-2"/>
+                                            <strong t-esc="lvl.name"/>
+                                            <span class="ci-badge ci-badge-secondary ms-auto" t-if="lvl.code" t-esc="lvl.code"/>
+                                        </div>
+                                        <div class="ci-level-pill-stats">
+                                            <span><i class="fa fa-users text-muted me-1"/> <t t-esc="lvl_stat.get('capacity', lvl.capacity or 0)"/> Beds</span>
+                                            <span><i class="fa fa-home text-muted me-1"/> <t t-esc="lvl_stat.get('room_count', lvl.room_count or 0)"/> Rooms</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div t-else="" class="p-3 bg-light rounded text-center text-muted">
+                                    <p class="mb-0"><i class="fa fa-info-circle me-1"/> No level or floor records currently configured for this hall.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- BLOCK 4: Photo Gallery / Pictures (from image_ids & picture) -->
+                        <div class="ci-hall-panel-card">
+                            <div class="ci-hall-panel-head">
+                                <div class="ci-panel-title-wrap">
+                                    <span class="ci-panel-icon ci-icon-gallery"><i class="fa fa-camera"/></span>
+                                    <div>
+                                        <h2>Photo Gallery</h2>
+                                        <p>Photographs and glimpses of hall architecture, rooms, and facilities.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="ci-hall-panel-body">
+                                <div t-if="hall.image_ids or hall.picture" class="ci-gallery-grid">
+                                    <!-- Cover picture if present -->
+                                    <div t-if="hall.picture" class="ci-gallery-card ci-gallery-card-feature">
+                                        <img t-attf-src="/web/image/dsl.sl/#{hall.id}/picture" t-att-alt="hall.name" class="ci-gallery-img" loading="lazy"/>
+                                        <div class="ci-gallery-overlay">
+                                            <span class="ci-gallery-title"><t t-esc="hall.name"/> (Main Facade)</span>
+                                        </div>
+                                    </div>
+                                    <!-- Gallery images loop -->
+                                    <div t-foreach="hall.image_ids" t-as="g_img" class="ci-gallery-card">
+                                        <img t-attf-src="/web/image/dsl.sl.image/#{g_img.id}/image" t-att-alt="g_img.name or hall.name" class="ci-gallery-img" loading="lazy"/>
+                                        <div class="ci-gallery-overlay" t-if="g_img.name">
+                                            <span class="ci-gallery-title" t-esc="g_img.name"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div t-else="" class="p-4 bg-light rounded text-center text-muted">
+                                    <i class="fa fa-picture-o fa-2x mb-2 text-muted"/>
+                                    <p class="mb-0">Photographs for this hall will be uploaded soon.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- BLOCK 5: Hall Officers & Administration (responsible_sl_officer_ids & provosts) -->
+                        <div t-if="('responsible_sl_officer_ids' in hall._fields and hall.responsible_sl_officer_ids) or ('responsible_provost_ids' in hall._fields and hall.responsible_provost_ids)" class="ci-hall-panel-card">
+                            <div class="ci-hall-panel-head">
+                                <div class="ci-panel-title-wrap">
+                                    <span class="ci-panel-icon ci-icon-officers"><i class="fa fa-id-badge"/></span>
+                                    <div>
+                                        <h2>Hall Administration &amp; Officers</h2>
+                                        <p>Responsible hall officers and provosts managing residential student welfare.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="ci-hall-panel-body">
+                                <div class="ci-officers-grid">
+                                    <!-- Responsible Hall Officers (dsl.sl -> responsible_sl_officer_ids) -->
+                                    <t t-if="'responsible_sl_officer_ids' in hall._fields">
+                                        <div t-foreach="hall.responsible_sl_officer_ids" t-as="officer" class="ci-officer-card">
+                                            <div class="ci-officer-avatar">
+                                                <img t-if="officer.partner_id.image_1920" t-attf-src="/web/image/res.partner/#{officer.partner_id.id}/image_1920" t-att-alt="officer.partner_id.name or officer.name"/>
+                                                <img t-elif="officer.partner_id.image_128" t-attf-src="/web/image/res.partner/#{officer.partner_id.id}/image_128" t-att-alt="officer.partner_id.name or officer.name"/>
+                                                <i t-else="" class="fa fa-user-circle"/>
+                                            </div>
+                                            <div class="ci-officer-info">
+                                                <span class="ci-badge ci-badge-officer">Hall Officer</span>
+                                                <h4 t-esc="officer.partner_id.name or officer.name"/>
+                                                <small t-if="officer.partner_id.function" class="ci-officer-role" t-esc="officer.partner_id.function"/>
+                                                <div class="ci-officer-contact-list">
+                                                    <t t-set="off_email" t-value="officer.partner_id.email or (officer.email if 'email' in officer._fields else False)"/>
+                                                    <t t-set="off_phone" t-value="officer.partner_id.mobile or officer.partner_id.phone or (officer.mobile if 'mobile' in officer._fields else False)"/>
+                                                    <a t-if="off_email" t-attf-href="mailto:#{off_email}" class="ci-officer-contact-link">
+                                                        <i class="fa fa-envelope-o"/> <span t-esc="off_email"/>
+                                                    </a>
+                                                    <a t-if="off_phone" t-attf-href="tel:#{off_phone}" class="ci-officer-contact-link">
+                                                        <i class="fa fa-phone"/> <span t-esc="off_phone"/>
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </t>
+                                    <!-- Responsible Provosts (if any) -->
+                                    <t t-if="'responsible_provost_ids' in hall._fields">
+                                        <div t-foreach="hall.responsible_provost_ids" t-as="provost" class="ci-officer-card">
+                                            <div class="ci-officer-avatar">
+                                                <img t-if="provost.partner_id.image_1920" t-attf-src="/web/image/res.partner/#{provost.partner_id.id}/image_1920" t-att-alt="provost.partner_id.name or provost.name"/>
+                                                <img t-elif="provost.partner_id.image_128" t-attf-src="/web/image/res.partner/#{provost.partner_id.id}/image_128" t-att-alt="provost.partner_id.name or provost.name"/>
+                                                <i t-else="" class="fa fa-user-circle"/>
+                                            </div>
+                                            <div class="ci-officer-info">
+                                                <span class="ci-badge ci-badge-provost">Provost</span>
+                                                <h4 t-esc="provost.partner_id.name or provost.name"/>
+                                                <small t-if="provost.partner_id.function" class="ci-officer-role" t-esc="provost.partner_id.function"/>
+                                                <div class="ci-officer-contact-list">
+                                                    <t t-set="p_email" t-value="provost.partner_id.email or (provost.email if 'email' in provost._fields else False)"/>
+                                                    <t t-set="p_phone" t-value="provost.partner_id.mobile or provost.partner_id.phone or (provost.mobile if 'mobile' in provost._fields else False)"/>
+                                                    <a t-if="p_email" t-attf-href="mailto:#{p_email}" class="ci-officer-contact-link">
+                                                        <i class="fa fa-envelope-o"/> <span t-esc="p_email"/>
+                                                    </a>
+                                                    <a t-if="p_phone" t-attf-href="tel:#{p_phone}" class="ci-officer-contact-link">
+                                                        <i class="fa fa-phone"/> <span t-esc="p_phone"/>
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bottom Navigation Actions -->
+                        <div class="ci-notice-bottom">
+                            <a href="/accommodation" class="ci-btn ci-btn-outline">
+                                <i class="fa fa-arrow-left me-1"/> All Student Halls
+                            </a>
+                            <div class="d-flex gap-2">
+                                <a href="/support" class="ci-btn ci-btn-white">Need Support</a>
+                                <a href="/my/hall/allocation/new" class="ci-btn ci-btn-primary">
+                                    <i class="fa fa-bed me-1"/> Apply for Hall Allocation
+                                </a>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+        </t>
+    </template>
+</odoo>

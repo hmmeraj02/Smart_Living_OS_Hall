@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_dsl_sl_leave_status"
+              name="Leave Status"
+              parent="dsl_hall_core.menu_dsl_sl_root"
+              action="action_dsl_sl_leave_status"
+              sequence="45"/>
+</odoo>
+

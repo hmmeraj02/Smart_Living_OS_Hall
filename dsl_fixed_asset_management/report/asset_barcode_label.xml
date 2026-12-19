@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="report_asset_barcode_label" model="ir.actions.report">
+            <field name="name">Print Barcode</field>
+            <field name="model">account.asset.asset</field>
+            <field name="report_type">qweb-html</field>
+            <field name="report_name">dsl_fixed_asset_management.asset_barcode_label_report_template</field>
+            <field name="report_file">dsl_fixed_asset_management.asset_barcode_label_report_template</field>
+            <field name="print_report_name">'Asset Barcode'</field>
+            <field name="binding_model_id" ref="om_account_asset.model_account_asset_asset"/>
+            <field name="binding_type">report</field>
+        </record>
+
+        <template id="asset_barcode_label_report_template">
+            <t t-call="web.html_container">
+                <div class="page" style="font-size: 10px;">
+                    <div class="row" style="margin-top: 20px; margin-bottom: 20px;">
+                        <t t-foreach="docs" t-as="asset">
+                            <div class="col-4" style="padding: 0; font-size: 14px; height: 200px;">
+                                <div class="col-12" style="padding: 0;">
+                                    <table style="border-spacing: 0; margin-bottom: 0; height: 122px;" class="table">
+                                        <thead>
+                                            <tr style="width: 3in;">
+                                                <td style="border: 2px solid black;width: 2.63in;" colspan="2" class="col-8 table-danger">
+                                                    <t t-if="asset.asset_code">
+                                                        [<strong t-field="asset.asset_code"/>]
+                                                    </t>
+                                                    <strong t-field="asset.name"/>
+                                                </td>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr style="width: 1in;">
+                                                <td style="border: 2px solid black; text-align: center; vertical-align: middle;" class="col-5">
+                                                    <t t-if="asset.barcode">
+                                                        <span><img t-if="asset.barcode" t-att-src="'/report/barcode/?barcode_type=%s&amp;value=%s&amp;width=%s&amp;height=%s' % ('EAN13', asset.barcode, 200, 200)" style="width:100%;height:35px" alt="Barcode"/></span>
+                                                        <span t-field="asset.barcode"/>
+                                                    </t>
+                                                    <t t-else="">
+                                                        <span class="text-uppercase"><b><i>Barcode Not Found</i></b></span>
+                                                    </t>
+                                                </td>
+                                                <td style="border: 2px solid black; text-align: center; vertical-align: middle;" class="col-7">
+                                                    <h4>
+                                                        <strong t-field="asset.company_id.currency_id.symbol"/>
+                                                        <strong t-field="asset.value"/>
+                                                    </h4>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+            </t>
+        </template>
+        
+    </data>
+</odoo>

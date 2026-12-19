@@ -1,0 +1,25 @@
+.o_dsl_attachment_preview_dialog_content {
+    .o_dsl_attachment_preview_dialog_body {
+        height: 78vh;
+        background-color: #2b2b2b;
+        overflow: hidden;
+
+        &.o_dsl_maximized {
+            height: calc(100vh - 120px);
+        }
+    }
+
+    .o_dsl_image_preview_container {
+        background-color: #1e1e1e;
+        padding: 16px;
+
+        .o_dsl_preview_image {
+            max-width: 95%;
+            max-height: 95%;
+            object-fit: contain;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+            user-select: none;
+        }
+    }
+}
+

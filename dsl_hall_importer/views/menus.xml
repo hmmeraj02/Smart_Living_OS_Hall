@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Menu Item: Smart Hall -> Configuration -> Import Hall Data -->
+    <menuitem id="menu_dsl_hall_import"
+              name="Import Hall Data"
+              parent="dsl_hall_core.menu_dsl_master_importer"
+              action="action_dsl_hall_import_wizard"
+              groups="dsl_hall_core.group_hall_admin,dsl_hall_core.group_hall_provost"
+              sequence="50"/>
+
+    <!-- Menu Item: Smart Hall -> Configuration -> Import Hall Allocation Data -->
+    <menuitem id="menu_dsl_hall_allocation_import"
+              name="Import Hall Allocation Data"
+              parent="dsl_hall_core.menu_dsl_master_importer"
+              action="action_dsl_hall_allocation_import_wizard"
+              groups="dsl_hall_core.group_hall_admin,dsl_hall_core.group_hall_provost"
+              sequence="55"/>
+
+    <!-- Menu Item: Smart Hall -> Configuration -> Import Hall Cancel Data -->
+    <menuitem id="menu_dsl_hall_cancel_import"
+              name="Import Hall Cancel Data"
+              parent="dsl_hall_core.menu_dsl_master_importer"
+              action="action_dsl_hall_cancel_import_wizard"
+              groups="dsl_hall_core.group_hall_admin,dsl_hall_core.group_hall_provost"
+              sequence="60"/>
+
+</odoo>

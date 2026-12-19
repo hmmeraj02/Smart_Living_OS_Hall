@@ -1,0 +1,569 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+<template id="slos_home" name="SLOS Marketing Homepage">
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Smart Living Operating System(SLOS). The AI-enabled platform for university residences, hostels, co-living, apartments and institutional housing."/>
+  <title>Smart Living Operating System(SLOS)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --c-bg:#0a0f1e;--c-bg2:#0d1428;--c-bg3:#111827;
+      --c-card:#131e35;--c-card2:#172040;
+      --c-accent:#4f8ef7;--c-accent2:#7c3aed;--c-accent3:#06b6d4;
+      --c-green:#10b981;--c-amber:#f59e0b;--c-red:#ef4444;
+      --c-text:#f1f5f9;--c-muted:#94a3b8;--c-border:#1e2d47;
+      --grad1:linear-gradient(135deg,#4f8ef7,#7c3aed);
+      --grad2:linear-gradient(135deg,#06b6d4,#4f8ef7);
+      --grad3:linear-gradient(135deg,#10b981,#06b6d4);
+      --radius:12px;--radius-lg:20px;
+      --shadow:0 4px 24px rgba(0,0,0,.4);
+      --transition:.25s cubic-bezier(.4,0,.2,1);
+    }
+    html{scroll-behavior:smooth}
+    body{font-family:"Inter",sans-serif;background:var(--c-bg);color:var(--c-text);line-height:1.6;overflow-x:hidden}
+
+    /* â”€â”€ NAV â”€â”€ */
+    .sl-nav{position:sticky;top:0;z-index:1000;background:rgba(10,15,30,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--c-border);padding:0 2rem}
+    .sl-nav-inner{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:2rem;height:68px}
+    .sl-logo{font-size:1.5rem;font-weight:800;background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;white-space:nowrap;text-decoration:none;flex-shrink:0}
+    .sl-nav-links{display:flex;gap:1.5rem;list-style:none;flex:1}
+    .sl-nav-links a{color:var(--c-muted);text-decoration:none;font-size:.9rem;font-weight:500;transition:color var(--transition)}
+    .sl-nav-links a:hover{color:var(--c-text)}
+    .sl-nav-actions{display:flex;gap:.75rem;align-items:center;flex-shrink:0}
+    .btn-ghost{background:none;border:1px solid var(--c-border);color:var(--c-text);padding:.45rem 1.1rem;border-radius:8px;font-size:.875rem;font-weight:500;cursor:pointer;text-decoration:none;transition:all var(--transition)}
+    .btn-ghost:hover{border-color:var(--c-accent);color:var(--c-accent)}
+    .btn-primary{background:var(--grad1);border:none;color:#fff;padding:.45rem 1.25rem;border-radius:8px;font-size:.875rem;font-weight:600;cursor:pointer;text-decoration:none;transition:opacity var(--transition)}
+    .btn-primary:hover{opacity:.85}
+
+    /* â”€â”€ HERO â”€â”€ */
+    .sl-hero{min-height:92vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:5rem 2rem;position:relative;overflow:hidden}
+    .sl-hero::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 30%,rgba(79,142,247,.12) 0%,transparent 70%);pointer-events:none}
+    .sl-hero-badge{display:inline-flex;align-items:center;gap:.5rem;background:rgba(79,142,247,.12);border:1px solid rgba(79,142,247,.3);color:var(--c-accent);padding:.35rem 1rem;border-radius:99px;font-size:.8rem;font-weight:600;letter-spacing:.05em;margin-bottom:2rem}
+    .sl-hero h1{font-size:clamp(2.5rem,6vw,4.5rem);font-weight:900;line-height:1.1;max-width:900px;margin:0 auto 1.5rem}
+    .sl-hero h1 .grad{background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .sl-hero p{font-size:clamp(1rem,2.5vw,1.25rem);color:var(--c-muted);max-width:680px;margin:0 auto 2.5rem}
+    .sl-hero-actions{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+    .btn-hero{padding:.75rem 2rem;border-radius:10px;font-size:1rem;font-weight:600;cursor:pointer;text-decoration:none;transition:all var(--transition)}
+    .btn-hero-primary{background:var(--grad1);color:#fff;border:none}
+    .btn-hero-primary:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(79,142,247,.4)}
+    .btn-hero-outline{background:none;border:2px solid var(--c-border);color:var(--c-text)}
+    .btn-hero-outline:hover{border-color:var(--c-accent);color:var(--c-accent);transform:translateY(-2px)}
+    .sl-hero-scroll{margin-top:4rem;color:var(--c-muted);font-size:.8rem;display:flex;flex-direction:column;align-items:center;gap:.5rem}
+    .sl-hero-scroll span{display:block;width:1px;height:40px;background:linear-gradient(to bottom,var(--c-accent),transparent);margin:0 auto}
+
+    /* â”€â”€ STATS â”€â”€ */
+    .sl-stats{background:var(--c-bg2);border-top:1px solid var(--c-border);border-bottom:1px solid var(--c-border);padding:2.5rem 2rem}
+    .sl-stats-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:2rem;text-align:center}
+    .sl-stat-val{font-size:2.2rem;font-weight:800;background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .sl-stat-lbl{font-size:.8rem;color:var(--c-muted);margin-top:.25rem;font-weight:500}
+
+    /* â”€â”€ SECTIONS â”€â”€ */
+    section{padding:5rem 2rem}
+    .sl-section-inner{max-width:1200px;margin:0 auto}
+    .sl-label{display:inline-block;font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--c-accent);margin-bottom:.75rem}
+    .sl-title{font-size:clamp(1.75rem,4vw,2.75rem);font-weight:800;line-height:1.15;margin-bottom:1rem}
+    .sl-subtitle{color:var(--c-muted);font-size:1.05rem;max-width:600px}
+    .sl-hdr{margin-bottom:3.5rem}
+
+    /* â”€â”€ MODULES GRID â”€â”€ */
+    .sl-modules{background:var(--c-bg2)}
+    .sl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.25rem}
+    .sl-card{background:var(--c-card);border:1px solid var(--c-border);border-radius:var(--radius-lg);padding:1.75rem;transition:all var(--transition);cursor:default}
+    .sl-card:hover{border-color:var(--c-accent);transform:translateY(-4px);box-shadow:0 12px 40px rgba(79,142,247,.15)}
+    .sl-card-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin-bottom:1rem}
+    .sl-card h3{font-size:1rem;font-weight:700;margin-bottom:.5rem}
+    .sl-card p{font-size:.85rem;color:var(--c-muted);line-height:1.5}
+
+    /* â”€â”€ SOLUTIONS â”€â”€ */
+    .sl-solutions-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1rem}
+    .sl-role-card{background:var(--c-card2);border:1px solid var(--c-border);border-radius:var(--radius);padding:1.5rem;transition:all var(--transition)}
+    .sl-role-card:hover{border-color:var(--c-accent2);transform:translateY(-3px)}
+    .sl-role-tag{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:.25rem .65rem;border-radius:99px;margin-bottom:.75rem;display:inline-block}
+    .sl-role-card h3{font-size:.95rem;font-weight:700;margin-bottom:.4rem}
+    .sl-role-card p{font-size:.8rem;color:var(--c-muted);line-height:1.5}
+
+    /* â”€â”€ INDUSTRIES â”€â”€ */
+    .sl-industries{background:var(--c-bg3)}
+    .sl-ind-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem}
+    .sl-ind-card{border-radius:var(--radius);padding:1.5rem;background:var(--c-card);border:1px solid var(--c-border);text-align:center;transition:all var(--transition)}
+    .sl-ind-card:hover{border-color:var(--c-accent3);transform:translateY(-3px);box-shadow:0 8px 32px rgba(6,182,212,.1)}
+    .sl-ind-icon{font-size:2.5rem;margin-bottom:.75rem}
+    .sl-ind-card h3{font-size:.95rem;font-weight:700;margin-bottom:.35rem}
+    .sl-ind-card p{font-size:.78rem;color:var(--c-muted)}
+
+    /* â”€â”€ AI SECTION â”€â”€ */
+    .sl-ai{background:linear-gradient(135deg,rgba(79,142,247,.06),rgba(124,58,237,.06))}
+    .sl-ai-inner{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
+    @media(max-width:768px){.sl-ai-inner{grid-template-columns:1fr}}
+    .sl-ai-pills{display:flex;flex-wrap:wrap;gap:.6rem;margin:1.5rem 0}
+    .sl-pill{background:rgba(79,142,247,.1);border:1px solid rgba(79,142,247,.25);color:var(--c-accent);border-radius:99px;padding:.3rem .9rem;font-size:.78rem;font-weight:500}
+    .sl-ai-visual{background:var(--c-card);border:1px solid var(--c-border);border-radius:var(--radius-lg);padding:1.75rem;display:flex;flex-direction:column;gap:1rem}
+    .sl-chat-bubble{background:var(--c-bg);border-radius:10px;padding:.9rem 1rem;font-size:.85rem}
+    .sl-chat-bubble.user{background:rgba(79,142,247,.12);border:1px solid rgba(79,142,247,.2)}
+    .sl-chat-bubble.ai{background:rgba(124,58,237,.08);border:1px solid rgba(124,58,237,.2)}
+    .sl-chat-label{font-size:.7rem;font-weight:600;margin-bottom:.3rem;text-transform:uppercase;letter-spacing:.05em}
+    .sl-chat-label.u{color:var(--c-accent)}
+    .sl-chat-label.a{color:var(--c-accent2)}
+
+    /* â”€â”€ CTA â”€â”€ */
+    .sl-cta{text-align:center}
+    .sl-cta-box{background:var(--c-card);border:1px solid var(--c-border);border-radius:var(--radius-lg);padding:4rem 2rem;max-width:760px;margin:0 auto;position:relative;overflow:hidden}
+    .sl-cta-box::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 50% 50%,rgba(79,142,247,.08),transparent 70%);pointer-events:none}
+    .sl-cta-box h2{font-size:clamp(1.75rem,4vw,2.5rem);font-weight:800;margin-bottom:1rem}
+    .sl-cta-box p{color:var(--c-muted);margin-bottom:2rem;font-size:1.05rem}
+    .sl-cta-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+
+    /* â”€â”€ FOOTER â”€â”€ */
+    .sl-footer{background:var(--c-bg2);border-top:1px solid var(--c-border);padding:3.5rem 2rem 2rem}
+    .sl-footer-inner{max-width:1200px;margin:0 auto}
+    .sl-footer-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr 1fr 1.2fr;gap:2.5rem;margin-bottom:3rem}
+    @media(max-width:1100px){.sl-footer-grid{grid-template-columns:1fr 1fr 1fr}}
+    @media(max-width:900px){.sl-footer-grid{grid-template-columns:1fr 1fr}}
+    @media(max-width:480px){.sl-footer-grid{grid-template-columns:1fr}}
+    .sl-footer-brand .sl-logo{font-size:1.3rem}
+    .sl-footer-brand p{color:var(--c-muted);font-size:.85rem;margin-top:.75rem;line-height:1.6}
+    .sl-footer-col h4{font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--c-muted);margin-bottom:1rem}
+    .sl-footer-col a{display:block;color:var(--c-muted);text-decoration:none;font-size:.85rem;margin-bottom:.5rem;transition:color var(--transition)}
+    .sl-footer-col a:hover{color:var(--c-accent)}
+    .sl-footer-bottom{border-top:1px solid var(--c-border);padding-top:1.5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+    .sl-footer-bottom p{font-size:.8rem;color:var(--c-muted)}
+    .sl-footer-legal{display:flex;gap:1.5rem}
+    .sl-footer-legal a{font-size:.8rem;color:var(--c-muted);text-decoration:none;transition:color var(--transition)}
+    .sl-footer-legal a:hover{color:var(--c-text)}
+    .sl-social-icons{display:flex;gap:.6rem;margin-top:1rem;flex-wrap:wrap}
+    .sl-social-icon{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid var(--c-border);display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--c-muted);transition:all var(--transition);flex-shrink:0}
+    .sl-social-icon svg{pointer-events:none}
+    .sl-social-icon:hover{background:var(--grad1);border-color:transparent;color:#fff;transform:translateY(-2px)}
+
+    @media(max-width:900px){
+      .sl-nav-links{display:none}
+      .sl-hero h1{font-size:2.2rem}
+    }
+    /* LIGHT MODE */
+    [data-theme="light"]{--c-bg:#f8fafc;--c-bg2:#f1f5f9;--c-card:#fff;--c-border:#e2e8f0;--c-text:#0f172a;--c-muted:#64748b}
+    [data-theme="light"] .sl-nav{background:rgba(248,250,252,.96)}
+    [data-theme="light"] .sl-footer{background:#f1f5f9}
+    /* THEME TOGGLE */
+    .sl-icon-btn{background:none;border:1px solid var(--c-border);border-radius:8px;color:var(--c-text);width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1rem;transition:all var(--transition);flex-shrink:0}
+    .sl-icon-btn:hover{border-color:var(--c-accent);color:var(--c-accent)}
+    /* SCROLL TO TOP */
+    .sl-scroll-top{position:fixed;bottom:2rem;left:2rem;z-index:9997;width:46px;height:46px;border-radius:50%;background:var(--grad1);border:none;color:#fff;font-size:1.3rem;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(79,142,247,.4);opacity:0;transform:translateY(16px);transition:all var(--transition);pointer-events:none}
+    .sl-scroll-top.visible{opacity:1;transform:translateY(0);pointer-events:auto}
+    .sl-scroll-top:hover{transform:translateY(-3px);box-shadow:0 8px 30px rgba(79,142,247,.55)}
+    /* SEARCH OVERLAY */
+    .sl-search-overlay{position:fixed;inset:0;z-index:99999;background:rgba(10,15,30,.96);backdrop-filter:blur(24px);display:none;flex-direction:column;align-items:center;padding-top:7rem}
+    .sl-search-overlay.open{display:flex}
+    .sl-search-close{position:absolute;top:1.5rem;right:2rem;background:none;border:none;color:var(--c-muted);font-size:1.6rem;cursor:pointer;transition:color var(--transition);line-height:1}
+    .sl-search-close:hover{color:var(--c-text)}
+    .sl-search-hint{font-size:.78rem;color:var(--c-muted);margin-bottom:1.5rem;letter-spacing:.03em}
+    .sl-search-box{width:100%;max-width:700px;padding:0 1.5rem}
+    .sl-search-input-wrap{position:relative;margin-bottom:1.5rem}
+    .sl-search-input{width:100%;background:rgba(255,255,255,.06);border:1px solid var(--c-border);border-radius:14px;padding:1.1rem 1.25rem 1.1rem 3.25rem;color:var(--c-text);font-size:1.1rem;font-family:inherit;outline:none;transition:border-color var(--transition)}
+    .sl-search-input:focus{border-color:var(--c-accent)}
+    .sl-search-icon-abs{position:absolute;left:1.1rem;top:50%;transform:translateY(-50%);color:var(--c-muted);font-size:1.1rem;pointer-events:none}
+    .sl-search-results{list-style:none;display:flex;flex-direction:column;gap:.5rem;max-height:55vh;overflow-y:auto;width:100%;max-width:700px;padding:0 1.5rem}
+    .sl-search-results li a{display:flex;align-items:center;gap:1rem;padding:.9rem 1.25rem;background:rgba(255,255,255,.04);border:1px solid var(--c-border);border-radius:10px;text-decoration:none;color:var(--c-text);transition:all var(--transition)}
+    .sl-search-results li a:hover,.sl-search-results li a:focus{border-color:var(--c-accent);background:rgba(79,142,247,.08);outline:none}
+    .sl-sr-icon{font-size:1.3rem;flex-shrink:0}
+    .sl-sr-title{font-size:.92rem;font-weight:600}
+    .sl-sr-desc{font-size:.76rem;color:var(--c-muted);margin-top:.1rem}
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="sl-nav">
+  <div class="sl-nav-inner">
+    <a class="sl-logo" href="/">SLOS</a>
+    <ul class="sl-nav-links">
+      <li><a href="/platform">Platform</a></li>
+      <li><a href="/modules">Modules</a></li>
+      <li><a href="/solutions">Solutions</a></li>
+      <li><a href="/industries">Industries</a></li>
+      <li><a href="/ai">AI Hub</a></li>
+      <li><a href="/pricing">Pricing</a></li>
+      <li><a href="/resources">Resources</a></li>
+    </ul>
+    <div class="sl-nav-actions">
+      <button class="sl-icon-btn" id="searchBtn" onclick="openSearch()" title="Search (Ctrl+K)"><i class="fas fa-magnifying-glass"></i></button>
+      <button class="sl-icon-btn" id="themeBtn" onclick="toggleTheme()" title="Toggle light/dark mode"><i class="fas fa-sun" id="themeIcon"></i></button>
+      <a class="btn-ghost" href="/web/login">Sign In</a>
+      <a class="btn-primary" href="/contact">Book Demo</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="sl-hero">
+  <div style="position:relative;z-index:1">
+    <div class="sl-hero-badge">&#9679; Now Available SLOS v18</div>
+    <h1>The <span class="grad">AI-Enabled Operating System</span><br/>for Residential Living</h1>
+    <p>One platform connecting people, accommodation, payments, utilities, dining, facilities, security, community and governance across every type of residential facility.</p>
+    <div class="sl-hero-actions">
+      <a class="btn-hero btn-hero-primary" href="/contact">&#9654; Book a Demo</a>
+      <a class="btn-hero btn-hero-outline" href="/pricing">View Pricing</a>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="sl-stats">
+  <div class="sl-stats-inner">
+    <div><div class="sl-stat-val">12+</div><div class="sl-stat-lbl">Core Modules</div></div>
+    <div><div class="sl-stat-val">9</div><div class="sl-stat-lbl">Property Types</div></div>
+    <div><div class="sl-stat-val">7</div><div class="sl-stat-lbl">Role Portals</div></div>
+    <div><div class="sl-stat-val">41</div><div class="sl-stat-lbl">Public Pages</div></div>
+    <div><div class="sl-stat-val">Odoo</div><div class="sl-stat-lbl">Powered Integration</div></div>
+    <div><div class="sl-stat-val">24/7</div><div class="sl-stat-lbl">Support</div></div>
+  </div>
+</div>
+
+<!-- MODULES -->
+<section class="sl-modules">
+  <div class="sl-section-inner">
+    <div class="sl-hdr">
+      <span class="sl-label">Platform Modules</span>
+      <h2 class="sl-title">Everything your facility needs, connected</h2>
+      <p class="sl-subtitle">Each module operates independently or as part of the unified SLOS platform no forced bundling.</p>
+    </div>
+    <div class="sl-grid">
+      <div class="sl-card">
+        <div class="sl-card-icon" style="background:rgba(79,142,247,.12)">&#127968;</div>
+        <h3>Accommodation &amp; Booking</h3>
+        <p>Availability, applications, allocation, transfers, renewals and checkout all in one workflow.</p>
+      </div>
+      <div class="sl-card">
+        <div class="sl-card-icon" style="background:rgba(16,185,129,.12)">&#128100;</div>
+        <h3>Resident 360</h3>
+        <p>Unified permissioned resident profile with service history, documents and welfare tracking.</p>
+      </div>
+      <div class="sl-card">
+        <div class="sl-card-icon" style="background:rgba(245,158,11,.12)">&#128178;</div>
+        <h3>Finance &amp; Unified Accounts</h3>
+        <p>Billing, collection, installments, waivers, refunds, reconciliation and Odoo ledger handoff.</p>
+      </div>
+      <div class="sl-card">
+        <div class="sl-card-icon" style="background:rgba(6,182,212,.12)">&#9889;</div>
+        <h3>Utility Operating System</h3>
+        <p>Sub-meter readings, alerts, savings rewards, exceptions and automated billing calculations.</p>
+      </div>
+      <div class="sl-card">
+        <div class="sl-card-icon" style="background:rgba(124,58,237,.12)">&#127860;</div>
+        <h3>Dining &amp; Food Services</h3>
+        <p>Session management, menus, meal plans, orders, delivery tracking, subsidy and quality control.</p>
+      </div>
+      <div class="sl-card">
+        <div class="sl-card-icon" style="background:rgba(239,68,68,.12)">&#128295;</div>
+        <h3>Facility &amp; Maintenance</h3>
+        <p>Complaint logging, work orders, SLA monitoring, asset tracking and closure verification.</p>
+      </div>
+      <div class="sl-card">
+        <div class="sl-card-icon" style="background:rgba(79,142,247,.12)">&#128274;</div>
+        <h3>Security &amp; Access Control</h3>
+        <p>Identity verification, visitor management, access logs, emergency contacts and audit trails.</p>
+      </div>
+      <div class="sl-card">
+        <div class="sl-card-icon" style="background:rgba(16,185,129,.12)">&#128202;</div>
+        <h3>Executive Command Center</h3>
+        <p>Real-time KPIs, occupancy metrics, revenue summaries and accountable exception management.</p>
+      </div>
+      <div class="sl-card">
+        <div class="sl-card-icon" style="background:rgba(245,158,11,.12)">&#128218;</div>
+        <h3>Governance &amp; Compliance</h3>
+        <p>Policy management, multi-level approvals, investigation workflows, appeals and audit evidence.</p>
+      </div>
+      <div class="sl-card">
+        <div class="sl-card-icon" style="background:rgba(6,182,212,.12)">&#127979;</div>
+        <h3>Community &amp; Student Life</h3>
+        <p>Events, amenities booking, leadership programmes, engagement scores and notice boards.</p>
+      </div>
+      <div class="sl-card">
+        <div class="sl-card-icon" style="background:rgba(124,58,237,.12)">&#128722;</div>
+        <h3>Marketplace &amp; Services</h3>
+        <p>Verified vendor offers, resident orders, service delivery, settlement and ratings.</p>
+      </div>
+      <div class="sl-card">
+        <div class="sl-card-icon" style="background:rgba(79,142,247,.12)">&#129504;</div>
+        <h3>AI Hub</h3>
+        <p>Bounded AI assistants, workflow copilots, safe agentic actions and full human override.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUTIONS -->
+<section>
+  <div class="sl-section-inner">
+    <div class="sl-hdr">
+      <span class="sl-label">Solutions by Role</span>
+      <h2 class="sl-title">Every person gets a focused experience</h2>
+      <p class="sl-subtitle">Role-based dashboards and portals no one sees what they should not, no one misses what they need.</p>
+    </div>
+    <div class="sl-solutions-grid">
+      <div class="sl-role-card">
+        <span class="sl-role-tag" style="background:rgba(79,142,247,.12);color:#4f8ef7">Resident</span>
+        <h3>Self-service daily living</h3>
+        <p>Bookings, payments, maintenance requests, dining, notices and welfare all in one portal.</p>
+      </div>
+      <div class="sl-role-card">
+        <span class="sl-role-tag" style="background:rgba(16,185,129,.12);color:#10b981">Guardian</span>
+        <h3>Safe limited visibility</h3>
+        <p>Pay approved dues, view permitted status, give consent. No access to private resident data.</p>
+      </div>
+      <div class="sl-role-card">
+        <span class="sl-role-tag" style="background:rgba(245,158,11,.12);color:#f59e0b">Operations</span>
+        <h3>Occupancy and service delivery</h3>
+        <p>Allocations, check-ins, work orders, asset management, utility readings and SLA dashboards.</p>
+      </div>
+      <div class="sl-role-card">
+        <span class="sl-role-tag" style="background:rgba(124,58,237,.12);color:#7c3aed">Finance</span>
+        <h3>Collection and reconciliation</h3>
+        <p>Invoice verification, payment posting, waiver approvals, refund workflows and ledger export.</p>
+      </div>
+      <div class="sl-role-card">
+        <span class="sl-role-tag" style="background:rgba(6,182,212,.12);color:#06b6d4">Management</span>
+        <h3>Command center view</h3>
+        <p>Aggregate KPIs, exception alerts, drill-through authority and accountable action assignment.</p>
+      </div>
+      <div class="sl-role-card">
+        <span class="sl-role-tag" style="background:rgba(239,68,68,.12);color:#ef4444">Provider</span>
+        <h3>Vendor &amp; partner portal</h3>
+        <p>Job assignments, SLA tracking, invoicing, settlement statements and performance feedback.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INDUSTRIES -->
+<section class="sl-industries">
+  <div class="sl-section-inner">
+    <div class="sl-hdr">
+      <span class="sl-label">Industries</span>
+      <h2 class="sl-title">Built for every residential model</h2>
+      <p class="sl-subtitle">From university halls to luxury service apartments SLOS adapts to your operating model.</p>
+    </div>
+    <div class="sl-ind-grid">
+      <div class="sl-ind-card"><div class="sl-ind-icon">&#127963;</div><h3>Hall</h3><p>Traditional residential halls with dining, governance and community</p></div>
+      <div class="sl-ind-card"><div class="sl-ind-icon">&#127979;</div><h3>University Residence</h3><p>Campus halls, student welfare and governance</p></div>
+      <div class="sl-ind-card"><div class="sl-ind-icon">&#127968;</div><h3>Hostel &amp; Co-living</h3><p>Shared living, community and commercial control</p></div>
+      <div class="sl-ind-card"><div class="sl-ind-icon">&#127963;</div><h3>Apartment Complex</h3><p>Long-stay resident lifecycle and facility management</p></div>
+      <div class="sl-ind-card"><div class="sl-ind-icon">&#127970;</div><h3>Service Apartment</h3><p>Short and long stay with hotel-grade services</p></div>
+      <div class="sl-ind-card"><div class="sl-ind-icon">&#127962;</div><h3>Hotel &amp; Institutional</h3><p>Booking, service and multi-property operation</p></div>
+      <div class="sl-ind-card"><div class="sl-ind-icon">&#127961;</div><h3>Corporate Housing</h3><p>Employee accommodation with HR integration</p></div>
+      <div class="sl-ind-card"><div class="sl-ind-icon">&#127958;</div><h3>Residential Township</h3><p>Large-scale community with utility and governance</p></div>
+      <div class="sl-ind-card"><div class="sl-ind-icon">&#127982;</div><h3>Faculty Housing</h3><p>Academic staff allocation and entitlement tracking</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- AI HUB -->
+<section class="sl-ai">
+  <div class="sl-section-inner">
+    <div class="sl-ai-inner">
+      <div>
+        <span class="sl-label">AI Hub</span>
+        <h2 class="sl-title">AI that stays within safe boundaries</h2>
+        <p style="color:var(--c-muted);margin-bottom:1rem">Bounded AI assistants understand your residents, services and policies without ever bypassing human authority or exposing sensitive data.</p>
+        <div class="sl-ai-pills">
+          <span class="sl-pill">Public Assistant</span>
+          <span class="sl-pill">Resident Copilot</span>
+          <span class="sl-pill">Operations Copilot</span>
+          <span class="sl-pill">WhatsApp Support</span>
+          <span class="sl-pill">Knowledge Search</span>
+          <span class="sl-pill">Human Escalation</span>
+          <span class="sl-pill">Kill Switch</span>
+          <span class="sl-pill">No Paid AI Required</span>
+        </div>
+        <a class="btn-primary" href="/ai" style="display:inline-block;padding:.65rem 1.5rem">Explore AI Hub &#8594;</a>
+      </div>
+      <div class="sl-ai-visual">
+        <div class="sl-chat-bubble user">
+          <div class="sl-chat-label u">Resident</div>
+          What is my current dining balance for this month?
+        </div>
+        <div class="sl-chat-bubble ai">
+          <div class="sl-chat-label a">SLOS AI</div>
+          Your dining balance for September is <strong>22 meals remaining</strong> out of 30. Your last meal was recorded today at lunch. Need to apply for a meal-off day?
+        </div>
+        <div class="sl-chat-bubble user">
+          <div class="sl-chat-label u">Resident</div>
+          Yes, request meal-off for tomorrow please.
+        </div>
+        <div class="sl-chat-bubble ai">
+          <div class="sl-chat-label a">SLOS AI</div>
+          I have prepared a meal-off request for <strong>18 Sep 2026</strong>. Please confirm to submit this will require your approval and cannot be changed after submission.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="sl-cta">
+  <div class="sl-section-inner">
+    <div class="sl-cta-box">
+      <h2>Ready to see SLOS in action?</h2>
+      <p>Book a personalised demo or explore the interactive sandbox with synthetic data. No commitment required.</p>
+      <div class="sl-cta-btns">
+        <a class="btn-hero btn-hero-primary" href="/contact">Book a Demo</a>
+        <a class="btn-hero btn-hero-outline" href="/contact">Talk to Us</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="sl-footer">
+  <div class="sl-footer-inner">
+    <div class="sl-footer-grid">
+      <div class="sl-footer-brand">
+        <a class="sl-logo" href="/">SLOS</a>
+        <p>Smart Living Operating System the AI-enabled platform for residential facilities, built on portable, institution-owned technology.</p>
+      </div>
+      <div class="sl-footer-col">
+        <h4>Platform</h4>
+        <a href="/platform">Overview</a>
+        <a href="/modules">Modules</a>
+        <a href="/ai">AI Hub</a>
+        <a href="/resources">Resources</a>
+      </div>
+      <div class="sl-footer-col">
+        <h4>Solutions</h4>
+        <a href="/solutions/resident">Resident</a>
+        <a href="/solutions/operations">Operations</a>
+        <a href="/solutions/finance">Finance</a>
+        <a href="/solutions/management">Management</a>
+      </div>
+      <div class="sl-footer-col">
+        <h4>Industries</h4>
+        <a href="/industries/hall">Hall</a>
+        <a href="/industries/university-residence">University</a>
+        <a href="/industries/hostel-coliving">Hostel</a>
+        <a href="/industries/apartment">Apartment</a>
+      </div>
+      <div class="sl-footer-col">
+        <h4>Company</h4>
+        <a href="/about">About</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/contact">Contact</a>
+        <a href="/resources">Resources</a>
+      </div>
+      <div class="sl-footer-col">
+        <h4>Connect With Us</h4>
+        <a href="tel:01847334899">&#128222; 01847334899</a>
+        <a href="mailto:farhan.software@daffodilvarsity.edu.bd" style="word-break:break-all;font-size:.78rem">&#9993; farhan.software@daffodilvarsity.edu.bd</a>
+        <div class="sl-social-icons">
+          <a class="sl-social-icon" href="https://www.facebook.com/daffodilsoft" target="_blank" rel="noopener" title="Facebook"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" style="margin-top:9px;margin-left:9px;" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+          <a class="sl-social-icon" href="https://x.com/daffodilsoft" target="_blank" rel="noopener" title="X"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" style="margin-top:9px;margin-left:9px;" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.74l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+          <a class="sl-social-icon" href="https://www.linkedin.com/company/daffodilsoft/posts/?feedView=all" target="_blank" rel="noopener" title="LinkedIn"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" style="margin-top:9px;margin-left:9px;" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><path d="M2 9h4v12H2z"/><path d="M4 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></svg></a>
+          <a class="sl-social-icon" href="https://www.youtube.com/@DaffodilSoftware-Ltd" target="_blank" rel="noopener" title="YouTube"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" style="margin-top:9px;margin-left:9px;" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+        </div>
+      </div>
+    </div>
+    <div class="sl-footer-bottom">
+      <p>&#169; 2026 DSL Smart Living Operating System. All rights reserved.</p>
+      <div class="sl-footer-legal">
+        <a href="/privacy">Privacy</a>
+        <a href="/accessibility">Accessibility</a>
+        <a href="/security">Security</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- SCROLL TO TOP -->
+<button class="sl-scroll-top" id="scrollTopBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Back to top"><i class="fas fa-arrow-up"></i></button>
+
+<!-- SEARCH OVERLAY -->
+<div class="sl-search-overlay" id="searchOverlay">
+  <button class="sl-search-close" onclick="closeSearch()">&#10005;</button>
+  <p class="sl-search-hint">&#9000; Esc to close &#160;&#8226;&#160; Ctrl+K to open</p>
+  <div class="sl-search-box">
+    <div class="sl-search-input-wrap">
+      <span class="sl-search-icon-abs"><i class="fas fa-magnifying-glass"></i></span>
+      <input class="sl-search-input" id="searchInput" type="text" placeholder="Search pages, features, industries..." oninput="doSearch(this.value)" autocomplete="off"/>
+    </div>
+  </div>
+  <ul class="sl-search-results" id="searchResults"></ul>
+</div>
+
+<script>
+// â”€â”€â”€ SEARCH DATA â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+var SLOS_PAGES=[
+  {icon:'&#127968;',title:'Home',desc:'SLOS Smart Living Operating System',url:'/'},
+  {icon:'&#9881;',title:'Platform Overview',desc:'Architecture, surfaces and portability',url:'/platform'},
+  {icon:'&#128268;',title:'All Modules',desc:'Accommodation, finance, dining, utility, AI and more',url:'/modules'},
+  {icon:'&#127760;',title:'Solutions by Role',desc:'Resident, Guardian, Operations, Provost, Finance...',url:'/solutions'},
+  {icon:'&#127963;',title:'Hall',desc:'Traditional residential halls',url:'/industries/hall'},
+  {icon:'&#127979;',title:'University Residence',desc:'Campus halls and student welfare',url:'/industries/university-residence'},
+  {icon:'&#127968;',title:'Hostel and Co-living',desc:'Shared living and flexible billing',url:'/industries/hostel-coliving'},
+  {icon:'&#127970;',title:'Apartment Complex',desc:'Long-stay resident lifecycle',url:'/industries/apartment'},
+  {icon:'&#127962;',title:'Hotel and Institutional',desc:'Multi-property and service delivery',url:'/industries/hotel-housing'},
+  {icon:'&#129504;',title:'AI Hub',desc:'Bounded AI assistants and copilots',url:'/ai'},
+  {icon:'&#128178;',title:'Pricing',desc:'Plans from &#2547;500 per user per month',url:'/pricing'},
+  {icon:'&#128218;',title:'Resources',desc:'Guides, case studies and training materials',url:'/resources'},
+  {icon:'&#128100;',title:'About SLOS',desc:'Our story, mission, vision and team',url:'/about'},
+  {icon:'&#128222;',title:'Contact',desc:'Book a demo or reach our team',url:'/contact'},
+  {icon:'&#128100;',title:'Resident Portal',desc:'Self-service for residents',url:'/solutions/resident'},
+  {icon:'&#128274;',title:'Guardian Portal',desc:'Safe limited access for parents',url:'/solutions/guardian'},
+  {icon:'&#9881;',title:'Hall Operations Portal',desc:'Occupancy, work orders, SLA dashboard',url:'/solutions/operations'},
+  {icon:'&#128218;',title:'Provost Governance',desc:'Policy, welfare, discipline and audit',url:'/solutions/provost'},
+  {icon:'&#128200;',title:'Finance Portal',desc:'Invoice, collection and reconciliation',url:'/solutions/finance'},
+  {icon:'&#127942;',title:'Management Dashboard',desc:'Executive KPIs and command center',url:'/solutions/management'},
+  {icon:'&#128295;',title:'Provider Portal',desc:'Vendor job assignments and SLA tracking',url:'/solutions/provider'},
+];
+function doSearch(q){
+  var ul=document.getElementById('searchResults');
+  ul.innerHTML='';
+  if(!q.trim())return;
+  var ql=q.toLowerCase();
+  var res=SLOS_PAGES.filter(function(p){return p.title.toLowerCase().includes(ql)||p.desc.toLowerCase().includes(ql);});
+  if(!res.length){ul.innerHTML='<li style="color:var(--c-muted);padding:1rem 1.25rem;text-align:center">No results for &#8220;'+q+'&#8221;</li>';return;}
+  res.forEach(function(p){
+    var li=document.createElement('li');
+    var a=document.createElement('a');
+    a.href=p.url;
+    a.innerHTML='<span class="sl-sr-icon">'+p.icon+'</span><div><div class="sl-sr-title">'+p.title+'</div><div class="sl-sr-desc">'+p.desc+'</div></div>';
+    li.appendChild(a);
+    ul.appendChild(li);
+  });
+}
+function openSearch(){document.getElementById('searchOverlay').classList.add('open');setTimeout(function(){document.getElementById('searchInput').focus();},80);}
+function closeSearch(){document.getElementById('searchOverlay').classList.remove('open');document.getElementById('searchInput').value='';document.getElementById('searchResults').innerHTML='';}
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape')closeSearch();
+  if((e.ctrlKey||e.metaKey)&amp;&amp;e.key==='k'){e.preventDefault();openSearch();}
+});
+window.addEventListener('scroll',function(){
+  var b=document.getElementById('scrollTopBtn');
+  if(b){if(window.scrollY&gt;300)b.classList.add('visible');else b.classList.remove('visible');}
+},{ passive:true });
+// ─── THEME TOGGLE ────────────────────────────────────────────────────────────
+(function(){
+  var t=localStorage.getItem('slos-theme')||'dark';
+  document.documentElement.setAttribute('data-theme',t);
+  var icon=document.getElementById('themeIcon');
+  if(icon)icon.className=t==='light'?'fas fa-moon':'fas fa-sun';
+})();
+function toggleTheme(){
+  var cur=document.documentElement.getAttribute('data-theme');
+  var next=cur==='light'?'dark':'light';
+  document.documentElement.setAttribute('data-theme',next);
+  localStorage.setItem('slos-theme',next);
+  var icon=document.getElementById('themeIcon');
+  if(icon)icon.className=next==='light'?'fas fa-moon':'fas fa-sun';
+}
+</script>
+</body>
+</html>
+</template>
+</odoo>
+
+
+

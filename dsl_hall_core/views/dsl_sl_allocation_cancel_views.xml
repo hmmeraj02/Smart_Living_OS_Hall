@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_dsl_sl_allocation_cancel_form" model="ir.ui.view">
+        <field name="name">dsl.sl.allocation.cancel.form</field>
+        <field name="model">dsl.sl.allocation.cancel</field>
+        <field name="arch" type="xml">
+            <form string="Hall Allocation Cancel">
+                <header>
+                    <button name="action_submit" string="Submit" type="object" class="oe_highlight" invisible="state != 'requested'"/>
+                    <button name="open_sl_recommend_wizard" string="Hall Recommend" type="object" class="oe_highlight" invisible="state != 'submitted'" groups="dsl_hall_core.group_hall_officer"/>
+                    <button name="open_accounts_recommend_wizard" string="Accounts Recommend" type="object" class="oe_highlight" invisible="state != 'sl_recommended'" groups="dsl_hall_core.group_accounts_officer"/>
+                    <button name="open_provost_approve_wizard" string="Provost Approve" type="object" class="oe_highlight" invisible="state != 'accounts_recommended'" groups="dsl_hall_core.group_hall_provost"/>
+                    <button name="action_cancel" string="Cancel" type="object" invisible="state not in ['requested', 'submitted', 'sl_recommended']"/>
+                    <button name="action_reset_draft" string="Reset to Draft" type="object" invisible="state != 'cancelled'"/>
+                    <button name="action_set_pending" string="Mark Pending" type="object" invisible="is_pending or state in ['provost_approved', 'cancelled']"/>
+                    <button name="action_remove_pending" string="Remove Pending" type="object" invisible="not is_pending or state in ['provost_approved', 'cancelled']"/>
+                    <button name="action_print_ledger" string="Print Ledger" type="object" icon="fa-print" invisible="not student_id" groups="dsl_hall_core.group_hall_admin,dsl_hall_core.group_accounts_officer,dsl_hall_core.group_hall_provost"/>
+                    <field name="state" widget="statusbar" statusbar_visible="requested,submitted,sl_recommended,accounts_recommended,provost_approved"/>
+                </header>
+                <sheet>
+                    <field name="is_active_record" invisible="1"/>
+                    <field name="is_pending" invisible="1"/>
+                    <widget name="web_ribbon" title="Pending" bg_color="text-bg-info" invisible="not is_pending or not is_active_record"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="not id or is_active_record"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_invoices" type="object" class="oe_stat_button" icon="fa-pencil-square-o" invisible="invoice_count == 0">
+                            <field name="invoice_count" widget="statinfo" string="Invoices"/>
+                        </button>
+                        <!-- Archive / Unarchive -->
+                        <button name="toggle_active" type="object"
+                                class="oe_stat_button" icon="fa-archive" invisible="not id or not is_active_record"
+                                help="Archive this record">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">Archive</span>
+                            </div>
+                        </button>
+                        <button name="toggle_active" type="object"
+                                class="oe_stat_button" icon="fa-archive" invisible="not id or is_active_record"
+                                help="Restore this record">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">Unarchive</span>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="student_id" readonly="state != 'requested'" options="{'no_open': True}"/>
+                            <field name="allocation_id" readonly="state != 'requested'" required="1"/>
+                            <field name="sl_id" readonly="1" force_save="1" context="{'form_view_ref': 'dsl_hall_core.view_dsl_sl_hall_form'}" options="{'no_open': True}"/>
+                            <field name="level_id" readonly="1" force_save="1" context="{'form_view_ref': 'dsl_hall_core.view_dsl_level_hall_form'}" options="{'no_open': True}"/>
+                            <field name="room_id" readonly="1" force_save="1" context="{'form_view_ref': 'dsl_hall_core.view_dsl_room_hall_form'}" options="{'no_open': True}"/>
+                            <field name="cancel_reason_id" readonly="state != 'requested'" required="1" options="{'no_open': True}"/>
+                            <field name="is_greeting_card_applicable" invisible="1"/>
+                            <field name="greeting_card_type" invisible="1" readonly="1" widget="badge" decoration-info="greeting_card_type == 'job'" decoration-success="greeting_card_type == 'degree'"/>
+                            <field name="stay_duration_bn" string="Stay Duration (BN)" invisible="1" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="cancel_date" readonly="state != 'requested'" required="1"/>
+                            <field name="expected_vacating_date" readonly="state != 'requested'"/>
+                            <field name="booking_type_id" readonly="1" options="{'no_open': True}"/>
+                            <field name="request_type" readonly="1"/>
+                            <field name="semester_type_id" readonly="1" options="{'no_open': True}"/>
+                            <field name="semester_id" readonly="1" options="{'no_open': True}"/>
+                            <field name="semester_year" readonly="1"/>
+                            <field name="start_date" readonly="1"/>
+                            <field name="end_date" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Personal" name="personal">
+                            <group>
+                                <group string="Personal Information">
+                                    <field name="student_registration_no" readonly="1"/>
+                                    <field name="student_id_string" readonly="1"/>
+                                    <field name="student_gender" readonly="1"/>
+                                    <field name="student_date_of_birth" readonly="1"/>
+                                    <field name="student_age" readonly="1"/>
+                                    <field name="student_blood_group" readonly="1"/>
+                                    <field name="student_nationality" readonly="1"/>
+                                </group>
+                                <group string="Contact &amp; Address">
+                                    <field name="student_mobile" readonly="1"/>
+                                    <field name="student_phone" readonly="1"/>
+                                    <field name="student_email" readonly="1"/>
+                                    <label for="student_street" string="Address"/>
+                                    <div class="o_address_format">
+                                        <field name="student_street" placeholder="Street..." class="o_address_street" readonly="1"/>
+                                        <field name="student_street2" placeholder="Street 2..." class="o_address_street" readonly="1"/>
+                                        <field name="student_city" placeholder="City" class="o_address_city" readonly="1"/>
+                                        <field name="student_state_id" class="o_address_state" placeholder="State" options="{'no_open': True}" readonly="1"/>
+                                        <field name="student_zip" placeholder="ZIP" class="o_address_zip" readonly="1"/>
+                                        <field name="student_country_id" placeholder="Country" class="o_address_country" options="{'no_open': True}" readonly="1"/>
+                                    </div>
+                                </group>
+                            </group>
+                            <group>
+                                <group string="Academic Information" class="o_label_nowrap">
+                                    <label for="student_semester_type_id" class="text-nowrap" style="white-space: nowrap !important;"/>
+                                    <field name="student_semester_type_id" readonly="1" nolabel="1" options="{'no_open': True}"/>
+                                    <field name="student_semester_id" readonly="1" options="{'no_open': True}"/>
+                                    <field name="student_semester_year" readonly="1"/>
+                                    <field name="student_department_id" readonly="1" options="{'no_open': True}"/>
+                                    <field name="student_subject_id" readonly="1" options="{'no_open': True}"/>
+                                    <field name="student_subject_code" readonly="1"/>
+                                </group>
+                                <group string="Cancellation Semester" class="o_label_nowrap">
+                                    <label for="cancel_semester_type_id" class="text-nowrap" style="white-space: nowrap !important;"/>
+                                    <field name="cancel_semester_type_id" readonly="state != 'requested'" options="{'no_open': True, 'no_create': True}" nolabel="1"/>
+                                    <label for="cancel_semester_id" class="text-nowrap" style="white-space: nowrap !important;"/>
+                                    <field name="cancel_semester_id" readonly="state != 'requested'" options="{'no_open': True, 'no_create': True}" nolabel="1"/>
+                                    <label for="cancel_semester_year" class="text-nowrap" style="white-space: nowrap !important;"/>
+                                    <field name="cancel_semester_year" readonly="state != 'requested'" nolabel="1"/>
+                                </group>
+                            </group>
+                            <group string="Guardians">
+                                <field name="student_guardian_ids" nolabel="1" readonly="1" colspan="2">
+                                    <list no_open="1">
+                                        <field name="code" string="Ref"/>
+                                        <field name="name"/>
+                                        <field name="relationship_id"/>
+                                        <field name="mobile"/>
+                                        <field name="email"/>
+                                        <field name="portal_access" widget="boolean_toggle" readonly="1"/>
+                                    </list>
+                                </field>
+                            </group>
+                        </page>
+                        <page string="Ledger" name="ledger">
+                            <div class="mb-2">
+                                <button name="action_print_ledger" string="Print Ledger" type="object" class="btn-primary" icon="fa-print" invisible="not student_id" groups="dsl_hall_core.group_hall_admin,dsl_hall_core.group_accounts_officer,dsl_hall_core.group_hall_provost"/>
+                            </div>
+                            <field name="ledger_html" nolabel="1" readonly="1"/>
+                        </page>
+                        <page string="Dues" name="dues">
+                            <group>
+                                <field name="total_due" readonly="1"/>
+                            </group>
+                        </page>
+                        <page string="Recommendation" name="recommendation">
+                            <group>
+                                <group string="Hall Recommendation">
+                                    <field name="sl_recommend_status"/>
+                                    <field name="sl_recommend_date"/>
+                                    <field name="sl_recommend_note"/>
+                                </group>
+                                <group string="Accounts Recommendation">
+                                    <field name="accounts_recommend_status"/>
+                                    <field name="accounts_recommend_date"/>
+                                    <field name="accounts_recommend_note"/>
+                                </group>
+                                <group string="Provost Approval">
+                                    <field name="provost_approve_status"/>
+                                    <field name="provost_approve_date"/>
+                                    <field name="provost_approve_note"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="⚠️ Disciplinary Notes" name="disciplinary">
+                            <field name="disciplinary_note_ids" readonly="1">
+                                <list>
+                                    <field name="code" string="Code"/>
+                                    <field name="date"/>
+                                    <field name="subject"/>
+                                    <field name="reference"/>
+                                    <field name="description"/>
+                                    <field name="decision"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Note" name="note">
+                            <field name="note" placeholder="Reason for cancellation..." readonly="state != 'requested'"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_dsl_sl_allocation_cancel_list" model="ir.ui.view">
+        <field name="name">dsl.sl.allocation.cancel.list</field>
+        <field name="model">dsl.sl.allocation.cancel</field>
+        <field name="arch" type="xml">
+            <list string="Hall Allocation Cancellations">
+                <field name="is_active_record" column_invisible="1"/>
+                <field name="name"/>
+                <field name="cancel_date"/>
+                <field name="expected_vacating_date" optional="show"/>
+                <field name="student_id" optional="show"/>
+                <field name="student_id_string" optional="hide"/>
+                <field name="student_registration_no" optional="hide"/>
+                <field name="student_subject_id" string="Program Name" optional="show"/>
+                <field name="student_subject_code" optional="show"/>
+                <field name="allocation_id" optional="hide"/>
+                <field name="sl_id"/>
+                <field name="room_id"/>
+                <field name="cancel_reason_id" optional="show"/>
+                <field name="greeting_card_type" widget="badge" decoration-info="greeting_card_type == 'job'" decoration-success="greeting_card_type == 'degree'" optional="hide" string="Card Type"/>
+                <field name="cancel_semester_id" optional="show"/>
+                <field name="cancel_semester_year" optional="show"/>
+                <field name="total_due"/>
+                <field name="state" widget="badge" decoration-info="state == 'submitted'" decoration-success="state == 'provost_approved'"/>
+                <field name="disciplinary_note_ids" widget="many2many_tags" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_dsl_sl_allocation_cancel_search" model="ir.ui.view">
+        <field name="name">dsl.sl.allocation.cancel.search</field>
+        <field name="model">dsl.sl.allocation.cancel</field>
+        <field name="arch" type="xml">
+            <search string="Search Cancellations">
+                <field name="name"/>
+                <field name="student_id"/>
+                <field name="student_id_string" string="Student ID"/>
+                <field name="student_registration_no"/>
+                <field name="allocation_id"/>
+                <field name="sl_id"/>
+                <field name="room_id"/>
+                <field name="cancel_reason_id"/>
+                <field name="cancel_semester_id"/>
+                <field name="cancel_semester_year"/>
+                <field name="request_type"/>
+                <filter string="My Hall" name="my_hall" domain="[('sl_id.responsible_sl_officer_ids', 'in', [uid])]" groups="dsl_hall_core.group_hall_officer,!dsl_hall_core.group_hall_admin,!dsl_hall_core.group_accounts_officer"/>
+                <filter string="My Hall" name="my_hall_provost" domain="[('sl_id.responsible_provost_ids', 'in', [uid])]" groups="dsl_hall_core.group_hall_provost,!dsl_hall_core.group_hall_admin,!dsl_hall_core.group_accounts_officer"/>
+                <filter string="Direct" name="filter_direct" domain="[('request_type','=','direct')]"/>
+                <separator/>
+                <filter string="Archived" name="filter_archived" domain="[('active','=',False)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Cancel Reason" name="group_cancel_reason" context="{'group_by': 'cancel_reason_id'}"/>
+                    <filter string="Cancellation Semester" name="group_cancel_semester" context="{'group_by': 'cancel_semester_id'}"/>
+                    <filter string="Cancellation Year" name="group_cancel_year" context="{'group_by': 'cancel_semester_year'}"/>
+                    <filter string="Hall" name="group_sl" context="{'group_by': 'sl_id'}"/>
+                    <filter string="State" name="group_state" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_dsl_sl_allocation_cancel" model="ir.actions.act_window">
+        <field name="name">Allocation Cancellations</field>
+        <field name="res_model">dsl.sl.allocation.cancel</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new allocation cancellation request
+            </p>
+        </field>
+    </record>
+
+    <record id="action_bulk_sl_recommend_cancel" model="ir.actions.act_window">
+        <field name="name">Bulk Hall Recommend</field>
+        <field name="res_model">dsl.allocation.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="model_dsl_sl_allocation_cancel"/>
+        <field name="binding_view_types">list</field>
+        <field name="context">{'default_action_type': 'sl_recommend'}</field>
+        <field name="groups_id" eval="[(4, ref('dsl_hall_core.group_hall_officer'))]"/>
+    </record>
+
+    <record id="action_bulk_accounts_recommend_cancel" model="ir.actions.act_window">
+        <field name="name">Bulk Accounts Recommend</field>
+        <field name="res_model">dsl.allocation.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="model_dsl_sl_allocation_cancel"/>
+        <field name="binding_view_types">list</field>
+        <field name="context">{'default_action_type': 'accounts_recommend'}</field>
+        <field name="groups_id" eval="[(4, ref('dsl_hall_core.group_accounts_officer'))]"/>
+    </record>
+
+    <record id="action_bulk_provost_approve_cancel" model="ir.actions.act_window">
+        <field name="name">Bulk Provost Approve</field>
+        <field name="res_model">dsl.allocation.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="model_dsl_sl_allocation_cancel"/>
+        <field name="binding_view_types">list</field>
+        <field name="context">{'default_action_type': 'provost_approve'}</field>
+        <field name="groups_id" eval="[(4, ref('dsl_hall_core.group_hall_provost'))]"/>
+    </record>
+</odoo>

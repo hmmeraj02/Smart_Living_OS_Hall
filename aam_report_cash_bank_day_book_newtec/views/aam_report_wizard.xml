@@ -1,0 +1,49 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<odoo>
+    <data>
+
+        <!-- Form view -->
+        <record id="view_aam_report_cbd_book_wizard_form" model="ir.ui.view">
+            <field name="name">aam.report.cbd.book.wizard.form</field>
+            <field name="model">aam.report.cbd.book.wizard</field>
+            <field name="priority" eval="8"/>
+            <field name="arch" type="xml">
+                <form string="Trial Balance Report Wizard">
+                    <group>
+                        <group>
+                            <field name="report_type" widget="radio"/>
+                            <field name="journal_id" domain="[('type','=',report_type)]" invisible="report_type == 'day'" required="report_type in ['bank', 'cash']"/>
+                        </group>
+                        <group>
+                            <field name="from_date"/>
+                            <field name="to_date"/>
+                        </group>
+                    </group>
+                    <footer>
+                        <button string="Execute" type="object" name="print_report" class="oe_highlight"/>
+                        <button string="Close" class="oe_link" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        
+        <!-- This action window for configuration -->
+
+        <record model="ir.actions.act_window" id="action_view_aam_report_cbd_book_wizard">
+            <field name="name">Cash/Bank/Day Book</field>
+            <field name="res_model">aam.report.cbd.book.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+            <field name="domain">[]</field>
+            <field name="help" type="html">
+                <p class="oe_view_nocontent_create">Create new Configuration
+                </p>
+            </field>
+        </record>
+
+
+        <menuitem id="menu_aam_report_cbd_book_wizard" name="Cash/Bank/Day Book" parent="account.menu_finance_reports" action="action_view_aam_report_cbd_book_wizard"/>
+        
+    </data>
+</odoo>

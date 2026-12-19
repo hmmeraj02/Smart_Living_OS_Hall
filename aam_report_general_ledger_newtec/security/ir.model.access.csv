@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_aam_report_general_ledger_newtec_wizard,access_aam_report_general_ledger_newtec_wizard,model_aam_report_general_ledger_wizard,account.group_account_invoice,1,1,1,1
+access_aam_report_general_ledger_newtec,access_aam_report_general_ledger_newtec,model_aam_report_general_ledger,account.group_account_invoice,1,1,1,1

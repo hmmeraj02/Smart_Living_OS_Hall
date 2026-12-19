@@ -1,0 +1,627 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="ssp_reveiw_kanban" model="ir.ui.view">
+        <field name="name">Dashboard</field>
+        <field name="model">ssp.review.dashboard</field>
+        <field name="type">kanban</field>
+        <field name="arch" type="xml">
+            <kanban class="ssp_review_kanban" create="false" can_open="0">
+                <field name="name"/>
+                <field name="start_date"/>
+                <field name="end_date"/>
+                <field name="total_invoice_amount"/>
+                <field name="total_invoice_due_amount"/>
+                <field name="total_invoice_received_amount"/>
+                <field name="total_received_payment_amount"/>
+                <field name="total_due_collection_amount"/>
+                <field name="total_invoice_refund_amount"/>
+                <field name="total_bill_amount"/>
+                <field name="total_bill_due_amount"/>
+                <field name="total_bill_paid_amount"/>
+                <field name="total_payment_amount"/>
+                <field name="total_due_paid_amount"/>
+                <field name="total_bill_refund_amount"/>
+                <field name="cost_of_good_sold"/>
+                <field name="current_stock_value"/>
+                <field name="cash_at_bank"/>
+                <field name="cash_in_hand"/>
+                <field name="total_income"/>
+                <field name="total_expense"/>
+                <field name="total_revenue"/>
+                <field name="periodicity"/>
+                <field name="company_id"/>
+                <field name="online_sales"/>
+                <field name="offline_sales"/>
+                <field name="balance"/>
+                <field name="total_investment"/>
+                <field name="total_asset"/>
+                <field name="latest_addition"/>
+                <field name="receivable"/>
+                <field name="payable"/>
+                <templates>
+                    <t t-name="card">
+                        <div id="ssp_review_dashboard" class="ssp_review_dashboard">
+                            <div class="ssp_dashboard_header">
+                                <div>
+                                    <span class="ssp_dashboard_eyebrow">Smart-Review</span>
+                                    <h2>Business Health Dashboard</h2>
+                                </div>
+                                <div class="ssp_dashboard_actions">
+                                    <span class="ssp_date_range"><t t-esc="record.start_date.raw_value"/> - <t t-esc="record.end_date.raw_value"/></span>
+                                    <a class="ssp_date_range_button" href="/web#action=dsl_ssp_review_hms.ssp_review_dashboard_custom_date_action">Select Date Range</a>
+                                </div>
+                            </div>
+                            <div class="row col-md-12">
+                                <div style="min-width:49%;min-height: 360px;" class="col-md-6">
+                                    <div style="color:white;background: linear-gradient(to top, #967a7a, #bfadd0,#bfadd0,#bfadd0, #0e6a6d);background-color: cadetblue;min-height: 340px;" t-attf-class="panel">
+                                        <div class="panel-heading">
+                                            <div class="row">
+                                                <div class="col-md-12 text-end">
+                                                    <h1 class="text-center title">Sales Review</h1>
+                                                    <hr/>
+                                                    <table style="width: 100%; border: 1px solid #56b3b5;">
+                                                        <tr>
+                                                            <td style="border-collapse: collapse; margin: 0; display: block; border-top: 2px solid #56b3b5;">
+                                                                <table style="width: 100%; border-spacing: 0;">
+                                                                    <tr>
+                                                                        <td style="width: 60%; padding-left: 20px; border-collapse: collapse; text-align: left;">
+                                                                            <span style="color: black; font-size: 15px; font-weight: bold; text-decoration: none; line-height: 36px;">Total Invoiced Amount</span>
+                                                                        </td>
+                                                                        <td style="width: 20%; border-collapse: collapse; text-align: right;">
+                                                                            <span style="color: black; font-size: 15px; font-weight: bold; text-decoration: none; line-height: 36px;"><t t-esc="record.total_invoice_amount.raw_value"/> &#2547;</span>
+                                                                        </td>
+                                                                        <td style="width: 20%; border-collapse: collapse; text-align: right;">
+                                                                            <div><a t-attf-href="/ssp-review/#{record.company_id.raw_value}/total-invoiced-amount/#{record.start_date.raw_value}/#{record.end_date.raw_value}" target="_blank" style="background-color: #875A7B; margin-left: 5px; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff !important; border-radius: 5px; font-size:13px;">REPORT</a></div>
+                                                                        </td>
+                                                                    </tr>
+                                                                </table>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="border-collapse: collapse; margin: 0; display: block; border-top: 2px solid #56b3b5;">
+                                                                <table style="width: 100%; border-spacing: 0;">
+                                                                    <tr>
+                                                                        <td style="width: 60%; border-collapse: collapse; padding-left: 20px; text-align: left;">
+                                                                            <span style="color: black; font-size: 15px; font-weight: bold; text-decoration: none; line-height: 36px;">Total Invoice Received Amount</span>
+                                                                        </td>
+                                                                        <td style="width: 20%; border-collapse: collapse; text-align: right;">
+                                                                            <span style="color: black; font-size: 15px; font-weight: bold; text-decoration: none; line-height: 36px;"><t t-esc="record.total_invoice_received_amount.raw_value"/> &#2547;</span>
+                                                                        </td>
+                                                                        <td style="width: 20%; border-collapse: collapse; text-align: right;">
+                                                                            <div><a t-attf-href="/ssp-review/#{record.company_id.raw_value}/total-invoice-received-amount/#{record.start_date.raw_value}/#{record.end_date.raw_value}" target="_blank" style="background-color: #875A7B; margin-left: 5px; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff !important; border-radius: 5px; font-size:13px;">REPORT</a></div>
+                                                                        </td>
+                                                                    </tr>
+                                                                </table>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="border-collapse: collapse; margin: 0; border-top: 2px solid #56b3b5;">
+                                                                <table style="width: 100%; border-spacing: 0;">
+                                                                    <tr>
+                                                                        <td style="width: 60%; border-collapse: collapse; padding-left: 20px; text-align: left;">
+                                                                            <span style="color: black; font-size: 15px; font-weight: bold; text-decoration: none; line-height: 36px;">Total Invoice Due Amount</span>
+                                                                        </td>
+                                                                        <td style="width: 20%; border-collapse: collapse; text-align: right;">
+                                                                            <span style="color: black; font-size: 15px; font-weight: bold; text-decoration: none; line-height: 36px;"><t t-esc="record.total_invoice_due_amount.raw_value"/> &#2547;</span>
+                                                                        </td>
+                                                                        <td style="width: 20%; border-collapse: collapse; text-align: right;">
+                                                                            <div><a t-attf-href="/ssp-review/#{record.company_id.raw_value}/total-invoice-due-amount/#{record.start_date.raw_value}/#{record.end_date.raw_value}" target="_blank" style="background-color: #875A7B; margin-left: 5px; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff !important; border-radius: 5px; font-size:13px;">REPORT</a></div>
+                                                                        </td>
+                                                                    </tr>
+                                                                </table>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="border-collapse: collapse; margin: 0; border-top: 2px solid #56b3b5;">
+                                                                <table style="width: 100%; border-spacing: 0;">
+                                                                    <tr>
+                                                                        <td style="width: 60%; border-collapse: collapse; padding-left: 20px; text-align: left;">
+                                                                            <span style="color: black; font-size: 15px; font-weight: bold; text-decoration: none; line-height: 36px;">Total Due Collection Amount</span>
+                                                                        </td>
+                                                                        <td style="width: 20%; border-collapse: collapse; text-align: right;">
+                                                                            <span style="color: black; font-size: 15px; font-weight: bold; text-decoration: none; line-height: 36px;"><t t-esc="record.total_due_collection_amount.raw_value"/> &#2547;</span>
+                                                                        </td>
+                                                                        <td style="width: 20%; border-collapse: collapse; text-align: right;">
+                                                                            <div><a t-attf-href="/ssp-review/#{record.company_id.raw_value}/total-due-collection-amount/#{record.start_date.raw_value}/#{record.end_date.raw_value}" target="_blank" style="background-color: #875A7B; margin-left: 5px; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff !important; border-radius: 5px; font-size:13px;">REPORT</a></div>
+                                                                        </td>
+                                                                    </tr>
+                                                                </table>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="border-collapse: collapse; margin: 0; border-top: 2px solid #56b3b5;">
+                                                                <table style="width: 100%; border-spacing: 0;">
+                                                                    <tr>
+                                                                        <td style="width: 60%; border-collapse: collapse; padding-left: 20px; text-align: left;">
+                                                                            <span style="color: black; font-size: 15px; font-weight: bold; text-decoration: none; line-height: 36px;">Total Invoice Refund Amount</span>
+                                                                        </td>
+                                                                        <td style="width: 20%; border-collapse: collapse; text-align: right;">
+                                                                            <span style="color: black; font-size: 15px; font-weight: bold; text-decoration: none; line-height: 36px;"><t t-esc="record.total_invoice_refund_amount.raw_value"/> &#2547;</span>
+                                                                        </td>
+                                                                        <td style="width: 20%; border-collapse: collapse; text-align: right;">
+                                                                            <div><a t-attf-href="/ssp-review/#{record.company_id.raw_value}/total-invoice-refund-amount/#{record.start_date.raw_value}/#{record.end_date.raw_value}" target="_blank" style="background-color: #875A7B; margin-left: 5px; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff !important; border-radius: 5px; font-size:13px;">REPORT</a></div>
+                                                                        </td>
+                                                                    </tr>
+                                                                </table>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="border-collapse: collapse; margin: 0; border-top: 2px solid #56b3b5;">
+                                                                <table style="width: 100%; border-spacing: 0;">
+                                                                    <tr>
+                                                                        <td style="width: 60%; border-collapse: collapse; padding-left: 20px; text-align: left;">
+                                                                            <span style="color: black; font-size: 15px; font-weight: bold; text-decoration: none; line-height: 36px;">Total Received Amount</span>
+                                                                        </td>
+                                                                        <td style="width: 20%; border-collapse: collapse; text-align: right;">
+                                                                            <span style="color: black; font-size: 15px; font-weight: bold; text-decoration: none; line-height: 36px;"><t t-esc="record.total_received_payment_amount.raw_value"/> &#2547;</span>
+                                                                        </td>
+                                                                        <td style="width: 20%; border-collapse: collapse; text-align: right;">
+                                                                            <div><a t-attf-href="/ssp-review/#{record.company_id.raw_value}/total-received-amount/#{record.start_date.raw_value}/#{record.end_date.raw_value}" target="_blank" style="background-color: #875A7B; margin-left: 5px; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff !important; border-radius: 5px; font-size:13px;">REPORT</a></div>
+                                                                        </td>
+                                                                    </tr>
+                                                                </table>
+                                                            </td>
+                                                        </tr>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div style="min-width:49%;min-height: 360px;" class="col-md-6">
+                                    <div style="color:white;background: linear-gradient(to top, #967a7a, #bfadd0,#bfadd0,#bfadd0, #770909);background-color: darkseagreen;min-height: 340px;" t-attf-class="panel">
+                                        <div class="panel-heading">
+                                            <div class="row">
+                                                <div class="col-md-12 text-end">
+                                                    <h1 class="text-center title">Account Review</h1>
+                                                    <hr/>
+                                                    <table style="width: 100%; border: 1px solid #56b3b5;">
+                                                        <tr>
+                                                            <td style="border-collapse: collapse; margin: 0; display: block; border-top: 2px solid #56b3b5;">
+                                                                <table style="width: 100%; border-spacing: 0;">
+                                                                    <tr>
+                                                                        <td style="width: 60%; padding-left: 20px; border-collapse: collapse; text-align: left;">
+                                                                            <span style="color: black; font-size: 15px; font-weight: bold; text-decoration: none; line-height: 36px;">Total Income</span>
+                                                                        </td>
+                                                                        <td style="width: 20%; border-collapse: collapse; text-align: right;">
+                                                                            <span style="color: black; font-size: 15px; font-weight: bold; text-decoration: none; line-height: 36px;"><t t-esc="record.total_income.raw_value"/> &#2547;</span>
+                                                                        </td>
+                                                                        <td style="width: 20%; border-collapse: collapse; text-align: right;">
+                                                                            <div><a t-attf-href="/ssp-review/#{record.company_id.raw_value}/income/#{record.start_date.raw_value}/#{record.end_date.raw_value}" target="_blank" style="background-color: #875A7B; margin-left: 5px; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff !important; border-radius: 5px; font-size:13px;">REPORT</a></div>
+                                                                        </td>
+                                                                    </tr>
+                                                                </table>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="border-collapse: collapse; margin: 0; display: block; border-top: 2px solid #56b3b5;">
+                                                                <table style="width: 100%; border-spacing: 0;">
+                                                                    <tr>
+                                                                        <td style="width: 60%; border-collapse: collapse; padding-left: 20px; text-align: left;">
+                                                                            <span style="color: black; font-size: 15px; font-weight: bold; text-decoration: none; line-height: 36px;">Total Expense</span>
+                                                                        </td>
+                                                                        <td style="width: 20%; border-collapse: collapse; text-align: right;">
+                                                                            <span style="color: black; font-size: 15px; font-weight: bold; text-decoration: none; line-height: 36px;"><t t-esc="record.total_expense.raw_value"/> &#2547;</span>
+                                                                        </td>
+                                                                        <td style="width: 20%; border-collapse: collapse; text-align: right;">
+                                                                            <div><a t-attf-href="/ssp-review/#{record.company_id.raw_value}/expense/#{record.start_date.raw_value}/#{record.end_date.raw_value}" target="_blank" style="background-color: #875A7B; margin-left: 5px; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff !important; border-radius: 5px; font-size:13px;">REPORT</a></div>
+                                                                        </td>
+                                                                    </tr>
+                                                                </table>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="border-collapse: collapse; margin: 0; display: block; border-top: 2px solid #56b3b5;">
+                                                                <table style="width: 100%; border-spacing: 0;">
+                                                                    <tr>
+                                                                        <td style="width: 60%; border-collapse: collapse; padding-left: 20px; text-align: left;">
+                                                                            <span style="color: black; font-size: 15px; font-weight: bold; text-decoration: none; line-height: 36px;">Cost Of Goods Sold</span>
+                                                                        </td>
+                                                                        <td style="width: 20%; border-collapse: collapse; text-align: right;">
+                                                                            <span style="color: black; font-size: 15px; font-weight: bold; text-decoration: none; line-height: 36px;"><t t-esc="record.cost_of_good_sold.raw_value"/> &#2547;</span>
+                                                                        </td>
+                                                                        <td style="width: 20%; border-collapse: collapse; text-align: right;">
+                                                                            <div><a t-attf-href="/ssp-review/#{record.company_id.raw_value}/cost-of-good-sold/#{record.start_date.raw_value}/#{record.end_date.raw_value}" target="_blank" style="background-color: #875A7B; margin-left: 5px; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff !important; border-radius: 5px; font-size:13px;">REPORT</a></div>
+                                                                        </td>
+                                                                    </tr>
+                                                                </table>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="border-collapse: collapse; margin: 0; border-top: 2px solid #56b3b5;">
+                                                                <table style="width: 100%; border-spacing: 0;">
+                                                                    <tr>
+                                                                        <td style="width: 60%; border-collapse: collapse; padding-left: 20px; text-align: left;">
+                                                                            <span style="color: black; font-size: 15px; font-weight: bold; text-decoration: none; line-height: 36px;">Total Revenue Amount</span>
+                                                                        </td>
+                                                                        <td style="width: 20%; border-collapse: collapse; text-align: right;">
+                                                                            <span style="color: black; font-size: 15px; font-weight: bold; text-decoration: none; line-height: 36px;"><t t-esc="record.total_revenue.raw_value"/> &#2547;</span>
+                                                                        </td>
+                                                                        <td style="width: 20%; border-collapse: collapse; text-align: right;">
+                                                                            <div><a t-attf-href="/ssp-review/#{record.company_id.raw_value}/revenue/#{record.start_date.raw_value}/#{record.end_date.raw_value}" target="_blank" style="background-color: #875A7B; margin-left: 5px; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff !important; border-radius: 5px; font-size:13px;">REPORT</a></div>
+                                                                        </td>
+                                                                    </tr>
+                                                                </table>
+                                                            </td>
+                                                        </tr>
+                                                        
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div style="min-width:49%;min-height: 360px;" class="col-md-6">
+                                    <div style="color:white;background: linear-gradient(to top, #967a7a, #bfadd0,#bfadd0,#bfadd0, #270738);background-color: darkcyan;min-height: 340px;" t-attf-class="panel">
+                                        <div class="panel-heading">
+                                            <div class="row">
+                                                <div class="col-md-12 text-end">
+                                                    <h1 class="text-center title">Purchase Review</h1>
+                                                    <hr/>
+                                                    <table style="width: 100%; border: 1px solid #56b3b5;">
+                                                        <tr>
+                                                            <td style="border-collapse: collapse; margin: 0; display: block; border-top: 2px solid #56b3b5;">
+                                                                <table style="width: 100%; border-spacing: 0;">
+                                                                    <tr>
+                                                                        <td style="width: 60%; padding-left: 20px; border-collapse: collapse; text-align: left;">
+                                                                            <span style="color: black; font-size: 15px; font-weight: bold; text-decoration: none; line-height: 36px;">Total Billed Amount</span>
+                                                                        </td>
+                                                                        <td style="width: 20%; border-collapse: collapse; text-align: right;">
+                                                                            <span style="color: black; font-size: 15px; font-weight: bold; text-decoration: none; line-height: 36px;"><t t-esc="record.total_bill_amount.raw_value"/> &#2547;</span>
+                                                                        </td>
+                                                                        <td style="width: 20%; border-collapse: collapse; text-align: right;">
+                                                                            <div><a t-attf-href="/ssp-review/#{record.company_id.raw_value}/total-bill-amount/#{record.start_date.raw_value}/#{record.end_date.raw_value}" target="_blank" style="background-color: #875A7B; margin-left: 5px; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff !important; border-radius: 5px; font-size:13px;">REPORT</a></div>
+                                                                        </td>
+                                                                    </tr>
+                                                                </table>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="border-collapse: collapse; margin: 0; display: block; border-top: 2px solid #56b3b5;">
+                                                                <table style="width: 100%; border-spacing: 0;">
+                                                                    <tr>
+                                                                        <td style="width: 60%; border-collapse: collapse; padding-left: 20px; text-align: left;">
+                                                                            <span style="color: black; font-size: 15px; font-weight: bold; text-decoration: none; line-height: 36px;">Total Bill Paid Amount</span>
+                                                                        </td>
+                                                                        <td style="width: 20%; border-collapse: collapse; text-align: right;">
+                                                                            <span style="color: black; font-size: 15px; font-weight: bold; text-decoration: none; line-height: 36px;"><t t-esc="record.total_bill_paid_amount.raw_value"/> &#2547;</span>
+                                                                        </td>
+                                                                        <td style="width: 20%; border-collapse: collapse; text-align: right;">
+                                                                            <div><a t-attf-href="/ssp-review/#{record.company_id.raw_value}/total-bill-paid-amount/#{record.start_date.raw_value}/#{record.end_date.raw_value}" target="_blank" style="background-color: #875A7B; margin-left: 5px; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff !important; border-radius: 5px; font-size:13px;">REPORT</a></div>
+                                                                        </td>
+                                                                    </tr>
+                                                                </table>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="border-collapse: collapse; margin: 0; border-top: 2px solid #56b3b5;">
+                                                                <table style="width: 100%; border-spacing: 0;">
+                                                                    <tr>
+                                                                        <td style="width: 60%; border-collapse: collapse; padding-left: 20px; text-align: left;">
+                                                                            <span style="color: black; font-size: 15px; font-weight: bold; text-decoration: none; line-height: 36px;">Total Bill Due Amount</span>
+                                                                        </td>
+                                                                        <td style="width: 20%; border-collapse: collapse; text-align: right;">
+                                                                            <span style="color: black; font-size: 15px; font-weight: bold; text-decoration: none; line-height: 36px;"><t t-esc="record.total_bill_due_amount.raw_value"/> &#2547;</span>
+                                                                        </td>
+                                                                        <td style="width: 20%; border-collapse: collapse; text-align: right;">
+                                                                            <div><a t-attf-href="/ssp-review/#{record.company_id.raw_value}/total-bill-due_amount/#{record.start_date.raw_value}/#{record.end_date.raw_value}" target="_blank" style="background-color: #875A7B; margin-left: 5px; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff !important; border-radius: 5px; font-size:13px;">REPORT</a></div>
+                                                                        </td>
+                                                                    </tr>
+                                                                </table>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="border-collapse: collapse; margin: 0; border-top: 2px solid #56b3b5;">
+                                                                <table style="width: 100%; border-spacing: 0;">
+                                                                    <tr>
+                                                                        <td style="width: 60%; border-collapse: collapse; padding-left: 20px; text-align: left;">
+                                                                            <span style="color: black; font-size: 15px; font-weight: bold; text-decoration: none; line-height: 36px;">Total Due Paid Amount</span>
+                                                                        </td>
+                                                                        <td style="width: 20%; border-collapse: collapse; text-align: right;">
+                                                                            <span style="color: black; font-size: 15px; font-weight: bold; text-decoration: none; line-height: 36px;"><t t-esc="record.total_due_paid_amount.raw_value"/> &#2547;</span>
+                                                                        </td>
+                                                                        <td style="width: 20%; border-collapse: collapse; text-align: right;">
+                                                                            <div><a t-attf-href="/ssp-review/#{record.company_id.raw_value}/total-due-paid-amount/#{record.start_date.raw_value}/#{record.end_date.raw_value}" target="_blank" style="background-color: #875A7B; margin-left: 5px; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff !important; border-radius: 5px; font-size:13px;">REPORT</a></div>
+                                                                        </td>
+                                                                    </tr>
+                                                                </table>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="border-collapse: collapse; margin: 0; border-top: 2px solid #56b3b5;">
+                                                                <table style="width: 100%; border-spacing: 0;">
+                                                                    <tr>
+                                                                        <td style="width: 60%; border-collapse: collapse; padding-left: 20px; text-align: left;">
+                                                                            <span style="color: black; font-size: 15px; font-weight: bold; text-decoration: none; line-height: 36px;">Total Bill Refund Amount</span>
+                                                                        </td>
+                                                                        <td style="width: 20%; border-collapse: collapse; text-align: right;">
+                                                                            <span style="color: black; font-size: 15px; font-weight: bold; text-decoration: none; line-height: 36px;"><t t-esc="record.total_bill_refund_amount.raw_value"/> &#2547;</span>
+                                                                        </td>
+                                                                        <td style="width: 20%; border-collapse: collapse; text-align: right;">
+                                                                            <div><a t-attf-href="/ssp-review/#{record.company_id.raw_value}/total-bill-refund-amount/#{record.start_date.raw_value}/#{record.end_date.raw_value}" target="_blank" style="background-color: #875A7B; margin-left: 5px; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff !important; border-radius: 5px; font-size:13px;">REPORT</a></div>
+                                                                        </td>
+                                                                    </tr>
+                                                                </table>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="border-collapse: collapse; margin: 0; border-top: 2px solid #56b3b5;">
+                                                                <table style="width: 100%; border-spacing: 0;">
+                                                                    <tr>
+                                                                        <td style="width: 60%; border-collapse: collapse; padding-left: 20px; text-align: left;">
+                                                                            <span style="color: black; font-size: 15px; font-weight: bold; text-decoration: none; line-height: 36px;">Total Payment Amount</span>
+                                                                        </td>
+                                                                        <td style="width: 20%; border-collapse: collapse; text-align: right;">
+                                                                            <span style="color: black; font-size: 15px; font-weight: bold; text-decoration: none; line-height: 36px;"><t t-esc="record.total_payment_amount.raw_value"/> &#2547;</span>
+                                                                        </td>
+                                                                        <td style="width: 20%; border-collapse: collapse; text-align: right;">
+                                                                            <div><a t-attf-href="/ssp-review/#{record.company_id.raw_value}/total-payment-amount/#{record.start_date.raw_value}/#{record.end_date.raw_value}" target="_blank" style="background-color: #875A7B; margin-left: 5px; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff !important; border-radius: 5px; font-size:13px;">REPORT</a></div>
+                                                                        </td>
+                                                                    </tr>
+                                                                </table>
+                                                            </td>
+                                                        </tr>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div style="min-width:49%;min-height: 360px;" class="col-md-6">
+                                    <div style="color:white;background: linear-gradient(to top, #967a7a, #bfadd0,#bfadd0,#bfadd0, #043500);min-height: 340px;" t-attf-class="panel">
+                                        <div class="panel-heading">
+                                            <div class="row">
+                                                <div class="col-md-12 text-end">
+                                                    <h1 class="text-center title">Current Balance</h1>
+                                                    <hr/>
+                                                    <table style="width: 100%; border: 1px solid #56b3b5;">
+                                                        <tr>
+                                                            <td style="border-collapse: collapse; margin: 0; display: block; border-top: 2px solid #56b3b5;">
+                                                                <table style="width: 100%; border-spacing: 0;">
+                                                                    <tr>
+                                                                        <td style="width: 60%; padding-left: 20px; border-collapse: collapse; text-align: left;">
+                                                                            <span style="color: black; font-size: 15px; font-weight: bold; text-decoration: none; line-height: 36px;">Stock</span>
+                                                                        </td>
+                                                                        <td style="width: 20%; border-collapse: collapse; text-align: right;">
+                                                                            <span style="color: black; font-size: 15px; font-weight: bold; text-decoration: none; line-height: 36px;"><t t-esc="record.current_stock_value.raw_value"/> &#2547;</span>
+                                                                        </td>
+                                                                        <td style="width: 20%; border-collapse: collapse; text-align: right;">
+                                                                            <div><a t-attf-href="/ssp-review/#{record.company_id.raw_value}/current-stock-value/#{record.start_date.raw_value}/#{record.end_date.raw_value}" target="_blank" style="background-color: #875A7B; margin-left: 5px; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff !important; border-radius: 5px; font-size:13px;">REPORT</a></div>
+                                                                        </td>
+                                                                    </tr>
+                                                                </table>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="border-collapse: collapse; margin: 0; display: block; border-top: 2px solid #56b3b5;">
+                                                                <table style="width: 100%; border-spacing: 0;">
+                                                                    <tr>
+                                                                        <td style="width: 60%; padding-left: 20px; border-collapse: collapse; text-align: left;">
+                                                                            <span style="color: black; font-size: 15px; font-weight: bold; text-decoration: none; line-height: 36px;">Cash In Hand</span>
+                                                                        </td>
+                                                                        <td style="width: 20%; border-collapse: collapse; text-align: right;">
+                                                                            <span style="color: black; font-size: 15px; font-weight: bold; text-decoration: none; line-height: 36px;"><t t-esc="record.cash_in_hand.raw_value"/> &#2547;</span>
+                                                                        </td>
+                                                                        <td style="width: 20%; border-collapse: collapse; text-align: right;">
+                                                                            <div><a t-attf-href="/ssp-review/#{record.company_id.raw_value}/cash-in-hand/#{record.start_date.raw_value}/#{record.end_date.raw_value}" target="_blank" style="background-color: #875A7B; margin-left: 5px; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff !important; border-radius: 5px; font-size:13px;">REPORT</a></div>
+                                                                        </td>
+                                                                    </tr>
+                                                                </table>
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="border-collapse: collapse; margin: 0; display: block; border-top: 2px solid #56b3b5;">
+                                                                <table style="width: 100%; border-spacing: 0;">
+                                                                    <tr>
+                                                                        <td style="width: 60%; border-collapse: collapse; padding-left: 20px; text-align: left;">
+                                                                            <span style="color: black; font-size: 15px; font-weight: bold; text-decoration: none; line-height: 36px;">Cash At Bank</span>
+                                                                        </td>
+                                                                        <td style="width: 20%; border-collapse: collapse; text-align: right;">
+                                                                            <span style="color: black; font-size: 15px; font-weight: bold; text-decoration: none; line-height: 36px;"><t t-esc="record.cash_at_bank.raw_value"/> &#2547;</span>
+                                                                        </td>
+                                                                        <td style="width: 20%; border-collapse: collapse; text-align: right;">
+                                                                            <div><a t-attf-href="/ssp-review/#{record.company_id.raw_value}/cash-at-bank/#{record.start_date.raw_value}/#{record.end_date.raw_value}" target="_blank" style="background-color: #875A7B; margin-left: 5px; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff !important; border-radius: 5px; font-size:13px;">REPORT</a></div>
+                                                                        </td>
+                                                                    </tr>
+                                                                </table>
+                                                            </td>
+                                                        </tr>
+
+                                                        <tr>
+                                                            <td style="border-collapse: collapse; margin: 0; display: block; border-top: 2px solid #56b3b5;">
+                                                                <table style="width: 100%; border-spacing: 0;">
+                                                                    <tr>
+                                                                        <td style="width: 60%; border-collapse: collapse; padding-left: 20px; text-align: left;">
+                                                                            <span style="color: black; font-size: 15px; font-weight: bold; text-decoration: none; line-height: 36px;">Total Receivable</span>
+                                                                        </td>
+                                                                        <td style="width: 20%; border-collapse: collapse; text-align: right;">
+                                                                            <span style="color: black; font-size: 15px; font-weight: bold; text-decoration: none; line-height: 36px;"><t t-esc="record.receivable.raw_value"/> &#2547;</span>
+                                                                        </td>
+                                                                        <td style="width: 20%; border-collapse: collapse; text-align: right;">
+                                                                            <div><a t-attf-href="/ssp-review/#{record.company_id.raw_value}/receivable/#{record.start_date.raw_value}/#{record.end_date.raw_value}" target="_blank" style="background-color: #875A7B; margin-left: 5px; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff !important; border-radius: 5px; font-size:13px;">REPORT</a></div>
+                                                                        </td>
+                                                                    </tr>
+                                                                </table>
+                                                            </td>
+                                                        </tr>
+
+                                                        <tr>
+                                                            <td style="border-collapse: collapse; margin: 0; display: block; border-top: 2px solid #56b3b5;">
+                                                                <table style="width: 100%; border-spacing: 0;">
+                                                                    <tr>
+                                                                        <td style="width: 60%; border-collapse: collapse; padding-left: 20px; text-align: left;">
+                                                                            <span style="color: black; font-size: 15px; font-weight: bold; text-decoration: none; line-height: 36px;">Total Payable</span>
+                                                                        </td>
+                                                                        <td style="width: 20%; border-collapse: collapse; text-align: right;">
+                                                                            <span style="color: black; font-size: 15px; font-weight: bold; text-decoration: none; line-height: 36px;"><t t-esc="record.payable.raw_value"/> &#2547;</span>
+                                                                        </td>
+                                                                        <td style="width: 20%; border-collapse: collapse; text-align: right;">
+                                                                            <div><a t-attf-href="/ssp-review/#{record.company_id.raw_value}/payable/#{record.start_date.raw_value}/#{record.end_date.raw_value}" target="_blank" style="background-color: #875A7B; margin-left: 5px; padding: 8px 16px 8px 16px; text-decoration: none; color: #fff !important; border-radius: 5px; font-size:13px;">REPORT</a></div>
+                                                                        </td>
+                                                                    </tr>
+                                                                </table>
+                                                            </td>
+                                                        </tr>
+                                                        
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                            </div>
+
+                            <!-- Extra -->
+
+                            <div style="min-width:98%;min-height: 205px;" class="col-md-12">
+                                <div style="color:white;background: linear-gradient(to top, #423636, #bfadd0,#bfadd0,#ffffff, #5f3e3e);min-height: 340px;" t-attf-class="panel">
+                                    <div class="panel-heading">
+                                        <div class="row">
+                                            <div class="col-md-12 text-end">
+                                                <h1 class="text-center title">Growth Chart</h1>
+                                                <hr/>
+                                                <div style="text-align:center;">
+                                                    <span style=" background-color: #875a7b; border-radius: 5px; margin: 0 20px; font-size: x-large;">Total Investment = <t t-esc="record.total_investment.raw_value"/> BDT</span><span style=" background-color: #875a7b; border-radius: 5px; margin: 0 20px; font-size: x-large;"> Company Value = <t t-esc="record.total_asset.raw_value"/> BDT</span><span style=" background-color: #875a7b; border-radius: 5px; margin: 0 20px; font-size: x-large;"> Latest Updated Amount = <t t-esc="record.latest_addition.raw_value"/> BDT</span>
+                                                    <span style=" background-color: #875a7b; border-radius: 5px; margin: 0 20px; font-size: x-large;"> Growth (
+                                                        <t t-if="record.balance.raw_value &gt;= 0"><img alt="Growth indicator" src="/dsl_ssp_review_hms/static/src/img/green-up-arrow.png" style="display: inline-block; height: 35px;border-radius: 50%;padding-bottom:10px;"/></t><t t-if="record.balance.raw_value &lt; 0"><img alt="Growth indicator" src="/dsl_ssp_review_hms/static/src/img/red-down-arrow.png" style="display: inline-block; height: 35px;border-radius: 50%;padding-bottom:10px;"/></t> )</span>
+                                                </div>
+                                                <div class="card-body o_dashboard_graph" style="margin:auto;">
+                                                    <t>
+                                                        <field name="company_statistics" graph_type="line" widget="dashboard_graph"/>
+                                                    </t>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="ssp_review_dashboard_daily_action" model="ir.actions.act_window">
+        <field name="name">Daily SSP Review Dashboard</field>
+        <field name="res_model">ssp.review.dashboard</field>
+        <field name="view_mode">kanban,form</field>
+        <field name="view_id" ref="ssp_reveiw_kanban"/>
+        <field name="res_id" ref="ssp_review_dashboard_daily"/>
+        <field name="target">inline</field>
+        <field name="context">{'periodicity': 'daily'}</field>
+    </record>
+
+    <record id="ssp_review_dashboard_week_action" model="ir.actions.act_window">
+        <field name="name">Weekly SSP Review Dashboard</field>
+        <field name="res_model">ssp.review.dashboard</field>
+        <field name="view_mode">kanban,form</field>
+        <field name="view_id" ref="ssp_reveiw_kanban"/>
+        <field name="res_id" ref="ssp_review_dashboard_daily"/>
+        <field name="target">inline</field>
+        <field name="context">{'periodicity': 'weekly'}</field>
+    </record>
+
+    <record id="ssp_review_dashboard_monthly_action" model="ir.actions.act_window">
+        <field name="name">Monthly SSP Review Dashboard</field>
+        <field name="res_model">ssp.review.dashboard</field>
+        <field name="view_mode">kanban,form</field>
+        <field name="view_id" ref="ssp_reveiw_kanban"/>
+        <field name="res_id" ref="ssp_review_dashboard_daily"/>
+        <field name="target">inline</field>
+        <field name="context">{'periodicity': 'monthly'}</field>
+    </record>
+
+    <record id="ssp_reveiw_dashboard_custom_date" model="ir.ui.view">
+            <field name="name">ssp.review.dashboard.custom.date.form.view</field>
+            <field name="model">ssp.review.dashboard.custom.date</field>
+            <field name="priority">100</field>
+            <field name="arch" type="xml">
+                <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="start_date"/>
+                        </group>
+                        <group>
+                            <field name="end_date"/>
+                        </group>
+                    </group>
+                    <footer>
+                        <button string="Confirm" name="calculate_custom_date_wise_data" type="object" class="oe_highlight"/>
+                        <button string="Cancel" class="btn btn-secondary" special="cancel"/>
+                    </footer>
+                </sheet>
+                </form>
+            </field>
+        </record>
+
+    <record id="ssp_review_dashboard_custom_date_action" model="ir.actions.act_window">
+        <field name="name">Set Date Range</field>
+        <field name="res_model">ssp.review.dashboard.custom.date</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="ssp_reveiw_dashboard_custom_date"/>
+        <field name="target">new</field>
+    </record>
+
+
+    <menuitem id="ssp_reveiw_dashboard_menu" name="Smart-Review" sequence="10" web_icon="dsl_ssp_review_hms,static/src/img/ssp-review.png"/>
+    <menuitem id="ssp_reveiw_dashboard_main_menu" name="Dashboard" parent="ssp_reveiw_dashboard_menu" sequence="0"/>
+    <menuitem id="ssp_reveiw_daily_menu" name="Daily" parent="ssp_reveiw_dashboard_main_menu" action="ssp_review_dashboard_daily_action" sequence="0"/>
+    <menuitem id="ssp_reveiw_week_menu" name="Last 7 Day(s)" parent="ssp_reveiw_dashboard_main_menu" action="ssp_review_dashboard_week_action" sequence="0"/>
+    <menuitem id="ssp_reveiw_month_menu" name="Last 30 Day(s)" parent="ssp_reveiw_dashboard_main_menu" action="ssp_review_dashboard_monthly_action" sequence="0"/>
+    <menuitem id="ssp_reveiw_custom_menu" name="Custom Date(s)" parent="ssp_reveiw_dashboard_main_menu" action="ssp_review_dashboard_custom_date_action" sequence="0"/>
+    <menuitem id="ssp_reveiw_daily_config" name="Configuration" parent="ssp_reveiw_dashboard_menu" sequence="1" groups="dsl_ssp_review_hms.group_ssp_review_dashboard_manager"/>
+
+    <record id="ssp_reveiw_dashboard_refresh" model="ir.ui.view">
+            <field name="name">ssp.review.dashboard.refresh.form.view</field>
+            <field name="model">ssp.review.dashboard.refresh</field>
+            <field name="priority">100</field>
+            <field name="arch" type="xml">
+                <form>
+                <sheet>
+                    <group><span>On Confirm all data on dashboard will be re-calculated. This action will take sometime.</span></group>
+                    <footer>
+                        <button string="Confirm" name="re_calculate_dashboard_data" type="object" class="oe_highlight"/>
+                        <button string="Cancel" class="btn btn-secondary" special="cancel"/>
+                    </footer>
+                </sheet>
+                </form>
+            </field>
+        </record>
+
+    <record id="action_refresh_ssp_review_dashboard" model="ir.actions.server">
+        <field name="name">SSP Review Dashboard Refresh</field>
+        <field name="type">ir.actions.server</field>
+        <field name="state">code</field>
+        <field name="model_id" ref="dsl_ssp_review_hms.model_ssp_review_dashboard"/>
+        <field name="code">
+            action = model.generate_summary_data()
+        </field>
+    </record>
+
+    <record id="ssp_review_dashboard_refresh_action" model="ir.actions.act_window">
+        <field name="name">Daily SSP Dashboard Refresh</field>
+        <field name="res_model">ssp.review.dashboard.refresh</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="ssp_reveiw_dashboard_refresh"/>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="ssp_reveiw_refresh_menu" name="Refresh" parent="ssp_reveiw_daily_config" action="ssp_review_dashboard_refresh_action" sequence="0" groups="dsl_ssp_review_hms.group_ssp_review_dashboard_manager"/>
+
+    <record id="ssp_review_dashboard_scheduler_action" model="ir.actions.act_window">
+        <field name="name">Daily SSP Mail Scheduler</field>
+        <field name="res_model">ir.cron</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="dsl_ssp_review_hms.ir_cron_ssp_review_scheduler_action"/>
+    </record>
+
+    <menuitem id="ssp_reveiw_scheduler_menu" name="SSP Mail Scheduler" parent="ssp_reveiw_daily_config" action="ssp_review_dashboard_scheduler_action" sequence="0" groups="dsl_ssp_review_hms.group_ssp_review_dashboard_manager"/>
+</odoo>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Application Category for Supply Dashboard in User Access Rights -->
+        <record id="module_category_supply_dashboard" model="ir.module.category">
+            <field name="name">Supply Dashboard</field>
+            <field name="description">Access rights for Supply Dashboard</field>
+            <field name="sequence">27</field>
+        </record>
+
+        <!-- Supply Admin Access Group -->
+        <record id="group_supply_chain_admin" model="res.groups">
+            <field name="name">Supply Admin</field>
+            <field name="category_id" ref="dsl_sl_supply_chain_dashboard.module_category_supply_dashboard"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+        </record>
+    </data>
+</odoo>

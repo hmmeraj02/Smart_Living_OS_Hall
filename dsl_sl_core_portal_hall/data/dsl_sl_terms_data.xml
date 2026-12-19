@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="terms_allocation_default" model="dsl.sl.terms">
+            <field name="name">Smart Living Allocation Terms &amp; Conditions</field>
+            <field name="code">allocation</field>
+            <field name="terms"><![CDATA[
+                <div style="font-family: inherit;">
+                    <h4 style="color: #1e3a8a; font-weight: bold; margin-bottom: 12px;">Smart Living Allocation Guidelines</h4>
+                    <p>By requesting a Smart Living allocation, you agree to comply with all university housing rules and regulations.</p>
+                    <ul style="padding-left: 20px; margin-top: 10px;">
+                        <li>All allocation requests are subject to verification and Smart Living provost approval.</li>
+                        <li>Payments must be cleared in accordance with university timelines.</li>
+                        <li>Subletting or sharing your room without permission is strictly prohibited.</li>
+                    </ul>
+                </div>
+            ]]></field>
+        </record>
+
+        <record id="terms_renewal_default" model="dsl.sl.terms">
+            <field name="name">Smart Living Renewal Terms &amp; Conditions</field>
+            <field name="code">renewal</field>
+            <field name="terms"><![CDATA[
+                <div style="font-family: inherit;">
+                    <h4 style="color: #581c87; font-weight: bold; margin-bottom: 12px;">Smart Living Renewal Guidelines</h4>
+                    <p>By requesting a renewal of your Smart Living allocation, you confirm that your details are accurate and you wish to extend your stay.</p>
+                    <ul style="padding-left: 20px; margin-top: 10px;">
+                        <li>Renewals are only allowed for students with good academic standing and no disciplinary record.</li>
+                        <li>Previous outstanding dues must be fully cleared before renewal approval.</li>
+                        <li>Failure to complete renewal on time may lead to allocation cancellation.</li>
+                    </ul>
+                </div>
+            ]]></field>
+        </record>
+
+        <record id="terms_cancellation_default" model="dsl.sl.terms">
+            <field name="name">Smart Living Cancellation Terms &amp; Conditions</field>
+            <field name="code">cancellation</field>
+            <field name="terms"><![CDATA[
+                <div style="font-family: inherit;">
+                    <h4 style="color: #991b1b; font-weight: bold; margin-bottom: 12px;">Smart Living Cancellation Guidelines</h4>
+                    <p>By requesting a cancellation, you agree to vacate the premises and clear all personal belongings within the specified period.</p>
+                    <ul style="padding-left: 20px; margin-top: 10px;">
+                        <li>Cancellation requests are processed by the Provost and require dynamic gate pass clearance.</li>
+                        <li>Dues will be calculated up to the formal approval date of the cancellation request.</li>
+                        <li>All room keys and university property must be returned to the Smart Living Office.</li>
+                    </ul>
+                </div>
+            ]]></field>
+        </record>
+    </data>
+</odoo>

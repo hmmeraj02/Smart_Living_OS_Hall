@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Submit Support Ticket Page styled with Creative International shell -->
+    <template id="submit_support_ticket" name="Submit Support Ticket">
+        <t t-call="dsl_creative_website.creative_page_shell">
+            <t t-set="page_title">Submit Support Ticket - Creative International</t>
+            <t t-set="page_description">Submit an online support ticket for room maintenance, facilities, utilities, and student hall assistance.</t>
+
+            <!-- Page Hero Section (Identical style to /contact hero) -->
+            <section class="ci-page-hero ci-contact-hero">
+                <div class="container ci-page-hero-grid">
+                    <div>
+                        <div class="ci-eyebrow">Support &amp; Helpdesk</div>
+                        <h1>Submit Support Ticket.</h1>
+                        <p>Need assistance in your hall room, utilities, or premises? Fill out the ticket form below and our dedicated support team will resolve it promptly.</p>
+                    </div>
+                    <div class="ci-page-icon-panel">
+                        <span><i class="fa fa-life-ring"/></span>
+                        <div>
+                            <small>Creative International</small>
+                            <strong>Official Support Route</strong>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Main Content Form Section (2-Column Contact Layout) -->
+            <section class="ci-section ci-form-section">
+                <div class="container ci-contact-layout">
+                    
+                    <!-- Left Column: Official Contact Details & Direct Help -->
+                    <div class="ci-contact-info">
+                        <div class="ci-eyebrow">Official Contact</div>
+                        <h2>How can we help?</h2>
+                        <p>Configured institutional contact details appear here. For urgent danger or immediate safety concerns, use the emergency route.</p>
+                        
+                        <div class="ci-contact-cards">
+                            <!-- Phone Contact -->
+                            <a t-if="hall_phone" t-att-href="'tel:%s' % hall_phone" class="ci-contact-card">
+                                <i class="fa fa-phone"/>
+                                <span>
+                                    <small>Phone</small>
+                                    <strong t-esc="hall_phone"/>
+                                </span>
+                            </a>
+
+                            <!-- Email Contact -->
+                            <a t-if="hall_email" t-att-href="'mailto:%s' % hall_email" class="ci-contact-card">
+                                <i class="fa fa-envelope-o"/>
+                                <span>
+                                    <small>Email</small>
+                                    <strong t-esc="hall_email"/>
+                                </span>
+                            </a>
+
+                            <!-- Hall Address -->
+                            <div t-if="hall_address" class="ci-contact-card">
+                                <i class="fa fa-map-marker"/>
+                                <span>
+                                    <small>Address</small>
+                                    <strong t-esc="hall_address"/>
+                                </span>
+                            </div>
+
+                            <!-- WhatsApp Contact -->
+                            <a t-if="whatsapp" t-att-href="'https://wa.me/%s' % whatsapp.replace('+', '').replace(' ', '')" target="_blank" rel="noopener noreferrer" class="ci-contact-card">
+                                <i class="fa fa-whatsapp"/>
+                                <span>
+                                    <small>WhatsApp</small>
+                                    <strong t-esc="whatsapp"/>
+                                </span>
+                            </a>
+
+                            <!-- Emergency Contact Card -->
+                            <a href="/emergency" class="ci-contact-card ci-contact-emergency">
+                                <i class="fa fa-exclamation-triangle"/>
+                                <span>
+                                    <small>Urgent Safety</small>
+                                    <strong>Emergency Help</strong>
+                                </span>
+                            </a>
+
+                            <!-- FAQ Link -->
+                            <a href="/faq" class="ci-contact-card">
+                                <i class="fa fa-question-circle"/>
+                                <span>
+                                    <small>Knowledge Base</small>
+                                    <strong>Frequently Asked Questions</strong>
+                                </span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Support Ticket Form Card -->
+                    <div class="ci-form-main">
+                        <form role="form" action="/support_ticket/thanks" method="POST" class="ci-form-card custom-card-support-ticket" enctype="multipart/form-data">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            
+                            <div t-if="error_message" class="alert alert-danger d-flex align-items-center mb-4" role="alert">
+                                <i class="fa fa-exclamation-circle me-2 fa-lg"/>
+                                <div><t t-esc="error_message"/></div>
+                            </div>
+
+                            <div class="ci-form-card-head">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <span>Online Helpdesk</span>
+                                    <button type="button" id="refreshFields" class="ci-btn ci-btn-outline py-1 px-3" style="font-size: 12px;" title="Reset Category &amp; Team dropdowns">
+                                        <i class="fa fa-refresh me-1"/> Reset Fields
+                                    </button>
+                                </div>
+                                <h2>Create Support Request</h2>
+                                <p>Fields marked with * are required.</p>
+                            </div>
+
+                            <div class="ci-form-grid">
+                                <!-- Category & Support Team -->
+                                <div class="ci-field">
+                                    <label for="ticket_id">Category *</label>
+                                    <t t-set="website_ticket_type" t-value="website.get_ticket_type()"/>
+                                    <select id="ticket_id" name="ticket_id" required="required">
+                                        <option value="">Select Category...</option>
+                                        <t t-foreach="website_ticket_type or []" t-as="t_type">
+                                            <option t-att-value="t_type.id">
+                                                <t t-esc="t_type.name"/>
+                                            </option>
+                                        </t>
+                                    </select>
+                                </div>
+                                <div class="ci-field">
+                                    <label for="support_team_id">Support Team *</label>
+                                    <t t-set="website_support_team" t-value="website.get_support_team_list()"/>
+                                    <select id="support_team_id" name="support_team_id" required="required">
+                                        <option value="">Select Support Team...</option>
+                                        <t t-foreach="website_support_team or []" t-as="team">
+                                            <option t-att-value="team.id">
+                                                <t t-esc="team.name"/>
+                                            </option>
+                                        </t>
+                                    </select>
+                                </div>
+
+                                <!-- Resident / Student Information -->
+                                <div class="ci-field">
+                                    <label for="student-name">Student Name *</label>
+                                    <input id="student-name" type="text" name="partner_id" t-att-value="partner_id or ''" required="required" readonly="readonly" style="background-color: #f8fafc; color: #475569;"/>
+                                </div>
+                                <div class="ci-field">
+                                    <label for="student-id">Student ID *</label>
+                                    <input id="student-id" type="text" name="student_id" t-att-value="student_id or ''" required="required" placeholder="e.g. Y-0004"/>
+                                </div>
+
+                                <div class="ci-field">
+                                    <label for="room-no">Room No *</label>
+                                    <input id="room-no" type="text" name="room_no" t-att-value="room_no or ''" required="required" placeholder="e.g. Room 201"/>
+                                </div>
+                                <div class="ci-field">
+                                    <label for="seat-no">Seat No</label>
+                                    <input id="seat-no" type="text" name="seat_no" t-att-value="seat_no or ''" placeholder="e.g. A-1"/>
+                                </div>
+
+                                <div class="ci-field">
+                                    <label for="student-phone">Mobile No *</label>
+                                    <input id="student-phone" type="tel" name="phone" t-att-value="phone or ''" required="required" placeholder="e.g. 017xxxxxxxx" autocomplete="tel"/>
+                                </div>
+                                <div class="ci-field">
+                                    <label for="student-email">Email Address *</label>
+                                    <input id="student-email" type="email" name="email_from" t-att-value="email or ''" required="required" readonly="readonly" style="background-color: #f8fafc; color: #475569;" autocomplete="email"/>
+                                </div>
+
+                                <!-- Problem / Issue Details -->
+                                <div class="ci-field ci-col-2">
+                                    <label for="ticket-subject">Subject *</label>
+                                    <input id="ticket-subject" type="text" name="name" t-att-value="name or ''" required="required" placeholder="e.g. WiFi connection issue, Fan speed slow, Water leakage"/>
+                                </div>
+
+                                <div class="ci-field ci-col-2">
+                                    <label for="ticket-message">Description</label>
+                                    <textarea id="ticket-message" name="description" rows="5" placeholder="Enter your detailed query or problem description..."><t t-esc="description or ''"/></textarea>
+                                </div>
+
+                                <div class="ci-field ci-col-2">
+                                    <label for="ticket-upload">Attachments (Photos / Documents)</label>
+                                    <input id="ticket-upload" name="upload" type="file" class="ci-file-input" multiple="multiple" accept="image/*,.pdf,.doc,.docx"/>
+                                    <small>You can attach multiple photos or relevant files for this ticket.</small>
+                                </div>
+                            </div>
+
+                            <!-- Urgent Priority Box (Standard ci-consent-box format) -->
+                            <div class="ci-consent-box">
+                                <label>
+                                    <input type="checkbox" name="priority" id="priority" value="true"/>
+                                    <span>
+                                        <strong class="text-danger me-1">[Urgent Priority]</strong>
+                                        Check this box if this issue requires immediate emergency attention.
+                                    </span>
+                                </label>
+                            </div>
+
+                            <!-- Form Submit Row -->
+                            <div class="ci-form-submit-row">
+                                <p><i class="fa fa-lock"/> Secure Odoo Helpdesk ticket submission.</p>
+                                <button type="submit" class="ci-btn ci-btn-primary ci-btn-lg">
+                                    Submit Support Ticket <i class="fa fa-arrow-right"/>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                </div>
+            </section>
+        </t>
+    </template>
+
+    <!-- Support Ticket Thank You Page -->
+    <template id="support_ticket_thank_you" name="Support Ticket Thank You">
+        <t t-call="dsl_creative_website.creative_page_shell">
+            <t t-set="page_title">Ticket Submitted - Creative International</t>
+            <t t-set="page_description">Support ticket confirmation and tracking code.</t>
+
+            <!-- Hero Section -->
+            <section class="ci-page-hero ci-contact-hero">
+                <div class="container ci-page-hero-grid">
+                    <div>
+                        <div class="ci-eyebrow">Support &amp; Helpdesk</div>
+                        <h1>Ticket Submitted.</h1>
+                        <p>Your support ticket has been received and routed to the assigned hall support team.</p>
+                    </div>
+                    <div class="ci-page-icon-panel">
+                        <span><i class="fa fa-check-circle"/></span>
+                        <div>
+                            <small>Creative International</small>
+                            <strong>Support Request Logged</strong>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Content Section -->
+            <section class="ci-section ci-form-section">
+                <div class="container ci-contact-layout">
+                    <div class="ci-contact-info">
+                        <div class="ci-eyebrow">What happens next?</div>
+                        <h2>Tracking &amp; Updates</h2>
+                        <p>Your support ticket has been received. You can submit additional requests or contact the hall office.</p>
+                        <div class="ci-contact-cards">
+                            <a href="/support_ticket" class="ci-contact-card">
+                                <i class="fa fa-plus"/>
+                                <span>
+                                    <small>Helpdesk</small>
+                                    <strong>Submit Another Ticket</strong>
+                                </span>
+                            </a>
+                            <a href="/faq" class="ci-contact-card">
+                                <i class="fa fa-question-circle"/>
+                                <span>
+                                    <small>Knowledge Base</small>
+                                    <strong>Browse FAQs</strong>
+                                </span>
+                            </a>
+                            <a href="/emergency" class="ci-contact-card ci-contact-emergency">
+                                <i class="fa fa-exclamation-triangle"/>
+                                <span>
+                                    <small>Urgent Safety</small>
+                                    <strong>Emergency Help</strong>
+                                </span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="ci-form-main">
+                        <div class="ci-form-card text-center p-4 p-md-5">
+                            <div class="mb-3 text-success">
+                                <i class="fa fa-check-circle fa-5x"/>
+                            </div>
+                            <span class="text-uppercase fw-bold text-success" style="letter-spacing: .1em; font-size: 11px;">Success</span>
+                            <h2 class="mt-2 mb-2">Ticket Submitted Successfully!</h2>
+                            <p class="text-muted">Thank you for reporting. Your ticket has been logged for swift resolution.</p>
+                            
+                            <div class="p-4 my-4 rounded-3 border bg-light text-center" style="max-width: 400px; margin-left: auto; margin-right: auto;">
+                                <div class="text-muted small text-uppercase fw-bold">Ticket Tracking Code</div>
+                                <div class="fs-2 fw-bold text-primary mt-1"><t t-esc="data_list.sequence"/></div>
+                            </div>
+
+                            <div class="d-flex flex-wrap gap-2 justify-content-center mt-4">
+                                <a href="/support_ticket" class="ci-btn ci-btn-primary">
+                                    <i class="fa fa-plus me-1"/> Submit Another Ticket
+                                </a>
+                                <a href="/" class="ci-btn ci-btn-outline">
+                                    Back to Home
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </t>
+    </template>
+</odoo>

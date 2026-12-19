@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- ── Menu item under Asset Management > Reports ─────── -->
+        <menuitem
+            id="menu_cs_asset_report_fixed_asset_management"
+            name="Fixed Assets Schedule"
+            parent="dsl_fixed_asset_management.menu_action_reports"
+            action="cs_asset_report.action_cs_asset_report_wizard"
+            sequence="202"
+        />
+
+        <!-- ── Menu item under Accounting > Reporting > Management ─────── -->
+        <menuitem
+            id="menu_cs_asset_report"
+            name="Fixed Assets Schedule"
+            parent="account.account_reports_management_menu"
+            action="cs_asset_report.action_cs_asset_report_wizard"
+            sequence="25"
+        />
+
+    </data>
+</odoo>

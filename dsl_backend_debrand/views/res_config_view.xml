@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_inherit" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="40"/>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='general_settings']/widget[@name='res_config_dev_tool']" position="before">
+                <block title="Backend Brand, Favicon Settings" name="wk_odoo_debrand">
+                    <setting id="wk_favicon_setting" help="Add a new favicon icon of your brand" string="Favicon Image">
+                        <div class="content-group">
+                            <div class="d-flex">
+                                <field name="wk_favicon" widget="image" required="1"/>
+                            </div>
+                        </div>
+                    </setting>
+                    <setting id="title_brand_setting" help="Add a new title to your brand" string="Brand Title">
+                        <div class="content-group">
+                            <div class="d-flex">
+                                <field name="title_brand" required="1"/>
+                            </div>
+                        </div>
+                    </setting>
+                    <setting id="odoo_text_replacement_setting" help="Your custom brand name" string="Replace Brand Name">
+                        <div class="content-group">
+                            <div class="d-flex">
+                                <field name="odoo_text_replacement" required="1"/>
+                            </div>
+                        </div>
+                    </setting>
+                    <setting id="route_encription_setting" help="Hide backend menu routes behind the encrypted /dsl URL" string="Route Encription">
+                        <field name="route_encription"/>
+                    </setting>
+                </block>
+            </xpath>
+            <xpath expr="//block[@id='pwa_settings']/setting" position="after">
+                <setting id="dsl_pwa_icon_setting" string="Web App Icon" help="Upload the icon used when this web application is installed through the browser.">
+                    <div class="content-group">
+                        <div class="d-flex">
+                            <field name="pwa_icon" widget="image" class="oe_avatar" options="{'preview_image': 'pwa_icon'}"/>
+                            <field name="pwa_icon_attachment_id" invisible="1"/>
+                        </div>
+                    </div>
+                </setting>
+            </xpath>
+            <xpath expr="//div[@id=&apos;about&apos;]" position="replace"></xpath>
+        </field>
+    </record>
+</odoo>

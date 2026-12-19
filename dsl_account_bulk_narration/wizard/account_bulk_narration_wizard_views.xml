@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Wizard Form View -->
+    <record id="view_dsl_account_bulk_narration_wizard_form" model="ir.ui.view">
+        <field name="name">dsl.account.bulk.narration.wizard.form</field>
+        <field name="model">dsl.account.bulk.narration.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Add Narration to Invoices">
+                <div class="alert alert-info d-flex align-items-center mb-3" role="alert">
+                    <i class="fa fa-info-circle fa-2x me-3"></i>
+                    <div>
+                        <span>You are about to update narration for </span>
+                        <strong><field name="move_count" readonly="1" class="d-inline"/></strong>
+                        <span> selected invoice(s), including posted invoices.</span>
+                    </div>
+                </div>
+
+                <group>
+                    <field name="mode" widget="radio" options="{'horizontal': true}"/>
+                </group>
+
+                <group string="Narration Content">
+                    <field name="narration" nolabel="1" placeholder="Enter narration or terms and conditions here..."/>
+                </group>
+
+                <notebook>
+                    <page string="Selected Invoices" name="selected_invoices">
+                        <field name="move_ids" readonly="1">
+                            <list create="false" edit="false" delete="false">
+                                <field name="name" string="Number"/>
+                                <field name="partner_id" string="Customer / Partner"/>
+                                <field name="invoice_date" string="Invoice Date"/>
+                                <field name="amount_total" string="Total Amount" widget="monetary"/>
+                                <field name="state" string="Status" widget="badge"
+                                       decoration-info="state == 'draft'"
+                                       decoration-success="state == 'posted'"
+                                       decoration-danger="state == 'cancel'"/>
+                            </list>
+                        </field>
+                    </page>
+                </notebook>
+
+                <footer>
+                    <button name="action_apply"
+                            string="Submit &amp; Update"
+                            type="object"
+                            class="btn-primary"/>
+                    <button string="Cancel"
+                            class="btn-secondary"
+                            special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action bound to account.move (List Action Menu) -->
+    <record id="action_dsl_account_bulk_narration_wizard" model="ir.actions.act_window">
+        <field name="name">Add Narration</field>
+        <field name="res_model">dsl.account.bulk.narration.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_dsl_account_bulk_narration_wizard_form"/>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="account.model_account_move"/>
+        <field name="binding_view_types">list,form</field>
+    </record>
+
+</odoo>

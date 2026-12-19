@@ -1,0 +1,55 @@
+<odoo>
+    <data>
+        <record id="hr_action_dashboard" model="ir.actions.client">
+            <field name="name">Dashboard</field>
+            <field name="tag">hr_dashboard</field>
+        </record>
+
+        <menuitem id="menu_hrms_dashboard"
+                  name="ESS Dashboard"
+                  action="hr_action_dashboard"
+                  web_icon="hrms_dashboard,static/description/icon.png"
+                  sequence="-100" groups="base.group_user"/>
+    </data>
+
+    <!-- NOTE (v13 -> v18): the old <template inherit_id="web.assets_backend">
+         block that manually injected the CSS/Chart.js/JS <link>/<script> tags
+         has been removed. Asset loading is now declared declaratively in
+         __manifest__.py under the 'assets' key (web.assets_backend bundle),
+         which is the only supported mechanism from Odoo 17 onward. -->
+
+    <!-- FIX (v13 -> v18), corrected after real install-time error: Odoo 18
+         renamed the <tree> TAG inside view archs to <list> and enforces
+         it - but the view's record id/xmlid does NOT get renamed along
+         with it. hr_holidays.hr_leave_view_tree is still the correct id
+         in v18; only the xpath target tag needed to change from //tree
+         to //list. My first pass wrongly renamed the id itself to
+         hr_leave_view_list, which doesn't exist and broke module install
+         (ValueError: External ID not found:
+         hr_holidays.hr_leave_view_list). Reverted the id, kept the
+         //list xpath fix. -->
+    <record id="broad_factor_sort_order" model="ir.ui.view">
+        <field name="name">hr.holidays.view.tree</field>
+        <field name="model">hr.leave</field>
+        <field name="inherit_id" ref="hr_holidays.hr_leave_view_tree"/>
+        <field name="arch" type="xml">
+             <xpath expr="//list" position="attributes">
+                <attribute name="default_order">duration_display</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Add "Today" filter to timesheet search view -->
+    <record id="hr_timesheet_line_search_inherit_dashboard" model="ir.ui.view">
+        <field name="name">account.analytic.line.search.dashboard</field>
+        <field name="model">account.analytic.line</field>
+        <field name="inherit_id" ref="hr_timesheet.hr_timesheet_line_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='mine']" position="after">
+                <separator/>
+                <filter name="today" string="Today" domain="[('date', '=', context_today().strftime('%%Y-%%m-%%d'))]"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

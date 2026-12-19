@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_payslip_signature_tree" model="ir.ui.view">
+            <field name="name">diu_payroll.payslip.signature.list</field>
+            <field name="model">diu_payroll.payslip.signature</field>
+            <field name="arch" type="xml">
+                <list string="Payslip Signature">
+                    <field name="sequence"/>
+                    <field name="name"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_payslip_signature_form" model="ir.ui.view">
+            <field name="name">diu_payroll.payslip.signature.form</field>
+            <field name="model">diu_payroll.payslip.signature</field>
+            <field name="arch" type="xml">
+                <form string="Payslip Signature Configuration">
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="sequence"/>
+                            </group>
+                            <group>
+                                <field name="name"/>
+                            </group>
+                        </group>
+                        <group>
+                            <group>
+                                <field name="signature" widget="signature"/>
+                            </group>
+                        </group>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <record id="open_view_payslip_signature_tree" model="ir.actions.act_window">
+            <field name="name">Payslip Signature Configuration</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">diu_payroll.payslip.signature</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    No Record found!
+                </p>
+            </field>
+        </record>
+
+        <menuitem
+            id="menu_payslip_signature_list"
+            name="Payslip Signature"
+            parent="hr_payroll_community.menu_hr_payroll_community_configuration"
+            action="open_view_payslip_signature_tree"
+            sequence="2"/>
+    </data>
+</odoo>
+

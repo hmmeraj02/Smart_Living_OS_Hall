@@ -1,0 +1,303 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         STANDALONE FORM VIEW — event.event (Hall)
+         No inherit_id. Excludes UTM fields (utm_campaign_id,
+         utm_source_id, utm_medium_id). Tags + Questions included.
+    ══════════════════════════════════════════════════════════════ -->
+    <record id="view_event_event_form_hall" model="ir.ui.view">
+        <field name="name">event.event.form.hall</field>
+        <field name="model">event.event</field>
+        <field name="inherit_id" eval="False"/>
+        <field name="arch" type="xml">
+            <form string="Hall Event">
+                <header>
+                    <button name="action_invite_contacts"
+                            type="object"
+                            string="Invite"
+                            class="btn btn-primary"
+                            groups="mass_mailing.group_mass_mailing_user"
+                            invisible="not id"/>
+                    <field name="stage_id" widget="statusbar"
+                           options="{'clickable': True}"/>
+                </header>
+                <sheet>
+                    <!-- Smart buttons -->
+                    <div class="oe_button_box" name="button_box" groups="base.group_user">
+                        <button name="%(event.event_registration_action_stats_from_event)d"
+                                type="action"
+                                class="oe_stat_button"
+                                icon="fa-line-chart">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Registration</span>
+                            </div>
+                        </button>
+                        <button name="action_view_hall_registrations"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-users"
+                                help="Hall Registrations for this Event">
+                            <field name="seats_taken" widget="statinfo" string="Attendees"/>
+                        </button>
+                    </div>
+
+                    <!-- Title -->
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Event Name" required="1"/>
+                        </h1>
+                    </div>
+
+                    <!-- ── Row 1: Date & Info ── -->
+                    <group>
+                        <group string="Date">
+                            <field name="date_begin" string="Start Date" required="1"/>
+                            <field name="date_end"   string="End Date"   required="1"/>
+                            <field name="date_tz"    string="Timezone"/>
+                        </group>
+                        <group string="Info">
+                            <field name="sl_type_id"
+                                   string="SL Type"
+                                   domain="[('search_code', '=', 'SH')]"
+                                   options="{'no_create': True}"
+                                   required="1"/>
+                            <field name="event_type_id"/>
+                            <field name="organizer_id"/>
+                            <field name="user_id" widget="many2one_avatar_user"
+                                   domain="[('share', '=', False)]"/>
+                            <field name="tag_ids" widget="many2many_tags"
+                                   options="{'color_field': 'color', 'no_quick_create': True}"/>
+                        </group>
+                    </group>
+
+                    <!-- ── Row 2: Hall Venue & Cancellation ── -->
+                    <group>
+                        <group string="Venue">
+                            <field name="sl_venue_id"
+                                   string="Venue Room"
+                                   domain="[('sl_type_code', '=', 'SH'), ('event_venue', '=', True)]"
+                                   options="{'no_create': True}"
+                                   required="1"/>
+                        </group>
+                        <group string="Cancellation Policy">
+                            <field name="is_cancel_allowed"/>
+                            <field name="cancel_deadline"
+                                   invisible="not is_cancel_allowed"
+                                   placeholder="Leave empty = no deadline"/>
+                        </group>
+                    </group>
+
+                    <!-- ── Row 3: Seats ── -->
+                    <group string="Seats">
+                        <group>
+                            <field name="seats_limited" string="Limit Attendees"/>
+                            <field name="seats_max"
+                                   string="Max Seats"
+                                   invisible="not seats_limited"/>
+                        </group>
+                        <group>
+                            <field name="seats_reserved"  string="Registrations" readonly="1"/>
+                            <field name="seats_available" string="Available"
+                                   invisible="not seats_limited" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <!-- ── Notebook ── -->
+                    <notebook>
+                        <page string="Description" name="description">
+                            <field name="description" placeholder="Event description..."/>
+                        </page>
+                        <page string="Tickets" name="tickets">
+                            <field name="event_ticket_ids"
+                                   context="{
+                                       'list_view_ref': 'event.event_event_ticket_view_tree_from_event',
+                                       'form_view_ref': 'event.event_event_ticket_view_form_from_event',
+                                       'kanban_view_ref': 'event.event_event_ticket_view_kanban_from_event'}"
+                                   mode="list,kanban"/>
+                        </page>
+                        <page string="Portal Description" name="portal_description">
+                            <field name="sl_portal_description"
+                                   placeholder="Description shown to students in the portal..."/>
+                        </page>
+                        <page string="Questions" name="questions">
+                            <field name="question_ids">
+                                <list editable="bottom">
+                                    <field name="title"/>
+                                    <field name="question_type"/>
+                                    <field name="is_mandatory_answer"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Communication" name="communication">
+                            <field name="event_mail_ids">
+                                <list editable="bottom">
+                                    <field name="interval_nbr"/>
+                                    <field name="interval_unit"/>
+                                    <field name="interval_type"/>
+                                    <field name="template_ref" widget="EventMailTemplateReferenceField"
+                                           options="{'no_quick_create': True}"
+                                           context="{'filter_template_on_event': True, 'default_model': 'event.registration'}"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         STANDALONE LIST VIEW — event.event (Hall)
+    ══════════════════════════════════════════════════════════════ -->
+    <record id="view_event_event_list_hall" model="ir.ui.view">
+        <field name="name">event.event.list.hall</field>
+        <field name="model">event.event</field>
+        <field name="arch" type="xml">
+            <list string="Hall Events"
+                  decoration-muted="date_end &lt; current_date">
+                <field name="name"/>
+                <field name="sl_type_id" string="SL Type"/>
+                <field name="date_begin" string="Start"/>
+                <field name="date_end"   string="End"/>
+                <field name="sl_venue_id" string="Venue Room"/>
+                <field name="seats_reserved" string="Registered"/>
+                <field name="seats_max" string="Capacity" optional="show"/>
+                <field name="seats_available" string="Available" optional="show"/>
+                <field name="stage_id"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         STANDALONE KANBAN VIEW — event.event (Hall)
+    ══════════════════════════════════════════════════════════════ -->
+    <record id="view_event_event_kanban_hall" model="ir.ui.view">
+        <field name="name">event.event.kanban.hall</field>
+        <field name="model">event.event</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="stage_id" quick_create="false">
+                <field name="id"/>
+                <field name="name"/>
+                <field name="sl_type_id"/>
+                <field name="sl_venue_id"/>
+                <field name="date_begin"/>
+                <field name="date_end"/>
+                <field name="seats_max"/>
+                <field name="seats_reserved"/>
+                <field name="seats_limited"/>
+                <field name="stage_id"/>
+                <templates>
+                    <t t-name="card" class="flex-row">
+                        <aside class="o_kanban_image">
+                            <i class="fa fa-calendar fa-2x text-muted"/>
+                        </aside>
+                        <main>
+                            <field name="name" class="fw-bold fs-5"/>
+                            <div class="text-muted small mt-1">
+                                <i class="fa fa-calendar me-1"/>
+                                <field name="date_begin" widget="date"/>
+                                —
+                                <field name="date_end" widget="date"/>
+                            </div>
+                            <div t-if="record.sl_venue_id.value" class="text-muted small">
+                                <i class="fa fa-map-marker me-1"/>
+                                <t t-esc="record.sl_venue_id.value"/>
+                            </div>
+                            <div t-if="record.seats_limited.raw_value and record.seats_max.raw_value"
+                                 class="mt-2">
+                                <div class="o_kanban_counter_progress progress" title="Seats filled">
+                                    <div class="progress-bar"
+                                         t-attf-style="width: #{Math.min(100, Math.round(record.seats_reserved.raw_value * 100 / record.seats_max.raw_value))}%">
+                                    </div>
+                                </div>
+                                <small class="text-muted">
+                                    <t t-esc="record.seats_reserved.raw_value"/> /
+                                    <t t-esc="record.seats_max.raw_value"/> seats
+                                </small>
+                            </div>
+                            <div t-else="" class="text-muted small mt-1">
+                                <t t-esc="record.seats_reserved.raw_value"/> registered
+                            </div>
+                        </main>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         SEARCH VIEW — event.event (Hall)
+    ══════════════════════════════════════════════════════════════ -->
+    <record id="view_event_event_search_hall" model="ir.ui.view">
+        <field name="name">event.event.search.hall</field>
+        <field name="model">event.event</field>
+        <field name="arch" type="xml">
+            <search string="Search Hall Events">
+                <field name="name" string="Event"/>
+                <field name="sl_venue_id" string="Venue Room"/>
+                <field name="stage_id"/>
+                <filter string="Upcoming" name="filter_upcoming"
+                        domain="[('date_end', '&gt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter string="Past" name="filter_past"
+                        domain="[('date_end', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <filter string="Cancellation Allowed" name="filter_cancel_allowed"
+                        domain="[('is_cancel_allowed', '=', True)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Stage" name="group_stage"
+                            context="{'group_by': 'stage_id'}"/>
+                    <filter string="Venue" name="group_venue"
+                            context="{'group_by': 'sl_venue_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         WINDOW ACTION — Hall Events
+    ══════════════════════════════════════════════════════════════ -->
+    <record id="action_hall_events" model="ir.actions.act_window">
+        <field name="name">Hall Events</field>
+        <field name="res_model">event.event</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('sl_type_id.search_code', '=', 'SH')]</field>
+        <field name="context">{'default_sl_type_search_code': 'SH', 'default_website_published': False}</field>
+        <field name="search_view_id" ref="view_event_event_search_hall"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('dsl_sl_core_event_hall.view_event_event_kanban_hall')}),
+            (0, 0, {'view_mode': 'list',   'view_id': ref('dsl_sl_core_event_hall.view_event_event_list_hall')}),
+            (0, 0, {'view_mode': 'form',   'view_id': ref('dsl_sl_core_event_hall.view_event_event_form_hall')}),
+        ]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create your first Hall Event!</p>
+            <p>Hall events are visible to students with an active Hall allocation via the portal.</p>
+        </field>
+    </record>
+
+    <!-- Inherit hall room type form to add event_venue toggle -->
+    <record id="view_dsl_room_type_hall_form_event_venue_inherit" model="ir.ui.view">
+        <field name="name">dsl.room.type.hall.form.event.venue.inherit</field>
+        <field name="model">dsl.room.type</field>
+        <field name="inherit_id" ref="dsl_hall_core.view_dsl_room_type_hall_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='room_count']" position="after">
+                <field name="event_venue" widget="boolean_toggle"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Inherit hall room form (dsl.room) to add event_venue toggle -->
+    <record id="view_dsl_room_hall_form_event_venue_inherit" model="ir.ui.view">
+        <field name="name">dsl.room.hall.form.event.venue.inherit</field>
+        <field name="model">dsl.room</field>
+        <field name="inherit_id" ref="dsl_hall_core.view_dsl_room_hall_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='capacity']" position="after">
+                <field name="event_venue" widget="boolean_toggle"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

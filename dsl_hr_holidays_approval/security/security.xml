@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <!-- Reconfigure group_hr_holidays_responsible as "User" under Time Off -->
+        <record id="hr_holidays.group_hr_holidays_responsible" model="res.groups">
+            <field name="name">User</field>
+            <field name="category_id" ref="base.module_category_human_resources_time_off"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+
+        <!-- Hide old Officer group from category -->
+        <record id="hr_holidays.group_hr_holidays_user" model="res.groups">
+            <field name="category_id" eval="False"/>
+        </record>
+
+        <!-- Define Team Admin group under Time Off category implying User -->
+        <record id="group_hr_holidays_team_admin" model="res.groups">
+            <field name="name">Team Admin</field>
+            <field name="category_id" ref="base.module_category_human_resources_time_off"/>
+            <field name="implied_ids" eval="[(4, ref('hr_holidays.group_hr_holidays_responsible'))]"/>
+        </record>
+
+        <!-- Ensure Manager implies Team Admin so Odoo renders 3-tier Selection -->
+        <record id="hr_holidays.group_hr_holidays_manager" model="res.groups">
+            <field name="name">Manager</field>
+            <field name="category_id" ref="base.module_category_human_resources_time_off"/>
+            <field name="implied_ids" eval="[(4, ref('dsl_hr_holidays_approval.group_hr_holidays_team_admin'))]"/>
+        </record>
+
+        <!-- Record Rules for hr.leave -->
+
+        <!-- 1. User: Can only read/modify own leaves -->
+        <record id="hr_holidays.hr_leave_rule_employee" model="ir.rule">
+            <field name="name">Time Off User read own</field>
+            <field name="model_id" ref="hr_holidays.model_hr_leave"/>
+            <field name="domain_force">[('employee_id.user_id', '=', user.id)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+
+        <record id="hr_holidays.hr_leave_rule_responsible_read" model="ir.rule">
+            <field name="name">Time Off Responsible read disabled</field>
+            <field name="model_id" ref="hr_holidays.model_hr_leave"/>
+            <field name="domain_force">[('employee_id.user_id', '=', user.id)]</field>
+        </record>
+
+        <!-- Disable standard officer read rule -->
+        <record id="hr_holidays.hr_leave_rule_user_read" model="ir.rule">
+            <field name="name">Time Off All Approver read disabled</field>
+            <field name="model_id" ref="hr_holidays.model_hr_leave"/>
+            <field name="domain_force">[('employee_id.user_id', '=', user.id)]</field>
+        </record>
+
+        <!-- 2. Team Admin: Can read own leaves + department leaves + subordinates -->
+        <record id="hr_leave_rule_team_admin_read" model="ir.rule">
+            <field name="name">Time Off Team Admin Read Department Leaves</field>
+            <field name="model_id" ref="hr_holidays.model_hr_leave"/>
+            <field name="domain_force">['|', '|', '|',
+                ('employee_id.user_id', '=', user.id),
+                ('employee_id.parent_id.user_id', '=', user.id),
+                ('employee_id.supervisor_id.user_id', '=', user.id),
+                ('department_id.member_ids.user_id', 'in', [user.id])
+            ]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+            <field name="groups" eval="[(4, ref('dsl_hr_holidays_approval.group_hr_holidays_team_admin'))]"/>
+        </record>
+
+        <record id="hr_leave_rule_team_admin_write" model="ir.rule">
+            <field name="name">Time Off Team Admin Write Subordinates Leaves</field>
+            <field name="model_id" ref="hr_holidays.model_hr_leave"/>
+            <field name="domain_force">['|', '|',
+                ('employee_id.user_id', '=', user.id),
+                ('employee_id.parent_id.user_id', '=', user.id),
+                ('employee_id.supervisor_id.user_id', '=', user.id)
+            ]</field>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+            <field name="groups" eval="[(4, ref('dsl_hr_holidays_approval.group_hr_holidays_team_admin'))]"/>
+        </record>
+
+        <!-- 3. Manager: Access all leaves with full permissions -->
+        <record id="hr_holidays.hr_leave_rule_manager" model="ir.rule">
+            <field name="name">Time Off Manager All Access</field>
+            <field name="model_id" ref="hr_holidays.model_hr_leave"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('hr_holidays.group_hr_holidays_manager'))]"/>
+        </record>
+    </data>
+</odoo>

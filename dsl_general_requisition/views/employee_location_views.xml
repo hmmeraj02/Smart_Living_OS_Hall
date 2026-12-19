@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Form View -->
+        <record id="view_dsl_employee_location_form" model="ir.ui.view">
+            <field name="name">dsl.employee.location.form</field>
+            <field name="model">dsl.employee.location</field>
+            <field name="arch" type="xml">
+                <form string="Location Configuration">
+                    <sheet>
+                        <group>
+                            <field name="name" placeholder="e.g. Hall 1, Hall 2, Admin Block"/>
+                            <field name="employee_ids" widget="many2many_tags"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <!-- List View -->
+        <record id="view_dsl_employee_location_tree" model="ir.ui.view">
+            <field name="name">dsl.employee.location.list</field>
+            <field name="model">dsl.employee.location</field>
+            <field name="arch" type="xml">
+                <list string="Location Configuration" editable="bottom">
+                    <field name="name"/>
+                    <field name="employee_ids" widget="many2many_tags"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- Action -->
+        <record id="action_dsl_employee_location" model="ir.actions.act_window">
+            <field name="name">Locations</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">dsl.employee.location</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Configure your Hall / Location names and assign employees to them.
+                </p>
+            </field>
+        </record>
+    </data>
+</odoo>

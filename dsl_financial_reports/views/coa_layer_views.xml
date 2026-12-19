@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_dsl_coa_layer_list" model="ir.ui.view">
+        <field name="name">dsl.coa.layer.list</field>
+        <field name="model">dsl.coa.layer</field>
+        <field name="arch" type="xml">
+            <list string="Reporting Layers" default_order="code">
+                <field name="sequence" widget="handle"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="code_prefix" optional="hide"/>
+                <field name="parent_id"/>
+                <field name="level"/>
+                <field name="layer_1_id" optional="show"/>
+                <field name="layer_2_id" optional="show"/>
+                <field name="layer_3_id" optional="show"/>
+                <field name="layer_4_id" optional="show"/>
+                <field name="layer_5_id" optional="show"/>
+                <field name="layer_6_id" optional="hide"/>
+                <field name="gl_codes" optional="show"/>
+                <field name="remarks" optional="hide"/>
+                <field name="nature" optional="hide"/>
+                <field name="cf_activity_eff" string="Cash Flow" optional="hide"/>
+                <field name="account_count" string="Accounts"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_dsl_coa_layer_form" model="ir.ui.view">
+        <field name="name">dsl.coa.layer.form</field>
+        <field name="model">dsl.coa.layer</field>
+        <field name="arch" type="xml">
+            <form string="Reporting Layer">
+                <header>
+                    <button name="action_add_child" type="object" string="Add Sub Layer" class="oe_highlight" invisible="level &gt;= 6" groups="dsl_financial_reports.group_dsl_fin_layer_manager"/>
+                    <button name="action_link_accounts" type="object" string="Link GL Accounts" groups="dsl_financial_reports.group_dsl_fin_layer_manager"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" type="object" name="action_view_accounts" icon="fa-list-ul">
+                            <field name="account_count" widget="statinfo" string="Accounts"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group string="Layer">
+                            <field name="active" invisible="1"/>
+                            <field name="code"/>
+                            <field name="name"/>
+                            <field name="parent_id" domain="[('level', '=', context.get('layer_level') - 1)] if context.get('layer_level') else [('level', '&lt;', 6)]" required="context.get('layer_level', 1) &gt; 1" readonly="context.get('layer_level') == 1" options="{'no_create': True}"/>
+                            <field name="sequence"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Mapping &amp; Behaviour">
+                            <field name="code_prefix"/>
+                            <field name="nature_own" invisible="parent_id"/>
+                            <field name="nature" invisible="not parent_id"/>
+                            <field name="cf_activity"/>
+                            <field name="cf_activity_eff"/>
+                            <field name="pl_sequence" invisible="level != 2"/>
+                            <field name="pl_subtotal_label" invisible="level != 2"/>
+                            <field name="level"/>
+                        </group>
+                    </group>
+                    <group string="Hierarchy">
+                        <field name="layer_1_id"/>
+                        <field name="layer_2_id"/>
+                        <field name="layer_3_id"/>
+                        <field name="layer_4_id"/>
+                        <field name="layer_5_id"/>
+                        <field name="layer_6_id"/>
+                    </group>
+                    <field name="remarks" placeholder="Notes about this reporting group…"/>
+                    <notebook>
+                        <page string="Linked GL Accounts">
+                            <field name="linked_account_ids" readonly="1">
+                                <list create="0" delete="0">
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="account_type"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Sub Layers" name="children">
+                            <field name="child_ids" readonly="1">
+                                <list>
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="code_prefix"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_dsl_coa_layer_search" model="ir.ui.view">
+        <field name="name">dsl.coa.layer.search</field>
+        <field name="model">dsl.coa.layer</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" filter_domain="['|', ('name', 'ilike', self), ('code', 'ilike', self)]" string="Layer"/>
+                <field name="code_prefix"/>
+                <field name="parent_id"/>
+                <filter name="l1" string="Level 1" domain="[('level', '=', 1)]"/>
+                <filter name="l2" string="Level 2" domain="[('level', '=', 2)]"/>
+                <filter name="l3" string="Level 3" domain="[('level', '=', 3)]"/>
+                <filter name="l4" string="Level 4" domain="[('level', '=', 4)]"/>
+                <filter name="l5" string="Level 5" domain="[('level', '=', 5)]"/>
+                <filter name="l6" string="Level 6" domain="[('level', '=', 6)]"/>
+                <separator/>
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_parent" string="Parent" context="{'group_by': 'parent_id'}"/>
+                    <filter name="group_nature" string="Nature" context="{'group_by': 'nature'}"/>
+                    <filter name="group_level" string="Level" context="{'group_by': 'level'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_dsl_coa_layer" model="ir.actions.act_window">
+        <field name="name">Reporting Layers</field>
+        <field name="res_model">dsl.coa.layer</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{}</field>
+    </record>
+
+    <record id="action_dsl_remap_accounts" model="ir.actions.server">
+        <field name="name">Re-map accounts to layers</field>
+        <field name="model_id" ref="model_dsl_coa_layer"/>
+        <field name="binding_model_id" ref="model_dsl_coa_layer"/>
+        <field name="groups_id" eval="[(4, ref('group_dsl_fin_layer_manager'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_remap_accounts()</field>
+    </record>
+    <record id="action_dsl_coa_layer_1" model="ir.actions.act_window">
+        <field name="name">Top Layer (L1)</field>
+        <field name="res_model">dsl.coa.layer</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('level', '=', 1)]</field>
+        <field name="context">{'layer_level': 1}</field>
+    </record>
+    <record id="action_dsl_coa_layer_2" model="ir.actions.act_window">
+        <field name="name">2nd Layer</field>
+        <field name="res_model">dsl.coa.layer</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('level', '=', 2)]</field>
+        <field name="context">{'layer_level': 2}</field>
+    </record>
+    <record id="action_dsl_coa_layer_3" model="ir.actions.act_window">
+        <field name="name">3rd Layer (Audit)</field>
+        <field name="res_model">dsl.coa.layer</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('level', '=', 3)]</field>
+        <field name="context">{'layer_level': 3}</field>
+    </record>
+    <record id="action_dsl_coa_layer_4" model="ir.actions.act_window">
+        <field name="name">4th Layer (Audit)</field>
+        <field name="res_model">dsl.coa.layer</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('level', '=', 4)]</field>
+        <field name="context">{'layer_level': 4}</field>
+    </record>
+    <record id="action_dsl_coa_layer_5" model="ir.actions.act_window">
+        <field name="name">5th Layer (GL Linked)</field>
+        <field name="res_model">dsl.coa.layer</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('level', '=', 5)]</field>
+        <field name="context">{'layer_level': 5}</field>
+    </record>
+    <record id="action_dsl_coa_layer_6" model="ir.actions.act_window">
+        <field name="name">6th Layer (Final GL)</field>
+        <field name="res_model">dsl.coa.layer</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('level', '=', 6)]</field>
+        <field name="context">{'layer_level': 6}</field>
+    </record>
+    <record id="view_dsl_coa_link_wizard" model="ir.ui.view">
+        <field name="name">dsl.coa.link.wizard.form</field>
+        <field name="model">dsl.coa.link.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Link GL Accounts">
+                <p>Selected accounts will move from their current reporting layer to this layer. Each account is counted once. Existing accounts on this layer remain linked.</p>
+                <group>
+                    <field name="layer_id"/>
+                    <field name="account_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                </group>
+                <footer>
+                    <button name="action_apply" type="object" string="Apply Mapping" class="btn-primary"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

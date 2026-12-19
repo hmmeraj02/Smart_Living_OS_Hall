@@ -1,0 +1,353 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ═══════════════════════════════════════════════════════
+         HALL BUILDING VIEWS  (dsl.sl  —  SH only)
+    ═══════════════════════════════════════════════════════ -->
+
+    <record id="view_dsl_sl_hall_list" model="ir.ui.view">
+        <field name="name">dsl.sl.hall.list</field>
+        <field name="model">dsl.sl</field>
+        <field name="arch" type="xml">
+            <list string="Hall">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="sl_type"/>
+                <field name="level_count"/>
+                <field name="room_count"/>
+                <field name="capacity" sum="Total"/>
+                <field name="total_allocated" sum="Total" groups="dsl_hall_core.group_accounts_officer,dsl_hall_core.group_hall_officer,dsl_hall_core.group_hall_provost,dsl_hall_core.group_hall_admin"/>
+                <field name="available_count" sum="Total" groups="dsl_hall_core.group_accounts_officer,dsl_hall_core.group_hall_officer,dsl_hall_core.group_hall_provost,dsl_hall_core.group_hall_admin"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_dsl_sl_hall_form" model="ir.ui.view">
+        <field name="name">dsl.sl.hall.form</field>
+        <field name="model">dsl.sl</field>
+        <field name="arch" type="xml">
+            <form string="Hall">
+                <sheet>
+                    <field name="picture" widget="image" class="oe_avatar" options="{'size': [128, 128]}"/>
+                    <div class="oe_title">
+                        <h2><field name="code"/></h2>
+                        <label for="name" class="oe_edit_only" string="Building Name"/>
+                        <h1><field name="name" placeholder="Building Name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="sl_type" required="1"/>
+                            <field name="sl_type_id" required="1" domain="[('search_code', '=', 'SH')]"/>
+                            <field name="capacity"/>
+                        </group>
+                        <group>
+                            <field name="level_count"/>
+                            <field name="room_count"/>
+                            <field name="total_allocated" groups="dsl_hall_core.group_accounts_officer,dsl_hall_core.group_hall_officer,dsl_hall_core.group_hall_provost,dsl_hall_core.group_hall_admin"/>
+                            <field name="available_count" groups="dsl_hall_core.group_accounts_officer,dsl_hall_core.group_hall_officer,dsl_hall_core.group_hall_provost,dsl_hall_core.group_hall_admin"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Levels">
+                            <field name="level_ids" context="{'form_view_ref': 'dsl_hall_core.view_dsl_level_hall_form'}">
+                                <list string="Levels">
+                                    <field name="code" optional="hide"/>
+                                    <field name="name"/>
+                                    <field name="capacity"/>
+                                    <field name="total_allocated"/>
+                                    <field name="available_count"/>
+                                    <field name="room_count"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Rooms">
+                            <field name="room_ids" context="{'form_view_ref': 'dsl_hall_core.view_dsl_room_hall_form'}">
+                                <list string="Rooms">
+                                    <field name="code" optional="hide"/>
+                                    <field name="name"/>
+                                    <field name="level_id" optional="hide"/>
+                                    <field name="room_type_id"/>
+                                    <field name="capacity"/>
+                                    <field name="total_allocated"/>
+                                    <field name="available_count"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Responsibles" groups="dsl_hall_core.group_accounts_officer,dsl_hall_core.group_hall_officer,dsl_hall_core.group_hall_provost,dsl_hall_core.group_hall_admin">
+                            <group>
+                                <field name="responsible_sl_officer_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
+                                <field name="responsible_provost_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
+                            </group>
+                        </page>
+                        <page name="gallery" string="Gallery">
+                            <field name="image_ids" mode="kanban">
+                                <kanban string="Images">
+                                    <field name="id"/>
+                                    <field name="name"/>
+                                    <field name="image"/>
+                                    <templates>
+                                        <t t-name="card">
+                                            <div class="oe_kanban_global_click d-flex flex-column align-items-center">
+                                                <field name="image" widget="image" options="{'preview_image': 'image', 'size': [150, 150]}"/>
+                                                <div class="mt-2 text-center text-truncate w-100 fw-bold">
+                                                    <field name="name"/>
+                                                </div>
+                                            </div>
+                                        </t>
+                                    </templates>
+                                </kanban>
+                                <form>
+                                    <sheet>
+                                        <group>
+                                            <field name="name"/>
+                                            <field name="sequence"/>
+                                        </group>
+                                        <field name="image" widget="image"/>
+                                    </sheet>
+                                </form>
+                            </field>
+                        </page>
+                        <page name="notes" string="Notes">
+                            <field name="note" placeholder="About Hall"/>
+                            <field name="message_from_provost" placeholder="Message from provost"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════
+         HALL LEVEL VIEWS  (dsl.level  —  SH buildings only)
+    ═══════════════════════════════════════════════════════ -->
+
+    <record id="view_dsl_level_hall_list" model="ir.ui.view">
+        <field name="name">dsl.level.hall.list</field>
+        <field name="model">dsl.level</field>
+        <field name="arch" type="xml">
+            <list string="Levels">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="sl_id"/>
+                <field name="room_count" sum="Total"/>
+                <field name="capacity" sum="Total"/>
+                <field name="total_allocated" sum="Total" groups="dsl_hall_core.group_accounts_officer,dsl_hall_core.group_hall_officer,dsl_hall_core.group_hall_provost,dsl_hall_core.group_hall_admin"/>
+                <field name="available_count" sum="Total" groups="dsl_hall_core.group_accounts_officer,dsl_hall_core.group_hall_officer,dsl_hall_core.group_hall_provost,dsl_hall_core.group_hall_admin"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_dsl_level_hall_form" model="ir.ui.view">
+        <field name="name">dsl.level.hall.form</field>
+        <field name="model">dsl.level</field>
+        <field name="arch" type="xml">
+            <form string="Level">
+                <sheet>
+                    <field name="picture" widget="image" class="oe_avatar" options="{'size': [128, 128]}"/>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only" string="Level Name"/>
+                        <h1><field name="name" placeholder="Level Name"/></h1>
+                        <h2><field name="code"/></h2>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="sl_id" domain="[('sl_type_id.search_code', '=', 'SH')]" context="{'form_view_ref': 'dsl_hall_core.view_dsl_sl_hall_form'}"/>
+                            <field name="capacity"/>
+                            <field name="support_mobile"/>
+                        </group>
+                        <group>
+                            <field name="room_count"/>
+                            <field name="total_allocated" groups="dsl_hall_core.group_accounts_officer,dsl_hall_core.group_hall_officer,dsl_hall_core.group_hall_provost,dsl_hall_core.group_hall_admin"/>
+                            <field name="available_count" groups="dsl_hall_core.group_accounts_officer,dsl_hall_core.group_hall_officer,dsl_hall_core.group_hall_provost,dsl_hall_core.group_hall_admin"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Rooms">
+                            <field name="room_ids" context="{'form_view_ref': 'dsl_hall_core.view_dsl_room_hall_form'}">
+                                <list>
+                                    <field name="code" optional="hide"/>
+                                    <field name="name"/>
+                                    <field name="level_id" optional="hide"/>
+                                    <field name="room_type_id"/>
+                                    <field name="capacity"/>
+                                    <field name="total_allocated"/>
+                                    <field name="available_count"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════
+         HALL ROOM VIEWS  (dsl.room  —  SH buildings only)
+    ═══════════════════════════════════════════════════════ -->
+
+    <record id="view_dsl_room_hall_list" model="ir.ui.view">
+        <field name="name">dsl.room.hall.list</field>
+        <field name="model">dsl.room</field>
+        <field name="arch" type="xml">
+            <list string="Rooms">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="sl_id"/>
+                <field name="level_id"/>
+                <field name="room_type_id"/>
+                <field name="capacity" sum="Total"/>
+                <field name="total_allocated" sum="Total" groups="dsl_hall_core.group_accounts_officer,dsl_hall_core.group_hall_officer,dsl_hall_core.group_hall_provost,dsl_hall_core.group_hall_admin"/>
+                <field name="available_count" sum="Total" groups="dsl_hall_core.group_accounts_officer,dsl_hall_core.group_hall_officer,dsl_hall_core.group_hall_provost,dsl_hall_core.group_hall_admin"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_dsl_room_hall_form" model="ir.ui.view">
+        <field name="name">dsl.room.hall.form</field>
+        <field name="model">dsl.room</field>
+        <field name="arch" type="xml">
+            <form string="Room">
+                <header>
+                    <button name="action_create_allocation" type="object" string="Create Allocation"
+                            class="oe_highlight" invisible="available_count == 0"
+                            groups="dsl_hall_core.group_accounts_officer,dsl_hall_core.group_hall_officer,dsl_hall_core.group_hall_provost,dsl_hall_core.group_hall_admin"/>
+                </header>
+                <sheet>
+                    <field name="picture" widget="image" class="oe_avatar" options="{'size': [128, 128]}"/>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only" string="Room Name / No"/>
+                        <h1><field name="name" placeholder="Room Name"/></h1>
+                        <h2><field name="code"/></h2>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="room_type_id" context="{'form_view_ref': 'dsl_hall_core.view_dsl_room_type_hall_form'}"/>
+                            <field name="sl_id" domain="[('sl_type_id.search_code', '=', 'SH')]" context="{'form_view_ref': 'dsl_hall_core.view_dsl_sl_hall_form'}"/>
+                            <field name="level_id" domain="[('sl_id', '=', sl_id)]" context="{'form_view_ref': 'dsl_hall_core.view_dsl_level_hall_form'}"/>
+                        </group>
+                        <group>
+                            <field name="capacity"/>
+                            <field name="total_allocated" groups="dsl_hall_core.group_accounts_officer,dsl_hall_core.group_hall_officer,dsl_hall_core.group_hall_provost,dsl_hall_core.group_hall_admin"/>
+                            <field name="available_count" groups="dsl_hall_core.group_accounts_officer,dsl_hall_core.group_hall_officer,dsl_hall_core.group_hall_provost,dsl_hall_core.group_hall_admin"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Allocations" name="allocations" groups="dsl_hall_core.group_accounts_officer,dsl_hall_core.group_hall_officer,dsl_hall_core.group_hall_provost,dsl_hall_core.group_hall_admin">
+                            <field name="allocation_ids" readonly="1">
+                                <list string="Approved Allocations">
+                                    <field name="name"/>
+                                    <field name="student_id"/>
+                                    <field name="semester_id"/>
+                                    <field name="start_date"/>
+                                    <field name="end_date"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'provost_approved'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="notes" string="Notes">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════
+         HALL FACILITY VIEWS  (dsl.hall.facility)
+    ═══════════════════════════════════════════════════════ -->
+
+    <record id="view_dsl_hall_facility_list" model="ir.ui.view">
+        <field name="name">dsl.hall.facility.list</field>
+        <field name="model">dsl.hall.facility</field>
+        <field name="arch" type="xml">
+            <list string="Hall Facilities">
+                <field name="sequence" widget="handle"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="page"/>
+                <field name="publish" widget="boolean_toggle"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_dsl_hall_facility_form" model="ir.ui.view">
+        <field name="name">dsl.hall.facility.form</field>
+        <field name="model">dsl.hall.facility</field>
+        <field name="arch" type="xml">
+            <form string="Hall Facility">
+                <sheet>
+                    <field name="picture" widget="image" class="oe_avatar" options="{'size': [128, 128]}"/>
+                    <div class="oe_title">
+                        <h2><field name="code"/></h2>
+                        <label for="name" class="oe_edit_only" string="Facility Name"/>
+                        <h1><field name="name" placeholder="e.g. Modern Dining Hall, Gymnasium, Library"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="page"/>
+                            <field name="publish"/>
+                            <field name="sequence"/>
+                        </group>
+                        <group>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="description" string="Description">
+                            <field name="description" placeholder="Write detailed description of the facility..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_dsl_hall_facility_search" model="ir.ui.view">
+        <field name="name">dsl.hall.facility.search</field>
+        <field name="model">dsl.hall.facility</field>
+        <field name="arch" type="xml">
+            <search string="Search Facilities">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="page"/>
+                <filter string="Room &amp; Facilities" name="room_facilities" domain="[('page', '=', 'room_facilities')]"/>
+                <filter string="Dining and Food" name="dining" domain="[('page', '=', 'dining')]"/>
+                <filter string="Maintenance" name="maintenance" domain="[('page', '=', 'maintenance')]"/>
+                <filter string="Utilities &amp; Smart Hall" name="utilities" domain="[('page', '=', 'utilities')]"/>
+                <filter string="Student life &amp; Community" name="student_life" domain="[('page', '=', 'student_life')]"/>
+                <separator/>
+                <filter string="Published" name="published" domain="[('publish', '=', True)]"/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Page" name="group_page" context="{'group_by': 'page'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_dsl_hall_facility" model="ir.actions.act_window">
+        <field name="name">Facilities</field>
+        <field name="res_model">dsl.hall.facility</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_dsl_hall_facility_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new Hall Facility
+            </p>
+            <p>
+                Manage facilities, descriptions, and pictures displayed on the website.
+            </p>
+        </field>
+    </record>
+
+</odoo>

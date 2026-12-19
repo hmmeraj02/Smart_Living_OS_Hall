@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="diu_salary_sheet_report">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.basic_layout">
+                    <div class="page">
+                        <div class="row">
+                            <div class="col-12 text-center">
+                                <t t-set="company" t-value="(o.company_id.sudo() if 'company_id' in o and o.company_id else False) or o.slip_ids[:1].company_id.sudo() or res_company"/>
+                                <img t-if="company.logo" t-att-src="image_data_uri(company.logo)"
+                                     style="max-height: 45px;"
+                                     alt="Logo"/>
+                                <br/>
+
+                                <span t-field="company.street"/>
+                                <span t-field="company.street2"/>,
+                                <span t-field="company.city"/>-
+                                <span t-field="company.zip"/>
+                                <h3>Salary Sheet for the Month of
+                                    <span t-esc="o.date_start.strftime('%B %Y')"/>
+                                </h3>
+                                Batch Number:
+                                <span t-field="o.batch_sequence"/>
+                            </div>
+
+
+                        </div>
+                        <t t-set="bp" t-value="0"/>
+                        <t t-set="hr" t-value="0"/>
+                        <t t-set="ma" t-value="0"/>
+                        <t t-set="ca" t-value="0"/>
+                        <t t-set="ra" t-value="0"/>
+                        <t t-set="oa" t-value="0"/>
+                        <t t-set="ta" t-value="0"/>
+                        <t t-set="pf" t-value="0"/>
+                        <t t-set="cpl" t-value="0"/>
+                        <t t-set="sd" t-value="0"/>
+                        <t t-set="adv" t-value="0"/>
+                        <t t-set="tax" t-value="0"/>
+                        <t t-set="gi" t-value="0"/>
+                        <t t-set="clpb" t-value="0"/>
+                        <t t-set="tranf" t-value="0"/>
+                        <t t-set="bf" t-value="0"/>
+                        <t t-set="sar" t-value="0"/>
+                        <t t-set="td" t-value="0"/>
+                        <t t-set="netpay" t-value="0"/>
+                        <t t-set="all_count" t-value="6"/>
+                        <t t-set="ded_count" t-value="9"/>
+
+                       <style>
+
+                            .table-custom {
+                              border: 1px solid black;
+                              width: 100%;
+                              max-width: 100%;
+                              border-collapse: collapse;
+                              margin-bottom: 20px;
+                              border-spacing: 0;
+                              background-color: transparent;
+                            }
+
+                            .table-custom > thead > tr > th, .table-custom > tbody > tr > td , .table-custom > tfoot > tr > th {
+                              border: 1px solid black;
+                              padding: 5px;
+                            }
+
+                            .table-custom > thead > tr > th {
+                              border-bottom-width: 1px;
+                            }
+                        </style>
+
+
+                        <table class="table-custom" style="font-size: 9px;">
+                            <colgroup>
+                                <col style="width: 20px;"/>
+                                <col style="width: 60px"/>
+                                <col style="width: 170px"/>
+                                <col style="width: 170px"/>
+                            </colgroup>
+                            <thead>
+                                <tr>
+                                    <th>SN</th>
+                                    <th>Employee ID</th>
+                                    <th>Employee Name</th>
+                                    <th>DESIGNATION</th>
+                                    <th>B.P</th>
+                                    <th>H.R</th>
+                                    <th>M.A</th>
+                                    <th>C.A</th>
+                                    <th>R.A</th>
+                                    <th>O.A</th>
+                                    <th>Total</th>
+                                    <th>P.F</th>
+                                    <th>C.P.L</th>
+                                    <th>S.D</th>
+                                    <th>Adv.</th>
+                                    <th>Tax</th>
+                                    <th>G.I.</th>
+                                    <th>CLPB</th>
+                                    <th>TranF</th>
+                                    <th>BF</th>
+                                    <th>SAR</th>
+                                    <th>Total</th>
+                                    <th>Netpay</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+
+                                <tr t-foreach="o.slip_ids" t-as="slip">
+
+                                    <td>
+                                        <span t-esc="slip_index+1"/>
+                                    </td>
+                                    <td>
+                                        <span t-field="slip.employee_id.employee_id"/>
+                                    </td>
+                                    <td>
+                                        <span t-field="slip.employee_id.name"/>
+                                    </td>
+                                    <td>
+                                        <span t-field="slip.employee_id.job_title"/>
+                                    </td>
+                                    <t t-set="salary_total" t-value="0"/>
+                                    <t t-set="allow_lines" t-value="slip.line_ids.filtered(lambda line: line.salary_rule_id.category_id.code != 'DED' and line.salary_rule_id.category_id.code != 'NET' and line.salary_rule_id.category_id.code != 'GROSS')[:6]"/>
+                                    <td t-foreach="allow_lines" t-as="line">
+                                        <span t-esc="'%s' % int(line.total)"/>
+                                        <t t-set="salary_total" t-value="salary_total + line.total"/>
+                                        <t t-if="line_index == 0" t-set="bp" t-value="bp + line.total"/>
+                                        <t t-if="line_index == 1" t-set="hr" t-value="hr + line.total"/>
+                                        <t t-if="line_index == 2" t-set="ma" t-value="ma + line.total"/>
+                                        <t t-if="line_index == 3" t-set="ca" t-value="ca + line.total"/>
+                                        <t t-if="line_index == 4" t-set="ra" t-value="ra + line.total"/>
+                                        <t t-if="line_index == 5" t-set="oa" t-value="oa + line.total"/>
+                                    </td>
+                                    <td t-foreach="range(6 - len(allow_lines))" t-as="line">
+
+                                    </td>
+
+
+                                    <td>
+                                        <span t-esc="'%s' % int(salary_total)"/>
+                                        <t t-set="ta" t-value="ta + salary_total"/>
+                                    </td>
+                                    <t t-set="salary_ded_total" t-value="0"/>
+                                    <t t-set="ded_lines" t-value="slip.line_ids.filtered(lambda line: line.salary_rule_id.category_id.code == 'DED')[:10]"/>
+                                    <td t-foreach="ded_lines" t-as="line">
+                                        <span t-esc="'%s' % int(line.total)"/>
+                                        <t t-set="salary_ded_total" t-value="salary_ded_total + line.total"/>
+                                        <t t-if="line_index == 0" t-set="pf" t-value="pf + line.total"/>
+                                        <t t-if="line_index == 1" t-set="cpl" t-value="cpl + line.total"/>
+                                        <t t-if="line_index == 2" t-set="sd" t-value="sd + line.total"/>
+                                        <t t-if="line_index == 3" t-set="adv" t-value="adv + line.total"/>
+                                        <t t-if="line_index == 4" t-set="tax" t-value="tax + line.total"/>
+                                        <t t-if="line_index == 5" t-set="gi" t-value="gi + line.total"/>
+                                        <t t-if="line_index == 6" t-set="clpb" t-value="clpb + line.total"/>
+                                        <t t-if="line_index == 7" t-set="tranf" t-value="tranf + line.total"/>
+                                        <t t-if="line_index == 8" t-set="bf" t-value="bf + line.total"/>
+                                        <t t-if="line_index == 9" t-set="sar" t-value="sar + line.total"/>
+                                    </td>
+                                    <td t-foreach="range(10 - len(ded_lines))" t-as="line">
+
+                                    </td>
+                                    <td>
+                                        <span t-esc="'%s' % int(salary_ded_total)"/>
+                                        <t t-set="td" t-value="td + salary_ded_total"/>
+                                    </td>
+                                    <td>
+                                        <span t-esc="'%s' % int(salary_total-salary_ded_total)"/>
+                                        <t t-set="netpay" t-value="netpay + salary_total - salary_ded_total"/>
+                                    </td>
+
+
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th colspan="4" class="text-center">
+                                        Grand Total
+                                    </th>
+                                    <th>
+                                        <span t-esc="'%s' % int(bp)"/>
+                                    </th>
+                                    <th>
+                                        <span t-esc="'%s' % int(hr)"/>
+                                    </th>
+
+                                    <th>
+                                        <span t-esc="'%s' % int(ma)"/>
+                                    </th>
+                                    <th>
+                                        <span t-esc="'%s' % int(ca)"/>
+                                    </th>
+                                    <th>
+                                        <span t-esc="'%s' % int(ra)"/>
+                                    </th>
+                                    <th>
+                                        <span t-esc="'%s' % int(oa)"/>
+                                    </th>
+                                    <th>
+                                        <span t-esc="'%s' % int(ta)"/>
+                                    </th>
+                                    <th>
+                                        <span t-esc="'%s' % int(pf)"/>
+                                    </th>
+                                    <th>
+                                        <span t-esc="'%s' % int(cpl)"/>
+                                    </th>
+                                    <th>
+                                        <span t-esc="'%s' % int(sd)"/>
+                                    </th>
+                                    <th>
+                                        <span t-esc="'%s' % int(adv)"/>
+                                    </th>
+                                    <th>
+                                        <span t-esc="'%s' % int(tax)"/>
+                                    </th>
+                                    <th>
+                                        <span t-esc="'%s' % int(gi)"/>
+                                    </th>
+                                    <th>
+                                        <span t-esc="'%s' % int(clpb)"/>
+                                    </th>
+                                    <th>
+                                        <span t-esc="'%s' % int(tranf)"/>
+                                    </th>
+                                    <th>
+                                        <span t-esc="'%s' % int(bf)"/>
+                                    </th>
+                                    <th>
+                                        <span t-esc="'%s' % int(sar)"/>
+                                    </th>
+                                    <th>
+                                        <span t-esc="'%s' % int(td)"/>
+                                    </th>
+                                    <th>
+                                        <span t-esc="'%s' % int(netpay)"/>
+                                    </th>
+
+                                </tr>
+
+                            </tfoot>
+                        </table>
+                        <t t-if="o.payslip_signature_ids">
+                            <div class="row" style="width: 100%; margin-top: 50px; text-align: center; page-break-inside: avoid;">
+                                <t t-set="len_id" t-value="max(1, int(12 / len(o.payslip_signature_ids)))"/>
+                                <div t-foreach="o.payslip_signature_ids" t-as="line" t-attf-class="col-{{ len_id }} text-center">
+                                    <img t-if="line.signature" t-att-src="image_data_uri(line.signature)" alt="signature"
+                                         style="height: 50px;"/>
+                                    <br/>
+                                    <span t-esc="line.name" style="font-weight: bold;"/>
+                                </div>
+                            </div>
+                        </t>
+                        <t t-else="">
+                            <div style="width: 100%; margin-top: 70px; text-align: center; page-break-inside: avoid;">
+                                <div style="width: 32%; display: inline-block; text-align: center;">
+                                    <span style="display: inline-block; width: 75%; border-top: 1px solid #000; padding-top: 6px; font-weight: bold; font-size: 15px;">Prepared By</span>
+                                </div>
+                                <div style="width: 32%; display: inline-block; text-align: center;">
+                                    <span style="display: inline-block; width: 75%; border-top: 1px solid #000; padding-top: 6px; font-weight: bold; font-size: 15px;">Checked By</span>
+                                </div>
+                                <div style="width: 32%; display: inline-block; text-align: center;">
+                                    <span style="display: inline-block; width: 75%; border-top: 1px solid #000; padding-top: 6px; font-weight: bold; font-size: 15px;">Approved By</span>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                    <div class="footer">
+                        <div style="border-top: 1px solid black;">
+                            <div class="row">
+                                <div class="col-8">
+                                    <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%B %d, %Y %I:%M %p')"/>
+                                </div>
+                                <div class="col-4 text-end" style="text-align: right;">
+                                    <span>Page</span>
+                                    <span class="page"/>
+                                    of
+                                    <span class="topage"/>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

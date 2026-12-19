@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="provident_fund_report_pdf">
+        <t t-call="web.html_container">
+            <t t-foreach="doc_ids" t-as="doc">
+                <t t-call="web.external_layout">
+                    <center>
+                        <h2>Provident Fund Report</h2>
+                    </center>
+                    <div>
+                        <div class="col-xs-50">
+                            <strong>Year :</strong>
+                            <span t-field="doc.year" style="margin-right:20px"/>
+                            <strong>Month :</strong>
+                            <span t-field="doc.month"/>
+                        </div>
+                    </div>
+                    <br/>
+                    <table class="table table-sm table-bordered">
+                        <thead>
+                            <tr>
+                                <th>SN</th>
+                                <th>Employee ID</th>
+                                <th>Name of Employee</th>
+                                <th>Amount (BDT)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="report_data(doc.month,doc.year)" t-as="data">
+                                <td><span t-esc="data_index+1"/></td>
+                                <td><span t-esc="data.employee_id"/></td>
+                                <td><span t-esc="data.name"/></td>
+                                <td><span t-esc="'%s' % int(data.amount)"/></td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

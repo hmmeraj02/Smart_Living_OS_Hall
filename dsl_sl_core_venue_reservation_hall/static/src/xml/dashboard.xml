@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!--
+        Extends dsl_sl_dashboard.Dashboard — Hall Venue Booking summary row
+        (3 × col-4) inserted before the Recent Notices card.
+    -->
+    <t t-name="dsl_sl_core_venue_reservation_hall.DashboardExt"
+       t-inherit="dsl_sl_dashboard.Dashboard"
+       t-inherit-mode="extension"
+       owl="1">
+
+        <xpath expr="//h5[.//i[contains(@class,'fa-bullhorn')]]"
+               position="before">
+
+            <!-- Section heading -->
+            <h5 class="fw-bold mb-3 mt-4" style="color:#1e3a8a;">
+                <i class="fa fa-map-marker me-2"/> Hall Venue Bookings
+            </h5>
+
+            <!-- 3-column row -->
+            <div class="row g-3 mb-4">
+
+                <!-- ── Col 1 : Pending Verification ─────────────────── -->
+                <div class="col-12 col-md-4">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-header d-flex justify-content-between align-items-center text-white"
+                             style="background-color:#5b21b6;">
+                            <span class="fw-bold" style="font-size:.85rem;">
+                                <i class="fa fa-hourglass-half me-1"/> Pending Verification
+                            </span>
+                            <span class="badge bg-light text-dark fw-bold" style="border-radius:20px;">
+                                <t t-esc="hallVenueState.pendingVerify.length"/>
+                            </span>
+                        </div>
+                        <div class="card-body p-0" style="background:#f8f9fa;max-height:320px;overflow-y:auto;">
+                            <t t-if="hallVenueState.loading">
+                                <div class="text-center py-3 text-muted small">
+                                    <i class="fa fa-spinner fa-spin"/> Loading…
+                                </div>
+                            </t>
+                            <t t-elif="hallVenueState.pendingVerify.length > 0">
+                                <t t-foreach="hallVenueState.pendingVerify" t-as="v" t-key="v.id">
+                                    <div class="d-flex align-items-start p-2 border-bottom cursor-pointer"
+                                         t-att-data-id="v.id"
+                                         t-on-click="openHallVenueRecord"
+                                         style="transition:background .15s;"
+                                         onmouseover="this.style.background='#ede9fe';"
+                                         onmouseout="this.style.background='';">
+                                        <div class="rounded-circle d-flex align-items-center justify-content-center me-2 flex-shrink-0 text-white"
+                                             style="width:32px;height:32px;background:linear-gradient(135deg,#5b21b6,#7c3aed);font-size:.7rem;">
+                                            <i class="fa fa-map-marker"/>
+                                        </div>
+                                        <div class="overflow-hidden flex-grow-1">
+                                            <div class="fw-bold text-truncate" style="font-size:.82rem;color:#5b21b6;">
+                                                <t t-esc="v.name"/>
+                                            </div>
+                                            <div class="text-truncate text-muted" style="font-size:.75rem;">
+                                                <t t-esc="v.student"/>
+                                            </div>
+                                            <div class="text-truncate" style="font-size:.72rem;color:#6b7280;">
+                                                <i class="fa fa-building me-1"/><t t-esc="v.room"/>
+                                            </div>
+                                        </div>
+                                        <i class="fa fa-chevron-right text-muted ms-1 flex-shrink-0" style="opacity:.4;font-size:.7rem;margin-top:4px;"/>
+                                    </div>
+                                </t>
+                            </t>
+                            <t t-else="">
+                                <div class="text-center py-4 text-muted">
+                                    <i class="fa fa-check-circle-o fa-2x mb-1" style="opacity:.35;"/>
+                                    <p class="mb-0 small">No pending verifications.</p>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── Col 2 : Pending Approval ──────────────────────── -->
+                <div class="col-12 col-md-4">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-header d-flex justify-content-between align-items-center text-white"
+                             style="background-color:#92400e;">
+                            <span class="fw-bold" style="font-size:.85rem;">
+                                <i class="fa fa-gavel me-1"/> Pending Approval
+                            </span>
+                            <span class="badge bg-light text-dark fw-bold" style="border-radius:20px;">
+                                <t t-esc="hallVenueState.pendingApprove.length"/>
+                            </span>
+                        </div>
+                        <div class="card-body p-0" style="background:#f8f9fa;max-height:320px;overflow-y:auto;">
+                            <t t-if="hallVenueState.pendingApprove.length > 0">
+                                <t t-foreach="hallVenueState.pendingApprove" t-as="v" t-key="v.id">
+                                    <div class="d-flex align-items-start p-2 border-bottom cursor-pointer"
+                                         t-att-data-id="v.id"
+                                         t-on-click="openHallVenueRecord"
+                                         style="transition:background .15s;"
+                                         onmouseover="this.style.background='#fefce8';"
+                                         onmouseout="this.style.background='';">
+                                        <div class="rounded-circle d-flex align-items-center justify-content-center me-2 flex-shrink-0 text-white"
+                                             style="width:32px;height:32px;background:linear-gradient(135deg,#92400e,#d97706);font-size:.7rem;">
+                                            <i class="fa fa-thumbs-up"/>
+                                        </div>
+                                        <div class="overflow-hidden flex-grow-1">
+                                            <div class="fw-bold text-truncate" style="font-size:.82rem;color:#92400e;">
+                                                <t t-esc="v.name"/>
+                                            </div>
+                                            <div class="text-truncate text-muted" style="font-size:.75rem;">
+                                                <t t-esc="v.student"/>
+                                            </div>
+                                            <div class="text-truncate" style="font-size:.72rem;color:#6b7280;">
+                                                <i class="fa fa-building me-1"/><t t-esc="v.room"/>
+                                            </div>
+                                        </div>
+                                        <i class="fa fa-chevron-right text-muted ms-1 flex-shrink-0" style="opacity:.4;font-size:.7rem;margin-top:4px;"/>
+                                    </div>
+                                </t>
+                            </t>
+                            <t t-else="">
+                                <div class="text-center py-4 text-muted">
+                                    <i class="fa fa-thumbs-up fa-2x mb-1" style="opacity:.35;"/>
+                                    <p class="mb-0 small">No venues awaiting approval.</p>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── Col 3 : Allocated ──────────────────────────────── -->
+                <div class="col-12 col-md-4">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-header d-flex justify-content-between align-items-center text-white"
+                             style="background-color:#166534;">
+                            <span class="fw-bold" style="font-size:.85rem;">
+                                <i class="fa fa-check-circle me-1"/> Allocated
+                            </span>
+                            <span class="badge bg-light text-dark fw-bold" style="border-radius:20px;">
+                                <t t-esc="hallVenueState.allocated.length"/>
+                            </span>
+                        </div>
+                        <div class="card-body p-0" style="background:#f8f9fa;max-height:320px;overflow-y:auto;">
+                            <t t-if="hallVenueState.allocated.length > 0">
+                                <t t-foreach="hallVenueState.allocated" t-as="v" t-key="v.id">
+                                    <div class="d-flex align-items-start p-2 border-bottom cursor-pointer"
+                                         t-att-data-id="v.id"
+                                         t-on-click="openHallVenueRecord"
+                                         style="transition:background .15s;"
+                                         onmouseover="this.style.background='#f0fdf4';"
+                                         onmouseout="this.style.background='';">
+                                        <div class="rounded-circle d-flex align-items-center justify-content-center me-2 flex-shrink-0 text-white"
+                                             style="width:32px;height:32px;background:linear-gradient(135deg,#166534,#16a34a);font-size:.7rem;">
+                                            <i class="fa fa-calendar-check-o"/>
+                                        </div>
+                                        <div class="overflow-hidden flex-grow-1">
+                                            <div class="fw-bold text-truncate" style="font-size:.82rem;color:#166534;">
+                                                <t t-esc="v.name"/>
+                                            </div>
+                                            <div class="text-truncate text-muted" style="font-size:.75rem;">
+                                                <t t-esc="v.student"/>
+                                            </div>
+                                            <div class="text-truncate" style="font-size:.72rem;color:#6b7280;">
+                                                <i class="fa fa-building me-1"/><t t-esc="v.room"/>
+                                            </div>
+                                        </div>
+                                        <i class="fa fa-chevron-right text-muted ms-1 flex-shrink-0" style="opacity:.4;font-size:.7rem;margin-top:4px;"/>
+                                    </div>
+                                </t>
+                            </t>
+                            <t t-else="">
+                                <div class="text-center py-4 text-muted">
+                                    <i class="fa fa-folder-open-o fa-2x mb-1" style="opacity:.35;"/>
+                                    <p class="mb-0 small">No allocated bookings.</p>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+
+            </div><!-- /row -->
+        </xpath>
+    </t>
+</templates>

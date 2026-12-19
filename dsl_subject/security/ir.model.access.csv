@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_dsl_department_user,dsl.department.user,dsl_subject.model_dsl_department,base.group_user,1,0,0,0
+access_dsl_department_manager,dsl.department.manager,dsl_subject.model_dsl_department,base.group_system,1,1,1,1
+access_dsl_subject_user,dsl.subject.user,dsl_subject.model_dsl_subject,base.group_user,1,0,0,0
+access_dsl_subject_manager,dsl.subject.manager,dsl_subject.model_dsl_subject,base.group_system,1,1,1,1

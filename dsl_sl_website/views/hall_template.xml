@@ -1,0 +1,307 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================
+         HALL FACILITY PAGE  —  /smart-living/hall
+    ============================================================ -->
+    <template id="sl_hall" name="Smart Living - Hall">
+        <t t-call="dsl_sl_website.sl_layout">
+
+            <!-- Page Hero -->
+            <section class="sl-fac-hero sl-fac-hero-hall">
+                <div class="sl-fac-hero-inner">
+                    <div class="sl-fac-breadcrumb">
+                        <a href="/smart-living">Home</a>
+                        <span>›</span>
+                        <span>Hall</span>
+                    </div>
+                    <div class="sl-fac-hero-badge">Community Living</div>
+                    <h1 class="sl-fac-hero-title">Residential <span class="sl-gradient-text">Hall</span></h1>
+                    <p class="sl-fac-hero-sub">
+                        Structured community living for students and young professionals —
+                        with smart allocation, shared dining, notice broadcasting and instant
+                        complaint resolution all in one place.
+                    </p>
+                    <div class="sl-fac-hero-stats">
+                        <div class="sl-fac-stat">
+                            <span class="sl-fac-stat-num">500+</span>
+                            <span class="sl-fac-stat-lbl">Bed Capacity</span>
+                        </div>
+                        <div class="sl-fac-stat">
+                            <span class="sl-fac-stat-num">4</span>
+                            <span class="sl-fac-stat-lbl">Room Types</span>
+                        </div>
+                        <div class="sl-fac-stat">
+                            <span class="sl-fac-stat-num">8</span>
+                            <span class="sl-fac-stat-lbl">Smart Modules</span>
+                        </div>
+                        <div class="sl-fac-stat">
+                            <span class="sl-fac-stat-num">24/7</span>
+                            <span class="sl-fac-stat-lbl">Warden Support</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Room Types -->
+            <section class="sl-section">
+                <div class="sl-section-header">
+                    <div class="sl-section-badge">ROOM TYPES</div>
+                    <h2 class="sl-section-title">Available Accommodation</h2>
+                </div>
+                <div class="sl-room-grid">
+                    <div class="sl-room-card">
+                        <div class="sl-room-icon sl-room-icon-single">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M3 9V19a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V9"/><rect x="1" y="4" width="22" height="5" rx="1"/>
+                            </svg>
+                        </div>
+                        <div class="sl-room-name">Single Room</div>
+                        <div class="sl-room-desc">Private room with a single bed, study desk, wardrobe and individual lighting. Best for focused academic performance.</div>
+                        <div class="sl-room-tags">
+                            <span>150 sq ft</span><span>Private</span><span>1 occupant</span>
+                        </div>
+                    </div>
+                    <div class="sl-room-card">
+                        <div class="sl-room-icon sl-room-icon-double">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <rect x="2" y="7" width="20" height="13" rx="2"/><path d="M2 13h20M12 7v13"/>
+                            </svg>
+                        </div>
+                        <div class="sl-room-name">Double Sharing</div>
+                        <div class="sl-room-desc">Shared room for two residents with individual study zones, lockers and shared wardrobe. Promotes peer bonding.</div>
+                        <div class="sl-room-tags">
+                            <span>200 sq ft</span><span>Shared</span><span>2 occupants</span>
+                        </div>
+                    </div>
+                    <div class="sl-room-card">
+                        <div class="sl-room-icon sl-room-icon-triple">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <rect x="2" y="7" width="20" height="13" rx="2"/><path d="M2 13h20M8 7v13M16 7v13"/>
+                            </svg>
+                        </div>
+                        <div class="sl-room-name">Triple Sharing</div>
+                        <div class="sl-room-desc">Three-bed room with bunk arrangements, individual storage units and shared desk space. Budget-friendly option.</div>
+                        <div class="sl-room-tags">
+                            <span>240 sq ft</span><span>Shared</span><span>3 occupants</span>
+                        </div>
+                    </div>
+                    <div class="sl-room-card">
+                        <div class="sl-room-icon sl-room-icon-suite">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 9v12"/>
+                            </svg>
+                        </div>
+                        <div class="sl-room-name">Suite Room</div>
+                        <div class="sl-room-desc">Premium en-suite room with private attached bathroom, larger study area and enhanced furnishing. Ideal for senior residents.</div>
+                        <div class="sl-room-tags">
+                            <span>220 sq ft</span><span>En-Suite</span><span>1 occupant</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Smart Modules -->
+            <section class="sl-section sl-fac-modules-section">
+                <div class="sl-section-header">
+                    <div class="sl-section-badge">SMART SYSTEMS</div>
+                    <h2 class="sl-section-title">Hall Management Modules</h2>
+                    <p class="sl-section-desc">Every module runs independently or connected through the Smart Portal — giving residents and administrators full control.</p>
+                </div>
+                <div class="sl-modules-grid">
+
+                    <div class="sl-module-card sl-mod-alloc">
+                        <div class="sl-mod-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                            </svg>
+                        </div>
+                        <div class="sl-mod-title">Allocation &amp; Cancellation</div>
+                        <p class="sl-mod-desc">Apply for a hall room online, choose preferred room type, floor and block. Track application status in real-time. Cancel or modify before confirmation deadline without penalty.</p>
+                        <ul class="sl-mod-list">
+                            <li>Online room preference selection</li>
+                            <li>Real-time application tracking</li>
+                            <li>Automatic waitlist management</li>
+                            <li>Digital confirmation and ID card</li>
+                        </ul>
+                    </div>
+
+                    <div class="sl-module-card sl-mod-complaint">
+                        <div class="sl-mod-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                            </svg>
+                        </div>
+                        <div class="sl-mod-title">Complaint Management</div>
+                        <p class="sl-mod-desc">Raise maintenance complaints directly from your phone — electrical faults, plumbing, cleanliness or security issues. Every complaint gets a ticket number and resolution timeline.</p>
+                        <ul class="sl-mod-list">
+                            <li>Categorised complaint submission</li>
+                            <li>Ticket tracking with SLA timers</li>
+                            <li>Escalation to warden if unresolved</li>
+                            <li>Resolution feedback and rating</li>
+                        </ul>
+                    </div>
+
+                    <div class="sl-module-card sl-mod-req">
+                        <div class="sl-mod-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+                            </svg>
+                        </div>
+                        <div class="sl-mod-title">Requisition</div>
+                        <p class="sl-mod-desc">Request items or services from hall administration — extra furniture, bedding, stationery or maintenance supplies. Approved requests are logged and delivered within the stated period.</p>
+                        <ul class="sl-mod-list">
+                            <li>Item request with quantity and reason</li>
+                            <li>Admin approval workflow</li>
+                            <li>Delivery scheduling and confirmation</li>
+                            <li>Request history and reorder</li>
+                        </ul>
+                    </div>
+
+                    <div class="sl-module-card sl-mod-notice">
+                        <div class="sl-mod-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                            </svg>
+                        </div>
+                        <div class="sl-mod-title">Notice Board</div>
+                        <p class="sl-mod-desc">Digital notice broadcasting replaces physical boards. Hall wardens publish announcements, event schedules, rule updates and emergency alerts that reach all residents instantly.</p>
+                        <ul class="sl-mod-list">
+                            <li>Priority-based notice categories</li>
+                            <li>SMS and portal push alerts</li>
+                            <li>Resident acknowledgement tracking</li>
+                            <li>Archive of past notices</li>
+                        </ul>
+                    </div>
+
+                    <div class="sl-module-card sl-mod-dining">
+                        <div class="sl-mod-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/>
+                            </svg>
+                        </div>
+                        <div class="sl-mod-title">Smart Dining</div>
+                        <p class="sl-mod-desc">Residents subscribe to weekly or monthly meal plans and view daily menus from the portal. Pre-order meals, report food quality issues and track dining credits — all digitally.</p>
+                        <ul class="sl-mod-list">
+                            <li>Weekly and monthly meal plans</li>
+                            <li>Daily menu view and pre-order</li>
+                            <li>Dietary preference management</li>
+                            <li>Dining credit balance tracking</li>
+                        </ul>
+                    </div>
+
+                    <div class="sl-module-card sl-mod-report">
+                        <div class="sl-mod-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><rect x="2" y="2" width="20" height="20" rx="2" ry="2" stroke-opacity="0.3"/>
+                            </svg>
+                        </div>
+                        <div class="sl-mod-title">Smart Reporting</div>
+                        <p class="sl-mod-desc">Live dashboards for hall administrators covering occupancy rates, pending complaints, dining statistics, requisition volumes and monthly trend analysis — all exportable.</p>
+                        <ul class="sl-mod-list">
+                            <li>Real-time occupancy dashboard</li>
+                            <li>Complaint resolution analytics</li>
+                            <li>Dining utilisation reports</li>
+                            <li>Monthly PDF/Excel export</li>
+                        </ul>
+                    </div>
+
+                    <div class="sl-module-card sl-mod-ai">
+                        <div class="sl-mod-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M12 2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2 2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/>
+                                <path d="M12 16a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2z"/>
+                                <path d="M4 10a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2 2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/>
+                                <path d="M14 10a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2z"/>
+                                <path d="M12 8v2m0 4v2M8 10H6m12 0h-2"/>
+                            </svg>
+                        </div>
+                        <div class="sl-mod-title">AI Assistant</div>
+                        <p class="sl-mod-desc">Intelligent AI layer that learns from hall usage patterns — predicts room demand, auto-suggests allocations, detects recurring complaints and recommends proactive maintenance actions.</p>
+                        <ul class="sl-mod-list">
+                            <li>Smart room allocation suggestions</li>
+                            <li>Predictive maintenance alerts</li>
+                            <li>24/7 resident chatbot support</li>
+                            <li>Occupancy trend forecasting</li>
+                        </ul>
+                    </div>
+
+                    <div class="sl-module-card sl-mod-renew">
+                        <div class="sl-mod-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <polyline points="23 4 23 10 17 10"/>
+                                <polyline points="1 20 1 14 7 14"/>
+                                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                            </svg>
+                        </div>
+                        <div class="sl-mod-title">Renewal System</div>
+                        <p class="sl-mod-desc">Residents receive automated reminders before their hall stay expires. Apply for room renewal, upgrade room type or extend duration — entirely online with instant confirmation and updated digital ID.</p>
+                        <ul class="sl-mod-list">
+                            <li>Automated renewal reminders (30/7/1 day)</li>
+                            <li>Online renewal application form</li>
+                            <li>Room upgrade or type-change request</li>
+                            <li>Renewed digital ID card generation</li>
+                        </ul>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- Amenities -->
+            <section class="sl-section">
+                <div class="sl-section-header">
+                    <div class="sl-section-badge">AMENITIES</div>
+                    <h2 class="sl-section-title">Hall Facilities &amp; Services</h2>
+                </div>
+                <div class="sl-amenity-grid">
+                    <div class="sl-amenity-item">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.6 3.37a2 2 0 0 1 1.99-2.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.96a16 16 0 0 0 6.08 6.08l.92-.92a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                        <span>24/7 Warden Support</span>
+                    </div>
+                    <div class="sl-amenity-item">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+                        <span>High-Speed Wi-Fi</span>
+                    </div>
+                    <div class="sl-amenity-item">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                        <span>Study &amp; TV Lounge</span>
+                    </div>
+                    <div class="sl-amenity-item">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        <span>CCTV &amp; Access Control</span>
+                    </div>
+                    <div class="sl-amenity-item">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                        <span>Laundry Services</span>
+                    </div>
+                    <div class="sl-amenity-item">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                        <span>First Aid &amp; Medical</span>
+                    </div>
+                    <div class="sl-amenity-item">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                        <span>Common Library Corner</span>
+                    </div>
+                    <div class="sl-amenity-item">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        <span>Resident Community Events</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CTA -->
+            <section class="sl-cta-section">
+                <div class="sl-cta-content">
+                    <h2 class="sl-cta-title">Ready to Apply for Hall Accommodation?</h2>
+                    <p class="sl-cta-sub">Fill in the online allocation form and select your preferred room type. Get confirmation within 48 hours.</p>
+                    <div class="sl-cta-actions">
+                        <a href="/web/login" class="sl-btn sl-btn-primary">Apply Now</a>
+                        <a href="/smart-living" class="sl-btn sl-btn-ghost">View All Facilities</a>
+                    </div>
+                </div>
+            </section>
+
+        </t>
+    </template>
+
+</odoo>

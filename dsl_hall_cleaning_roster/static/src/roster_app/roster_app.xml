@@ -1,0 +1,877 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="dsl_hall_cleaning_roster.RosterApp">
+        <div t-attf-class="o_dsl_cleaning_root #{state.grayscale ? 'grayscale-preview' : ''}">
+            <!-- Sticky Top Navigation Bar -->
+            <div class="o_dsl_cleaning_header no-print px-4 py-2">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <span class="fs-5 fw-bold text-dark"
+                              t-esc="this.t('হল পরিচ্ছন্নতা রোস্টার ও অপারেশন সিস্টেম', 'Hall Cleaning Roster &amp; Operations')"/>
+                        <!-- Multi-Hall Switcher -->
+                        <select class="form-select form-select-sm fw-bold border-dark" style="width: auto; min-width: 220px;"
+                                t-att-value="state.selectedHallId"
+                                t-on-change="(ev) => this.onSelectHall(ev)">
+                            <t t-foreach="state.bundle.halls || []" t-as="h" t-key="h.id">
+                                <option t-att-value="h.id" t-att-selected="h.id === state.selectedHallId">
+                                    <t t-esc="h.name"/> <t t-if="!h.hasConfig" t-esc="' (Setup Needed)'"/>
+                                </option>
+                            </t>
+                        </select>
+                        <span t-if="!state.bundle.needsOnboard" class="badge text-bg-dark">
+                            <t t-esc="this.isEn ? (state.bundle.config.rosterStartDate + ' to ' + state.bundle.config.rosterEndDate) : state.bundle.config.rosterPeriodBn"/>
+                        </span>
+                    </div>
+                    <div class="d-flex flex-wrap align-items-center gap-2 small">
+                        <div class="btn-group btn-group-sm" role="group">
+                            <button type="button" t-attf-class="btn #{state.lang === 'bn' ? 'btn-dark fw-bold' : 'btn-outline-dark'}"
+                                    t-on-click="() => this.setLang('bn')">বাংলা</button>
+                            <button type="button" t-attf-class="btn #{state.lang === 'en' ? 'btn-dark fw-bold' : 'btn-outline-dark'}"
+                                    t-on-click="() => this.setLang('en')">English</button>
+                        </div>
+                        <label class="d-inline-flex align-items-center gap-1 mb-0 ms-1" style="cursor: pointer;">
+                            <input type="checkbox" t-model="state.grayscale"/>
+                            <span t-esc="this.t('গ্রে-স্কেল', 'Grayscale')"/>
+                        </label>
+                        <button type="button" class="btn btn-sm btn-dark fw-bold" t-on-click="() => this.triggerPrint()">
+                            <i class="fa fa-print me-1"/><t t-esc="this.t('প্রিন্ট', 'Print')"/>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-dark" t-on-click="() => this.loadBundle()">
+                            <i class="fa fa-refresh"/>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 8 Module Tabs -->
+                <div t-if="!state.bundle.needsOnboard" class="d-flex flex-wrap gap-1">
+                    <button type="button" t-attf-class="o_dsl_cleaning_tab_btn #{state.activeTab === 'master' ? 'active' : ''}" t-on-click="() => this.setTab('master')">
+                        <t t-esc="this.t('১. মাস্টার রোস্টার', '1. Master Roster')"/>
+                    </button>
+                    <button type="button" t-attf-class="o_dsl_cleaning_tab_btn #{state.activeTab === 'worker' ? 'active' : ''}" t-on-click="() => this.setTab('worker')">
+                        <t t-esc="this.t('২. কর্মীর শিডিউল (২ পিঠ)', '2. Worker Schedule (2-Sided)')"/>
+                    </button>
+                    <button type="button" t-attf-class="o_dsl_cleaning_tab_btn #{state.activeTab === 'doors' ? 'active' : ''}" t-on-click="() => this.setTab('doors')">
+                        <t t-esc="this.t('৩. রুমের দরজার কার্ড', '3. Door Cards')"/>
+                    </button>
+                    <button type="button" t-attf-class="o_dsl_cleaning_tab_btn #{state.activeTab === 'supervisor' ? 'active' : ''}" t-on-click="() => this.setTab('supervisor')">
+                        <t t-esc="this.t('৪. সুপারভাইজার প্ল্যান', '4. Supervisor Plan')"/>
+                    </button>
+                    <button type="button" t-attf-class="o_dsl_cleaning_tab_btn #{state.activeTab === 'daily' ? 'active' : ''}" t-on-click="() => this.setTab('daily')">
+                        <t t-esc="this.t('৫. দৈনিক বোর্ড (হাজিরা ও রুম)', '5. Daily Operations')"/>
+                    </button>
+                    <button t-if="state.bundle.permissions.isOfficer" type="button" t-attf-class="o_dsl_cleaning_tab_btn #{state.activeTab === 'rotation' ? 'active' : ''}" t-on-click="() => this.setTab('rotation')">
+                        <t t-esc="this.t('৬. মেয়াদ ও পালাবদল', '6. Period &amp; Rotation')"/>
+                    </button>
+                    <button type="button" t-attf-class="o_dsl_cleaning_tab_btn #{state.activeTab === 'pdf_links' ? 'active' : ''}" t-on-click="() => this.setTab('pdf_links')">
+                        <t t-esc="this.t('৭. সব পিডিএফ লিংক', '7. PDF Links')"/>
+                    </button>
+                    <button t-if="state.bundle.permissions.isOfficer" type="button" t-attf-class="o_dsl_cleaning_tab_btn #{state.activeTab === 'database' ? 'active' : ''}" t-on-click="() => this.setTab('database')">
+                        <t t-esc="this.t('৮. ডাটাবেস ও এডিটর', '8. Database &amp; Setup')"/>
+                    </button>
+                </div>
+            </div>
+
+            <div class="container-fluid py-3 px-4" style="max-width: 1440px;">
+                <t t-if="state.loading">
+                    <div class="text-center py-5">
+                        <i class="fa fa-spinner fa-spin fa-3x"/>
+                        <p class="mt-2" t-esc="this.t('লোড হচ্ছে...', 'Loading Hall Roster...')"/>
+                    </div>
+                </t>
+
+                <!-- ONBOARD NEW HALL SCREEN -->
+                <t t-elif="state.bundle.needsOnboard">
+                    <div class="o_dsl_cleaning_paper mx-auto" style="max-width: 680px;">
+                        <h4 class="fw-bold border-bottom border-dark pb-2" t-esc="this.t('নতুন হল সেটআপ (Onboarding)', 'Initialize Cleaning Roster for Hall')"/>
+                        <p class="small text-muted" t-esc="this.t('এই হলে এখনো পরিচ্ছন্নতা রোস্টার তৈরি হয়নি। নিচের তথ্য দিয়ে ১ ক্লিকে হলের সব ফ্লোর (dsl.level) ও রুম (dsl.room) সিঙ্ক করে রোস্টার তৈরি করুন।', 'This hall does not have an active cleaning roster yet. Click Initialize to auto-sync floors from dsl.level, create posts, default routines &amp; schedules.')"/>
+                        <div class="row g-3 small">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold" t-esc="this.t('শুরুর তারিখ', 'Start Date')"/>
+                                <input type="date" class="form-control form-control-sm" t-model="state.onboardOpts.startDate"/>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold" t-esc="this.t('শেষের তারিখ', 'End Date')"/>
+                                <input type="date" class="form-control form-control-sm" t-model="state.onboardOpts.endDate"/>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold" t-esc="this.t('রিলিভার সংখ্যা', 'Reliever Count')"/>
+                                <input type="number" min="0" max="5" class="form-control form-control-sm" t-model="state.onboardOpts.relieverCount"/>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold" t-esc="this.t('সহায়ক স্কোয়াড সংখ্যা', 'Squad Count')"/>
+                                <input type="number" min="0" max="5" class="form-control form-control-sm" t-model="state.onboardOpts.squadCount"/>
+                            </div>
+                            <div class="col-md-4 d-flex align-items-end">
+                                <label class="fw-bold mb-1"><input type="checkbox" t-model="state.onboardOpts.includeExterior"/> <t t-esc="this.t('বহির্ভাগ জোন আছে', 'Include Exterior Zones')"/></label>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-dark btn-sm fw-bold mt-3" t-att-disabled="state.saving" t-on-click="() => this.onboardCurrentHall()">
+                            <t t-esc="this.t('রোস্টার তৈরি করুন', 'Initialize Hall Roster')"/>
+                        </button>
+                    </div>
+                </t>
+
+                <t t-else="">
+                    <!-- ==================== TAB 1: MASTER ROSTER ==================== -->
+                    <t t-if="state.activeTab === 'master'">
+                        <div class="o_dsl_cleaning_paper">
+                            <div class="d-flex flex-wrap justify-content-between align-items-end border-bottom border-dark pb-2 mb-3 gap-2">
+                                <div>
+                                    <div class="small fw-semibold" t-esc="state.bundle.config.institutionNameBn"/>
+                                    <h4 class="fw-bold mb-0"><t t-esc="state.bundle.config.hallName"/> — <t t-esc="state.bundle.config.rosterTitleBn"/></h4>
+                                </div>
+                                <div class="text-end small">
+                                    <div><strong t-esc="this.t('মেয়াদ:', 'Period:')"/> <t t-esc="this.isEn ? (state.bundle.config.rosterStartDate + ' to ' + state.bundle.config.rosterEndDate) : state.bundle.config.rosterPeriodBn"/></div>
+                                    <div><strong t-esc="this.t('কর্মঘণ্টা:', 'Hours:')"/> <t t-esc="state.bundle.config.officeHoursBn"/></div>
+                                </div>
+                            </div>
+
+                            <!-- Full N-Day Master Matrix -->
+                            <div class="mb-4">
+                                <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+                                    <h6 class="fw-bold mb-0" t-esc="this.t('সম্পূর্ণ মেয়াদের মাস্টার ম্যাট্রিক্স (কর্মী × দিন)', 'Full Period Master Matrix (Staff × Days)')"/>
+                                    <button type="button" class="no-print btn btn-sm btn-outline-dark fw-bold" t-on-click="() => this.downloadServerPdf('action_print_master_pdf')">
+                                        <i class="fa fa-file-pdf-o me-1"/><t t-esc="this.t('A4 ল্যান্ডস্কেপ PDF', 'Download A4 Landscape PDF')"/>
+                                    </button>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="o_dsl_cleaning_table" style="font-size: 0.72rem;">
+                                        <thead>
+                                            <tr>
+                                                <th class="text-center" t-esc="this.t('ক্র.', 'SL')"/>
+                                                <th t-esc="this.t('নাম', 'Cleaner')"/>
+                                                <th class="text-center" t-esc="this.t('ছুটি', 'Off')"/>
+                                                <t t-foreach="state.bundle.masterMatrix.dates || []" t-as="d" t-key="d.dateIso">
+                                                    <th t-attf-class="text-center px-1 #{d.isFri ? 'o_dsl_cleaning_row_off' : ''}">
+                                                        <div t-esc="this.isEn ? d.dayNum : d.dayNumBn"/>
+                                                        <div class="fw-normal" t-esc="this.isEn ? d.dayShortEn : d.dayShortBn"/>
+                                                    </th>
+                                                </t>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <t t-foreach="state.bundle.masterMatrix.rows || []" t-as="mr" t-key="mr.staffId">
+                                                <tr>
+                                                    <td class="text-center" t-esc="this.fmtNum(mr.sl)"/>
+                                                    <td class="fw-bold text-nowrap" t-esc="this.isEn ? mr.name : mr.nameBn"/>
+                                                    <td class="text-center" t-esc="this.isEn ? mr.weeklyOffShortEn : mr.weeklyOffShort"/>
+                                                    <t t-foreach="mr.cells" t-as="c" t-key="c_index">
+                                                        <td t-attf-class="text-center px-1 #{c.isOff ? 'o_dsl_cleaning_row_off fw-bold' : ''} #{c.isCover ? 'fw-bold text-decoration-underline' : ''}"
+                                                            t-esc="this.isEn ? c.codeEn : c.code"/>
+                                                    </t>
+                                                </tr>
+                                            </t>
+                                            <tr class="fw-bold" style="background: #f5f5f5;">
+                                                <td colspan="3" t-esc="this.t('বিশেষ কাজ (ডা=ডাস্টবিন, ছা=ছাদ, ক্যা=ক্যান্টিন)', 'Special (DB=Dustbin, RF=Roof, CN=Canteen)')"/>
+                                                <t t-foreach="state.bundle.masterMatrix.specialRow || []" t-as="sp" t-key="sp_index">
+                                                    <td class="text-center px-1" t-esc="this.isEn ? sp.en : sp.bn"/>
+                                                </t>
+                                            </tr>
+                                            <tr class="fw-bold" style="background: #f5f5f5;">
+                                                <td colspan="3" t-esc="this.t('সুপারভাইজার পরিদর্শন দল (ক / খ / গ)', 'Supervisor Inspection Group (A / B / C)')"/>
+                                                <t t-foreach="state.bundle.masterMatrix.supervisorRow || []" t-as="sg" t-key="sg_index">
+                                                    <td class="text-center px-1" t-esc="this.isEn ? sg.en : sg.bn"/>
+                                                </t>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Controls & Staff Directory -->
+                            <div class="no-print d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                                <input type="text" class="form-control form-control-sm" style="max-width: 280px;"
+                                       t-att-placeholder="this.t('কর্মী খুঁজুন...', 'Search staff...')" t-model="state.searchStaff"/>
+                                <label t-if="state.bundle.permissions.isOfficer" class="d-inline-flex align-items-center gap-2 small fw-semibold mb-0" style="cursor: pointer;">
+                                    <input type="checkbox" t-att-checked="state.bundle.config.enableWeeklySwap" t-on-change="(ev) => this.onToggleWeeklySwap(ev)"/>
+                                    <span t-esc="this.t('সাপ্তাহিক দায়িত্ব সমন্বয় রোটেশন', 'Weekly Coordination Swap')"/>
+                                </label>
+                            </div>
+
+                            <div class="table-responsive mb-4">
+                                <table class="o_dsl_cleaning_table">
+                                    <thead>
+                                        <tr>
+                                            <th class="text-center" t-esc="this.t('ক্রম', 'SL')"/>
+                                            <th t-esc="this.t('কর্মীর নাম', 'Cleaner Name')"/>
+                                            <th t-esc="this.t('আইডি', 'Employee ID')"/>
+                                            <th t-esc="this.t('তলা / দায়িত্ব', 'Assigned Post')"/>
+                                            <th class="text-center" t-esc="this.t('স্থায়ী ছুটি', 'Permanent Off')"/>
+                                            <th t-esc="this.t('বদলি কর্মী', 'Off-Day Substitute')"/>
+                                            <th t-esc="this.t('সহায়ক দায়িত্ব', 'Auxiliary Duty')"/>
+                                            <th class="no-print text-center" t-esc="this.t('লিংক', 'Links')"/>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="filteredStaff" t-as="s" t-key="s.id">
+                                            <tr>
+                                                <td class="text-center fw-bold" t-esc="this.fmtNum(s.sl)"/>
+                                                <td>
+                                                    <div class="fw-bold" t-esc="this.isEn ? s.name : s.nameBn"/>
+                                                    <div class="small text-muted" t-esc="this.isEn ? s.nameBn : s.name"/>
+                                                </td>
+                                                <td class="font-monospace" t-esc="s.employeeId"/>
+                                                <td class="fw-semibold" t-esc="this.isEn ? s.floorLabel : (s.assignedRoleBn || s.floorLabelBn)"/>
+                                                <td class="text-center fw-bold" t-esc="this.isEn ? s.weeklyOff : s.weeklyOffBn"/>
+                                                <td t-esc="this.isEn ? s.designatedSubstitute : s.designatedSubstituteBn"/>
+                                                <td class="small" t-esc="this.isEn ? (s.auxiliaryResponsibility || s.auxiliaryResponsibilityBn) : s.auxiliaryResponsibilityBn"/>
+                                                <td class="no-print text-center">
+                                                    <div class="btn-group btn-group-sm">
+                                                        <button type="button" class="btn btn-outline-dark" t-on-click="() => this.openWorkerSchedule(s.sl)" t-esc="this.t('শিডিউল', 'Sheet')"/>
+                                                        <button t-if="s.isFloor" type="button" class="btn btn-dark" t-on-click="() => this.openFloorDoorCards(s.floorKey)" t-esc="this.t('কার্ড', 'Cards')"/>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Floor Monthly Room Explorer -->
+                            <div class="no-print border-top border-dark pt-3">
+                                <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+                                    <h6 class="fw-bold mb-0" t-esc="this.t('তলাভিত্তিক মাসিক কক্ষ সূচি (প্রিভিউ)', 'Floor Monthly Room &amp; Shoe-Rack Schedule')"/>
+                                    <select class="form-select form-select-sm" style="max-width: 240px;" t-model="state.selectedMatrixFloor">
+                                        <t t-foreach="state.bundle.floors || []" t-as="f" t-key="f.key">
+                                            <option t-att-value="f.key" t-esc="this.postLabel(f.key)"/>
+                                        </t>
+                                    </select>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="o_dsl_cleaning_table">
+                                        <thead>
+                                            <tr>
+                                                <th t-esc="this.t('দিন', 'Day')"/>
+                                                <th t-esc="this.t('তারিখ', 'Date')"/>
+                                                <th t-esc="this.t('সকাল ১১:৩০–০১:০০ কক্ষ', 'Morning Rooms')"/>
+                                                <th t-esc="this.t('★ বিকাল ০৩:১০–০৪:০০', '★ Star Room')"/>
+                                                <th t-esc="this.t('কর্মরত কর্মী', 'On-Duty Worker')"/>
+                                                <th t-esc="this.t('বদলি / জুতার র‍্যাক ও নোট', 'Notes / Shoe Rack')"/>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <t t-foreach="(state.bundle.floorSchedules || {})[state.selectedMatrixFloor] || []" t-as="fr" t-key="fr.id">
+                                                <tr t-att-class="fr.isWeeklyOff ? 'o_dsl_cleaning_row_off fw-semibold' : ''">
+                                                    <td class="text-center" t-esc="this.fmtNum(fr.dayIndex)"/>
+                                                    <td class="text-nowrap"><t t-esc="this.isEn ? fr.dateIso : fr.dateDisplayBn"/> (<t t-esc="this.isEn ? fr.dayNameEn.slice(0,3) : fr.dayNameBn"/>)</td>
+                                                    <td class="font-monospace fw-bold" t-esc="fr.morningRoomsStr"/>
+                                                    <td class="font-monospace fw-bold" t-esc="fr.starRoom ? ('★ ' + fr.starRoom) : '-'"/>
+                                                    <td t-esc="this.isEn ? fr.activeWorkerName : fr.activeWorkerNameBn"/>
+                                                    <td class="small"><t t-esc="this.isEn ? fr.substituteNote : fr.substituteNoteBn"/> — <t t-esc="this.isEn ? fr.specialTask : fr.specialTaskBn"/></td>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+
+                    <!-- ==================== TAB 2: WORKER 2-SIDED SCHEDULE ==================== -->
+                    <t t-if="state.activeTab === 'worker'">
+                        <div class="no-print d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 p-3 bg-white border border-dark">
+                            <div class="d-flex align-items-center gap-2">
+                                <label class="fw-bold small mb-0" t-esc="this.t('কর্মী নির্বাচন করুন:', 'Select Cleaner:')"/>
+                                <select class="form-select form-select-sm" style="min-width: 300px;" t-model="state.selectedWorkerSl">
+                                    <option value="ALL" t-esc="this.t('সকল কর্মী একত্রে', 'All Cleaners Combined')"/>
+                                    <t t-foreach="state.bundle.staffList" t-as="s" t-key="s.id">
+                                        <option t-att-value="'' + s.sl"><t t-esc="this.fmtNum(s.sl)"/>. <t t-esc="this.isEn ? s.name : s.nameBn"/> — <t t-esc="this.postLabel(s.floorKey)"/></option>
+                                    </t>
+                                </select>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-dark fw-bold" t-on-click="() => this.downloadServerPdf('action_print_all_workers_pdf')">
+                                <i class="fa fa-file-pdf-o me-1"/><t t-esc="this.t('সব কর্মীর A4 PDF', 'Download All Workers PDF')"/>
+                            </button>
+                        </div>
+
+                        <t t-foreach="selectedWorkers" t-as="w" t-key="w.id">
+                            <t t-if="w.floorKey.startsWith('REL_')">
+                                <div t-attf-class="o_dsl_cleaning_paper #{w_index > 0 ? 'o_dsl_cleaning_page_break' : ''}">
+                                    <div class="d-flex justify-content-between border-bottom border-dark pb-2 mb-2">
+                                        <div>
+                                            <h5 class="fw-bold mb-0"><t t-esc="this.isEn ? w.name : w.nameBn"/> (<t t-esc="w.employeeId"/>)</h5>
+                                            <div class="small fw-semibold" t-esc="this.t('সাপ্তাহিক বদলি সূচি — কোন বারে কোন তলায় কার বদলি', 'Weekly Relief Schedule — Who &amp; Where to Cover Each Day')"/>
+                                        </div>
+                                        <div class="border border-dark px-2 py-1 small fw-bold"><t t-esc="this.t('ছুটি:', 'Off:')"/> <t t-esc="this.isEn ? w.weeklyOff : w.weeklyOffBn"/></div>
+                                    </div>
+                                    <table class="o_dsl_cleaning_table">
+                                        <thead>
+                                            <tr>
+                                                <th t-esc="this.t('বার', 'Weekday')"/>
+                                                <th t-esc="this.t('কাজের স্থান', 'Relief Location')"/>
+                                                <th t-esc="this.t('যাঁর ছুটিতে বদলি', 'Covering For')"/>
+                                                <th t-esc="this.t('এই মেয়াদের তারিখ', 'Dates in Period')"/>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <t t-foreach="this.getRelieverWeeklyRows(w)" t-as="rr" t-key="rr.dayEn">
+                                                <tr t-att-class="rr.isOff ? 'o_dsl_cleaning_row_off fw-bold' : ''">
+                                                    <td class="fw-bold" t-esc="rr.dayLabel"/>
+                                                    <td class="fw-bold" t-esc="rr.postLabel"/>
+                                                    <td>
+                                                        <t t-if="rr.coveredStaff">
+                                                            <t t-esc="this.isEn ? rr.coveredStaff.name : rr.coveredStaff.nameBn"/> (<t t-esc="rr.coveredStaff.employeeId"/>)
+                                                        </t>
+                                                        <t t-else="" t-esc="rr.isOff ? '—' : this.t('জরুরি বদলি / সহায়তা', 'Standby / Heavy Support')"/>
+                                                    </td>
+                                                    <td class="small" t-esc="rr.datesText"/>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </t>
+                            <t t-else="">
+                                <t t-set="frontData" t-value="this.getWorkerFrontRoutine(w)"/>
+                                <!-- Side 1: Role-specific Daily Routine + Weekday Overrides -->
+                                <div t-attf-class="o_dsl_cleaning_paper #{w_index > 0 ? 'o_dsl_cleaning_page_break' : ''}">
+                                    <div class="d-flex justify-content-between border-bottom border-dark pb-2 mb-2">
+                                        <div>
+                                            <h5 class="fw-bold mb-0"><t t-esc="this.isEn ? w.name : w.nameBn"/> (<t t-esc="w.employeeId"/>) — <t t-esc="this.postLabel(w.floorKey)"/></h5>
+                                            <div class="small" t-esc="this.t('পৃষ্ঠা-১ (সামনের পিঠ): প্রতিদিনের কাজের সময়সূচি', 'Page 1 (Front Side): Daily Time Schedule (07:30 AM – 04:30 PM)')"/>
+                                        </div>
+                                        <div class="border border-dark px-2 py-1 text-end small">
+                                            <strong><t t-esc="this.t('ছুটি:', 'Off:')"/> <t t-esc="this.isEn ? w.weeklyOff : w.weeklyOffBn"/></strong>
+                                            <div t-if="w.isFloor"><t t-esc="this.t('বদলি:', 'Relief:')"/> <t t-esc="this.isEn ? w.designatedSubstitute : w.designatedSubstituteBn"/></div>
+                                        </div>
+                                    </div>
+                                    <table class="o_dsl_cleaning_table">
+                                        <thead><tr><th style="width: 20%;" t-esc="this.t('সময়', 'Time')"/> <th t-esc="this.t('কাজ', 'Task')"/></tr></thead>
+                                        <tbody>
+                                            <t t-foreach="frontData.baseRows" t-as="fr" t-key="fr_index">
+                                                <tr>
+                                                    <td class="fw-bold text-nowrap" t-esc="fr.time"/>
+                                                    <td><strong t-esc="fr.work"/><div t-if="fr.detail" class="small text-muted" t-esc="fr.detail"/></td>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                    </table>
+                                    <t t-if="frontData.changes.length">
+                                        <h6 class="fw-bold mt-2 mb-1 small" t-esc="this.t('বার অনুযায়ী পরিবর্তন (ওই সময়ে উপরের কাজের বদলে):', 'Weekday Overrides (Replaces matching slot above):')"/>
+                                        <table class="o_dsl_cleaning_table">
+                                            <tbody>
+                                                <t t-foreach="frontData.changes" t-as="ch" t-key="ch_index">
+                                                    <tr>
+                                                        <td class="fw-bold" style="width: 18%;" t-esc="ch.day"/>
+                                                        <td class="fw-bold" style="width: 20%;" t-esc="ch.time"/>
+                                                        <td t-esc="ch.work"/>
+                                                    </tr>
+                                                </t>
+                                            </tbody>
+                                        </table>
+                                    </t>
+                                </div>
+                                <!-- Side 2: 30-Day Dates -->
+                                <div class="o_dsl_cleaning_paper o_dsl_cleaning_page_break">
+                                    <div class="d-flex justify-content-between border-bottom border-dark pb-2 mb-2 small">
+                                        <strong><t t-esc="this.t('পৃষ্ঠা-২ (পেছনের পিঠ): মাসিক তালিকা', 'Page 2 (Back Side): Monthly Schedule')"/> — <t t-esc="this.isEn ? w.name : w.nameBn"/></strong>
+                                        <span class="border border-dark px-2 fw-bold" t-esc="this.t('★ = ফ্যান ও জানালা', '★ = Fans &amp; Windows')"/>
+                                    </div>
+                                    <table class="o_dsl_cleaning_table">
+                                        <thead>
+                                            <tr>
+                                                <th t-esc="this.t('তারিখ ও বার', 'Date &amp; Day')"/>
+                                                <th t-esc="this.t('সকালের কক্ষ / কাজ', 'Morning Rooms / Tasks')"/>
+                                                <th class="text-center" t-esc="this.t('★ বিকাল / বিশেষ', '★ PM / Special')"/>
+                                                <th t-esc="this.t('মন্তব্য / ছুটি / বদলি', 'Notes / Off / Relief')"/>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <t t-foreach="this.getWorkerScheduleRows(w)" t-as="row" t-key="row_index">
+                                                <tr t-att-class="row.isWeeklyOff ? 'o_dsl_cleaning_row_off fw-semibold' : ''">
+                                                    <td class="text-nowrap"><strong t-esc="this.isEn ? row.dateIso : row.dateShortBn"/> (<t t-esc="this.isEn ? row.dayNameEn.slice(0,3) : row.dayNameBn"/>)</td>
+                                                    <td class="font-monospace" t-esc="row.morningRoomsStr"/>
+                                                    <td class="text-center font-monospace fw-bold" t-esc="row.starRoom ? ('★ ' + row.starRoom) : '—'"/>
+                                                    <td class="small" t-esc="this.isEn ? (row.specialTask || row.substituteNote) : (row.specialTaskBn || row.substituteNoteBn)"/>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </t>
+                        </t>
+                    </t>
+
+                    <!-- ==================== TAB 3: DOOR CARDS ==================== -->
+                    <t t-if="state.activeTab === 'doors'">
+                        <div class="no-print d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 p-3 bg-white border border-dark">
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <label class="fw-bold small mb-0" t-esc="this.t('তলা:', 'Floor:')"/>
+                                <select class="form-select form-select-sm" style="width: auto; min-width: 190px;" t-model="state.selectedFloor">
+                                    <option value="ALL" t-esc="this.t('সব তলা একত্রে', 'All Floors')"/>
+                                    <t t-foreach="state.bundle.floors" t-as="f" t-key="f.key">
+                                        <option t-att-value="f.key" t-esc="this.postLabel(f.key)"/>
+                                    </t>
+                                </select>
+                                <input type="text" class="form-control form-control-sm" style="width: 210px;"
+                                       t-att-placeholder="this.t('কক্ষ খুঁজুন...', 'Search room...')" t-model="state.doorSearch"/>
+                                <span class="badge text-bg-dark"><t t-esc="doorCardsForSelectedFloor.length"/> <t t-esc="this.t('টি কার্ড', 'Cards')"/></span>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-dark fw-bold" t-on-click="() => this.downloadServerPdf('action_print_all_doors_pdf')">
+                                <i class="fa fa-file-pdf-o me-1"/><t t-esc="this.t('সব দরজার কার্ড PDF', 'Download All Door Cards PDF')"/>
+                            </button>
+                        </div>
+
+                        <div class="o_dsl_cleaning_door_grid">
+                            <t t-foreach="doorCardsForSelectedFloor.slice(0, 60)" t-as="card" t-key="card.floorKey + '-' + card.roomCode">
+                                <div class="o_dsl_cleaning_door_card">
+                                    <div class="d-flex justify-content-between align-items-center border-bottom border-dark pb-1 mb-2">
+                                        <div>
+                                            <div class="small fw-semibold" t-esc="state.bundle.config.hallName"/>
+                                            <div class="small text-muted" t-esc="this.isEn ? (state.bundle.config.rosterStartDate + ' to ' + state.bundle.config.rosterEndDate) : state.bundle.config.rosterPeriodBn"/>
+                                            <div class="small"><strong t-esc="this.t('কর্মী:', 'Cleaner:')"/> <t t-esc="card.cleanerName"/></div>
+                                        </div>
+                                        <div class="border border-dark px-2 py-1 text-center bg-light">
+                                            <div class="small fw-bold" t-esc="card.floorLabel"/>
+                                            <div class="fs-5 fw-bold font-monospace" t-esc="card.roomCode"/>
+                                        </div>
+                                    </div>
+                                    <div class="small text-muted mb-2 p-1 border border-dark bg-light" style="font-size: 0.72rem;" t-esc="state.bundle.config.doorCardInstructionBn"/>
+                                    <table class="o_dsl_cleaning_table" style="font-size: 0.72rem;">
+                                        <thead>
+                                            <tr>
+                                                <th t-esc="this.t('তারিখ ও সময়', 'Date &amp; Time')"/>
+                                                <th t-esc="this.t('ধরন', 'Type')"/>
+                                                <th t-esc="this.t('হয়েছে?', 'Done?')"/>
+                                                <th t-esc="this.t('কারণ / পরবর্তী তারিখ', 'Reason / Next Date')"/>
+                                                <th t-esc="this.t('স্বাক্ষর', 'Sign')"/>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <t t-foreach="card.visits" t-as="v" t-key="v_index">
+                                                <tr t-att-style="v.isStar ? 'background: #ececec; font-weight: bold;' : ''">
+                                                    <td><div class="fw-bold" t-esc="v.dateText"/><div t-esc="v.timeText"/></td>
+                                                    <td t-esc="v.isStar ? this.t('★ ফ্যান/জানালা', '★ Fan/Window') : this.t('নিয়মিত', 'Regular')"/>
+                                                    <td class="text-nowrap">Yes ☐ No ☐</td>
+                                                    <td class="text-muted">Absent / Busy / Next: …</td>
+                                                    <td class="text-muted">Res / Sup</td>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </t>
+                        </div>
+                    </t>
+
+                    <!-- ==================== TAB 4: SUPERVISOR PLAN ==================== -->
+                    <t t-if="state.activeTab === 'supervisor'">
+                        <t t-set="supR" t-value="this.supervisorRoutineRows"/>
+                        <div class="o_dsl_cleaning_paper">
+                            <div class="d-flex justify-content-between align-items-center border-bottom border-dark pb-2 mb-3">
+                                <div>
+                                    <h4 class="fw-bold mb-0" t-esc="this.t('সুপারভাইজারের দৈনিক ২ ঘণ্টার রুটিন ও র‍্যান্ডমাইজড পরিদর্শন তালিকা', 'Supervisor 2-Hour Routine &amp; Shuffled Inspection Plan')"/>
+                                    <div class="small text-muted"><t t-esc="state.bundle.config.hallName"/> · <t t-esc="this.t('শুক্রবার সাপ্তাহিক ছুটি', 'Friday Weekly Off')"/></div>
+                                </div>
+                                <button type="button" class="no-print btn btn-sm btn-dark fw-bold" t-on-click="() => this.downloadServerPdf('action_print_supervisor_pdf')">
+                                    <i class="fa fa-file-pdf-o me-1"/><t t-esc="this.t('সুপারভাইজার PDF', 'Supervisor PDF')"/>
+                                </button>
+                            </div>
+                            <table class="o_dsl_cleaning_table mb-3">
+                                <thead><tr><th t-esc="this.t('বার', 'Day')"/> <th t-esc="this.t('সময়', 'Time')"/> <th t-esc="this.t('তদারকি কাজ', 'Supervision Task')"/></tr></thead>
+                                <tbody>
+                                    <t t-foreach="supR.base" t-as="sr" t-key="'b'+sr_index">
+                                        <tr><td class="fw-bold" t-esc="this.t('প্রতিদিন', 'Daily')"/> <td class="fw-bold text-nowrap" t-esc="this.isEn ? sr.timeEn : sr.timeBn"/> <td t-esc="this.isEn ? sr.workEn : sr.workBn"/></tr>
+                                    </t>
+                                    <t t-foreach="supR.sun" t-as="sr" t-key="'s'+sr_index">
+                                        <tr class="table-light"><td class="fw-bold" t-esc="this.t('রবি ও বুধ', 'Sun &amp; Wed')"/> <td class="fw-bold text-nowrap" t-esc="this.isEn ? sr.timeEn : sr.timeBn"/> <td t-esc="this.isEn ? sr.workEn : sr.workBn"/></tr>
+                                    </t>
+                                    <t t-foreach="supR.thu" t-as="sr" t-key="'t'+sr_index">
+                                        <tr class="table-light"><td class="fw-bold" t-esc="this.t('বৃহস্পতিবার', 'Thursday')"/> <td class="fw-bold text-nowrap" t-esc="this.isEn ? sr.timeEn : sr.timeBn"/> <td t-esc="this.isEn ? sr.workEn : sr.workBn"/></tr>
+                                    </t>
+                                </tbody>
+                            </table>
+
+                            <h6 class="fw-bold mb-2" t-esc="this.t('তারিখ অনুযায়ী পরিদর্শন ক্রম (Seeded Shuffle + আকস্মিক)', 'Date-wise Shuffled Inspection Order &amp; Surprise Point')"/>
+                            <table class="o_dsl_cleaning_table">
+                                <thead>
+                                    <tr>
+                                        <th t-esc="this.t('তারিখ', 'Date')"/>
+                                        <th class="text-center" t-esc="this.t('দল', 'Grp')"/>
+                                        <th t-esc="this.t('পরিদর্শনের ক্রম', 'Shuffled Visit Order')"/>
+                                        <th t-esc="this.t('আকস্মিক', 'Surprise Check')"/>
+                                        <th class="text-center" t-esc="this.t('স্বাক্ষর', 'Sign')"/>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="state.bundle.supervisorRows" t-as="sr" t-key="sr.dayIndex">
+                                        <tr t-att-class="sr.isOff ? 'o_dsl_cleaning_row_off fw-bold' : ''">
+                                            <td class="text-nowrap"><strong t-esc="this.isEn ? sr.dateIso : sr.dateShortBn"/> (<t t-esc="this.isEn ? sr.dayNameEn.slice(0,3) : sr.dayNameBn"/>)</td>
+                                            <td class="text-center fw-bold" t-esc="sr.groupKey || '—'"/>
+                                            <td t-esc="this.isEn ? sr.inspectionOrder : sr.inspectionOrderBn"/>
+                                            <td class="fw-semibold" t-esc="this.isEn ? sr.surpriseCheck : sr.surpriseCheckBn"/>
+                                            <td></td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </t>
+
+                    <!-- ==================== TAB 5: DAILY OPERATIONS BOARD ==================== -->
+                    <t t-if="state.activeTab === 'daily'">
+                        <div class="o_dsl_cleaning_paper">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom border-dark pb-2 mb-3 gap-2">
+                                <div>
+                                    <h4 class="fw-bold mb-0" t-esc="this.t('সুপারভাইজার দৈনিক অপারেশন বোর্ড', 'Supervisor Daily Operations Board')"/>
+                                    <div class="small text-muted" t-esc="this.t('সকাল ৭:৩০-এ অনুপস্থিতি ও বদলি এবং বিকাল ৪:১০-এ মিস হওয়া রুম লগ করুন', '07:30 AM Roll Call &amp; Emergency Squad Backup + 04:10 PM Room Exception Log')"/>
+                                </div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <input type="date" class="form-control form-control-sm"
+                                           t-att-value="state.dailyBoard.dateIso"
+                                           t-on-change="(ev) => this.onDailyDateChange(ev)"/>
+                                    <span class="badge text-bg-dark" t-esc="this.isEn ? state.dailyBoard.dayNameEn : state.dailyBoard.dayNameBn"/>
+                                </div>
+                            </div>
+
+                            <div class="row g-3 mb-4">
+                                <div class="col-lg-8">
+                                    <h6 class="fw-bold" t-esc="this.t('১. সকাল ৭:৩০ — হাজিরা ও জরুরি বদলি', '1. 07:30 AM Roll Call &amp; Emergency Backup Dispatch')"/>
+                                    <div class="table-responsive">
+                                        <table class="o_dsl_cleaning_table">
+                                            <thead><tr><th t-esc="this.t('এলাকা', 'Post')"/> <th t-esc="this.t('কর্মী', 'Scheduled')"/> <th t-esc="this.t('অবস্থা', 'Status')"/> <th t-esc="this.t('দায়িত্বে আছেন', 'On Duty')"/> <th class="text-center" t-esc="this.t('অ্যাকশন', 'Action')"/></tr></thead>
+                                            <tbody>
+                                                <t t-foreach="state.dailyBoard.attendance || []" t-as="att" t-key="att.staffId">
+                                                    <tr>
+                                                        <td class="fw-semibold" t-esc="this.isEn ? att.postName : att.postNameBn"/>
+                                                        <td t-esc="this.isEn ? att.name : att.nameBn"/>
+                                                        <td>
+                                                            <span t-if="att.status === 'present'" class="badge text-bg-success">Present</span>
+                                                            <span t-elif="att.status === 'weekly_off'" class="badge text-bg-secondary">Weekly Off</span>
+                                                            <span t-elif="att.status === 'absent_covered'" class="badge text-bg-warning">Absent (Covered)</span>
+                                                            <span t-else="" class="badge text-bg-danger">Absent!</span>
+                                                        </td>
+                                                        <td>
+                                                            <div class="fw-bold" t-esc="this.isEn ? att.onDutyName : att.onDutyNameBn"/>
+                                                            <select t-if="att.status === 'absent_covered' or att.status === 'absent_uncovered'"
+                                                                    class="form-select form-select-sm mt-1"
+                                                                    t-att-value="att.backupStaffId || ''"
+                                                                    t-on-change="(ev) => this.changeBackupStaff(att.staffId, ev)">
+                                                                <option value="">-- Select Backup --</option>
+                                                                <t t-foreach="state.dailyBoard.backupCandidates || []" t-as="bc" t-key="bc.id">
+                                                                    <option t-att-value="bc.id" t-att-selected="bc.id === att.backupStaffId">
+                                                                        <t t-esc="this.isEn ? bc.name : bc.nameBn"/> (<t t-esc="bc.floorKey"/>)
+                                                                    </option>
+                                                                </t>
+                                                            </select>
+                                                        </td>
+                                                        <td class="text-center">
+                                                            <button t-if="att.status === 'present'" type="button" class="btn btn-sm btn-outline-danger" t-on-click="() => this.markCleanerAbsent(att.staffId)">Mark Absent</button>
+                                                            <button t-elif="att.status === 'absent_covered' or att.status === 'absent_uncovered'" type="button" class="btn btn-sm btn-outline-dark" t-on-click="() => this.markCleanerPresent(att.staffId)">Undo</button>
+                                                            <span t-else="">—</span>
+                                                        </td>
+                                                    </tr>
+                                                </t>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="col-lg-4">
+                                    <h6 class="fw-bold" t-esc="this.t('২. সুপারভাইজার পরিদর্শন চেকলিস্ট', '2. Supervisor Inspection Checklist')"/>
+                                    <div class="p-3 border border-dark bg-light small space-y-2">
+                                        <t t-if="state.dailyBoard.supervisor.isOff">
+                                            <div class="fw-bold" t-esc="this.t('আজ সুপারভাইজারের সাপ্তাহিক ছুটি', 'Friday — Supervisor Weekly Off')"/>
+                                        </t>
+                                        <t t-else="">
+                                            <div><strong>Group <t t-esc="state.dailyBoard.supervisor.groupKey"/>:</strong> <t t-esc="this.isEn ? state.dailyBoard.supervisor.order : state.dailyBoard.supervisor.orderBn"/></div>
+                                            <div class="mt-1"><strong>Surprise:</strong> <t t-esc="this.isEn ? state.dailyBoard.supervisor.surprise : state.dailyBoard.supervisor.surpriseBn"/></div>
+                                            <hr/>
+                                            <div class="d-flex flex-column gap-1">
+                                                <label><input type="checkbox" t-att-checked="state.dailyBoard.supervisor.corridorOk" t-on-change="(ev) => this.toggleSupChecklist('corridorOk', ev)"/> Corridor &amp; bins verified</label>
+                                                <label><input type="checkbox" t-att-checked="state.dailyBoard.supervisor.washroomOk" t-on-change="(ev) => this.toggleSupChecklist('washroomOk', ev)"/> 2 Washroom zones clean &amp; dry</label>
+                                                <label><input type="checkbox" t-att-checked="state.dailyBoard.supervisor.roomCardSigned" t-on-change="(ev) => this.toggleSupChecklist('roomCardSigned', ev)"/> 1 Room verified &amp; card signed</label>
+                                                <label><input type="checkbox" t-att-checked="state.dailyBoard.supervisor.stairsOk" t-on-change="(ev) => this.toggleSupChecklist('stairsOk', ev)"/> Stairs &amp; surprise point checked</label>
+                                            </div>
+                                        </t>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Room Exceptions -->
+                            <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+                                <div class="d-flex align-items-center gap-2">
+                                    <h6 class="fw-bold mb-0" t-esc="this.t('৩. বিকাল ৪:১০ — কক্ষ পরিষ্কারের স্ট্যাটাস লগ', '3. 04:10 PM Room Cleaning Exception Log')"/>
+                                    <select class="form-select form-select-sm" style="width: auto;" t-model="state.dailyFloorFilter">
+                                        <option value="ALL">All Floors</option>
+                                        <t t-foreach="state.bundle.floors" t-as="f" t-key="f.key">
+                                            <option t-att-value="f.key" t-esc="this.postLabel(f.key)"/>
+                                        </t>
+                                    </select>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-dark fw-bold" t-on-click="() => this.markAllRemainingCleaned()">
+                                    ✓ <t t-esc="this.t('বাকি সব রুম সম্পন্ন মার্ক করুন', 'Mark Remaining Cleaned')"/>
+                                </button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="o_dsl_cleaning_table">
+                                    <thead><tr><th>Floor</th><th>Room</th><th>Type</th><th>Slot</th><th>Worker</th><th>Status</th><th>Outcome</th></tr></thead>
+                                    <tbody>
+                                        <t t-foreach="filteredDailyRoomLogs" t-as="rl" t-key="rl.floorKey + '-' + rl.roomCode + '-' + rl.isStarClean">
+                                            <tr>
+                                                <td t-esc="this.postLabel(rl.floorKey)"/>
+                                                <td class="font-monospace fw-bold" t-esc="rl.roomCode"/>
+                                                <td t-esc="rl.isStarClean ? '★ Fan &amp; Window' : 'Regular'"/>
+                                                <td t-esc="rl.timeSlot"/>
+                                                <td t-esc="this.isEn ? rl.workerName : rl.workerNameBn"/>
+                                                <td>
+                                                    <select class="form-select form-select-sm" t-att-value="rl.state" t-on-change="(ev) => this.changeRoomLogStatus(rl, ev)">
+                                                        <option value="pending" t-att-selected="rl.state === 'pending'">Pending</option>
+                                                        <option value="cleaned" t-att-selected="rl.state === 'cleaned'">Cleaned</option>
+                                                        <option value="student_absent" t-att-selected="rl.state === 'student_absent'">Resident Absent (No Reschedule)</option>
+                                                        <option value="staff_busy" t-att-selected="rl.state === 'staff_busy'">Cleaner Busy (Reschedule)</option>
+                                                        <option value="rescheduled" t-att-selected="rl.state === 'rescheduled'">Rescheduled &amp; Cleaned</option>
+                                                    </select>
+                                                </td>
+                                                <td class="small fw-semibold">
+                                                    <t t-if="rl.state === 'cleaned'">✓ Completed</t>
+                                                    <t t-elif="rl.state === 'student_absent'">Closed (No Reschedule)</t>
+                                                    <t t-elif="rl.state === 'staff_busy'">⚠ Rescheduled: <t t-esc="rl.rescheduledDate"/></t>
+                                                    <t t-else="">Awaiting End-of-Day Check</t>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </t>
+
+                    <!-- ==================== TAB 6: TENURE & HUNGARIAN ROTATION ==================== -->
+                    <t t-if="state.activeTab === 'rotation' and state.bundle.permissions.isOfficer">
+                        <div class="o_dsl_cleaning_paper">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom border-dark pb-2 mb-3 gap-2">
+                                <div>
+                                    <h4 class="fw-bold mb-0" t-esc="this.t('মেয়াদ ও হানগেরিয়ান রোটেশন (Hungarian Algorithm)', 'Period &amp; Hungarian Post Rotation')"/>
+                                    <div class="small text-muted" t-esc="this.t('আগের ইতিহাস দেখে টানা একই ফ্লোর বা রিলিভার হওয়া আটকায় এবং ছুটির দিন অপরিবর্তিত রাখে।', 'Uses Assignment History to suggest non-repeating posts while preserving permanent weekly off-days.')"/>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <button type="button" class="btn btn-sm btn-outline-dark fw-bold" t-att-disabled="state.saving" t-on-click="() => this.suggestHungarianRotation()">
+                                        <i class="fa fa-magic me-1"/><t t-esc="this.t('হানগেরিয়ান সাজেশন আনুন', 'Suggest Hungarian Rotation')"/>
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-dark fw-bold" t-att-disabled="state.saving" t-on-click="() => this.applyRotation()">
+                                        <i class="fa fa-save me-1"/><t t-esc="this.t('প্রয়োগ ও শিডিউল তৈরি করুন', 'Apply &amp; Regenerate')"/>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="row g-2 mb-3 p-3 bg-light border border-dark small">
+                                <div class="col-md-3"><label class="fw-bold">Start Date</label><input type="date" class="form-control form-control-sm" t-model="state.rotationStartDate"/></div>
+                                <div class="col-md-3"><label class="fw-bold">End Date</label><input type="date" class="form-control form-control-sm" t-model="state.rotationEndDate"/></div>
+                                <div class="col-md-6"><label class="fw-bold">Rotation Note</label><input type="text" class="form-control form-control-sm" t-model="state.rotationNote" placeholder="e.g. Jan 2027 Monthly Rotation"/></div>
+                            </div>
+
+                            <table class="o_dsl_cleaning_table">
+                                <thead>
+                                    <tr>
+                                        <th>SL</th><th>Cleaner</th><th>Current Post</th><th>New Post</th><th>Permanent Off</th><th>Reason</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="state.bundle.staffList" t-as="s" t-key="s.id">
+                                        <tr>
+                                            <td class="text-center fw-bold" t-esc="this.fmtNum(s.sl)"/>
+                                            <td class="fw-bold" t-esc="this.isEn ? s.name : s.nameBn"/>
+                                            <td t-esc="this.postLabel(s.floorKey)"/>
+                                            <td>
+                                                <select class="form-select form-select-sm" t-att-value="state.rotationMap[s.id] || s.floorKey" t-on-change="(ev) => this.onRotationFloorChange(s.id, ev)">
+                                                    <t t-foreach="state.bundle.posts || []" t-as="po" t-key="po.id">
+                                                        <option t-att-value="po.code" t-att-selected="(state.rotationMap[s.id] || s.floorKey) === po.code" t-esc="this.isEn ? po.name : po.nameBn"/>
+                                                    </t>
+                                                </select>
+                                            </td>
+                                            <td class="text-center" t-esc="this.isEn ? s.weeklyOff : s.weeklyOffBn"/>
+                                            <td class="small" t-esc="state.rotationReasons[s.id] || '—'"/>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+
+                            <t t-if="(state.bundle.assignmentHistory || []).length">
+                                <h6 class="fw-bold mt-4 mb-2" t-esc="this.t('আগের মেয়াদের ইতিহাস (Assignment History)', 'Assignment History')"/>
+                                <table class="o_dsl_cleaning_table">
+                                    <thead><tr><th>Period</th><th>SL</th><th>Cleaner</th><th>ID</th><th>Post</th></tr></thead>
+                                    <tbody>
+                                        <t t-foreach="state.bundle.assignmentHistory.slice(0, 50)" t-as="ah" t-key="ah.id">
+                                            <tr>
+                                                <td><t t-esc="ah.periodStart"/> → <t t-esc="ah.periodEnd"/></td>
+                                                <td t-esc="ah.sl"/>
+                                                <td t-esc="this.isEn ? ah.name : ah.nameBn"/>
+                                                <td class="font-monospace" t-esc="ah.employeeId"/>
+                                                <td t-esc="this.postLabel(ah.floorKey)"/>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </t>
+                        </div>
+                    </t>
+
+                    <!-- ==================== TAB 7: PDF LINKS ==================== -->
+                    <t t-if="state.activeTab === 'pdf_links'">
+                        <div class="o_dsl_cleaning_paper">
+                            <h4 class="fw-bold border-bottom border-dark pb-2 mb-3" t-esc="this.t('সব পিডিএফ ও প্রিন্ট ডকুমেন্ট তালিকা', 'All Printable Documents &amp; Server QWeb PDFs')"/>
+                            <table class="o_dsl_cleaning_table">
+                                <thead><tr><th>SL</th><th>Category</th><th>Title</th><th>Format</th><th class="no-print text-center">Actions</th></tr></thead>
+                                <tbody>
+                                    <t t-foreach="pdfIndexRows" t-as="pr" t-key="pr.sl">
+                                        <tr>
+                                            <td class="text-center fw-bold" t-esc="this.fmtNum(pr.sl)"/>
+                                            <td class="fw-semibold" t-esc="pr.category"/>
+                                            <td t-esc="pr.title"/>
+                                            <td class="small" t-esc="pr.format"/>
+                                            <td class="no-print text-center text-nowrap">
+                                                <button type="button" class="btn btn-sm btn-outline-dark me-1" t-on-click="() => this.executePdfLink(pr)">Open View</button>
+                                                <button t-if="pr.reportMethod" type="button" class="btn btn-sm btn-dark" t-on-click="() => this.downloadServerPdf(pr.reportMethod)">QWeb PDF</button>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </t>
+
+                    <!-- ==================== TAB 8: DATABASE & SETUP ==================== -->
+                    <t t-if="state.activeTab === 'database' and state.bundle.permissions.isOfficer">
+                        <div class="o_dsl_cleaning_paper">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom border-dark pb-2 mb-3 gap-2">
+                                <h4 class="fw-bold mb-0" t-esc="this.t('হল ডাটাবেস ও এডিটর', 'Hall Roster Database &amp; Setup')"/>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button type="button" class="btn btn-sm btn-outline-dark" t-on-click="() => this.openNativeModel('dsl.hall.cleaning.post', 'Cleaning Posts')">Posts</button>
+                                    <button type="button" class="btn btn-sm btn-outline-dark" t-on-click="() => this.openNativeModel('dsl.hall.cleaning.staff', 'Cleaning Staff')">Staff</button>
+                                    <button type="button" class="btn btn-sm btn-outline-dark" t-on-click="() => this.openNativeModel('dsl.hall.cleaning.role.routine', 'Role Routines')">Role Routines</button>
+                                    <button t-if="state.bundle.permissions.isAdmin" type="button" class="btn btn-sm btn-outline-danger" t-on-click="() => this.resetDefaultRoster()">Reset RASG-2 Default</button>
+                                </div>
+                            </div>
+
+                            <div class="d-flex flex-wrap gap-1 mb-3">
+                                <button type="button" t-attf-class="o_dsl_cleaning_tab_btn #{state.dbSubTab === 'notices' ? 'active' : ''}" t-on-click="() => state.dbSubTab = 'notices'">Notices &amp; Dates</button>
+                                <button type="button" t-attf-class="o_dsl_cleaning_tab_btn #{state.dbSubTab === 'staff' ? 'active' : ''}" t-on-click="() => state.dbSubTab = 'staff'">Staff (<t t-esc="state.bundle.staffList.length"/>)</button>
+                                <button type="button" t-attf-class="o_dsl_cleaning_tab_btn #{state.dbSubTab === 'routine' ? 'active' : ''}" t-on-click="() => state.dbSubTab = 'routine'">Daily Routine</button>
+                                <button type="button" t-attf-class="o_dsl_cleaning_tab_btn #{state.dbSubTab === 'aux' ? 'active' : ''}" t-on-click="() => state.dbSubTab = 'aux'">Auxiliary Tasks</button>
+                                <button type="button" t-attf-class="o_dsl_cleaning_tab_btn #{state.dbSubTab === 'schedule' ? 'active' : ''}" t-on-click="() => state.dbSubTab = 'schedule'">Floor Schedules</button>
+                            </div>
+
+                            <t t-if="state.dbSubTab === 'notices'">
+                                <div class="row g-3 small">
+                                    <div class="col-md-6"><label class="fw-bold">Institution</label><input class="form-control form-control-sm" t-model="state.noticesDraft.institutionNameBn"/></div>
+                                    <div class="col-md-6"><label class="fw-bold">Hall Label</label><input class="form-control form-control-sm" t-model="state.noticesDraft.hallNameBn"/></div>
+                                    <div class="col-md-4"><label class="fw-bold">Start Date</label><input type="date" class="form-control form-control-sm" t-model="state.noticesDraft.rosterStartDate"/></div>
+                                    <div class="col-md-4"><label class="fw-bold">End Date</label><input type="date" class="form-control form-control-sm" t-model="state.noticesDraft.rosterEndDate"/></div>
+                                    <div class="col-md-4"><label class="fw-bold">Duty Hours</label><input class="form-control form-control-sm" t-model="state.noticesDraft.officeHoursBn"/></div>
+                                    <div class="col-12"><label class="fw-bold">Door Card Instruction</label><textarea rows="2" class="form-control form-control-sm" t-model="state.noticesDraft.doorCardInstructionBn"/></div>
+                                    <div class="col-12"><label class="fw-bold">Maintenance Rule</label><textarea rows="2" class="form-control form-control-sm" t-model="state.noticesDraft.maintenanceRuleBn"/></div>
+                                    <div class="col-12"><button type="button" class="btn btn-dark btn-sm fw-bold" t-on-click="() => this.saveNotices()">Save Settings</button></div>
+                                </div>
+                            </t>
+
+                            <t t-if="state.dbSubTab === 'staff'">
+                                <div class="mb-2"><button type="button" class="btn btn-sm btn-dark" t-on-click="() => this.addStaff()">+ Add Cleaner</button></div>
+                                <div class="table-responsive">
+                                    <table class="o_dsl_cleaning_table">
+                                        <thead><tr><th>SL</th><th>Name (EN)</th><th>Name (BN)</th><th>ID</th><th>Post</th><th>Permanent Off</th><th>Actions</th></tr></thead>
+                                        <tbody>
+                                            <t t-foreach="state.bundle.staffList" t-as="s" t-key="s.id">
+                                                <tr>
+                                                    <td class="text-center fw-bold" t-esc="s.sl"/>
+                                                    <td><input class="form-control form-control-sm" t-att-value="s.name" t-on-input="(ev) => this.updateField(s, 'name', ev)"/></td>
+                                                    <td><input class="form-control form-control-sm" t-att-value="s.nameBn" t-on-input="(ev) => this.updateField(s, 'nameBn', ev)"/></td>
+                                                    <td><input class="form-control form-control-sm" t-att-value="s.employeeId" t-on-input="(ev) => this.updateField(s, 'employeeId', ev)"/></td>
+                                                    <td>
+                                                        <select class="form-select form-select-sm" t-att-value="s.floorKey" t-on-change="(ev) => this.updateField(s, 'floorKey', ev)">
+                                                            <t t-foreach="state.bundle.posts || []" t-as="po" t-key="po.id">
+                                                                <option t-att-value="po.code" t-att-selected="s.floorKey === po.code" t-esc="po.name"/>
+                                                            </t>
+                                                        </select>
+                                                    </td>
+                                                    <td>
+                                                        <select class="form-select form-select-sm" t-att-value="s.weeklyOff" t-on-change="(ev) => this.updateField(s, 'weeklyOff', ev)">
+                                                            <t t-foreach="weekdayOptions" t-as="wd" t-key="wd.key">
+                                                                <option t-att-value="wd.key" t-att-selected="s.weeklyOff === wd.key" t-esc="wd.en"/>
+                                                            </t>
+                                                        </select>
+                                                    </td>
+                                                    <td class="text-nowrap">
+                                                        <button type="button" class="btn btn-sm btn-dark me-1" t-on-click="() => this.saveStaff(s)">Save</button>
+                                                        <button type="button" class="btn btn-sm btn-outline-danger" t-on-click="() => this.deleteStaff(s.id)">Del</button>
+                                                    </td>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </t>
+
+                            <t t-if="state.dbSubTab === 'routine'">
+                                <div class="mb-2"><button type="button" class="btn btn-sm btn-dark" t-on-click="() => this.addRoutine()">+ Add Slot</button></div>
+                                <table class="o_dsl_cleaning_table">
+                                    <thead><tr><th>Time</th><th>Duration</th><th>Title</th><th>Actions</th></tr></thead>
+                                    <tbody>
+                                        <t t-foreach="state.bundle.dailyRoutine" t-as="r" t-key="r.id">
+                                            <tr>
+                                                <td><input class="form-control form-control-sm" t-att-value="r.timeSlotBn" t-on-input="(ev) => this.updateField(r, 'timeSlotBn', ev)"/></td>
+                                                <td><input class="form-control form-control-sm" t-att-value="r.durationBn" t-on-input="(ev) => this.updateField(r, 'durationBn', ev)"/></td>
+                                                <td><input class="form-control form-control-sm" t-att-value="r.taskTitleBn" t-on-input="(ev) => this.updateField(r, 'taskTitleBn', ev)"/></td>
+                                                <td class="text-nowrap">
+                                                    <button type="button" class="btn btn-sm btn-dark me-1" t-on-click="() => this.saveRoutine(r)">Save</button>
+                                                    <button type="button" class="btn btn-sm btn-outline-danger" t-on-click="() => this.deleteRoutine(r.id)">Del</button>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </t>
+
+                            <t t-if="state.dbSubTab === 'aux'">
+                                <div class="mb-2"><button type="button" class="btn btn-sm btn-dark" t-on-click="() => this.addAuxiliary()">+ Add Task</button></div>
+                                <table class="o_dsl_cleaning_table">
+                                    <thead><tr><th>Title</th><th>Frequency</th><th>Time</th><th>Assigned</th><th>Actions</th></tr></thead>
+                                    <tbody>
+                                        <t t-foreach="state.bundle.auxiliaryTasks" t-as="a" t-key="a.id">
+                                            <tr>
+                                                <td><input class="form-control form-control-sm" t-att-value="a.taskTitleBn" t-on-input="(ev) => this.updateField(a, 'taskTitleBn', ev)"/></td>
+                                                <td><input class="form-control form-control-sm" t-att-value="a.frequencyBn" t-on-input="(ev) => this.updateField(a, 'frequencyBn', ev)"/></td>
+                                                <td><input class="form-control form-control-sm" t-att-value="a.timeSlotBn" t-on-input="(ev) => this.updateField(a, 'timeSlotBn', ev)"/></td>
+                                                <td><input class="form-control form-control-sm" t-att-value="a.assignedStaffBn" t-on-input="(ev) => this.updateField(a, 'assignedStaffBn', ev)"/></td>
+                                                <td class="text-nowrap">
+                                                    <button type="button" class="btn btn-sm btn-dark me-1" t-on-click="() => this.saveAuxiliary(a)">Save</button>
+                                                    <button type="button" class="btn btn-sm btn-outline-danger" t-on-click="() => this.deleteAuxiliary(a.id)">Del</button>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </t>
+
+                            <t t-if="state.dbSubTab === 'schedule'">
+                                <div class="d-flex align-items-center gap-2 mb-2">
+                                    <label class="fw-bold small mb-0">Floor:</label>
+                                    <select class="form-select form-select-sm" style="max-width: 240px;" t-model="state.dbScheduleFloor">
+                                        <t t-foreach="state.bundle.floors" t-as="f" t-key="f.key">
+                                            <option t-att-value="f.key" t-esc="this.postLabel(f.key)"/>
+                                        </t>
+                                    </select>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="o_dsl_cleaning_table">
+                                        <thead><tr><th>Date</th><th>Morning Rooms</th><th>★ Room</th><th>Worker</th><th>Save</th></tr></thead>
+                                        <tbody>
+                                            <t t-foreach="state.bundle.floorSchedules[state.dbScheduleFloor] || []" t-as="line" t-key="line.id">
+                                                <tr>
+                                                    <td class="text-nowrap"><strong t-esc="line.dateIso"/> (<t t-esc="line.dayNameEn.slice(0,3)"/>)</td>
+                                                    <td><input class="form-control form-control-sm" t-att-value="line.morningRoomsStr" t-on-input="(ev) => this.updateField(line, 'morningRoomsStr', ev)"/></td>
+                                                    <td><input class="form-control form-control-sm" t-att-value="line.starRoom" t-on-input="(ev) => this.updateField(line, 'starRoom', ev)"/></td>
+                                                    <td><input class="form-control form-control-sm" t-att-value="line.activeWorkerNameBn" t-on-input="(ev) => this.updateField(line, 'activeWorkerNameBn', ev)"/></td>
+                                                    <td><button type="button" class="btn btn-sm btn-dark" t-on-click="() => this.saveScheduleLine(line)">Save</button></td>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </t>
+                        </div>
+                    </t>
+                </t>
+            </div>
+        </div>
+    </t>
+</templates>

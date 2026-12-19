@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_dsl_student_eduerp_sync_wizard_form" model="ir.ui.view">
+        <field name="name">dsl.student.eduerp.sync.wizard.form</field>
+        <field name="model">dsl.student.eduerp.sync.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Manual Sync from EduERP">
+                <field name="state" invisible="1"/>
+                <field name="can_apply" invisible="1"/>
+
+                <field name="total_students" invisible="1"/>
+                <field name="active_students" invisible="1"/>
+                <div invisible="state != 'draft'">
+                    <div class="d-flex flex-wrap gap-3 mb-3">
+                        <div class="border rounded px-4 py-2 bg-light">
+                            <div class="text-muted small text-uppercase">Students in system</div>
+                            <field name="total_students" class="fs-2 fw-bold text-primary"/>
+                        </div>
+                        <div class="border rounded px-4 py-2 bg-light">
+                            <div class="text-muted small text-uppercase">Active students</div>
+                            <field name="active_students" class="fs-2 fw-bold text-success"/>
+                        </div>
+                    </div>
+                    <div class="alert alert-info" role="alert">
+                        Enter registration numbers (e.g. <code>271-22-003</code>), one per line or separated by commas.
+                        EduERP is only <b>read</b>. Nothing is changed until you press <b>Apply</b> on the preview.
+                    </div>
+                    <group>
+                        <field name="student_ids_text" nolabel="1" colspan="2" placeholder="271-22-003&#10;271-22-004"
+                               widget="text" style="min-height:160px"/>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="fetch_photo"/>
+                            <field name="overwrite_existing"/>
+                        </group>
+                    </group>
+                </div>
+
+                <div invisible="state == 'draft'">
+                    <div class="mb-2"><field name="summary" nolabel="1"/></div>
+                    <field name="line_ids" nolabel="1" readonly="1">
+                        <list create="0" delete="0"
+                              decoration-success="action == 'create' or result == 'created'"
+                              decoration-info="action == 'update' or result == 'updated'"
+                              decoration-muted="action == 'skip'"
+                              decoration-warning="action in ('not_found', 'conflict', 'pending')"
+                              decoration-danger="action == 'error' or result == 'failed'">
+                            <field name="reg_no"/>
+                            <field name="name"/>
+                            <field name="action" widget="badge"/>
+                            <field name="result" widget="badge" optional="show"/>
+                            <field name="long_id"/>
+                            <field name="long_id_source" optional="show"/>
+                            <field name="semester_text"/>
+                            <field name="student_id" optional="show"/>
+                            <field name="note"/>
+                        </list>
+                    </field>
+                </div>
+
+                <footer>
+                    <button name="action_preview" type="object" string="Preview" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_apply" type="object" string="Apply" class="btn-primary"
+                            invisible="not can_apply"
+                            confirm="Create / update the students listed above?"/>
+                    <button name="action_view_students" type="object" string="View Students" class="btn-secondary"
+                            icon="fa-users" invisible="state != 'done'"/>
+                    <button name="action_back" type="object" string="Back" class="btn-secondary"
+                            invisible="state == 'draft'"/>
+                    <button string="Close" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_dsl_student_eduerp_sync_wizard" model="ir.actions.act_window">
+        <field name="name">Manual Sync from EduERP</field>
+        <field name="res_model">dsl.student.eduerp.sync.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'dialog_size': 'extra-large'}</field>
+    </record>
+
+    <!-- Integration Hub: connector form shortcuts -->
+    <record id="view_dsl_api_connector_form_eduerp_sync" model="ir.ui.view">
+        <field name="name">dsl.api.connector.form.eduerp.sync</field>
+        <field name="model">dsl.api.connector</field>
+        <field name="inherit_id" ref="dsl_integration_hub.view_dsl_api_connector_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button type="action" name="%(daffodil_edu_erp_api.action_dsl_student_eduerp_sync_wizard)d"
+                        string="Manual Sync" class="btn-secondary" icon="fa-refresh"
+                        invisible="code != 'eduerp_student_profile'"
+                        groups="dsl_student.group_dsl_student_manager"/>
+            </xpath>
+            <xpath expr="//field[@name='password']/.." position="after">
+                <group string="API Credentials" invisible="code != 'eduerp_student_details'" groups="base.group_system">
+                    <field name="username" string="Client ID"/>
+                    <field name="password" string="Client Secret" password="True"/>
+                    <div class="text-muted" colspan="2">
+                        Used to fetch student photos. Query-string credentials, kept out of the source code.
+                    </div>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

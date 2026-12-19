@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- List View -->
+        <record id="view_dsl_sl_supply_chain_room_asset_tree" model="ir.ui.view">
+            <field name="name">dsl.sl.supply.chain.room.asset.tree</field>
+            <field name="model">dsl.sl.supply.chain.room.asset</field>
+            <field name="arch" type="xml">
+                <list string="Room Asset Tracking" decoration-success="status == 'in_use'" decoration-warning="status == 'maintenance'" decoration-danger="status == 'scrap'">
+                    <field name="name"/>
+                    <field name="hall_id"/>
+                    <field name="room_id"/>
+                    <field name="product_id"/>
+                    <field name="student_id"/>
+                    <field name="quantity"/>
+                    <field name="allocation_date"/>
+                    <field name="status" widget="badge" decoration-success="status == 'in_use'" decoration-warning="status == 'maintenance'" decoration-danger="status == 'scrap'"/>
+                    <field name="condition" widget="badge"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- Form View -->
+        <record id="view_dsl_sl_supply_chain_room_asset_form" model="ir.ui.view">
+            <field name="name">dsl.sl.supply.chain.room.asset.form</field>
+            <field name="model">dsl.sl.supply.chain.room.asset</field>
+            <field name="arch" type="xml">
+                <form string="Room Asset Deployment">
+                    <header>
+                        <button name="action_mark_in_use" type="object" string="Mark Active / In-Use" class="btn-success" invisible="status == 'in_use'"/>
+                        <button name="action_mark_maintenance" type="object" string="Send for Repair" class="btn-warning" invisible="status == 'maintenance'"/>
+                        <button name="action_mark_scrap" type="object" string="Scrap / Retire Asset" class="btn-danger" invisible="status == 'scrap'"/>
+                        <field name="status" widget="statusbar" statusbar_visible="in_use,maintenance,scrap"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_title">
+                            <label for="name" string="Asset Tag / ID"/>
+                            <h1><field name="name"/></h1>
+                        </div>
+                        <group>
+                            <group string="Location &amp; Custody">
+                                <field name="hall_id"/>
+                                <field name="level_id"/>
+                                <field name="room_id"/>
+                                <field name="student_id"/>
+                            </group>
+                            <group string="Item Specifications">
+                                <field name="product_id"/>
+                                <field name="quantity"/>
+                                <field name="serial_number"/>
+                                <field name="allocation_date"/>
+                                <field name="condition"/>
+                                <field name="custody_id"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Maintenance Log &amp; Remarks" name="notes">
+                                <field name="notes" placeholder="Repair history, condition checks, damages..."/>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <!-- Search View -->
+        <record id="view_dsl_sl_supply_chain_room_asset_search" model="ir.ui.view">
+            <field name="name">dsl.sl.supply.chain.room.asset.search</field>
+            <field name="model">dsl.sl.supply.chain.room.asset</field>
+            <field name="arch" type="xml">
+                <search string="Search Room Assets">
+                    <field name="name"/>
+                    <field name="product_id"/>
+                    <field name="hall_id"/>
+                    <field name="room_id"/>
+                    <field name="student_id"/>
+                    <filter name="filter_in_use" string="Active In Use" domain="[('status', '=', 'in_use')]"/>
+                    <filter name="filter_scrap" string="Scrapped" domain="[('status', '=', 'scrap')]"/>
+                    <group expand="0" string="Group By">
+                        <filter name="group_by_hall" string="Residence Hall" context="{'group_by': 'hall_id'}"/>
+                        <filter name="group_by_room" string="Room" context="{'group_by': 'room_id'}"/>
+                        <filter name="group_by_product" string="Product / Item" context="{'group_by': 'product_id'}"/>
+                        <filter name="group_by_status" string="Status" context="{'group_by': 'status'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <!-- Action -->
+        <record id="action_dsl_sl_supply_chain_room_asset" model="ir.actions.act_window">
+            <field name="name">Room Asset Registry</field>
+            <field name="res_model">dsl.sl.supply.chain.room.asset</field>
+            <field name="view_mode">list,form</field>
+            <field name="search_view_id" ref="view_dsl_sl_supply_chain_room_asset_search"/>
+        </record>
+    </data>
+</odoo>

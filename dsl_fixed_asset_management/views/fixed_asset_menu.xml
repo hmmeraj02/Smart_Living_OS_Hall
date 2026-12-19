@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <!-- Top Menu -->
+        <menuitem name="Asset Tracking"
+            id="menu_asset_management"
+            web_icon="dsl_fixed_asset_management,static/description/asset-management.png"/>
+
+
+        <menuitem name="Assets"
+            action="om_account_asset.action_account_asset_asset_form"
+            id="menu_account_asset_asset"
+            parent="dsl_fixed_asset_management.menu_asset_management"
+            sequence="101"/>
+        
+        <menuitem name="Asset-Movement"
+            action="dsl_fixed_asset_management.action_asset_movement"
+            id="menu_account_asset_asset_movement"
+            parent="dsl_fixed_asset_management.menu_asset_management"
+            sequence="102"/>
+        
+
+        <menuitem name="Configuration"
+            id="menu_account_asset_asset_configuration"
+            parent="dsl_fixed_asset_management.menu_asset_management"
+            sequence="105"/>
+        
+        <menuitem name="Asset Type"
+            action="om_account_asset.action_account_asset_asset_list_normal_purchase"
+            id="menu_asset_asset_type"
+            parent="dsl_fixed_asset_management.menu_account_asset_asset_configuration"
+            sequence="101"/>
+        
+        <menuitem name="Asset Group"
+            action="dsl_fixed_asset_management.action_asset_group_view"
+            id="menu_asset_asset_group"
+            parent="dsl_fixed_asset_management.menu_account_asset_asset_configuration"
+            sequence="101"/>
+        
+        <menuitem name="Asset Manufacturer"
+            action="dsl_fixed_asset_management.action_asset_manufacturer_view"
+            id="menu_asset_asset_manufacturer"
+            parent="dsl_fixed_asset_management.menu_account_asset_asset_configuration"
+            sequence="101"/>
+        
+        
+        <menuitem name="Asset Location"
+            action="dsl_fixed_asset_management.action_asset_location_view"
+            id="menu_asset_asset_location"
+            parent="dsl_fixed_asset_management.menu_account_asset_asset_configuration"
+            sequence="102"/>
+
+
+        <menuitem name="Generate Assets Entries"
+            action="om_account_asset.action_asset_depreciation_confirmation_wizard"
+            id="menu_action_generate_assets_entries"
+            parent="dsl_fixed_asset_management.menu_account_asset_asset_configuration"
+            sequence="103"/>
+
+        <menuitem name="Post Asset Entries"
+            action="dsl_fixed_asset_management.action_asset_post_wizard"
+            id="menu_action_view_post_asset_entries"
+            parent="dsl_fixed_asset_management.menu_account_asset_asset_configuration"
+            sequence="104"/>
+        
+        <menuitem name="Asset Barcode Configuration" action="action_asset_barcode_configuration_view"
+            id="menu_action_asset_barcode_configuration_view"
+            parent="dsl_fixed_asset_management.menu_account_asset_asset_configuration" sequence="107"/>
+
+        
+
+        <!-- Reports -->
+        <menuitem name="Reports"
+            id="menu_action_reports"
+            parent="dsl_fixed_asset_management.menu_asset_management"
+            sequence="200"/>
+
+        <menuitem name="Fixed Asset Report"
+            action="action_fixed_asset_report_wizard"
+            id="menu_action_fixed_asset_report"
+            parent="dsl_fixed_asset_management.menu_action_reports"
+            sequence="201"/>
+
+        
+    </data>
+</odoo>

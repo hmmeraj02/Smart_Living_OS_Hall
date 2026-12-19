@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="payroll_transfort_report_wizard_form" model="ir.ui.view">
+        <field name="name">diu_payroll_transfort_report.report.wizard.form</field>
+        <field name="model">diu_payroll_transfort_report.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Transport Report">
+                <group invisible="state != 'choose'">
+                    <group>
+                        <field name="year"/>
+                    </group>
+                    <group>
+                        <field name="month"/>
+                        <field name="state" invisible="1"/>
+                    </group>
+                </group>
+                <group invisible="state != 'choose'">
+                    <group>
+                        <field name="view_by"/>
+                    </group>
+                </group>
+                <div invisible="view_by == 'pdf' or state == 'choose'">
+                    <h2>Report Generated Successfully</h2>
+                    <p>Click here to download: <field name="file_data" readonly="1" filename="file_name"/></p>
+                </div>
+                <footer invisible="state != 'choose'">
+                    <button string="Show Report" class="btn-primary" type="object" name="print_report"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+                <footer invisible="state == 'choose'">
+                    <button string="Close" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_transfort_report_wizard" model="ir.actions.act_window">
+        <field name="name">Transport Report</field>
+        <field name="res_model">diu_payroll_transfort_report.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem
+        id="menu_hr_payslip_view_transfort_report_wizard"
+        name="Transport Report"
+        action="action_transfort_report_wizard"
+        parent="hr_payslip_monthly_report.menu_hr_payslip_reports"
+        groups="hr_payroll_community.group_hr_payroll_community_user"
+        sequence="9"/>
+</odoo>

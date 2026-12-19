@@ -1,0 +1,344 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="report_combined_receive_payment_report" model="ir.actions.report">
+            <field name="name">Combined Payment Report</field>
+            <field name="model">payment.report.data.meta</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">dsl_payment_report_newtec.combined_receive_payment_report_document</field>
+            <field name="report_file">dsl_payment_report_newtec.combined_receive_payment_report_document</field>
+            <field name="print_report_name">'Combined_Payment_Report'</field>
+            <field name="attachment_use">False</field>
+        </record>
+
+
+        <template id="combined_receive_payment_report_document">
+            <t t-call="web.html_container">
+                <t t-call="web.basic_layout">
+                    <t t-set="company" t-value="res_company or (docs and hasattr(docs, 'company_id') and docs.company_id) or (docs and hasattr(docs[0], 'company_id') and docs[0].company_id) or env.company"/>
+                    <!-- Custom Header -->
+                    <div class="header" style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 11px;">
+                        <div class="row align-items-center" style="border-bottom: 2px solid #005088; padding-bottom: 10px; margin-bottom: 15px;">
+                            <div class="col-6" style="text-align: left;">
+                                <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" style="max-height: 80px; max-width: 250px;" alt="Logo"/>
+                            </div>
+                            <div class="col-6 text-end text-right" style="text-align: right; line-height: 1.4; color: #333;">
+                                <h5 class="fw-bold mb-1" style="color: #005088; font-size: 15px;" t-esc="company.name"/>
+                                <div t-if="company.street" t-esc="company.street"/>
+                                <div t-if="company.street2" t-esc="company.street2"/>
+                                <div>
+                                    <span t-if="company.city" t-esc="company.city"/>
+                                    <span t-if="company.state_id">, <span t-esc="company.state_id.name"/></span>
+                                    <span t-if="company.zip"> - <span t-esc="company.zip"/></span>
+                                </div>
+                                <div t-if="company.country_id" t-esc="company.country_id.name"/>
+                                <div t-if="company.vat" class="mt-1" style="font-weight: 500;">
+                                    Tax ID: <span t-esc="company.vat"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="page">
+
+                        <div class="row">
+                            <div class="col-md-12 text-center" style="padding-bottom:30px;">
+                                <h3 style="color:#005088; font-weight:bold;">Receive &amp; Payment Statement</h3>
+
+                                <h5>
+                                    <span t-esc="docs[0].start_date"/>
+                                    To
+                                    <span t-esc="docs[0].end_date"/>
+                                </h5>
+                            </div>
+                        </div>
+
+                        <!-- =============================== -->
+                        <!-- RECEIVE REPORT -->
+                        <!-- =============================== -->
+
+                        <t t-set="receive_docs"
+                           t-value="docs.filtered(lambda l: l.partner_type == 'inbound')"/>
+
+                        <h4 style="margin-top:20px; color:#005088; font-weight:bold;">Receive Report</h4>
+
+                        <table class="table table-sm table-condensed">
+
+                            <thead>
+                                <tr style="background:#005088;color:#ffffff;">
+                                    <th style="color:#ffffff;">Date</th>
+                                    <th style="color:#ffffff;">Journal</th>
+                                    <th style="text-align:right;color:#ffffff;">Inv. Amount</th>
+                                    <th style="text-align:right;color:#ffffff;">Due</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                <t t-set="receive_inv" t-value="0"/>
+                                <t t-set="receive_due" t-value="0"/>
+
+                                <t t-foreach="receive_docs.filtered(lambda l: l.inv_amount != 0 or l.due != 0)"
+                                   t-as="line">
+
+                                    <tr>
+
+                                        <td>
+                                            <span t-field="line.date"/>
+                                        </td>
+
+                                        <td>
+                                            <span t-field="line.journal_id"/>
+                                        </td>
+
+                                        <td align="right">
+                                            <span t-field="line.inv_amount"/>
+                                        </td>
+
+                                        <td align="right">
+                                            <span t-field="line.due"/>
+                                        </td>
+
+                                    </tr>
+
+                                    <t t-set="receive_inv"
+                                       t-value="receive_inv + line.inv_amount"/>
+
+                                    <t t-set="receive_due"
+                                       t-value="receive_due + line.due"/>
+
+                                </t>
+
+                                <tr>
+
+                                    <td colspan="2">
+                                        <b>Total</b>
+                                    </td>
+
+                                    <td align="right">
+                                        <b>
+                                            <span t-esc="receive_inv"
+                                                  t-options="{'widget': 'monetary', 'display_currency': docs[0].currency_id}"/>
+                                        </b>
+                                    </td>
+
+                                    <td align="right">
+                                        <b>
+                                            <span t-esc="receive_due"
+                                                  t-options="{'widget': 'monetary', 'display_currency': docs[0].currency_id}"/>
+                                        </b>
+                                    </td>
+
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                        <!-- =============================== -->
+                        <!-- PAYMENT REPORT -->
+                        <!-- =============================== -->
+
+                        <t t-set="payment_docs"
+                           t-value="docs.filtered(lambda l: l.partner_type == 'outbound')"/>
+
+                        <h4 style="margin-top:40px; color:#005088; font-weight:bold;">Payment Report</h4>
+
+                        <table class="table table-sm table-condensed">
+
+                            <thead>
+                                <tr style="background:#005088;color:#ffffff;">
+                                    <th style="color:#ffffff;">Date</th>
+                                    <th style="color:#ffffff;">Journal</th>
+                                    <th style="text-align:right;color:#ffffff;">Bill Amount</th>
+                                    <th style="text-align:right;color:#ffffff;">Due</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                <t t-set="payment_inv" t-value="0"/>
+                                <t t-set="payment_due" t-value="0"/>
+
+                                <t t-foreach="payment_docs.filtered(lambda l: l.inv_amount != 0 or l.due != 0)"
+                                   t-as="line">
+
+                                    <tr>
+
+                                        <td>
+                                            <span t-field="line.date"/>
+                                        </td>
+
+                                        <td>
+                                            <span t-field="line.journal_id"/>
+                                        </td>
+
+                                        <td align="right">
+                                            <span t-field="line.inv_amount"/>
+                                        </td>
+
+                                        <td align="right">
+                                            <span t-field="line.due"/>
+                                        </td>
+
+                                    </tr>
+
+                                    <t t-set="payment_inv"
+                                       t-value="payment_inv + line.inv_amount"/>
+
+                                    <t t-set="payment_due"
+                                       t-value="payment_due + line.due"/>
+
+                                </t>
+
+                                <tr>
+
+                                    <td colspan="2">
+                                        <b>Total</b>
+                                    </td>
+
+                                    <td align="right">
+                                        <b>
+                                            <span t-esc="payment_inv"
+                                                  t-options="{'widget': 'monetary', 'display_currency': docs[0].currency_id}"/>
+                                        </b>
+                                    </td>
+
+                                    <td align="right">
+                                        <b>
+                                            <span t-esc="payment_due"
+                                                  t-options="{'widget': 'monetary', 'display_currency': docs[0].currency_id}"/>
+                                        </b>
+                                    </td>
+
+                                </tr>
+                            </tbody>
+
+                        </table>
+                        <div class="row mt32">
+
+                            <div class="col-12">
+
+                                <table class="table table-bordered"
+                                       style="width: 60%; margin-left:auto; margin-right:0; text-align:center; vertical-align:middle;">
+
+                                    <tbody>
+
+                                        <!-- ================= RECEIVE ================= -->
+                                        <tr style="background:#E8E8E8;">
+
+                                            <td rowspan="2"
+                                                style="vertical-align: middle; text-align:center; padding:10px; width:20%;">
+                                                <b>Receive</b>
+                                            </td>
+
+                                            <!-- COLLECTION -->
+                                            <td style="width:25%; text-align:left; padding:10px;">
+                                                <b>Collection :</b>
+                                            </td>
+
+                                            <td style="width:25%; text-align:center; vertical-align:middle; padding:10px;">
+
+                                                <span t-esc="
+                            sum(docs.filtered(lambda l: l.partner_type == 'inbound').mapped('cash'))
+                            +
+                            sum(docs.filtered(lambda l: l.partner_type == 'inbound').mapped('bank'))
+                        "
+                                                      t-options="{'widget': 'monetary', 'display_currency': docs[0].currency_id}"/>
+
+                                            </td>
+
+                                        </tr>
+
+                                        <tr>
+
+                                            <!-- DUE -->
+                                            <td style="text-align:left; padding:10px;">
+                                                <b>Due :</b>
+                                            </td>
+
+                                            <td style="text-align:center; vertical-align:middle; padding:10px;">
+
+                                                <span t-esc="
+                            sum(docs.filtered(lambda l: l.partner_type == 'inbound').mapped('due'))
+                        "
+                                                      t-options="{'widget': 'monetary', 'display_currency': docs[0].currency_id}"/>
+
+                                            </td>
+
+                                        </tr>
+
+                                        <!-- ================= PAYMENT ================= -->
+                                        <tr style="background:#E8E8E8;">
+
+                                            <td rowspan="2"
+                                                style="vertical-align: middle; text-align:center; padding:10px;">
+                                                <b>Payment</b>
+                                            </td>
+
+                                            <!-- COLLECTION -->
+                                            <td style="text-align:left; padding:10px;">
+                                                <b>Collection :</b>
+                                            </td>
+
+                                            <td style="text-align:center; vertical-align:middle; padding:10px;">
+
+                                                <span t-esc="
+                            sum(docs.filtered(lambda l: l.partner_type == 'outbound').mapped('cash'))
+                            +
+                            sum(docs.filtered(lambda l: l.partner_type == 'outbound').mapped('bank'))
+                        "
+                                                      t-options="{'widget': 'monetary', 'display_currency': docs[0].currency_id}"/>
+
+                                            </td>
+
+                                        </tr>
+
+                                        <tr>
+
+                                            <!-- DUE -->
+                                            <td style="text-align:left; padding:10px;">
+                                                <b>Due :</b>
+                                            </td>
+
+                                            <td style="text-align:center; vertical-align:middle; padding:10px;">
+
+                                                <span t-esc="
+                            sum(docs.filtered(lambda l: l.partner_type == 'outbound').mapped('due'))
+                        "
+                                                      t-options="{'widget': 'monetary', 'display_currency': docs[0].currency_id}"/>
+
+                                            </td>
+
+                                        </tr>
+
+                                    </tbody>
+
+                                </table>
+
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Custom Footer -->
+                    <div class="footer" style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 10px; color: #555;">
+                        <div class="row pt-2" style="border-top: 1px solid #005088;">
+                            <div class="col-8 text-start text-left" style="text-align: left;">
+                                <span t-if="company.phone"><span t-esc="company.phone"/> | </span>
+                                <span t-if="company.email"><span t-esc="company.email"/> | </span>
+                                <span t-if="company.website"><span t-esc="company.website"/> | </span>
+                                <span t-if="company.vat">Tax ID: <span t-esc="company.vat"/></span>
+                            </div>
+                            <div class="col-4 text-end text-right" style="text-align: right;">
+                                Page <span class="page"/> of <span class="topage"/>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </template>
+
+    </data>
+</odoo>

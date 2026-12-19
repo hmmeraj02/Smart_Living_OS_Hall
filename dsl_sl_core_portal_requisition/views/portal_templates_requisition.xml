@@ -1,0 +1,655 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+<!-- ══ SIDEBAR INJECTION ══════════════════════════════════════════════
+     Injects My Requisitions link directly above My Profile link.
+════════════════════════════════════════════════════════════════════ -->
+<template id="portal_requisition_sidebar_block" name="Requisitions Sidebar Block"
+          inherit_id="dsl_sl_core_portal.portal_user_sidebar">
+    <xpath expr="//a[contains(@href,'/my/sl/profile')]" position="before">
+        <t t-if="(partner and partner.sl_partner_type and partner.sl_partner_type != 'student') or (env and env.user.partner_id.sl_partner_type and env.user.partner_id.sl_partner_type != 'student')">
+            <a href="/my/requisitions"
+               t-attf-class="#{page_name in ('sl_requisitions',) and 'active' or ''}">
+                <i class="fa fa-list-alt nav-icon"/>
+                <span class="nav-text">Requisitions</span>
+            </a>
+        </t>
+    </xpath>
+</template>
+
+
+<!-- ══ REQUISITION LIST ══════════════════════════════════════════════ -->
+<template id="portal_requisition_list" name="Requisitions">
+    <t t-call="portal.portal_layout">
+        <t t-set="page_name" t-value="'sl_requisitions'"/>
+        <div class="sidebar-overlay"/>
+        <div class="ci-portal-container">
+            <t t-call="dsl_sl_core_portal.portal_header_bar"/>
+
+            <div class="sl-portal-wrapper">
+                <t t-call="dsl_sl_core_portal.portal_user_sidebar"/>
+
+                <div class="sl-portal-main">
+
+                    <t t-call="dsl_sl_core_portal.portal_user_breadcrumb_bar">
+                        <li class="active">Requisitions</li>
+                    </t>
+
+                    <div class="ci-page-header">
+                        <div>
+                            <h1 class="ci-page-title">
+                                <i class="fa fa-list-alt text-primary me-2"/> Requisitions
+                            </h1>
+                            <p class="ci-page-subtitle">Submit and track requests for room items and amenities</p>
+                        </div>
+                        <div class="ci-page-actions">
+                            <a href="/my/requisition/new" class="btn btn-primary" style="display:inline-flex;align-items:center;gap:8px;padding:8px 18px;border-radius:10px;font-weight:600;font-size:13.5px;">
+                                <i class="fa fa-plus"/> New Requisition
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- ── Stats bar ── -->
+                    <div class="ci-sub-stats-grid">
+                        <div class="ci-sub-stat-card">
+                            <div>
+                                <div class="ci-sub-stat-label">Total</div>
+                                <div class="ci-sub-stat-value"><t t-esc="requisition_count"/></div>
+                            </div>
+                            <div class="ci-sub-stat-icon blue"><i class="fa fa-list-alt"/></div>
+                        </div>
+                        <div class="ci-sub-stat-card">
+                            <div>
+                                <div class="ci-sub-stat-label">New</div>
+                                <div class="ci-sub-stat-value">
+                                    <t t-esc="len(requisitions.filtered(lambda r: r.state == 'new'))"/>
+                                </div>
+                            </div>
+                            <div class="ci-sub-stat-icon purple"><i class="fa fa-plus-circle"/></div>
+                        </div>
+                        <div class="ci-sub-stat-card">
+                            <div>
+                                <div class="ci-sub-stat-label">In Progress</div>
+                                <div class="ci-sub-stat-value">
+                                    <t t-esc="len(requisitions.filtered(lambda r: r.state == 'in_progress'))"/>
+                                </div>
+                            </div>
+                            <div class="ci-sub-stat-icon amber"><i class="fa fa-spinner"/></div>
+                        </div>
+                        <div class="ci-sub-stat-card">
+                            <div>
+                                <div class="ci-sub-stat-label">Completed</div>
+                                <div class="ci-sub-stat-value">
+                                    <t t-esc="len(requisitions.filtered(lambda r: r.state == 'completed'))"/>
+                                </div>
+                            </div>
+                            <div class="ci-sub-stat-icon green"><i class="fa fa-check-circle"/></div>
+                        </div>
+                    </div>
+
+                    <!-- ── Requisitions Table ── -->
+                    <div class="ci-table-card">
+                        <div style="padding:14px 22px;border-bottom:1px solid var(--ci-line);background:#fbfdff;display:flex;align-items:center;justify-content:space-between;">
+                            <span style="font-size:14px;font-weight:700;color:var(--ci-navy);display:flex;align-items:center;gap:8px;">
+                                <i class="fa fa-history text-primary"/> Requisition History
+                            </span>
+                        </div>
+                        <div class="ci-table-responsive">
+                            <t t-if="not requisitions">
+                                <div class="ci-empty-state">
+                                    <i class="fa fa-list-alt"/>
+                                    <h3 style="font-size:16px;font-weight:700;color:var(--ci-navy);margin-top:8px;">No Requisitions Yet</h3>
+                                    <p>Submit your first requisition to request items for your room.</p>
+                                    <a href="/my/requisition/new" class="btn btn-primary btn-sm mt-3">
+                                        <i class="fa fa-plus me-1"/> New Requisition
+                                    </a>
+                                </div>
+                            </t>
+                            <t t-else="">
+                                <table class="ci-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Ref #</th>
+                                            <th>Title</th>
+                                            <th>Date</th>
+                                            <th>Items</th>
+                                            <th>Status</th>
+                                            <th style="text-align:right;">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="requisitions" t-as="req">
+                                            <t t-set="rs" t-value="req.state"/>
+                                            <tr>
+                                                <td style="font-weight:700;color:var(--ci-blue);">
+                                                    <t t-esc="req.code"/>
+                                                </td>
+                                                <td style="font-weight:600;color:var(--ci-navy);max-width:240px;">
+                                                    <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                                                        <t t-esc="req.name"/>
+                                                    </div>
+                                                </td>
+                                                <td style="color:var(--ci-muted);font-size:12.5px;">
+                                                    <t t-esc="req.requisition_date" t-options='{"widget":"date"}'/>
+                                                </td>
+                                                <td>
+                                                    <span style="font-weight:600;color:var(--ci-ink);">
+                                                        <t t-esc="len(req.requisition_line_ids)"/>
+                                                    </span>
+                                                    <span style="color:var(--ci-muted);font-size:12px;"> item(s)</span>
+                                                </td>
+                                                <td>
+                                                    <span t-attf-class="ci-pill #{'ci-pill-blue' if rs == 'new' else 'ci-pill-amber' if rs == 'in_progress' else 'ci-pill-orange' if rs == 'pending' else 'ci-pill-green' if rs == 'completed' else 'ci-pill-red'}">
+                                                        <t t-esc="rs.replace('_',' ').title()"/>
+                                                    </span>
+                                                </td>
+                                                <td style="text-align:right;">
+                                                    <a t-att-href="'/my/requisition/%d' % req.id" class="btn btn-sm btn-outline-primary" style="border-radius:20px;padding:3px 12px;font-size:12px;font-weight:600;">
+                                                        View <i class="fa fa-chevron-right ms-1"/>
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </t>
+                        </div>
+                    </div>
+
+                </div><!-- /.sl-portal-main -->
+            </div><!-- /.sl-portal-wrapper -->
+        </div><!-- /.ci-portal-container -->
+    </t>
+</template>
+
+
+<!-- ══ REQUISITION DETAIL ════════════════════════════════════════════ -->
+<template id="portal_requisition_detail" name="Requisition Detail">
+    <t t-call="portal.portal_layout">
+        <t t-set="page_name" t-value="'sl_requisitions'"/>
+        <div class="sidebar-overlay"/>
+        <div class="ci-portal-container">
+            <t t-call="dsl_sl_core_portal.portal_header_bar"/>
+
+            <div class="sl-portal-wrapper">
+                <t t-call="dsl_sl_core_portal.portal_user_sidebar"/>
+
+                <div class="sl-portal-main">
+
+                    <t t-call="dsl_sl_core_portal.portal_user_breadcrumb_bar">
+                        <li><a href="/my/requisitions">Requisitions</a></li>
+                        <li class="separator"><i class="fa fa-chevron-right"/></li>
+                        <li class="active"><t t-esc="requisition.code"/></li>
+                    </t>
+
+                    <div class="ci-page-header">
+                        <div>
+                            <h1 class="ci-page-title">
+                                <i class="fa fa-list-alt text-primary me-2"/> <t t-esc="requisition.name"/>
+                            </h1>
+                            <p class="ci-page-subtitle">Requisition Ref: <span class="fw-bold text-primary"><t t-esc="requisition.code"/></span></p>
+                        </div>
+                        <div class="ci-page-actions">
+                            <a href="/my/requisitions" class="btn btn-outline-secondary" style="border-radius:20px;padding:6px 16px;font-weight:600;font-size:13px;">
+                                <i class="fa fa-arrow-left me-1"/> Back to List
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- ── State variables ── -->
+                    <t t-set="rs" t-value="requisition.state"/>
+
+                    <!-- ── Hero Banner ── -->
+                    <div style="background:linear-gradient(135deg,var(--ci-navy) 0%,var(--ci-blue) 100%);border-radius:var(--ci-radius);padding:24px 28px;color:#fff;margin-bottom:24px;box-shadow:var(--ci-shadow-sm);">
+                        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;">
+                            <div>
+                                <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,0.7);margin-bottom:6px;">
+                                    Requisition Title
+                                </div>
+                                <div style="font-size:20px;font-weight:800;color:#fff;">
+                                    <t t-esc="requisition.name"/>
+                                </div>
+                                <div style="font-size:12.5px;color:rgba(255,255,255,0.8);margin-top:4px;">
+                                    <i class="fa fa-calendar-o me-1"/>
+                                    <t t-esc="requisition.requisition_date" t-options='{"widget":"date"}'/>
+                                </div>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:12px;">
+                                <span t-attf-class="ci-pill #{'ci-pill-blue' if rs == 'new' else 'ci-pill-amber' if rs == 'in_progress' else 'ci-pill-orange' if rs == 'pending' else 'ci-pill-green' if rs == 'completed' else 'ci-pill-red'}" style="font-size:13px;padding:6px 16px;">
+                                    <t t-esc="rs.replace('_',' ').title()"/>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ── Info chips ── -->
+                    <div class="ci-sub-stats-grid" style="margin-bottom:20px;">
+                        <div class="ci-sub-stat-card">
+                            <div>
+                                <div class="ci-sub-stat-label">SL Type</div>
+                                <div style="font-size:15px;font-weight:700;color:var(--ci-navy);">
+                                    <t t-esc="requisition.sl_type_id.name or '—'"/>
+                                </div>
+                            </div>
+                            <div class="ci-sub-stat-icon blue"><i class="fa fa-building"/></div>
+                        </div>
+
+                        <t t-if="requisition.sl_id">
+                            <div class="ci-sub-stat-card">
+                                <div>
+                                    <div class="ci-sub-stat-label">Location</div>
+                                    <div style="font-size:15px;font-weight:700;color:var(--ci-navy);">
+                                        <t t-esc="requisition.sl_id.name"/>
+                                    </div>
+                                    <t t-if="requisition.level_id or requisition.room_id">
+                                        <div style="font-size:11px;color:var(--ci-muted);margin-top:2px;">
+                                            <t t-if="requisition.level_id">Level <t t-esc="requisition.level_id.name"/></t>
+                                            <t t-if="requisition.level_id and requisition.room_id"> · </t>
+                                            <t t-if="requisition.room_id">Room <t t-esc="requisition.room_id.name"/></t>
+                                        </div>
+                                    </t>
+                                </div>
+                                <div class="ci-sub-stat-icon amber"><i class="fa fa-map-marker"/></div>
+                            </div>
+                        </t>
+
+                        <div class="ci-sub-stat-card">
+                            <div>
+                                <div class="ci-sub-stat-label">Items Count</div>
+                                <div class="ci-sub-stat-value"><t t-esc="len(requisition.requisition_line_ids)"/></div>
+                            </div>
+                            <div class="ci-sub-stat-icon purple"><i class="fa fa-cubes"/></div>
+                        </div>
+                    </div>
+
+                    <!-- ── Allocation injection (hall/residence) ── -->
+                    <div id="requisition_allocation_section" style="display:contents;">
+                        <!-- Hall module injects hall allocation card here -->
+                        <!-- Residence module injects residence allocation card here -->
+                    </div>
+
+                    <!-- ── Requested Items ── -->
+                    <div class="ci-table-card" style="margin-bottom:20px;">
+                        <div style="padding:14px 22px;border-bottom:1px solid var(--ci-line);background:#fbfdff;display:flex;align-items:gap:8px;">
+                            <i class="fa fa-cubes text-primary me-2"/>
+                            <span style="font-size:14px;font-weight:700;color:var(--ci-navy);">Requested Items</span>
+                        </div>
+                        <div class="ci-table-responsive">
+                            <t t-if="requisition.requisition_line_ids">
+                                <table class="ci-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="width:50px;">#</th>
+                                            <th>Product</th>
+                                            <th style="text-align:center;">Qty</th>
+                                            <th>Note</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="requisition.requisition_line_ids" t-as="line">
+                                            <tr>
+                                                <td style="color:var(--ci-muted);font-weight:600;">
+                                                    <t t-esc="line_index + 1"/>
+                                                </td>
+                                                <td style="font-weight:600;color:var(--ci-navy);">
+                                                    <t t-esc="line.product_id.name"/>
+                                                </td>
+                                                <td style="text-align:center;">
+                                                    <span class="badge bg-light text-dark px-3 py-1 border" style="font-size:13px;border-radius:8px;">
+                                                        <t t-esc="'%g' % line.quantity"/>
+                                                    </span>
+                                                </td>
+                                                <td style="color:var(--ci-muted);">
+                                                    <t t-esc="line.note or '—'"/>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </t>
+                            <t t-else="">
+                                <div style="padding:24px;text-align:center;color:var(--ci-muted);font-size:13.5px;">
+                                    No items on this requisition.
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+
+                    <!-- ── Note ── -->
+                    <t t-if="requisition.note">
+                        <div class="ci-table-card" style="margin-bottom:20px;">
+                            <div style="padding:14px 22px;border-bottom:1px solid var(--ci-line);background:#fbfdff;display:flex;align-items:center;gap:8px;">
+                                <i class="fa fa-sticky-note-o text-primary"/>
+                                <span style="font-size:14px;font-weight:700;color:var(--ci-navy);">Student Note</span>
+                            </div>
+                            <div style="padding:20px 24px;font-size:14px;color:var(--ci-ink);line-height:1.7;white-space:pre-line;">
+                                <t t-esc="requisition.note"/>
+                            </div>
+                        </div>
+                    </t>
+
+                    <!-- ── Response ── -->
+                    <div class="ci-table-card" style="margin-bottom:20px;">
+                        <t t-if="requisition.state == 'completed' and requisition.response_note">
+                            <div style="padding:14px 22px;border-bottom:1px solid var(--ci-line);background:#fbfdff;display:flex;align-items:center;gap:8px;">
+                                <i class="fa fa-check-circle text-success"/>
+                                <span style="font-size:14px;font-weight:700;color:var(--ci-navy);">Official Response</span>
+                            </div>
+                            <div style="padding:20px 24px;">
+                                <div style="display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--ci-green-light);border-radius:10px;border:1px solid #86efac;margin-bottom:16px;">
+                                    <i class="fa fa-check-circle" style="font-size:22px;color:var(--ci-green);flex-shrink:0;"/>
+                                    <div>
+                                        <div style="font-size:13.5px;font-weight:700;color:var(--ci-green);">Requisition Completed</div>
+                                        <div style="font-size:12px;color:var(--ci-muted);margin-top:2px;">
+                                            Responded by <strong><t t-esc="requisition.response_user_id.name or '—'"/></strong>
+                                            <t t-if="requisition.response_date">
+                                                · <t t-esc="requisition.response_date" t-options='{"widget":"date"}'/>
+                                            </t>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div style="background:#f8fafc;border-radius:10px;padding:18px;color:var(--ci-ink);font-size:14px;line-height:1.75;white-space:pre-line;border:1px solid var(--ci-line);">
+                                    <t t-esc="requisition.response_note"/>
+                                </div>
+                            </div>
+                        </t>
+                        <t t-else="">
+                            <div style="padding:14px 22px;border-bottom:1px solid var(--ci-line);background:#fbfdff;display:flex;align-items:center;gap:8px;">
+                                <i class="fa fa-reply text-primary"/>
+                                <span style="font-size:14px;font-weight:700;color:var(--ci-navy);">Official Response</span>
+                            </div>
+                            <div style="padding:36px 24px;text-align:center;">
+                                <div style="width:54px;height:54px;background:#fef3c7;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">
+                                    <i class="fa fa-hourglass-half" style="font-size:22px;color:#d97706;"/>
+                                </div>
+                                <div style="font-size:15px;font-weight:700;color:var(--ci-navy);margin-bottom:4px;">Awaiting Processing</div>
+                                <div style="font-size:13px;color:var(--ci-muted);max-width:320px;margin:0 auto;line-height:1.6;">
+                                    Your requisition has been received and is being processed by the administration.
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+
+                    <!-- ── Attachments ── -->
+                    <t t-if="attachments">
+                        <div class="ci-table-card">
+                            <div style="padding:14px 22px;border-bottom:1px solid var(--ci-line);background:#fbfdff;display:flex;align-items:center;gap:8px;">
+                                <i class="fa fa-paperclip text-primary"/>
+                                <span style="font-size:14px;font-weight:700;color:var(--ci-navy);">Attachments</span>
+                                <span class="ci-pill ci-pill-blue" style="margin-left:auto;">
+                                    <t t-esc="len(attachments)"/>
+                                </span>
+                            </div>
+                            <div style="padding:18px 22px;display:flex;flex-wrap:wrap;gap:12px;">
+                                <t t-foreach="attachments" t-as="att">
+                                    <a t-att-href="'/web/content/%d?download=true' % att.id"
+                                       target="_blank"
+                                       style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:#f8fafc;border:1px solid var(--ci-line);border-radius:10px;text-decoration:none;">
+                                        <div style="width:34px;height:34px;background:var(--ci-blue-light);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                            <i class="fa fa-file-o text-primary"/>
+                                        </div>
+                                        <div>
+                                            <div style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600;color:var(--ci-navy);">
+                                                <t t-esc="att.name"/>
+                                            </div>
+                                            <div style="font-size:11px;color:var(--ci-muted);">
+                                                <t t-if="att.file_size">
+                                                    <t t-esc="'%.1f KB' % (att.file_size / 1024.0)"/>
+                                                </t>
+                                            </div>
+                                        </div>
+                                        <i class="fa fa-download text-primary" style="font-size:13px;margin-left:8px;"/>
+                                    </a>
+                                </t>
+                            </div>
+                        </div>
+                    </t>
+
+                </div><!-- /.sl-portal-main -->
+            </div><!-- /.sl-portal-wrapper -->
+        </div><!-- /.ci-portal-container -->
+    </t>
+</template>
+
+
+<!-- ══ NEW REQUISITION FORM ══════════════════════════════════════════ -->
+<template id="portal_requisition_new" name="New Requisition">
+    <t t-call="portal.portal_layout">
+        <t t-set="page_name" t-value="'sl_requisitions'"/>
+        <div class="sidebar-overlay"/>
+        <div class="ci-portal-container">
+            <t t-call="dsl_sl_core_portal.portal_header_bar"/>
+
+            <div class="sl-portal-wrapper">
+                <t t-call="dsl_sl_core_portal.portal_user_sidebar"/>
+
+                <div class="sl-portal-main">
+
+                    <t t-call="dsl_sl_core_portal.portal_user_breadcrumb_bar">
+                        <li><a href="/my/requisitions">Requisitions</a></li>
+                        <li class="separator"><i class="fa fa-chevron-right"/></li>
+                        <li class="active">New Requisition</li>
+                    </t>
+
+                    <div class="ci-page-header">
+                        <div>
+                            <h1 class="ci-page-title">
+                                <i class="fa fa-plus-circle text-primary me-2"/> New Requisition
+                            </h1>
+                            <p class="ci-page-subtitle">Request room items, maintenance supplies, or personal allocation necessities</p>
+                        </div>
+                        <div class="ci-page-actions">
+                            <a href="/my/requisitions" class="btn btn-outline-secondary" style="border-radius:20px;padding:6px 16px;font-weight:600;font-size:13px;">
+                                <i class="fa fa-arrow-left me-1"/> Back to List
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Error banner -->
+                    <t t-if="error">
+                        <div class="alert alert-danger mb-4" role="alert">
+                            <i class="fa fa-exclamation-circle me-1"/> <t t-esc="error"/>
+                        </div>
+                    </t>
+
+                    <form action="/my/requisition/new/submit" method="post"
+                          enctype="multipart/form-data">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                        <div class="ci-form-card">
+                            <div class="ci-form-card-header">
+                                <h3 class="ci-form-card-title">
+                                    <i class="fa fa-list-alt text-primary me-2"/> Requisition Information
+                                </h3>
+                            </div>
+
+                            <div class="ci-form-card-body">
+
+                                <!-- ══ Allocation & Location (auto-filled by hall/residence modules) ══ -->
+                                <!-- Hall module:      injects read-only hall allocation card + hidden inputs -->
+                                <!-- Residence module: injects read-only residence allocation card + hidden inputs -->
+                                <div id="requisition_form_allocation_fields"/>
+
+                                <!-- Title -->
+                                <div class="ci-form-group">
+                                    <label class="ci-form-label" for="name">
+                                        Requisition Title <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="text" id="name" name="name"
+                                           class="ci-input"
+                                           placeholder="e.g. Request for study lamp / pillow replacement"
+                                           required="required"/>
+                                </div>
+
+                                <!-- Note -->
+                                <div class="ci-form-group">
+                                    <label class="ci-form-label" for="note">
+                                        Additional Note
+                                        <small class="text-muted ms-1">(optional)</small>
+                                    </label>
+                                    <textarea id="note" name="note"
+                                              class="ci-textarea"
+                                              rows="3"
+                                              placeholder="Any additional context, urgency, or instructions…"/>
+                                </div>
+
+                                <!-- ── Product Lines ── -->
+                                <div class="ci-form-group">
+                                    <label class="ci-form-label">
+                                        Requested Items <span class="text-danger">*</span>
+                                    </label>
+
+                                    <div style="border:1px solid var(--ci-line);border-radius:12px;overflow:hidden;background:#fff;">
+                                        <!-- Header -->
+                                        <div style="background:#f8fafc;padding:12px 18px;
+                                                    display:grid;grid-template-columns:1fr 100px 180px 40px;
+                                                    gap:12px;border-bottom:1px solid var(--ci-line);">
+                                            <div style="font-size:11px;font-weight:700;color:var(--ci-muted);text-transform:uppercase;letter-spacing:.5px;">Product</div>
+                                            <div style="font-size:11px;font-weight:700;color:var(--ci-muted);text-transform:uppercase;letter-spacing:.5px;text-align:center;">Qty</div>
+                                            <div style="font-size:11px;font-weight:700;color:var(--ci-muted);text-transform:uppercase;letter-spacing:.5px;">Note</div>
+                                            <div/>
+                                        </div>
+
+                                        <!-- Lines container -->
+                                        <div id="req-lines-container">
+                                            <!-- First row (cannot be removed) -->
+                                            <div class="req-line" style="padding:12px 18px;display:grid;grid-template-columns:1fr 100px 180px 40px;gap:12px;align-items:center;border-bottom:1px solid #f1f5f9;">
+                                                <select name="product_id" class="ci-select" style="margin:0;" required="required">
+                                                    <option value="">— Select item/product —</option>
+                                                    <t t-foreach="products" t-as="p">
+                                                        <option t-att-value="p.id"><t t-esc="p.name"/></option>
+                                                    </t>
+                                                </select>
+                                                <input type="number" name="quantity" class="ci-input"
+                                                       style="margin:0;text-align:center;" value="1" min="1" step="0.01" required="required"/>
+                                                <input type="text" name="line_note" class="ci-input"
+                                                       style="margin:0;" placeholder="Optional note"/>
+                                                <div/>
+                                            </div>
+                                        </div>
+
+                                        <!-- Add line button -->
+                                        <div style="padding:12px 18px;background:#fafbfc;border-top:1px solid #f1f5f9;">
+                                            <button type="button" id="add-req-line" class="btn btn-sm btn-outline-primary" style="display:inline-flex;align-items:center;gap:6px;border-radius:8px;font-weight:600;">
+                                                <i class="fa fa-plus"/> Add Another Item
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Product select template (hidden, cloned by JS) -->
+                                <template id="req-line-template">
+                                    <div class="req-line" style="padding:12px 18px;display:grid;grid-template-columns:1fr 100px 180px 40px;gap:12px;align-items:center;border-bottom:1px solid #f1f5f9;">
+                                        <select name="product_id" class="ci-select" style="margin:0;" required="required">
+                                            <option value="">— Select item/product —</option>
+                                            <t t-foreach="products" t-as="p">
+                                                <option t-att-value="p.id"><t t-esc="p.name"/></option>
+                                            </t>
+                                        </select>
+                                        <input type="number" name="quantity" class="ci-input"
+                                               style="margin:0;text-align:center;" value="1" min="1" step="0.01" required="required"/>
+                                        <input type="text" name="line_note" class="ci-input"
+                                               style="margin:0;" placeholder="Optional note"/>
+                                        <button type="button" class="remove-req-line btn btn-sm btn-outline-danger"
+                                                style="width:34px;height:34px;border-radius:8px;padding:0;display:flex;align-items:center;justify-content:center;">
+                                            <i class="fa fa-trash-o"/>
+                                        </button>
+                                    </div>
+                                </template>
+
+                                <!-- JS: dynamic line add/remove -->
+                                <script type="text/javascript">
+                                (function(){
+                                    var container = document.getElementById('req-lines-container');
+                                    var addBtn    = document.getElementById('add-req-line');
+                                    var tmpl      = document.getElementById('req-line-template');
+                                    if(!container || !addBtn || !tmpl) return;
+
+                                    addBtn.addEventListener('click', function(){
+                                        var clone = tmpl.content.cloneNode(true);
+                                        var row   = clone.querySelector('.req-line');
+                                        row.querySelector('.remove-req-line').addEventListener('click', function(){
+                                            row.remove();
+                                        });
+                                        container.appendChild(clone);
+                                    });
+                                })();
+                                </script>
+
+                                <!-- Attachments -->
+                                <div class="ci-form-group">
+                                    <label class="ci-form-label" for="attachments">
+                                        <i class="fa fa-paperclip text-primary me-1"/> Attachments
+                                        <small class="text-muted ms-1">(optional)</small>
+                                    </label>
+                                    <label for="attachments" id="attach-dropzone"
+                                           style="display:flex;flex-direction:column;align-items:center;
+                                                  justify-content:center;gap:8px;padding:24px 20px;
+                                                  border:2px dashed var(--ci-line);border-radius:12px;
+                                                  background:#fbfdff;cursor:pointer;transition:all .2s;
+                                                  text-align:center;">
+                                        <div style="width:42px;height:42px;background:var(--ci-blue-light);border-radius:10px;
+                                                    display:flex;align-items:center;justify-content:center;">
+                                            <i class="fa fa-cloud-upload" style="font-size:20px;color:var(--ci-blue);"/>
+                                        </div>
+                                        <div>
+                                            <div style="font-size:14px;font-weight:600;color:var(--ci-navy);">
+                                                Click to upload supporting documents
+                                            </div>
+                                            <div id="attach-hint" style="font-size:12px;color:var(--ci-muted);margin-top:2px;">
+                                                PDF, Images, Word, Excel — max 10 MB each
+                                            </div>
+                                        </div>
+                                        <input type="file" id="attachments" name="attachments"
+                                               multiple="multiple"
+                                               accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.gif,.webp,.txt"
+                                               style="display:none;"/>
+                                    </label>
+                                    <div id="attach-list" style="margin-top:8px;display:none;"/>
+                                </div>
+
+                                <script type="text/javascript">
+                                (function(){
+                                    var inp  = document.getElementById('attachments');
+                                    var hint = document.getElementById('attach-hint');
+                                    var zone = document.getElementById('attach-dropzone');
+                                    var list = document.getElementById('attach-list');
+                                    if(!inp) return;
+                                    inp.addEventListener('change', function(){
+                                        var files = Array.from(inp.files);
+                                        if(!files.length){ hint.textContent = 'PDF, Images, Word, Excel — max 10 MB each'; zone.style.borderColor='var(--ci-line)'; zone.style.background='#fbfdff'; list.style.display='none'; return; }
+                                        hint.textContent = files.length + ' file' + (files.length > 1 ? 's' : '') + ' selected';
+                                        zone.style.borderColor = 'var(--ci-blue)';
+                                        zone.style.background   = 'var(--ci-blue-light)';
+                                        list.style.display = 'block';
+                                        list.innerHTML = files.map(function(f){
+                                            return '<div style="display:flex;align-items:center;gap:8px;padding:8px 14px;background:#fff;border:1px solid var(--ci-line);border-radius:8px;margin-bottom:4px;font-size:12px;">' +
+                                                   '<i class="fa fa-file-o" style="color:var(--ci-blue);flex-shrink:0;"></i>' +
+                                                   '<span style="flex:1;color:var(--ci-navy);font-weight:600;">' + f.name + '</span>' +
+                                                   '<span style="color:var(--ci-muted);">' + (f.size/1024).toFixed(1) + ' KB</span></div>';
+                                        }).join('');
+                                    });
+                                })();
+                                </script>
+
+                                <!-- Actions -->
+                                <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:16px;padding-top:16px;border-top:1px solid var(--ci-line);">
+                                    <a href="/my/requisitions" class="btn btn-outline-secondary" style="border-radius:10px;padding:8px 20px;font-weight:600;">
+                                        Cancel
+                                    </a>
+                                    <button type="submit" class="btn btn-primary" style="border-radius:10px;padding:8px 24px;font-weight:700;">
+                                        <i class="fa fa-paper-plane me-1"/> Submit Requisition
+                                    </button>
+                                </div>
+
+                            </div><!-- /.ci-form-card-body -->
+                        </div><!-- /.ci-form-card -->
+                    </form>
+
+                </div><!-- /.sl-portal-main -->
+            </div><!-- /.sl-portal-wrapper -->
+        </div><!-- /.ci-portal-container -->
+    </t>
+</template>
+
+</odoo>

@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- ── Root App Menu ─────────────────────────────────────────── -->
+    <menuitem id="menu_sl_core_requisition_root"
+              name="Requisition"
+              web_icon="dsl_sl_core_requisition,static/description/icon.png"
+              sequence="58"/>
+
+    <!-- ── Hall Requisitions ─────────────────────────────────────── -->
+    <menuitem id="menu_sl_core_requisition"
+              name="Hall Requisitions"
+              parent="menu_sl_core_requisition_root"
+              action="action_dsl_sl_core_requisition"
+              sequence="20"
+              groups="dsl_sl_core_requisition.group_sl_core_requisition_user,dsl_sl_core_requisition.group_sl_core_requisition_manager"/>
+
+    <!-- ── Configuration ────────────────────────────────────────── -->
+    <menuitem id="menu_sl_core_requisition_config"
+              name="Configuration"
+              parent="menu_sl_core_requisition_root"
+              sequence="50"/>
+
+    <!-- Smart Living Products -->
+    <record id="action_sl_core_products" model="ir.actions.act_window">
+        <field name="name">Smart Living Products</field>
+        <field name="res_model">product.product</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_sl_product', '=', True)]</field>
+        <field name="context">{'default_is_sl_product': True}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Add your first Smart Living product
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_sl_core_products"
+              name="Smart Living Products"
+              parent="menu_sl_core_requisition_config"
+              action="action_sl_core_products"
+              sequence="10"
+              groups="dsl_sl_core_requisition.group_sl_core_requisition_manager"/>
+
+    <!-- Mail Templates -->
+    <record id="action_sl_core_requisition_mail_templates" model="ir.actions.act_window">
+        <field name="name">Mail Templates</field>
+        <field name="res_model">mail.template</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('model', '=', 'dsl.sl.core.requisition')]</field>
+        <field name="context">{'default_model': 'dsl.sl.core.requisition'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No mail templates found for this module.
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_sl_core_requisition_mail_templates"
+              name="Mail Templates"
+              parent="menu_sl_core_requisition_config"
+              action="action_sl_core_requisition_mail_templates"
+              sequence="20"
+              groups="dsl_sl_core_requisition.group_sl_core_requisition_manager"/>
+
+    <!-- ── Reports ───────────────────────────────────────────────── -->
+    <menuitem id="menu_sl_core_requisition_reports"
+              name="Reports"
+              parent="menu_sl_core_requisition_root"
+              sequence="40"/>
+
+    <menuitem id="menu_sl_core_requisition_summary_report"
+              name="Requisition Summary"
+              parent="menu_sl_core_requisition_reports"
+              action="action_sl_core_requisition_report_wizard"
+              sequence="5"
+              groups="dsl_sl_core_requisition.group_sl_core_requisition_manager"/>
+</odoo>

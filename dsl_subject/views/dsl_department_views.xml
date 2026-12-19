@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ════════════════════════════════════════════════════════════════════════
+         Faculty — Form View
+    ════════════════════════════════════════════════════════════════════════ -->
+    <record id="view_dsl_department_form" model="ir.ui.view">
+        <field name="name">dsl.department.form</field>
+        <field name="model">dsl.department</field>
+        <field name="arch" type="xml">
+            <form string="Faculty">
+                <sheet>
+                    <!-- Smart button: Programs count -->
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_subjects"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-book"
+                                invisible="subject_count == 0">
+                            <field name="subject_count" widget="statinfo" string="Programs"/>
+                        </button>
+                    </div>
+
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1>
+                            <field name="name" placeholder="Faculty Name…"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group string="Identification">
+                            <field name="code" readonly="1"/>
+                            <field name="department_code"/>
+                            <field name="active"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+
+                    <group string="Description">
+                        <field name="note" nolabel="1" colspan="2"
+                               placeholder="Optional notes about this faculty…"/>
+                    </group>
+
+                    <!-- Programs tab -->
+                    <notebook>
+                        <page string="Programs" name="subjects">
+                            <field name="subject_ids" context="{'default_department_id': id}">
+                                <list editable="bottom">
+                                    <field name="code" readonly="1"/>
+                                    <field name="subject_code"/>
+                                    <field name="name"/>
+                                    <field name="active"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ════════════════════════════════════════════════════════════════════════
+         Faculty — List View
+    ════════════════════════════════════════════════════════════════════════ -->
+    <record id="view_dsl_department_list" model="ir.ui.view">
+        <field name="name">dsl.department.list</field>
+        <field name="model">dsl.department</field>
+        <field name="arch" type="xml">
+            <list string="Faculties" default_order="name asc">
+                <field name="code"/>
+                <field name="department_code"/>
+                <field name="name"/>
+                <field name="subject_count" string="Programs"/>
+                <field name="active" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ════════════════════════════════════════════════════════════════════════
+         Faculty — Search View
+    ════════════════════════════════════════════════════════════════════════ -->
+    <record id="view_dsl_department_search" model="ir.ui.view">
+        <field name="name">dsl.department.search</field>
+        <field name="model">dsl.department</field>
+        <field name="arch" type="xml">
+            <search string="Search Faculties">
+                <field name="name" string="Faculty"/>
+                <field name="department_code"/>
+                <field name="code"/>
+                <filter string="Active" name="active" domain="[('active','=',True)]"/>
+                <filter string="Archived" name="archived" domain="[('active','=',False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- ════════════════════════════════════════════════════════════════════════
+         Faculty — Action
+    ════════════════════════════════════════════════════════════════════════ -->
+    <record id="action_dsl_department" model="ir.actions.act_window">
+        <field name="name">Faculties</field>
+        <field name="res_model">dsl.department</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_dsl_department_search"/>
+        <field name="context">{'search_default_active': 1}</field>
+    </record>
+
+</odoo>

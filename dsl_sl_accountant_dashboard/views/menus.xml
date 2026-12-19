@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Top-level app: the accountant's one-stop desk -->
+        <menuitem id="menu_dsl_sl_accountant_dashboard_root"
+                  name="Accounts MIS"
+                  web_icon="dsl_sl_accountant_dashboard,static/description/icon.png"
+                  groups="dsl_sl_accountant_dashboard.group_accountant_dashboard_admin"
+                  sequence="3"/>
+
+        <menuitem id="menu_dsl_sl_accountant_dashboard_main"
+                  name="Dashboard"
+                  parent="menu_dsl_sl_accountant_dashboard_root"
+                  action="action_dsl_sl_accountant_dashboard"
+                  sequence="1"/>
+
+        <!-- ── Collections: cashier desk and tenancy clearances ── -->
+        <menuitem id="menu_dsl_acc_collections" name="Collections" parent="menu_dsl_sl_accountant_dashboard_root" sequence="5"/>
+        <menuitem id="menu_dsl_acc_collections_desk" name="Cashier &amp; Collections" parent="menu_dsl_acc_collections"
+                  action="action_dsl_acc_collections" sequence="1"/>
+        <menuitem id="menu_dsl_acc_collections_clearances" name="Tenancy Clearances" parent="menu_dsl_acc_collections"
+                  action="action_dsl_acc_clearances" sequence="2"/>
+
+        <!-- ── Customers: student / customer invoices and receipts ── -->
+        <menuitem id="menu_dsl_acc_customers" name="Customers" parent="menu_dsl_sl_accountant_dashboard_root" sequence="10"/>
+        <menuitem id="menu_dsl_acc_invoices" name="Invoices" parent="menu_dsl_acc_customers"
+                  action="account.action_move_out_invoice_type" sequence="1"/>
+        <menuitem id="menu_dsl_acc_credit_notes" name="Credit Notes" parent="menu_dsl_acc_customers"
+                  action="account.action_move_out_refund_type" sequence="2"/>
+        <menuitem id="menu_dsl_acc_customer_payments" name="Payments" parent="menu_dsl_acc_customers"
+                  action="account.action_account_payments" sequence="3"/>
+        <menuitem id="menu_dsl_acc_customer_list" name="Customers" parent="menu_dsl_acc_customers"
+                  action="account.res_partner_action_customer" sequence="9"/>
+
+        <!-- ── Vendors: bills and payments ── -->
+        <menuitem id="menu_dsl_acc_vendors" name="Vendors" parent="menu_dsl_sl_accountant_dashboard_root" sequence="20"/>
+        <menuitem id="menu_dsl_acc_vendor_desk" name="Vendor Bills &amp; AP" parent="menu_dsl_acc_vendors"
+                  action="action_dsl_acc_payables" sequence="0"/>
+        <menuitem id="menu_dsl_acc_bills" name="Bills" parent="menu_dsl_acc_vendors"
+                  action="account.action_move_in_invoice_type" sequence="1"/>
+        <menuitem id="menu_dsl_acc_refunds" name="Refunds" parent="menu_dsl_acc_vendors"
+                  action="account.action_move_in_refund_type" sequence="2"/>
+        <menuitem id="menu_dsl_acc_vendor_payments" name="Payments" parent="menu_dsl_acc_vendors"
+                  action="account.action_account_payments_payable" sequence="3"/>
+        <menuitem id="menu_dsl_acc_vendor_list" name="Vendors" parent="menu_dsl_acc_vendors"
+                  action="account.res_partner_action_supplier" sequence="9"/>
+
+        <!-- ── Treasury: cash, bank and liquidity ── -->
+        <menuitem id="menu_dsl_acc_treasury" name="Treasury" parent="menu_dsl_sl_accountant_dashboard_root" sequence="25"/>
+        <menuitem id="menu_dsl_acc_treasury_desk" name="Treasury &amp; Liquidity" parent="menu_dsl_acc_treasury"
+                  action="action_dsl_acc_treasury" sequence="1"/>
+        <menuitem id="menu_dsl_acc_treasury_journals" name="Bank &amp; Cash Journals" parent="menu_dsl_acc_treasury"
+                  action="account.open_account_journal_dashboard_kanban" sequence="2"/>
+
+        <!-- ── Accounting: journals, entries, chart of accounts ── -->
+        <menuitem id="menu_dsl_acc_accounting" name="Accounting" parent="menu_dsl_sl_accountant_dashboard_root" sequence="30"/>
+        <menuitem id="menu_dsl_acc_journal_dashboard" name="Bank &amp; Cash Journals" parent="menu_dsl_acc_accounting"
+                  action="account.open_account_journal_dashboard_kanban" sequence="1"/>
+        <menuitem id="menu_dsl_acc_journal_entries" name="Journal Entries" parent="menu_dsl_acc_accounting"
+                  action="account.action_move_journal_line" sequence="2"/>
+        <menuitem id="menu_dsl_acc_journal_items" name="Journal Items" parent="menu_dsl_acc_accounting"
+                  action="account.action_account_moves_all" sequence="3"/>
+        <menuitem id="menu_dsl_acc_coa" name="Chart of Accounts" parent="menu_dsl_acc_accounting"
+                  action="account.action_account_form" sequence="4"/>
+        <menuitem id="menu_dsl_acc_journals" name="Journals" parent="menu_dsl_acc_accounting"
+                  action="account.action_account_journal_form" sequence="5"
+                  groups="account.group_account_manager"/>
+
+        <!-- ── Bill & Budget: budgets, advances, bill adjustments, approvals ── -->
+        <menuitem id="menu_dsl_acc_bb" name="Bill &amp; Budget" parent="menu_dsl_sl_accountant_dashboard_root" sequence="40"/>
+        <menuitem id="menu_dsl_acc_bb_desk" name="Bills &amp; Budget Desk" parent="menu_dsl_acc_bb"
+                  action="action_dsl_acc_bb" sequence="0"/>
+        <menuitem id="menu_dsl_acc_bb_approvals" name="Approvals" parent="menu_dsl_acc_bb"
+                  action="dsl_bill_and_budget.action_approval_dashboard_unified" sequence="1"/>
+        <menuitem id="menu_dsl_acc_bb_budgets" name="Budgets" parent="menu_dsl_acc_bb"
+                  action="dsl_bill_and_budget.job_summary_name" sequence="2"/>
+        <menuitem id="menu_dsl_acc_bb_advances" name="Advances" parent="menu_dsl_acc_bb"
+                  action="dsl_bill_and_budget.job_advance_name" sequence="3"/>
+        <menuitem id="menu_dsl_acc_bb_bills" name="Bill Adjustments" parent="menu_dsl_acc_bb"
+                  action="dsl_bill_and_budget.menu_bill_generate" sequence="4"/>
+        <menuitem id="menu_dsl_acc_bb_work_orders" name="Work Orders" parent="menu_dsl_acc_bb"
+                  action="dsl_bill_and_budget.work_order_number" sequence="5"/>
+        <menuitem id="menu_dsl_acc_bb_cost_centers" name="Cost Centers" parent="menu_dsl_acc_bb"
+                  action="dsl_bill_and_budget.job_center_name" sequence="6"/>
+        <menuitem id="menu_dsl_acc_bb_jobs" name="Jobs" parent="menu_dsl_acc_bb"
+                  action="dsl_bill_and_budget.job_create_name" sequence="7"/>
+        <menuitem id="menu_dsl_acc_bb_limits" name="Approval Limits" parent="menu_dsl_acc_bb"
+                  action="dsl_bill_and_budget.amount_approver_limit_action" sequence="8"
+                  groups="dsl_bill_and_budget.bill_and_budget_manager"/>
+
+        <!-- ── Operations: manual accounting operations from the Accounting app ── -->
+        <menuitem id="menu_dsl_acc_operations" name="Operations" parent="menu_dsl_sl_accountant_dashboard_root" sequence="45"/>
+        <menuitem id="menu_dsl_acc_operations_expense_entries" name="Expense Entries" parent="menu_dsl_acc_operations"
+                  action="dsl_external_entries.action_view_expense_entries" sequence="10"/>
+        <menuitem id="menu_dsl_acc_operations_income_entries" name="Miscellaneous Income" parent="menu_dsl_acc_operations"
+                  action="dsl_external_entries.action_view_income_entries" sequence="20"/>
+        <menuitem id="menu_dsl_acc_operations_internal_transfer" name="Internal Transfer" parent="menu_dsl_acc_operations"
+                  action="dsl_external_entries.action_view_internal_transfer" sequence="30"/>
+
+        <!-- ── Reports: financial statements, ledgers and aging ── -->
+        <menuitem id="menu_dsl_acc_reports" name="Reports" parent="menu_dsl_sl_accountant_dashboard_root" sequence="50"/>
+        <menuitem id="menu_dsl_acc_reports_desk" name="Financial Statements &amp; Aging" parent="menu_dsl_acc_reports"
+                  action="action_dsl_acc_reports" sequence="1" active="False"/>
+        <menuitem id="menu_dsl_acc_report_balance_c1" name="Balance Report C1" parent="menu_dsl_acc_reports"
+                  action="action_dsl_acc_report_balance_c1" sequence="1"/>
+        <menuitem id="menu_dsl_acc_report_trial_balance" name="Trial Balance" parent="menu_dsl_acc_reports"
+                  action="action_dsl_acc_report_trial_balance" sequence="2"/>
+        <menuitem id="menu_dsl_acc_report_profit_loss" name="Profit &amp; Loss" parent="menu_dsl_acc_reports"
+                  action="action_dsl_acc_report_profit_loss" sequence="3"/>
+        <menuitem id="menu_dsl_acc_report_cash_flow" name="Cash Flow" parent="menu_dsl_acc_reports"
+                  action="action_dsl_acc_report_cash_flow" sequence="4"/>
+        <menuitem id="menu_dsl_acc_report_cash_book" name="Cash / Day / Bank Book" parent="menu_dsl_acc_reports"
+                  action="action_dsl_acc_report_cash_book" sequence="5"/>
+        <menuitem id="menu_dsl_acc_report_gl_group" name="General Ledger Sp1" parent="menu_dsl_acc_reports"
+                  action="action_dsl_acc_report_gl_group" sequence="6"/>
+        <menuitem id="menu_dsl_acc_report_income_expense" name="Receipts &amp; Payments Report" parent="menu_dsl_acc_reports"
+                  action="action_dsl_acc_report_income_expense" sequence="7"/>
+        <menuitem id="menu_dsl_acc_report_equity" name="Changes in Equity" parent="menu_dsl_acc_reports"
+                  action="action_dsl_acc_report_equity" sequence="8"/>
+
+        <!-- ── Financial Budget: Budgets & Budgetary Positions (om_account_budget) ── -->
+        <menuitem id="menu_dsl_acc_budget" name="Budget" parent="menu_dsl_sl_accountant_dashboard_root" sequence="55"/>
+        <menuitem id="menu_dsl_acc_budget_budgets" name="Budgets" parent="menu_dsl_acc_budget"
+                  action="om_account_budget.act_crossovered_budget_view" sequence="1"/>
+        <menuitem id="menu_dsl_acc_budget_positions" name="Budgetary Positions" parent="menu_dsl_acc_budget"
+                  action="om_account_budget.open_budget_post_form" sequence="2"/>
+
+        <!-- The old, separate Reporting menu stays hidden. Reports now live in the menu above. -->
+        <menuitem id="menu_dsl_acc_reporting" name="Reporting" parent="menu_dsl_sl_accountant_dashboard_root"
+                  sequence="50" active="False"/>
+        <menuitem id="menu_dsl_acc_fin_statements" name="Hall Financial Statements" parent="menu_dsl_acc_reporting"
+                  sequence="1" active="False"/>
+        <menuitem id="menu_dsl_acc_invoice_analysis" name="Invoice Analysis" parent="menu_dsl_acc_reporting"
+                  sequence="2" active="False"/>
+
+        <!-- ── Configuration ── -->
+        <menuitem id="menu_dsl_acc_config" name="Configuration" parent="menu_dsl_sl_accountant_dashboard_root" sequence="90"
+                  groups="account.group_account_manager"/>
+        <menuitem id="menu_dsl_acc_cfg_layers" name="Reporting Layers" parent="menu_dsl_acc_config"
+                  action="dsl_financial_reports.action_dsl_coa_layer" sequence="1"
+                  groups="dsl_financial_reports.group_dsl_fin_layer_manager"/>
+        <menuitem id="menu_dsl_acc_cfg_terms" name="Payment Terms" parent="menu_dsl_acc_config"
+                  action="account.action_payment_term_form" sequence="2"/>
+        <menuitem id="menu_dsl_acc_cfg_taxes" name="Taxes" parent="menu_dsl_acc_config"
+                  action="account.action_tax_form" sequence="3"/>
+        <menuitem id="menu_dsl_acc_income_tax" name="Income Tax Overview" parent="menu_dsl_acc_config"
+                  action="dsl_financial_reports.action_income_tax_overview" sequence="4"
+                  groups="account.group_account_manager"/>
+        <menuitem id="menu_dsl_acc_coa_config" name="COA Configuration" parent="menu_dsl_acc_config" sequence="2" groups="dsl_financial_reports.group_dsl_fin_layer_manager"/>
+        <menuitem id="menu_dsl_acc_coa_sheet" name="Configuration Sheet" parent="menu_dsl_acc_coa_config" action="dsl_financial_reports.action_dsl_coa_layer" sequence="1"/>
+        <menuitem id="menu_dsl_acc_coa_level_1" name="Top Layer (L1)" parent="menu_dsl_acc_coa_config" action="dsl_financial_reports.action_dsl_coa_layer_1" sequence="2"/>
+        <menuitem id="menu_dsl_acc_coa_level_2" name="2nd Layer" parent="menu_dsl_acc_coa_config" action="dsl_financial_reports.action_dsl_coa_layer_2" sequence="3"/>
+        <menuitem id="menu_dsl_acc_coa_level_3" name="3rd Layer (Audit)" parent="menu_dsl_acc_coa_config" action="dsl_financial_reports.action_dsl_coa_layer_3" sequence="4"/>
+        <menuitem id="menu_dsl_acc_coa_level_4" name="4th Layer (Audit)" parent="menu_dsl_acc_coa_config" action="dsl_financial_reports.action_dsl_coa_layer_4" sequence="5"/>
+        <menuitem id="menu_dsl_acc_coa_level_5" name="5th Layer (GL Linked)" parent="menu_dsl_acc_coa_config" action="dsl_financial_reports.action_dsl_coa_layer_5" sequence="6"/>
+        <menuitem id="menu_dsl_acc_coa_level_6" name="6th Layer (Final GL)" parent="menu_dsl_acc_coa_config" action="dsl_financial_reports.action_dsl_coa_layer_6" sequence="7"/>
+    </data>
+</odoo>

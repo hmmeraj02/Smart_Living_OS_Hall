@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_dsl_sl_core_venue_admin,dsl.sl.core.venue admin,model_dsl_sl_core_venue,dsl_sl_core_venue_reservation.group_venue_admin,1,1,1,1
+access_dsl_sl_core_venue_user,dsl.sl.core.venue user,model_dsl_sl_core_venue,dsl_sl_core_venue_reservation.group_venue_user,1,1,1,0
+access_dsl_sl_core_venue_portal,dsl.sl.core.venue portal,model_dsl_sl_core_venue,base.group_portal,1,1,1,0
+access_dsl_room_core_venue_user,dsl.room core venue read user,model_dsl_room,dsl_sl_core_venue_reservation.group_venue_user,1,0,0,0
+access_dsl_room_core_venue_portal,dsl.room core venue portal,model_dsl_room,base.group_portal,1,0,0,0
+access_dsl_room_type_core_venue_user,dsl.room.type core venue read user,model_dsl_room_type,dsl_sl_core_venue_reservation.group_venue_user,1,0,0,0
+access_dsl_room_type_core_venue_portal,dsl.room.type core venue portal,model_dsl_room_type,base.group_portal,1,0,0,0

@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_cs_asset_schedule_report,cs.asset.schedule.report,model_cs_asset_schedule_report,account.group_account_user,1,1,1,1
+access_cs_asset_report_wizard,cs.asset.report.wizard,model_cs_asset_report_wizard,account.group_account_user,1,1,1,1

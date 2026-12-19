@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- Sequence for DSL Faculty Code -->
+        <record id="seq_dsl_faculty" model="ir.sequence">
+            <field name="name">DSL Faculty</field>
+            <field name="code">dsl.faculty</field>
+            <field name="prefix">FAC-</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+    </data>
+</odoo>

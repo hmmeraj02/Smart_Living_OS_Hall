@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+<!-- ══ INJECT Hall Allocation read-only card + hidden inputs into new requisition form ══ -->
+<template id="portal_requisition_new_hall_fields"
+          name="Hall — Allocation Field on New Requisition"
+          inherit_id="dsl_sl_core_portal_requisition.portal_requisition_new">
+    <xpath expr="//div[@id='requisition_form_allocation_fields']" position="inside">
+        <t t-if="default_hall_alloc">
+            <!-- Hidden inputs — auto-filled, submitted with form -->
+            <input type="hidden" name="hall_allocation_id" t-att-value="default_hall_alloc.id"/>
+            <input type="hidden" name="sl_id"    t-att-value="default_hall_alloc.sl_id.id    or ''"/>
+            <input type="hidden" name="level_id" t-att-value="default_hall_alloc.level_id.id or ''"/>
+            <input type="hidden" name="room_id"  t-att-value="default_hall_alloc.room_id.id  or ''"/>
+
+            <!-- Read-only display card (blue / hall palette) -->
+            <div class="ci-form-group">
+                <label class="ci-form-label">
+                    <i class="fa fa-home me-1 text-primary"/> Hall Allocation
+                </label>
+                <div style="background:var(--ci-blue-light);border:1px solid #bfdbfe;border-radius:12px;padding:16px 20px;">
+                    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+                        <i class="fa fa-lock text-primary" style="font-size:12px;"/>
+                        <span style="font-size:11px;font-weight:700;color:var(--ci-blue);text-transform:uppercase;letter-spacing:.5px;">Auto-detected from your allocation</span>
+                    </div>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;">
+
+                        <!-- Allocation -->
+                        <div style="background:#fff;border:1px solid #dbeafe;border-radius:10px;padding:10px 14px;">
+                            <div style="font-size:10px;font-weight:700;color:#93c5fd;text-transform:uppercase;
+                                         letter-spacing:.4px;margin-bottom:3px;">Allocation</div>
+                            <div style="font-size:13px;font-weight:700;color:#1d4ed8;">
+                                <t t-esc="default_hall_alloc.name"/>
+                            </div>
+                        </div>
+
+                        <!-- Hall / Building -->
+                        <div style="background:#fff;border:1px solid #dbeafe;border-radius:10px;padding:10px 14px;">
+                            <div style="font-size:10px;font-weight:700;color:#93c5fd;text-transform:uppercase;
+                                         letter-spacing:.4px;margin-bottom:3px;">Hall</div>
+                            <div style="font-size:13px;font-weight:600;color:#111827;">
+                                <t t-esc="default_hall_alloc.sl_id.name or '—'"/>
+                            </div>
+                        </div>
+
+                        <!-- Level -->
+                        <t t-if="default_hall_alloc.level_id">
+                            <div style="background:#fff;border:1px solid #dbeafe;border-radius:10px;padding:10px 14px;">
+                                <div style="font-size:10px;font-weight:700;color:#93c5fd;text-transform:uppercase;
+                                             letter-spacing:.4px;margin-bottom:3px;">Level</div>
+                                <div style="font-size:13px;font-weight:600;color:#111827;">
+                                    <t t-esc="default_hall_alloc.level_id.name"/>
+                                </div>
+                            </div>
+                        </t>
+
+                        <!-- Room -->
+                        <t t-if="default_hall_alloc.room_id">
+                            <div style="background:#fff;border:1px solid #dbeafe;border-radius:10px;padding:10px 14px;">
+                                <div style="font-size:10px;font-weight:700;color:#93c5fd;text-transform:uppercase;
+                                             letter-spacing:.4px;margin-bottom:3px;">Room</div>
+                                <div style="font-size:13px;font-weight:600;color:#111827;">
+                                    <t t-esc="default_hall_alloc.room_id.name"/>
+                                </div>
+                            </div>
+                        </t>
+
+                    </div><!-- /chip grid -->
+                </div>
+            </div>
+        </t>
+    </xpath>
+</template>
+
+
+<!-- ══ INJECT Hall Allocation chip row into requisition detail ═══════ -->
+<template id="portal_requisition_detail_hall_alloc"
+          name="Hall — Allocation Detail Section"
+          inherit_id="dsl_sl_core_portal_requisition.portal_requisition_detail">
+    <xpath expr="//div[@id='requisition_allocation_section']" position="inside">
+        <t t-if="requisition.sl_type_id and requisition.sl_type_id.search_code == 'SH'
+                  and requisition.allocation_id">
+
+            <!-- Section label -->
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;margin-top:8px;">
+                <div style="width:28px;height:28px;background:var(--ci-blue-light);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <i class="fa fa-home text-primary" style="font-size:13px;"/>
+                </div>
+                <span style="font-size:13px;font-weight:700;color:var(--ci-navy);text-transform:uppercase;letter-spacing:.5px;">Hall Allocation</span>
+                <div style="flex:1;height:1px;background:var(--ci-line);margin-left:4px;"/>
+            </div>
+
+            <!-- Chip grid -->
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+                         gap:10px;margin-bottom:16px;">
+
+                <!-- Ref -->
+                <div style="background:#fff;border:1.5px solid #dbeafe;border-radius:12px;
+                             padding:13px 16px;display:flex;align-items:center;gap:10px;
+                             box-shadow:0 1px 4px rgba(37,99,235,.06);">
+                    <div style="width:34px;height:34px;border-radius:9px;background:#eff6ff;
+                                display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        <i class="fa fa-hashtag" style="color:#2563eb;font-size:13px;"/>
+                    </div>
+                    <div>
+                        <div style="font-size:10px;font-weight:700;text-transform:uppercase;
+                                    letter-spacing:.5px;color:#93c5fd;margin-bottom:2px;">Ref #</div>
+                        <div style="font-size:13px;font-weight:700;color:#1d4ed8;">
+                            <t t-esc="requisition.allocation_id.name"/>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hall -->
+                <div style="background:#fff;border:1.5px solid #dbeafe;border-radius:12px;
+                             padding:13px 16px;display:flex;align-items:center;gap:10px;
+                             box-shadow:0 1px 4px rgba(37,99,235,.06);">
+                    <div style="width:34px;height:34px;border-radius:9px;background:#eff6ff;
+                                display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        <i class="fa fa-home" style="color:#2563eb;font-size:13px;"/>
+                    </div>
+                    <div>
+                        <div style="font-size:10px;font-weight:700;text-transform:uppercase;
+                                    letter-spacing:.5px;color:#93c5fd;margin-bottom:2px;">Hall</div>
+                        <div style="font-size:13px;font-weight:600;color:#111827;">
+                            <t t-esc="requisition.allocation_id.sl_id.name or '—'"/>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Level -->
+                <t t-if="requisition.allocation_id.level_id">
+                    <div style="background:#fff;border:1.5px solid #dbeafe;border-radius:12px;
+                                 padding:13px 16px;display:flex;align-items:center;gap:10px;
+                                 box-shadow:0 1px 4px rgba(37,99,235,.06);">
+                        <div style="width:34px;height:34px;border-radius:9px;background:#eff6ff;
+                                    display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <i class="fa fa-bars" style="color:#2563eb;font-size:13px;"/>
+                        </div>
+                        <div>
+                            <div style="font-size:10px;font-weight:700;text-transform:uppercase;
+                                        letter-spacing:.5px;color:#93c5fd;margin-bottom:2px;">Level</div>
+                            <div style="font-size:13px;font-weight:600;color:#111827;">
+                                <t t-esc="requisition.allocation_id.level_id.name"/>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+
+                <!-- Room -->
+                <t t-if="requisition.allocation_id.room_id">
+                    <div style="background:#fff;border:1.5px solid #dbeafe;border-radius:12px;
+                                 padding:13px 16px;display:flex;align-items:center;gap:10px;
+                                 box-shadow:0 1px 4px rgba(37,99,235,.06);">
+                        <div style="width:34px;height:34px;border-radius:9px;background:#eff6ff;
+                                    display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <i class="fa fa-bed" style="color:#2563eb;font-size:13px;"/>
+                        </div>
+                        <div>
+                            <div style="font-size:10px;font-weight:700;text-transform:uppercase;
+                                        letter-spacing:.5px;color:#93c5fd;margin-bottom:2px;">Room</div>
+                            <div style="font-size:13px;font-weight:600;color:#111827;">
+                                <t t-esc="requisition.allocation_id.room_id.name"/>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+
+                <!-- Semester -->
+                <t t-if="requisition.allocation_id.semester_id">
+                    <div style="background:#fff;border:1.5px solid #dbeafe;border-radius:12px;
+                                 padding:13px 16px;display:flex;align-items:center;gap:10px;
+                                 box-shadow:0 1px 4px rgba(37,99,235,.06);">
+                        <div style="width:34px;height:34px;border-radius:9px;background:#eff6ff;
+                                    display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <i class="fa fa-calendar" style="color:#2563eb;font-size:13px;"/>
+                        </div>
+                        <div>
+                            <div style="font-size:10px;font-weight:700;text-transform:uppercase;
+                                        letter-spacing:.5px;color:#93c5fd;margin-bottom:2px;">Semester</div>
+                            <div style="font-size:13px;font-weight:600;color:#111827;">
+                                <t t-esc="requisition.allocation_id.semester_id.name"/>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+
+            </div><!-- /chip grid -->
+        </t>
+    </xpath>
+</template>
+
+<!-- ══ INJECT Hall Allocation check into requisition list ════════════ -->
+<template id="portal_requisition_list_hall_check" name="Hall — Allocation Check on Requisition List"
+          inherit_id="dsl_sl_core_portal_requisition.portal_requisition_list">
+    <!-- Replace the New Requisition action button if no allocation -->
+    <xpath expr="//div[hasclass('ci-page-actions')]" position="replace">
+        <div class="ci-page-actions">
+            <t t-if="has_hall_alloc">
+                <a href="/my/requisition/new" class="btn btn-primary" style="display:inline-flex;align-items:center;gap:8px;padding:8px 18px;border-radius:10px;font-weight:600;font-size:13.5px;">
+                    <i class="fa fa-plus"/> New Requisition
+                </a>
+            </t>
+            <t t-else="">
+                <a href="/my/hall/allocation/new" class="btn" style="display:inline-flex;align-items:center;gap:8px;padding:8px 18px;border-radius:10px;font-weight:600;font-size:13.5px;background:#fffbeb;border:1px solid #fde68a;color:#b45309;" title="Provost-approved hall allocation required">
+                    <i class="fa fa-bed me-1"/> Apply for Hall Allocation
+                </a>
+            </t>
+        </div>
+    </xpath>
+
+    <!-- Insert Error / Warning Alert above stats bar -->
+    <xpath expr="//div[hasclass('ci-sub-stats-grid')]" position="before">
+        <t t-if="error">
+            <div class="alert alert-danger d-flex align-items-center gap-2 mb-4 p-3" style="border-radius:12px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;">
+                <i class="fa fa-exclamation-triangle" style="font-size:18px;"/>
+                <div><t t-esc="error"/></div>
+            </div>
+        </t>
+        <t t-if="not has_hall_alloc">
+            <div class="alert alert-warning d-flex align-items-center justify-content-between gap-3 mb-4 p-3" style="border-radius:12px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="fa fa-info-circle" style="font-size:20px;color:#d97706;"/>
+                    <div>
+                        <strong>Hall Allocation Required:</strong> You do not currently have a Provost-Approved hall allocation. Material and amenity requisitions can only be submitted by active hall residents.
+                    </div>
+                </div>
+                <a href="/my/hall/allocation/new" class="btn btn-sm" style="background:#d97706;color:#fff;font-weight:600;padding:6px 14px;border-radius:8px;white-space:nowrap;">
+                    <i class="fa fa-wpforms me-1"/> Apply Now
+                </a>
+            </div>
+        </t>
+    </xpath>
+</template>
+
+</odoo>

@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_core_complain_portal_user,dsl.sl.core.complain portal,dsl_sl_core_complain.model_dsl_sl_core_complain,base.group_portal,1,0,1,0
+access_core_complain_category_portal_user,dsl.sl.core.complain.category portal,dsl_sl_core_complain.model_dsl_sl_core_complain_category,base.group_portal,1,0,0,0

@@ -1,0 +1,292 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ───────────────────────────────────────────────
+         Form View
+    ─────────────────────────────────────────────────── -->
+    <record id="view_dsl_faculty_form" model="ir.ui.view">
+        <field name="name">dsl.faculty.form</field>
+        <field name="model">dsl.faculty</field>
+        <field name="arch" type="xml">
+            <form string="Faculty">
+                <header>
+                    <button name="action_create_user"
+                            string="Create User"
+                            type="object"
+                            icon="fa-user-plus"
+                            invisible="user_id"
+                            help="Create a portal user for this faculty member"
+                            class="btn-primary"/>
+                </header>
+                <sheet>
+
+                    <!-- ── Smart buttons ── -->
+                    <div class="oe_button_box" name="button_box">
+
+                        <!-- Archive / Unarchive -->
+                        <button name="toggle_active" type="object"
+                                class="oe_stat_button" icon="fa-archive" invisible="not active"
+                                help="Archive this faculty member">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">Archive</span>
+                            </div>
+                        </button>
+                        <button name="toggle_active" type="object"
+                                class="oe_stat_button" icon="fa-archive" invisible="active"
+                                help="Restore this faculty member">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">Unarchive</span>
+                            </div>
+                        </button>
+
+                    </div>
+
+                    <!-- ── Avatar + Title row ── -->
+                    <div class="d-flex align-items-start gap-4 mb-3">
+                        <field name="picture"
+                               widget="image"
+                               options="{'preview_image': 'picture', 'size': [128, 128]}"
+                               style="width:128px;height:128px;border-radius:8px;object-fit:cover;
+                                      border:1px solid #dde2e8;flex-shrink:0;"/>
+                        <div class="flex-grow-1">
+                            <label for="code" class="text-muted small mb-1"
+                                   string="Code: "/>
+                            <field name="code" readonly="1"/>
+                            <br/>
+                            <label for="first_name" class="text-muted small mb-1"
+                                   string="Faculty Name"/>
+                            <div class="d-flex gap-2 flex-wrap mb-1">
+                                <field name="first_name"
+                                       placeholder="First Name"
+                                       style="font-size:1.4rem;font-weight:600;max-width:180px;"/>
+                                <field name="middle_name"
+                                       placeholder="Middle Name"
+                                       style="font-size:1.4rem;font-weight:600;max-width:180px;"/>
+                                <field name="last_name"
+                                       placeholder="Last Name"
+                                       style="font-size:1.4rem;font-weight:600;max-width:180px;"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ── Main fields ── -->
+                    <group>
+                        <group string="Personal Information">
+                            <field name="gender"/>
+                            <field name="date_of_birth"/>
+                            <field name="age" readonly="1"/>
+                            <field name="blood_group"/>
+                            <field name="nationality"/>
+                        </group>
+                        <group string="System Relations">
+                            <field name="user_id"/>
+                            <field name="partner_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <!-- Contact Tab -->
+                        <page string="📞 Contact" name="contact" id="page_contact">
+                            <group class="mt-3">
+                                <group string="Address">
+                                    <!-- Address block: mirrors res.partner layout -->
+                                    <div class="o_address_format">
+                                        <field name="street"
+                                               placeholder="Street..."
+                                               class="o_address_street"/>
+                                        <field name="street2"
+                                               placeholder="Street 2..."
+                                               class="o_address_street"/>
+                                        <div class="o_address_city_zip" style="display:flex;gap:8px;">
+                                            <field name="city"
+                                                   placeholder="City"
+                                                   style="flex:2;"/>
+                                            <field name="state_id"
+                                                   placeholder="State"
+                                                   style="flex:2;"
+                                                   options="{'no_open': True}"
+                                                   domain="[('country_id', '=?', country_id)]"/>
+                                            <field name="zip"
+                                                   placeholder="ZIP"
+                                                   style="flex:1;"/>
+                                        </div>
+                                        <field name="country_id"
+                                               placeholder="Country"
+                                               options="{'no_open': True}"
+                                               class="o_address_country"/>
+                                    </div>
+                                </group>
+                                <group string="Contact Details">
+                                    <field name="mobile"/>
+                                    <field name="phone"/>
+                                    <field name="email" widget="email"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ───────────────────────────────────────────────
+         List View
+    ─────────────────────────────────────────────────── -->
+    <record id="view_dsl_faculty_list" model="ir.ui.view">
+        <field name="name">dsl.faculty.list</field>
+        <field name="model">dsl.faculty</field>
+        <field name="arch" type="xml">
+            <list string="Faculty" decoration-muted="not active">
+                <field name="active" column_invisible="1"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="gender"/>
+                <field name="date_of_birth" optional="hide"/>
+                <field name="age"/>
+                <field name="mobile"/>
+                <field name="email" optional="hide"/>
+                <field name="country_id" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ───────────────────────────────────────────────
+         Kanban View
+    ─────────────────────────────────────────────────── -->
+    <record id="view_dsl_faculty_kanban" model="ir.ui.view">
+        <field name="name">dsl.faculty.kanban</field>
+        <field name="model">dsl.faculty</field>
+        <field name="arch" type="xml">
+            <kanban class="o_dsl_faculty_kanban"
+                    sample="1"
+                    quick_create="false">
+
+                <field name="id"/>
+                <field name="name"/>
+                <field name="mobile"/>
+                <field name="email"/>
+                <field name="active"/>
+                <field name="picture"/>
+                <field name="street"/>
+                <field name="city"/>
+                <field name="zip"/>
+                <field name="country_id"/>
+
+                <templates>
+                    <t t-name="card">
+                        <!-- Outer card div -->
+                        <t t-set="is_archived" t-value="!record.active.raw_value"/>
+                        <div t-attf-class="dsl_fac_card #{is_archived ? 'dsl_fac_archived' : ''}">
+
+                            <!-- ── Left: Avatar ── -->
+                            <div class="dsl_fac_avatar_wrap">
+                                <field name="picture" widget="image"
+                                       options="{'preview_image': 'picture'}"/>
+                            </div>
+
+                            <!-- ── Right: Details ── -->
+                            <div class="dsl_fac_info">
+
+                                <!-- Name -->
+                                <div class="dsl_fac_name">
+                                    <field name="name"/>
+                                </div>
+
+                                <!-- Address -->
+                                <t t-if="record.street.raw_value or record.city.raw_value">
+                                    <div class="dsl_fac_detail">
+                                        <t t-if="record.street.raw_value">
+                                            <t t-out="record.street.raw_value"/>
+                                        </t>
+                                        <t t-if="record.city.raw_value">
+                                            <t t-out="' ' + record.city.raw_value"/>
+                                        </t>
+                                        <t t-if="record.zip.raw_value">
+                                            <t t-out="' ' + record.zip.raw_value"/>
+                                        </t>
+                                        <t t-if="record.country_id.raw_value">
+                                            <t t-out="' ' + record.country_id.value"/>
+                                        </t>
+                                    </div>
+                                </t>
+
+                                <!-- Mobile -->
+                                <t t-if="record.mobile.raw_value">
+                                    <div class="dsl_fac_detail">
+                                        <field name="mobile"/>
+                                    </div>
+                                </t>
+
+                                <!-- Email -->
+                                <t t-if="record.email.raw_value">
+                                    <div class="dsl_fac_email">
+                                        <field name="email"/>
+                                    </div>
+                                </t>
+
+                                <!-- Archived badge -->
+                                <t t-if="is_archived">
+                                    <span class="dsl_fac_archived_badge">Archived</span>
+                                </t>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ───────────────────────────────────────────────
+         Search View
+    ─────────────────────────────────────────────────── -->
+    <record id="view_dsl_faculty_search" model="ir.ui.view">
+        <field name="name">dsl.faculty.search</field>
+        <field name="model">dsl.faculty</field>
+        <field name="arch" type="xml">
+            <search string="Search Faculty">
+                <field name="name" string="Name / Mobile / Email"
+                       filter_domain="['|','|',
+                           ('name','ilike',self),
+                           ('mobile','ilike',self),
+                           ('email','ilike',self)]"/>
+                <field name="mobile" string="Mobile"/>
+                <field name="email" string="Email"/>
+                <field name="country_id" string="Country"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <separator/>
+                <filter string="Active" name="filter_active" domain="[('active','=',True)]"/>
+                <filter string="Archived" name="filter_archived" domain="[('active','=',False)]"/>
+                <separator/>
+                <filter string="Male" name="filter_male" domain="[('gender','=','male')]"/>
+                <filter string="Female" name="filter_female" domain="[('gender','=','female')]"/>
+                <separator/>
+                <group expand="0" string="Group By">
+                    <filter string="Gender" name="group_gender" context="{'group_by': 'gender'}"/>
+                    <filter string="Country" name="group_country" context="{'group_by': 'country_id'}"/>
+                    <filter string="Company" name="group_company" context="{'group_by': 'company_id'}"
+                            groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ───────────────────────────────────────────────
+         Action
+    ─────────────────────────────────────────────────── -->
+    <record id="action_dsl_faculty" model="ir.actions.act_window">
+        <field name="name">Faculty</field>
+        <field name="res_model">dsl.faculty</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="search_view_id" ref="view_dsl_faculty_search"/>
+        <field name="context">{'search_default_filter_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first faculty member!
+            </p>
+        </field>
+    </record>
+
+</odoo>

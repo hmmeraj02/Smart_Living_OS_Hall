@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- ══ STANDALONE FORM VIEW — Hall Management Complaints ════════ -->
+    <record id="view_dsl_sl_core_complain_hall_form_view" model="ir.ui.view">
+        <field name="name">dsl.sl.core.complain.form.hall</field>
+        <field name="model">dsl.sl.core.complain</field>
+        <field name="arch" type="xml">
+            <form string="Hall Complaint">
+                <header>
+                    <button name="action_in_progress" string="In Progress" type="object"
+                            class="oe_highlight"
+                            invisible="state != 'new' or not can_act"/>
+                    <button name="action_pending" string="Mark Pending" type="object"
+                            invisible="state != 'in_progress' or not can_act"/>
+                    <button name="action_in_progress" string="Resume" type="object"
+                            class="oe_highlight"
+                            invisible="state != 'pending' or not can_act"/>
+                    <button name="action_complete" string="Complete" type="object"
+                            class="oe_highlight"
+                            invisible="state not in ['in_progress', 'pending'] or not can_act"/>
+                    <button name="action_cancel" string="Cancel" type="object"
+                            invisible="state in ['completed', 'cancelled'] or not can_act"/>
+                    <button name="action_reset_new" string="Reset to New" type="object"
+                            invisible="state != 'cancelled' or not can_act"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="new,in_progress,pending,completed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="code" readonly="1"/></h1>
+                        <h3><field name="name" placeholder="Complain Title..."/></h3>
+                    </div>
+                    <group>
+                        <group string="Student Info">
+                            <field name="student_id"/>
+                            <field name="allocation_id"
+                                   domain="[('state', '=', 'provost_approved')]"/>
+                        </group>
+                        <group string="Details">
+                            <field name="complain_date"/>
+                            <!-- sl_type_id restricted to SH (Hall) types only -->
+                            <field name="sl_type_id"
+                                   domain="[('search_code', '=', 'SH')]"
+                                   options="{'no_create': True, 'no_open': True}"
+                                   required="1"/>
+                            <field name="complain_category_id"/>
+                            <field name="responsible_user_ids" widget="many2many_tags"
+                                   readonly="1" force_save="1"/>
+                        </group>
+                    </group>
+
+                    <group string="Location">
+                        <group>
+                            <field name="sl_id"
+                                   domain="[('sl_type_id.search_code', '=', 'SH')]"
+                                   options="{'no_create': True}"/>
+                            <field name="level_id" domain="[('sl_id', '=', sl_id)]"/>
+                            <field name="room_id" domain="[('level_id', '=', level_id)]"/>
+                            <field name="room_allocated_user_ids" invisible="1"/>
+                            <field name="user_id" readonly="1"
+                                   domain="[('id', 'in', room_allocated_user_ids)]"
+                                   options="{'no_create': True}"/>
+                        </group>
+                    </group>
+
+                    <group string="Response">
+                        <group>
+                            <field name="response_user_id" readonly="1"/>
+                            <field name="response_date" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="response_note"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Complain Details" name="details">
+                            <field name="complain_body" placeholder="Describe your complaint in detail..."/>
+                            <separator string="Attachments"/>
+                            <field name="attachment_ids" widget="many2many_binary"/>
+                        </page>
+                        <page string="Personal Info" name="personal">
+                            <group>
+                                <field name="student_id_string" readonly="1"/>
+                                <field name="student_registration_no" readonly="1"/>
+                                <field name="student_phone" readonly="1"/>
+                                <field name="student_email" readonly="1"/>
+                            </group>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note" placeholder="Internal note..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ══ ACTION — Hall Complaints (SH scoped) ═════════════════════ -->
+    <record id="action_dsl_hall_complain_core" model="ir.actions.act_window">
+        <field name="name">Hall Complaints</field>
+        <field name="res_model">dsl.sl.core.complain</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('sl_type_id.search_code', '=', 'SH')]</field>
+        <field name="context">{'default_sl_type_search_code': 'SH'}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('dsl_sl_core_complain.view_dsl_sl_core_complain_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_dsl_sl_core_complain_hall_form_view')}),
+        ]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No hall complaints yet
+            </p>
+        </field>
+    </record>
+</odoo>

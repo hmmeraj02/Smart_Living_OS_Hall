@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Integration Hub</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #1c2430; max-width: 900px; margin: 0 auto; padding: 24px; line-height: 1.5; }
+  h1 { font-size: 24px; margin-bottom: 4px; }
+  h2 { font-size: 18px; margin-top: 32px; border-bottom: 2px solid #1c2430; padding-bottom: 6px; }
+  .lead { color: #5b6472; margin-top: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #d8d2c4; vertical-align: top; }
+  th { background: #f4f7fb; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #5b6472; }
+  code { background: #f4f7fb; padding: 1px 5px; border-radius: 3px; font-size: 12px; }
+  .badge { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 3px; }
+  .badge-todo { background: #fde2e1; color: #b3261e; }
+  .badge-ok { background: #e3efe6; color: #2c6e49; }
+  .badge-verify { background: #fef3d7; color: #92650a; }
+  ul.checklist { list-style: none; padding-left: 0; }
+  ul.checklist li { padding: 6px 0 6px 28px; position: relative; border-bottom: 1px solid #eef2f7; }
+  ul.checklist li::before { content: "\2610"; position: absolute; left: 0; top: 6px; font-size: 16px; color: #5b6472; }
+  .note { background: #fef3d7; border-left: 4px solid #92650a; padding: 10px 14px; margin: 12px 0; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<h1>Integration Hub</h1>
+<p class="lead">Credential &amp; go-live guide for all 7 external API integrations registered with <code>dsl_integration_hub</code>. Configure everything below under <b>Integration Hub &rarr; Integrations</b> before pointing real traffic at any of these routes.</p>
+
+<h2>What credentials each connector needs</h2>
+<table>
+  <thead>
+    <tr><th>Connector</th><th>Direction</th><th>What you need</th><th>Status here</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><b>EduERP - Hall Payment Sync</b><br/><code>eduerp_payment_sync</code></td>
+      <td>Outbound</td>
+      <td><code>clientId</code> / <code>clientSecret</code> from the EduERP team (Authentication &rarr; Extra Headers)</td>
+      <td><span class="badge badge-verify">Verify</span> carried over from the old system - confirm still valid or ask EduERP to rotate</td>
+    </tr>
+    <tr>
+      <td><b>EduERP - Student Profile Sync</b><br/><code>eduerp_student_profile</code></td>
+      <td>Outbound</td>
+      <td>None (open endpoint) - just confirm the Base URL is still correct</td>
+      <td><span class="badge badge-ok">OK</span></td>
+    </tr>
+    <tr>
+      <td><b>EduERP - Hall Ledger Details</b><br/><code>eduerp_hall_ledger_details</code></td>
+      <td>Outbound</td>
+      <td><code>access_key</code> from the billing team (Extra Config &rarr; <code>access_key</code>)</td>
+      <td><span class="badge badge-verify">Verify</span> same as above - confirm still valid</td>
+    </tr>
+    <tr>
+      <td><b>Hall ERP - Reverse Student Push</b><br/><code>hall_erp_push</code></td>
+      <td>Outbound</td>
+      <td>None (open endpoint) - but see the domain note below</td>
+      <td><span class="badge badge-verify">Verify Base URL</span></td>
+    </tr>
+    <tr>
+      <td><b>Bank API (Celfin / Islami Bank IPN)</b><br/><code>bank_api</code></td>
+      <td><b>Inbound</b> (the bank calls us)</td>
+      <td>A <code>username</code>/<code>password</code> pair <i>we choose</i> and hand to the bank's integration team - not something they give us</td>
+      <td><span class="badge badge-verify">Verify</span> currently holds a value carried over from the old system - confirm it matches what's actually configured on the bank's side, or agree a new one with them</td>
+    </tr>
+    <tr>
+      <td><b>1Card Payment Gateway</b><br/><code>onecard_payment</code></td>
+      <td>Outbound (from a webhook)</td>
+      <td>Domain/Pay/Validation URLs + a validation token from 1Card - configured on <b>Payments &rarr; Payment Providers &rarr; 1Card</b>, not on this connector directly</td>
+      <td><span class="badge badge-todo">Not configured</span> ships disabled until a real gateway is set up there</td>
+    </tr>
+    <tr>
+      <td><b>Student Portal API</b><br/><code>student_portal_api</code></td>
+      <td><b>Inbound</b> (the Student Portal calls us)</td>
+      <td>An <code>api_key</code> <i>we choose</i> and hand to the Student Portal team</td>
+      <td><span class="badge badge-todo">Still the placeholder</span> literally set to <code>CHANGE_ME</code> - must be replaced with a real secret before this route is exposed to the real portal</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="note">
+<b>Hall ERP domain note:</b> the reverse-sync connector's Base URL currently points at <code>hall.diu.edu.bd</code>. The same backend is also reachable at <code>hall.creative-bd.com</code> (it moved from a DIU subdomain to a Creative-BD subdomain; both are live right now, same backend). Confirm with whoever owns that infrastructure which hostname is the one to keep using going forward, and update the <b>Base URL</b> field on the <code>hall_erp_push</code> connector if it changes - it's a plain form field, no code change or restart needed.
+</div>
+
+<h2>Before you flip real traffic on</h2>
+<ul class="checklist">
+  <li>Set a real <code>api_key</code> on <code>student_portal_api</code> (Integration Hub &rarr; Integrations) and give the same value to the Student Portal team.</li>
+  <li>Confirm <code>bank_api</code>'s username/password match what's actually agreed with the bank's integration team - rotate if unsure.</li>
+  <li>Confirm the EduERP <code>clientId</code>/<code>clientSecret</code> and the ledger <code>access_key</code> are still valid production credentials, not stale ones from a previous system.</li>
+  <li>Confirm which Hall ERP hostname is current (see the note above) and set it on <code>hall_erp_push</code>.</li>
+  <li>Fix the <code>web.base.url</code> system parameter (Settings &rarr; Technical &rarr; System Parameters) to the real production URL - a wrong value here breaks portal links, email links, and this hub's own inbound self-tests.</li>
+  <li>Click <b>Test Connection</b> on every connector (Integrations list, or a connector's form) and confirm each one returns what you expect before relying on it.</li>
+  <li>Set up 1Card's real gateway details on <b>Payments &rarr; Payment Providers &rarr; 1Card</b> if/when that gateway goes live, then re-test.</li>
+</ul>
+
+<p style="margin-top:28px;color:#5b6472;font-size:12px;">
+Deeper technical reference (per-connector request/response shape, health-status logic, live-tested checklist)
+lives alongside this module's source: <code>workflow.md</code>, <code>INTEGRATIONS.md</code>, and <code>CHECKLIST.md</code>.
+</p>
+
+</body>
+</html>

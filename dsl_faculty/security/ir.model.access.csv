@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_dsl_faculty_user,dsl.faculty.user,model_dsl_faculty,dsl_faculty.group_dsl_faculty_user,1,1,1,0
+access_dsl_faculty_manager,dsl.faculty.manager,model_dsl_faculty,dsl_faculty.group_dsl_faculty_manager,1,1,1,1
+access_dsl_student_supervisor_user,dsl.student.supervisor.user,model_dsl_student_supervisor,dsl_faculty.group_dsl_faculty_user,1,1,1,0
+access_dsl_student_supervisor_manager,dsl.student.supervisor.manager,model_dsl_student_supervisor,dsl_faculty.group_dsl_faculty_manager,1,1,1,1

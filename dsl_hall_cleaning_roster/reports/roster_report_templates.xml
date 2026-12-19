@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_master_roster">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="bundle" t-value="o.env['dsl.hall.cleaning.config'].get_roster_bundle(hall_id=o.hall_id.id)"/>
+                <t t-set="matrix" t-value="bundle.get('masterMatrix', {})"/>
+                <t t-call="web.basic_layout">
+                    <div class="page" style="font-size: 9px; color: #000;">
+                        <div style="border-bottom: 2px solid #000; padding-bottom: 4px; margin-bottom: 6px; display: flex; justify-content: space-between;">
+                            <div>
+                                <div style="font-weight: bold;" t-esc="o.institution_name_bn"/>
+                                <div style="font-size: 14px; font-weight: bold;">
+                                    <t t-esc="o.hall_id.name"/> — <t t-esc="o.roster_title_bn"/>
+                                </div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div><strong>Period:</strong> <t t-esc="o.roster_start_date"/> to <t t-esc="o.roster_end_date"/></div>
+                                <div><strong>Hours:</strong> <t t-esc="o.office_hours_bn"/></div>
+                            </div>
+                        </div>
+                        <table class="table table-bordered table-sm" style="border-color: #000; font-size: 7.5px;">
+                            <thead>
+                                <tr style="background: #e5e5e5;">
+                                    <th>SL</th>
+                                    <th>Cleaner</th>
+                                    <th>ID</th>
+                                    <th>Off</th>
+                                    <t t-foreach="matrix.get('dates', [])" t-as="d">
+                                        <th style="text-align: center; padding: 2px;">
+                                            <t t-esc="d['dayNum']"/><br/><t t-esc="d['dayShortEn']"/>
+                                        </th>
+                                    </t>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="matrix.get('rows', [])" t-as="r">
+                                    <tr>
+                                        <td style="text-align: center;" t-esc="r['sl']"/>
+                                        <td style="white-space: nowrap; font-weight: bold;" t-esc="r['name']"/>
+                                        <td t-esc="r['employeeId']"/>
+                                        <td style="text-align: center;" t-esc="r['weeklyOffShortEn']"/>
+                                        <t t-foreach="r['cells']" t-as="c">
+                                            <td t-attf-style="text-align: center; padding: 1px; #{c['isOff'] and 'background: #dcdcdc; font-weight: bold;' or (c['isCover'] and 'font-weight: bold; text-decoration: underline;' or '')}">
+                                                <t t-esc="c['codeEn']"/>
+                                            </td>
+                                        </t>
+                                    </tr>
+                                </t>
+                                <tr style="background: #f2f2f2; font-weight: bold;">
+                                    <td colspan="4">Special Duty (DB=Dustbin, RF=Roof, CN=Canteen)</td>
+                                    <t t-foreach="matrix.get('specialRow', [])" t-as="sp">
+                                        <td style="text-align: center; padding: 1px;" t-esc="sp['en']"/>
+                                    </t>
+                                </tr>
+                                <tr style="background: #f2f2f2; font-weight: bold;">
+                                    <td colspan="4">Supervisor Inspection Group (A / B / C)</td>
+                                    <t t-foreach="matrix.get('supervisorRow', [])" t-as="sg">
+                                        <td style="text-align: center; padding: 1px;" t-esc="sg['en']"/>
+                                    </t>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_supervisor_plan">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="bundle" t-value="o.env['dsl.hall.cleaning.config'].get_roster_bundle(hall_id=o.hall_id.id)"/>
+                <t t-set="sup_roles" t-value="[r for r in bundle.get('roleRoutines', []) if r['roleKey'] == 'SUPERVISOR']"/>
+                <t t-call="web.basic_layout">
+                    <div class="page" style="font-size: 10px; color: #000;">
+                        <div style="border-bottom: 2px solid #000; padding-bottom: 4px; margin-bottom: 8px;">
+                            <div style="font-size: 15px; font-weight: bold;"><t t-esc="o.hall_id.name"/> — Supervisor Daily 2-Hour Routine</div>
+                            <div>Period: <t t-esc="o.roster_start_date"/> to <t t-esc="o.roster_end_date"/> · Friday Weekly Off</div>
+                        </div>
+                        <table class="table table-bordered table-sm" style="border-color: #000;">
+                            <thead><tr style="background: #e5e5e5;"><th>Day</th><th>Time</th><th>Supervision Task</th></tr></thead>
+                            <tbody>
+                                <t t-foreach="sup_roles" t-as="sr">
+                                    <tr>
+                                        <td style="font-weight: bold;" t-esc="sr['dayEn']"/>
+                                        <td style="font-weight: bold;" t-esc="sr['timeEn']"/>
+                                        <td t-esc="sr['workEn']"/>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+
+                        <div style="page-break-before: always;"/>
+                        <div style="border-bottom: 2px solid #000; padding-bottom: 4px; margin-bottom: 8px;">
+                            <div style="font-size: 14px; font-weight: bold;">Shuffled Monthly Inspection Visit Order</div>
+                        </div>
+                        <table class="table table-bordered table-sm" style="border-color: #000; font-size: 9px;">
+                            <thead><tr style="background: #e5e5e5;"><th>Date</th><th>Grp</th><th>Visit Order</th><th>Surprise Point</th><th>Sign</th></tr></thead>
+                            <tbody>
+                                <t t-foreach="bundle.get('supervisorRows', [])" t-as="row">
+                                    <tr t-attf-style="#{row['isOff'] and 'background: #ececec; font-weight: bold;' or ''}">
+                                        <td t-esc="row['dateIso'] + ' (' + row['dayNameEn'][:3] + ')'"/>
+                                        <td style="text-align: center; font-weight: bold;" t-esc="row['groupKey'] or '-'"/>
+                                        <td t-esc="row['inspectionOrder']"/>
+                                        <td t-esc="row['surpriseCheck']"/>
+                                        <td style="width: 60px;"/>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_worker_schedules">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="bundle" t-value="o.env['dsl.hall.cleaning.config'].get_roster_bundle(hall_id=o.hall_id.id)"/>
+                <t t-call="web.basic_layout">
+                    <t t-foreach="bundle.get('staffList', [])" t-as="w">
+                        <div class="page" style="font-size: 9.5px; color: #000; page-break-after: always;">
+                            <div style="border-bottom: 2px solid #000; padding-bottom: 4px; margin-bottom: 6px; display: flex; justify-content: space-between;">
+                                <div>
+                                    <div style="font-size: 14px; font-weight: bold;"><t t-esc="w['name']"/> (<t t-esc="w['employeeId']"/>)</div>
+                                    <div><t t-esc="o.hall_id.name"/> · <t t-esc="w['assignedRole'] or w['floorLabel']"/></div>
+                                </div>
+                                <div style="border: 1px solid #000; padding: 3px 8px; text-align: right;">
+                                    <strong>Off:</strong> <t t-esc="w['weeklyOff']"/><br/>
+                                    <span t-if="w['isRegular']"><strong>Relief:</strong> <t t-esc="w['designatedSubstitute']"/></span>
+                                </div>
+                            </div>
+                            <table class="table table-bordered table-sm" style="border-color: #000;">
+                                <thead><tr style="background: #e5e5e5;"><th>Time</th><th>Daily Task</th></tr></thead>
+                                <tbody>
+                                    <t t-foreach="bundle.get('dailyRoutine', [])" t-as="dr">
+                                        <tr>
+                                            <td style="font-weight: bold; white-space: nowrap;" t-esc="dr['timeRange']"/>
+                                            <td><strong t-esc="dr['title']"/> — <span t-esc="dr['details']"/></td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                            <div style="border: 1px solid #000; padding: 4px; margin-top: 6px;">
+                                <strong>Auxiliary Duty:</strong> <t t-esc="w['auxiliaryResponsibility'] or w['auxiliaryResponsibilityBn']"/>
+                            </div>
+                        </div>
+
+                        <t t-if="w['isFloor'] and bundle['floorSchedules'].get(w['floorKey'])">
+                            <div class="page" style="font-size: 9px; color: #000; page-break-after: always;">
+                                <div style="border-bottom: 2px solid #000; padding-bottom: 4px; margin-bottom: 6px;">
+                                    <strong>Monthly Room Schedule:</strong> <t t-esc="w['name']"/> (<t t-esc="w['floorLabel']"/>) · <t t-esc="o.roster_start_date"/> to <t t-esc="o.roster_end_date"/>
+                                </div>
+                                <table class="table table-bordered table-sm" style="border-color: #000; font-size: 8.5px;">
+                                    <thead><tr style="background: #e5e5e5;"><th>Day</th><th>Date</th><th>Morning Rooms</th><th>★ Room</th><th>Notes</th></tr></thead>
+                                    <tbody>
+                                        <t t-foreach="bundle['floorSchedules'][w['floorKey']]" t-as="line">
+                                            <tr t-attf-style="#{line['dayNameEn'] == w['weeklyOff'] and 'background: #ececec; font-weight: bold;' or ''}">
+                                                <td t-esc="line['dayIndex']"/>
+                                                <td t-esc="line['dateIso'] + ' (' + line['dayNameEn'][:3] + ')'"/>
+                                                <td t-esc="line['dayNameEn'] == w['weeklyOff'] and 'Weekly Off' or line['morningRoomsStr']"/>
+                                                <td t-esc="line['dayNameEn'] == w['weeklyOff'] and '-' or ('★ ' + line['starRoom'] if line['starRoom'] else '-')"/>
+                                                <td t-esc="line['dayNameEn'] == w['weeklyOff'] and ('Relief: ' + w['designatedSubstitute']) or line['specialTask']"/>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </t>
+                    </t>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_door_cards">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="bundle" t-value="o.env['dsl.hall.cleaning.config'].get_roster_bundle(hall_id=o.hall_id.id)"/>
+                <t t-call="web.basic_layout">
+                    <t t-foreach="bundle.get('floors', [])" t-as="fl">
+                        <t t-set="rooms" t-value="bundle['floorRoomsMapEn'].get(fl['key'], [])"/>
+                        <t t-set="sched" t-value="bundle['floorSchedules'].get(fl['key'], [])"/>
+                        <t t-foreach="rooms" t-as="rm">
+                            <div class="page" style="font-size: 10px; color: #000; page-break-after: always;">
+                                <div style="border-bottom: 2px solid #000; padding-bottom: 6px; margin-bottom: 8px; display: flex; justify-content: space-between;">
+                                    <div>
+                                        <div t-esc="o.institution_name_bn"/>
+                                        <div style="font-size: 16px; font-weight: bold;"><t t-esc="o.hall_id.name"/> — Room Cleaning Card</div>
+                                        <div>Period: <t t-esc="o.roster_start_date"/> to <t t-esc="o.roster_end_date"/></div>
+                                    </div>
+                                    <div style="border: 2px solid #000; padding: 4px 14px; text-align: center;">
+                                        <div style="font-weight: bold;" t-esc="fl['label']"/>
+                                        <div style="font-size: 20px; font-weight: bold;" t-esc="rm"/>
+                                    </div>
+                                </div>
+                                <div style="border: 1px solid #000; padding: 6px; margin-bottom: 8px; background: #f8f8f8;" t-esc="o.door_card_instruction_bn"/>
+                                <table class="table table-bordered table-sm" style="border-color: #000;">
+                                    <thead>
+                                        <tr style="background: #e5e5e5;">
+                                            <th>Date &amp; Day</th>
+                                            <th>Type</th>
+                                            <th>Cleaned?</th>
+                                            <th>Reason (if No)</th>
+                                            <th>Next Date &amp; Worker</th>
+                                            <th>Signatures</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="sched" t-as="day">
+                                            <t t-if="rm in day['morningRooms'] or day['starRoom'] == rm">
+                                                <tr>
+                                                    <td><strong t-esc="day['dateIso']"/> (<t t-esc="day['dayNameEn'][:3]"/>)</td>
+                                                    <td t-esc="day['starRoom'] == rm and '★ Fans &amp; Windows (03:10–04:00)' or 'Regular Clean (11:30–12:50)'"/>
+                                                    <td>Yes ☐ No ☐</td>
+                                                    <td>Resident Absent / Busy</td>
+                                                    <td>Date: ……… / Worker: ………</td>
+                                                    <td>Res: ……… / Sup: ………</td>
+                                                </tr>
+                                            </t>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </t>
+                    </t>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

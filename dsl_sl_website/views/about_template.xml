@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================
+         ABOUT PAGE
+    ============================================================ -->
+    <template id="sl_about" name="Smart Living - About">
+        <t t-call="dsl_sl_website.sl_layout">
+
+            <!-- About Hero -->
+            <section class="sl-hero sl-about-hero">
+                <div class="sl-hero-badge">
+                    <span class="sl-badge-dot"></span>
+                    Our Story
+                </div>
+                <h1 class="sl-hero-title">
+                    About <span class="sl-gradient-text">Smart Living</span>
+                </h1>
+                <p class="sl-hero-subtitle">
+                    We are a pioneering platform transforming how people experience
+                    residential life — blending technology, community, and comfort
+                    into one intelligent ecosystem.
+                </p>
+            </section>
+
+            <!-- Mission Vision Values -->
+            <section class="sl-section">
+                <div class="sl-mvv-grid">
+                    <div class="sl-mvv-card sl-mvv-mission">
+                        <div class="sl-mvv-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <circle cx="12" cy="12" r="10"/>
+                                <circle cx="12" cy="12" r="6"/>
+                                <circle cx="12" cy="12" r="2"/>
+                            </svg>
+                        </div>
+                        <h3 class="sl-mvv-title">Our Mission</h3>
+                        <p class="sl-mvv-desc">
+                            To provide intelligent, inclusive, and sustainable living solutions
+                            that enhance the quality of life for every resident — from students
+                            to executives — through smart technology and thoughtful design.
+                        </p>
+                    </div>
+                    <div class="sl-mvv-card sl-mvv-vision">
+                        <div class="sl-mvv-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </div>
+                        <h3 class="sl-mvv-title">Our Vision</h3>
+                        <p class="sl-mvv-desc">
+                            To become the leading smart residential ecosystem in South Asia,
+                            connecting over one million residents through a unified digital
+                            platform by 2030.
+                        </p>
+                    </div>
+                    <div class="sl-mvv-card sl-mvv-values">
+                        <div class="sl-mvv-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                            </svg>
+                        </div>
+                        <h3 class="sl-mvv-title">Our Values</h3>
+                        <p class="sl-mvv-desc">
+                            Innovation, inclusivity, transparency, sustainability, and
+                            community are at the heart of everything we do. We believe
+                            great living spaces build great communities.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Who We Are -->
+            <section class="sl-section sl-who-we-are">
+                <div class="sl-who-content">
+                    <div class="sl-who-text">
+                        <div class="sl-section-badge">WHO WE ARE</div>
+                        <h2 class="sl-section-title">Pioneering Smart Living Since 2015</h2>
+                        <p class="sl-who-para">
+                            Smart Living was founded with a singular purpose: to reimagine
+                            residential management through the power of technology. What began
+                            as a simple hostel management tool has evolved into a comprehensive
+                            platform serving 11 distinct facility types across Bangladesh.
+                        </p>
+                        <p class="sl-who-para">
+                            Our platform seamlessly integrates room allocation, billing,
+                            maintenance requests, dining management, community events, and
+                            resident analytics — all accessible from a single intelligent dashboard.
+                        </p>
+                        <div class="sl-who-tags">
+                            <span class="sl-tag">🏆 Award Winning</span>
+                            <span class="sl-tag">🌱 Sustainable</span>
+                            <span class="sl-tag">🔒 ISO Certified</span>
+                            <span class="sl-tag">📱 Mobile First</span>
+                        </div>
+                    </div>
+                    <div class="sl-who-stats-col">
+                        <div class="sl-big-stat">
+                            <span class="sl-big-num">2015</span>
+                            <span class="sl-big-label">Year Founded</span>
+                        </div>
+                        <div class="sl-big-stat">
+                            <span class="sl-big-num">11</span>
+                            <span class="sl-big-label">Living Categories</span>
+                        </div>
+                        <div class="sl-big-stat">
+                            <span class="sl-big-num">50+</span>
+                            <span class="sl-big-label">Partner Institutions</span>
+                        </div>
+                        <div class="sl-big-stat">
+                            <span class="sl-big-num">5K+</span>
+                            <span class="sl-big-label">Active Residents</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Living Categories Overview -->
+            <section class="sl-section">
+                <div class="sl-section-header">
+                    <div class="sl-section-badge">WHAT WE OFFER</div>
+                    <h2 class="sl-section-title">Our Living Categories</h2>
+                    <p class="sl-section-desc">
+                        Every category is managed with the same level of care, technology, and dedication.
+                    </p>
+                </div>
+
+                <div class="sl-about-categories">
+                    <div class="sl-about-cat-item">
+                        <div class="sl-about-cat-num">01</div>
+                        <div class="sl-about-cat-info">
+                            <h4>Hall</h4>
+                            <p>Traditional residential halls fostering strong community ties and shared living.</p>
+                        </div>
+                    </div>
+                    <div class="sl-about-cat-item">
+                        <div class="sl-about-cat-num">02</div>
+                        <div class="sl-about-cat-info">
+                            <h4>Apartment</h4>
+                            <p>Private, fully-equipped apartments for individuals and families.</p>
+                        </div>
+                    </div>
+                    <div class="sl-about-cat-item">
+                        <div class="sl-about-cat-num">03</div>
+                        <div class="sl-about-cat-info">
+                            <h4>Co-Living</h4>
+                            <p>Social living spaces promoting collaboration and community engagement.</p>
+                        </div>
+                    </div>
+                    <div class="sl-about-cat-item">
+                        <div class="sl-about-cat-num">04</div>
+                        <div class="sl-about-cat-info">
+                            <h4>Corporate Housing</h4>
+                            <p>Premium residences designed for business executives and corporate teams.</p>
+                        </div>
+                    </div>
+                    <div class="sl-about-cat-item">
+                        <div class="sl-about-cat-num">05</div>
+                        <div class="sl-about-cat-info">
+                            <h4>Hostel</h4>
+                            <p>Budget-friendly accommodations ideal for students and short-term guests.</p>
+                        </div>
+                    </div>
+                    <div class="sl-about-cat-item">
+                        <div class="sl-about-cat-num">06</div>
+                        <div class="sl-about-cat-info">
+                            <h4>Hotel</h4>
+                            <p>Full-service hospitality facilities with concierge and housekeeping.</p>
+                        </div>
+                    </div>
+                    <div class="sl-about-cat-item">
+                        <div class="sl-about-cat-num">07</div>
+                        <div class="sl-about-cat-info">
+                            <h4>Institutional Housing</h4>
+                            <p>Residential facilities purpose-built for academic and research institutions.</p>
+                        </div>
+                    </div>
+                    <div class="sl-about-cat-item">
+                        <div class="sl-about-cat-num">08</div>
+                        <div class="sl-about-cat-info">
+                            <h4>Residential Township</h4>
+                            <p>Integrated townships with schools, shops, parks and civic infrastructure.</p>
+                        </div>
+                    </div>
+                    <div class="sl-about-cat-item">
+                        <div class="sl-about-cat-num">09</div>
+                        <div class="sl-about-cat-info">
+                            <h4>Service Apartment</h4>
+                            <p>Furnished apartments with hotel-grade services for extended stays.</p>
+                        </div>
+                    </div>
+                    <div class="sl-about-cat-item">
+                        <div class="sl-about-cat-num">10</div>
+                        <div class="sl-about-cat-info">
+                            <h4>Smart Residential Complex</h4>
+                            <p>IoT-powered smart homes with automation, energy and security management.</p>
+                        </div>
+                    </div>
+                    <div class="sl-about-cat-item">
+                        <div class="sl-about-cat-num">11</div>
+                        <div class="sl-about-cat-info">
+                            <h4>University Residence</h4>
+                            <p>Campus-based residences nurturing academic focus and student well-being.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Team Section -->
+            <section class="sl-section">
+                <div class="sl-section-header">
+                    <div class="sl-section-badge">OUR TEAM</div>
+                    <h2 class="sl-section-title">The People Behind Smart Living</h2>
+                </div>
+                <div class="sl-team-grid">
+                    <!-- 1. Dr. Md. Sabur Khan -->
+                    <div class="sl-team-card">
+                        <div class="sl-team-avatar sl-avatar-1">SK</div>
+                        <div class="sl-team-name">Dr. Md. Sabur Khan</div>
+                        <div class="sl-team-role">Founder &amp; Chairman</div>
+                        <div class="sl-team-bio">Founder of Daffodil International University &amp; Daffodil Group. Pioneer of Bangladesh's ICT industry since 1990, educationist, and global entrepreneurship advocate.</div>
+                    </div>
+                    <!-- 2. Dr. Mohammad Nuruzzaman -->
+                    <div class="sl-team-card">
+                        <div class="sl-team-avatar sl-avatar-2">MN</div>
+                        <div class="sl-team-name">Dr. Mohammad Nuruzzaman</div>
+                        <div class="sl-team-role">CEO, Daffodil Group</div>
+                        <div class="sl-team-bio">Group CEO of Daffodil Family since 1996. Changemaker driving human capital development, digital healthcare, and entrepreneurship across 40+ organizations.</div>
+                    </div>
+                    <!-- 3. Md. Rasel Ali -->
+                    <div class="sl-team-card">
+                        <div class="sl-team-avatar sl-avatar-3">RA</div>
+                        <div class="sl-team-name">Md. Rasel Ali</div>
+                        <div class="sl-team-role">Project Manager</div>
+                        <div class="sl-team-bio">Experienced project manager overseeing Smart Living's operations and technical delivery, ensuring quality and timely execution across all campus facilities.</div>
+                    </div>
+                    <!-- 4. Farhan Ahamed -->
+                    <div class="sl-team-card">
+                        <div class="sl-team-avatar sl-avatar-4">FA</div>
+                        <div class="sl-team-name">Farhan Ahamed</div>
+                        <div class="sl-team-role">Team Lead &amp; Software Engineer</div>
+                        <div class="sl-team-bio">Full-stack software engineer and team lead architecting the Smart Living platform, building seamless digital experiences for campus residents.</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CTA Section -->
+            <section class="sl-cta-section">
+                <div class="sl-cta-content">
+                    <h2 class="sl-cta-title">Ready to Experience Smart Living?</h2>
+                    <p class="sl-cta-sub">Join thousands of residents already living smarter.</p>
+                    <div class="sl-cta-actions">
+                        <a href="/smart-living" class="sl-btn sl-btn-primary">Explore Facilities</a>
+                        <a href="/contactus" class="sl-btn sl-btn-ghost">Contact Us</a>
+                    </div>
+                </div>
+            </section>
+
+        </t>
+    </template>
+
+</odoo>

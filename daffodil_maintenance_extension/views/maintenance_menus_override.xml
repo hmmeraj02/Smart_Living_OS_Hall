@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Update Standard Menus to enforce strict hierarchy -->
+        
+        <!-- Main Maintenance App Menu -->
+        <record id="maintenance.menu_maintenance_title" model="ir.ui.menu">
+            <field name="groups_id" eval="[(6, 0, [ref('daffodil_maintenance_extension.group_maintenance_user'), ref('daffodil_maintenance_extension.group_maintenance_manager'), ref('maintenance.group_equipment_manager')])]"/>
+        </record>
+
+        <!-- Dashboard Menu (Manager & Admin only) -->
+        <record id="maintenance.menu_m_dashboard" model="ir.ui.menu">
+            <field name="groups_id" eval="[(6, 0, [ref('daffodil_maintenance_extension.group_maintenance_manager'), ref('maintenance.group_equipment_manager')])]"/>
+        </record>
+
+        <!-- Maintenance Requests Menus (User, Manager, Admin) -->
+        <record id="maintenance.menu_m_request" model="ir.ui.menu">
+            <field name="groups_id" eval="[(6, 0, [ref('daffodil_maintenance_extension.group_maintenance_user'), ref('daffodil_maintenance_extension.group_maintenance_manager'), ref('maintenance.group_equipment_manager')])]"/>
+        </record>
+        <record id="maintenance.menu_m_request_form" model="ir.ui.menu">
+            <field name="groups_id" eval="[(6, 0, [ref('daffodil_maintenance_extension.group_maintenance_user'), ref('daffodil_maintenance_extension.group_maintenance_manager'), ref('maintenance.group_equipment_manager')])]"/>
+        </record>
+        <record id="maintenance.menu_m_request_calendar" model="ir.ui.menu">
+            <field name="groups_id" eval="[(6, 0, [ref('daffodil_maintenance_extension.group_maintenance_user'), ref('daffodil_maintenance_extension.group_maintenance_manager'), ref('maintenance.group_equipment_manager')])]"/>
+        </record>
+
+        <!-- Equipments Menu (Admin only) -->
+        <record id="maintenance.menu_equipment_form" model="ir.ui.menu">
+            <field name="groups_id" eval="[(6, 0, [ref('maintenance.group_equipment_manager')])]"/>
+        </record>
+
+        <!-- Reporting Menus (Admin only) -->
+        <record id="maintenance.menu_m_reports" model="ir.ui.menu">
+            <field name="groups_id" eval="[(6, 0, [ref('maintenance.group_equipment_manager')])]"/>
+        </record>
+        <record id="maintenance.maintenance_reporting" model="ir.ui.menu">
+            <field name="groups_id" eval="[(6, 0, [ref('maintenance.group_equipment_manager')])]"/>
+        </record>
+
+        <!-- Configuration Menus (Admin only, visible without debug mode) -->
+        <record id="maintenance.menu_maintenance_stage_configuration" model="ir.ui.menu">
+            <field name="groups_id" eval="[(6, 0, [ref('maintenance.group_equipment_manager')])]"/>
+        </record>
+        <record id="maintenance.maintenance_menu_config_activity_type" model="ir.ui.menu">
+            <field name="groups_id" eval="[(6, 0, [ref('maintenance.group_equipment_manager')])]"/>
+        </record>
+    </data>
+</odoo>

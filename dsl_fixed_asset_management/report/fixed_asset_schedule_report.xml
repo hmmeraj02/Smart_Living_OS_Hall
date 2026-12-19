@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="report_fixed_asset_schedule" model="ir.actions.report">
+            <field name="name">Fixed Asset Schedule Report</field>
+            <field name="model">fixed.asset.schedule.report</field>
+            <field name="report_type">qweb-html</field>
+            <field name="report_name">dsl_fixed_asset_management.fixed_asset_schedule_report_template</field>
+            <field name="report_file">dsl_fixed_asset_management.fixed_asset_schedule_report_template</field>
+            <field name="print_report_name">'Fixed Asset Schedule'</field>
+        </record>
+
+        <template id="fixed_asset_schedule_report_template">
+            <t t-call="web.html_container">
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-size: 10px;">
+                        
+                        <div class="oe_structure"/>
+
+                        <!-- Report Title -->
+                        <div class="row">
+                            <div class="col-md-12 text-center">
+                                <h2 class="text-center" style="margin-bottom: 30px;">Fixed Asset Schedule</h2>
+                            </div>
+                        </div>
+
+                        <!-- Information Section -->
+                        <div class="row" style="margin-bottom: 30px !important;">
+                            <div class="col-md-12 text-center">
+                                <h5 style="font-weight: normal;">Fixed Asset Schedule for the period from
+                                    <b><span t-esc="docs[0].search_start_date"/></b>
+                                    to
+                                    <b><span t-esc="docs[0].search_end_date"/></b>
+                                </h5>
+                            </div>
+                        </div>
+
+                        <!-- Report Content -->
+                        <table class="table table-condensed">
+                            <thead>
+                                <tr style="border-top: 1px solid #000;">
+                                    <th rowspan="2" style="vertical-align: middle; border-right: 1px solid #000;">Asset Category</th>
+                                    <th class="text-center" colspan="4" style="border-right: 1px solid #000;">Cost</th>
+                                    <th class="text-center" rowspan="2" style="border-right: 1px solid #000; vertical-align: top;">Rate (%)</th>
+                                    <th class="text-center" colspan="4" style="border-right: 1px solid #000;">Accumulated Depreciation</th>
+                                    <th class="text-right" rowspan="2" style="vertical-align: middle;">Net Book</th>
+                                </tr>
+                                <tr>
+                                    <th class="text-right" style="vertical-align: middle;">Opening Balance</th>
+                                    <th class="text-right" style="vertical-align: middle;">Addition during the Period</th>
+                                    <th class="text-right" style="vertical-align: middle;">Disposal during the Period</th>
+                                    <th class="text-right" style="vertical-align: middle; border-right: 1px solid #000;">Closing Balance</th>
+                                    <th class="text-right" style="vertical-align: middle;">Opening Balance</th>
+                                    <th class="text-right" style="vertical-align: middle;">Depreciation Charged during the Period</th>
+                                    <th class="text-right" style="vertical-align: middle;">Disposal during the Period</th>
+                                    <th class="text-right" style="vertical-align: middle; border-right: 1px solid #000;">Closing Balance</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="docs" t-as="line">
+                                    <td style="border-right: 1px solid #000;">
+                                        <span t-field="line.category_id" />
+                                    </td>
+
+                                    <td class="text-right">
+                                        <span t-field="line.opening_balance_cost" />
+                                    </td>
+                                    <td class="text-right">
+                                        <span t-field="line.addition_cost" />
+                                    </td>
+                                    <td class="text-right">
+                                        <span t-field="line.disposal_cost" />
+                                    </td>
+                                    <td class="text-right" style="border-right: 1px solid #000;">
+                                        <span t-field="line.closing_balance_cost" />
+                                    </td>
+
+                                    <td class="text-center" style="border-right: 1px solid #000;">
+                                        <span t-field="line.rate" />
+                                    </td>
+
+                                    <td class="text-right">
+                                        <span t-field="line.opening_balance_accumulated_depreciation" />
+                                    </td>
+                                    <td class="text-right">
+                                        <span t-field="line.depreciation_accumulated_depreciation" />
+                                    </td>
+                                    <td class="text-right">
+                                        <span t-field="line.disposal_accumulated_depreciation" />
+                                    </td>
+                                    <td class="text-right" style="border-right: 1px solid #000;">
+                                        <span t-field="line.closing_balance_accumulated_depreciation" />
+                                    </td>
+
+                                    <td class="text-right">
+                                        <span t-field="line.net_book" />
+                                    </td>
+                                </tr>
+                                <tr class="border-black">
+                                    <td style="border-right: 1px solid #000;"><b>Total</b></td>
+
+                                    <td class="text-right">
+                                        <b><span t-esc="sum(l.opening_balance_cost for l in docs)" /></b>
+                                    </td>
+                                    <td class="text-right">
+                                        <b><span t-esc="sum(l.addition_cost for l in docs)" /></b>
+                                    </td>
+                                    <td class="text-right">
+                                        <b><span t-esc="sum(l.disposal_cost for l in docs)" /></b>
+                                    </td>
+                                    <td class="text-right" style="border-right: 1px solid #000;">
+                                        <b><span t-esc="sum(l.closing_balance_cost for l in docs)" /></b>
+                                    </td>
+
+                                    <td class="text-center" style="border-right: 1px solid #000;"></td>
+
+                                    <td class="text-right">
+                                        <b><span t-esc="sum(l.opening_balance_accumulated_depreciation for l in docs)" /></b>
+                                    </td>
+                                    <td class="text-right">
+                                        <b><span t-esc="sum(l.depreciation_accumulated_depreciation for l in docs)" /></b>
+                                    </td>
+                                    <td class="text-right">
+                                        <b><span t-esc="sum(l.disposal_accumulated_depreciation for l in docs)" /></b>
+                                    </td>
+                                    <td class="text-right" style="border-right: 1px solid #000;">
+                                        <b><span t-esc="sum(l.closing_balance_accumulated_depreciation for l in docs)" /></b>
+                                    </td>
+                                    
+                                    <td class="text-right">
+                                        <b><span t-esc="sum(l.net_book for l in docs)" /></b>
+                                    </td>
+                                </tr>
+                                <t t-set="previous_summary" t-value="docs[0].get_previous_period_summary()"/>
+                                <tr class="border-black" style="background-color: #f7c242;">
+                                    <td style="border-right: 1px solid #000;">
+                                        <b><span t-esc="previous_summary['label']"/></b>
+                                    </td>
+
+                                    <td class="text-right">
+                                        <b><span t-esc="previous_summary['opening_balance_cost']" /></b>
+                                    </td>
+                                    <td class="text-right">
+                                        <b><span t-esc="previous_summary['addition_cost']" /></b>
+                                    </td>
+                                    <td class="text-right">
+                                        <b><span t-esc="previous_summary['disposal_cost']" /></b>
+                                    </td>
+                                    <td class="text-right" style="border-right: 1px solid #000;">
+                                        <b><span t-esc="previous_summary['closing_balance_cost']" /></b>
+                                    </td>
+
+                                    <td class="text-center" style="border-right: 1px solid #000;"></td>
+
+                                    <td class="text-right">
+                                        <b><span t-esc="previous_summary['opening_balance_accumulated_depreciation']" /></b>
+                                    </td>
+                                    <td class="text-right">
+                                        <b><span t-esc="previous_summary['depreciation_accumulated_depreciation']" /></b>
+                                    </td>
+                                    <td class="text-right">
+                                        <b><span t-esc="previous_summary['disposal_accumulated_depreciation']" /></b>
+                                    </td>
+                                    <td class="text-right" style="border-right: 1px solid #000;">
+                                        <b><span t-esc="previous_summary['closing_balance_accumulated_depreciation']" /></b>
+                                    </td>
+                                    
+                                    <td class="text-right">
+                                        <b><span t-esc="previous_summary['net_book']" /></b>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        
+                        <!-- <div class="oe_structure"/> -->
+
+                    </div>
+                </t>
+            </t>
+        </template>
+        
+    </data>
+</odoo>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Task Form View Inheritance: Balanced 2-Column Layout -->
+    <record id="project_task_form_view" model="ir.ui.view">
+        <field name="name">project.task.form.view.inherit.extension</field>
+        <field name="model">project.task</field>
+        <field name="priority" eval="20"/>
+        <field name="inherit_id" ref="project.view_task_form2"/>
+        <field name="arch" type="xml">
+            <!-- Left Column: Parent Task right under Project -->
+            <xpath expr="//div[@name='project']" position="after">
+                <field name="allowed_user_ids" invisible="1"/>
+                <field name="parent_id" string="Parent Task" invisible="not project_id"
+                       domain="[('id', '!=', id), ('project_id', '=', project_id)]"/>
+            </xpath>
+
+            <!-- Restrict Project Task assignees to project manager, extra members, and project teams -->
+            <xpath expr="//sheet/group//field[@name='user_ids']" position="attributes">
+                <attribute name="domain">[('id', 'in', allowed_user_ids), ('active', '=', True)] if (project_id and general_task == 'project') else [('share', '=', False), ('active', '=', True)]</attribute>
+            </xpath>
+
+            <!-- Right Column: Move Assigned By, Milestone, and insert Stage Group to achieve visual balance -->
+            <xpath expr="//field[@name='partner_id']" position="before">
+                <field name="create_uid" position="move"/>
+                <field name="stage_group_id" options="{'no_open': True}" invisible="not project_id"/>
+                <field name="milestone_id" position="move"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Readonly Created By / Assigned By on Task -->
+    <record id="project_task_form_2_view" model="ir.ui.view">
+        <field name="name">project.task.form.view.inherit.readonly_creator</field>
+        <field name="model">project.task</field>
+        <field name="priority" eval="25"/>
+        <field name="inherit_id" ref="dsl_task_timesheet.view_project_task_inherited_for_task_type"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='create_uid']" position="attributes">
+                <attribute name="readonly">1</attribute>
+                <attribute name="options">{'no_open': True}</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

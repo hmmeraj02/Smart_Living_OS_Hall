@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- ══ HALL VENUE FORM VIEW ══════════════════════════════════════ -->
+    <record id="view_dsl_sl_core_venue_hall_form" model="ir.ui.view">
+        <field name="name">dsl.sl.core.venue.hall.form</field>
+        <field name="model">dsl.sl.core.venue</field>
+        <field name="arch" type="xml">
+            <form string="Hall Venue Reservation">
+                <header>
+                    <button name="action_submit" string="Submit" type="object"
+                            class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_verify" string="Verify" type="object"
+                            class="oe_highlight" invisible="state != 'submit'"
+                            groups="dsl_hall_core.group_hall_officer"/>
+                    <button name="action_approve" string="Approve" type="object"
+                            class="oe_highlight" invisible="state != 'verify'"
+                            groups="dsl_hall_core.group_hall_officer"/>
+                    <button name="action_allocate" string="Allocate" type="object"
+                            class="oe_highlight" invisible="state != 'approve'"
+                            groups="dsl_hall_core.group_hall_officer"/>
+                    <button name="action_reject" string="Reject" type="object"
+                            invisible="state not in ['submit', 'verify', 'approve']"
+                            groups="dsl_hall_core.group_hall_officer"/>
+                    <button name="action_cancel" string="Cancel" type="object"
+                            invisible="state in ['allocate', 'cancel', 'reject']"/>
+                    <button name="action_reset_draft" string="Reset to Draft" type="object"
+                            invisible="state not in ['cancel', 'reject']"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,submit,verify,approve,allocate"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_invoice" type="object"
+                                class="oe_stat_button" icon="fa-file-text-o"
+                                invisible="not invoice_id">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">Invoice</span>
+                                <span class="o_stat_value">
+                                    <field name="payment_state" widget="badge"
+                                           decoration-success="payment_state == 'paid'"
+                                           decoration-warning="payment_state in ('partial', 'not_paid')"/>
+                                </span>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+
+                    <!-- invisible domain helpers -->
+                    <field name="allocated_student_ids" invisible="1"/>
+                    <field name="filtered_allocation_ids" invisible="1"/>
+
+                    <group string="Select Student">
+                        <group>
+                            <field name="student_id" readonly="state != 'draft'"
+                                   domain="[('id', 'in', allocated_student_ids)]"
+                                   options="{'no_create': True}"/>
+                            <field name="allocation_id" readonly="state != 'draft'"
+                                   domain="[('id', 'in', filtered_allocation_ids)]"
+                                   options="{'no_create': True}"/>
+                            <field name="current_loc_sl_id"
+                                   string="Building"
+                                   options="{'no_create': True, 'no_open': True}"
+                                   readonly="state != 'draft'"/>
+                            <field name="current_loc_level_id"
+                                   string="Level"
+                                   domain="[('sl_id', '=', current_loc_sl_id)]"
+                                   options="{'no_create': True, 'no_open': True}"
+                                   readonly="state != 'draft'"/>
+                            <field name="current_loc_room_id"
+                                   string="Room"
+                                   domain="[('level_id', '=', current_loc_level_id)]"
+                                   options="{'no_create': True, 'no_open': True}"
+                                   readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="student_id_string" readonly="1"/>
+                            <field name="student_registration_no" readonly="1"/>
+                            <field name="student_phone" readonly="1"/>
+                            <field name="student_email" readonly="1"/>
+                            <field name="user_id" readonly="1" string="Requested By"/>
+                        </group>
+                    </group>
+
+                    <!-- ── Venue the student wants to book ── -->
+                    <group string="Venue Location">
+                        <group>
+                            <field name="sl_type_id"
+                                   domain="[('search_code', '=', 'SH')]"
+                                   options="{'no_create': True, 'no_open': True}"
+                                   required="1"
+                                   readonly="state != 'draft'"/>
+                            <field name="sl_type_code" invisible="1"/>
+                            <field name="sl_id" readonly="state != 'draft'"
+                                   domain="[('sl_search_code', '=', 'SH')]"/>
+                            <field name="level_id" readonly="state != 'draft'"
+                                   domain="[('sl_id', '=', sl_id)]"/>
+                            <field name="room_id" readonly="state != 'draft'"
+                                   domain="[('level_id', '=', level_id), ('is_venue', '=', True)]"/>
+                        </group>
+                        <group>
+                            <field name="start_datetime" readonly="state != 'draft'"/>
+                            <field name="end_datetime" readonly="state != 'draft'"/>
+                            <field name="apply_from" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+
+                    <group string="Invoice">
+                        <group>
+                            <field name="invoice_id" readonly="1"/>
+                            <field name="invoice_amount" readonly="1"/>
+                            <field name="payment_state" widget="badge" readonly="1"
+                                   decoration-success="payment_state == 'paid'"
+                                   decoration-warning="payment_state == 'partial'"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Note" name="notes">
+                            <field name="note" placeholder="Additional information..."
+                                   readonly="state != 'draft'"/>
+                        </page>
+                        <page string="Approval" name="approval">
+                            <group>
+                                <group string="Multi-Level Approval" colspan="2">
+                                    <field name="allocate_approve_type_id"
+                                           readonly="state in ['reject','allocate','approve','verify']"/>
+                                    <field name="allocate_approve_id" readonly="1"/>
+                                    <field name="allocate_approved_date" readonly="1"/>
+                                </group>
+                                <field name="allocate_approve_line_ids" nolabel="1"
+                                       readonly="1" colspan="2">
+                                    <list>
+                                        <field name="name"/>
+                                        <field name="user_id"/>
+                                        <field name="deadline"/>
+                                        <field name="state"/>
+                                    </list>
+                                </field>
+                            </group>
+                        </page>
+                        <page string="Officer Notes" name="officer_notes"
+                              invisible="state == 'draft'">
+                            <group>
+                                <field name="verify_note" placeholder="Verification note..."/>
+                                <field name="approve_note" placeholder="Approval note..."/>
+                                <field name="reject_note" placeholder="Rejection reason..."/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ══ HALL VENUE LIST VIEW ══════════════════════════════════════ -->
+    <record id="view_dsl_sl_core_venue_hall_list" model="ir.ui.view">
+        <field name="name">dsl.sl.core.venue.hall.list</field>
+        <field name="model">dsl.sl.core.venue</field>
+        <field name="arch" type="xml">
+            <list string="Hall Venue Reservations"
+                  decoration-muted="state in ('cancel', 'reject')"
+                  decoration-success="state == 'allocate'"
+                  decoration-warning="state in ('submit', 'verify', 'approve')">
+                <field name="name"/>
+                <field name="student_id"/>
+                <field name="sl_id"/>
+                <field name="level_id" optional="hide"/>
+                <field name="room_id"/>
+                <field name="start_datetime" string="Start"/>
+                <field name="end_datetime" string="End"/>
+                <field name="payment_state" widget="badge" optional="show"
+                       decoration-success="payment_state == 'paid'"
+                       decoration-warning="payment_state == 'partial'"/>
+                <field name="state" widget="badge"
+                       decoration-info="state in ('draft', 'submit')"
+                       decoration-warning="state in ('verify', 'approve')"
+                       decoration-success="state == 'allocate'"
+                       decoration-danger="state in ('reject', 'cancel')"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ══ HALL VENUE ACTION ══════════════════════════════════════════ -->
+    <record id="action_hall_venue_reservation" model="ir.actions.act_window">
+        <field name="name">Hall Venue Reservations</field>
+        <field name="res_model">dsl.sl.core.venue</field>
+        <field name="view_mode">calendar,list,form</field>
+        <field name="domain">[('sl_type_code', '=', 'SH')]</field>
+        <field name="context">{'default_sl_type_search_code': 'SH'}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'calendar', 'view_id': ref('dsl_sl_core_venue_reservation.view_dsl_sl_core_venue_calendar')}),
+            (0, 0, {'view_mode': 'list',     'view_id': ref('dsl_sl_core_venue_reservation_hall.view_dsl_sl_core_venue_hall_list')}),
+            (0, 0, {'view_mode': 'form',     'view_id': ref('dsl_sl_core_venue_reservation_hall.view_dsl_sl_core_venue_hall_form')}),
+        ]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No hall venue reservations yet.</p>
+            <p>Only students with an approved hall allocation can book venue rooms.</p>
+        </field>
+    </record>
+
+    <!-- Inherit hall room type form to add is_venue and venue_amount -->
+    <record id="view_dsl_room_type_hall_form_venue_inherit" model="ir.ui.view">
+        <field name="name">dsl.room.type.hall.form.venue.inherit</field>
+        <field name="model">dsl.room.type</field>
+        <field name="inherit_id" ref="dsl_hall_core.view_dsl_room_type_hall_form"/>
+        <field name="arch" type="xml">
+            <!-- Add is_venue and venue_amount after capacity -->
+            <xpath expr="//field[@name='capacity']" position="after">
+                <field name="is_venue"/>
+                <field name="venue_amount" string="Venue Booking Amount" invisible="not is_venue"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Inherit hall room form (dsl.room) to add is_venue only -->
+    <record id="view_dsl_room_hall_form_venue_inherit" model="ir.ui.view">
+        <field name="name">dsl.room.hall.form.venue.inherit</field>
+        <field name="model">dsl.room</field>
+        <field name="inherit_id" ref="dsl_hall_core.view_dsl_room_hall_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='capacity']" position="after">
+                <field name="is_venue"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

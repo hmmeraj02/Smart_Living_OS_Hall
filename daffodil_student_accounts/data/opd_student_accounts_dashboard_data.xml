@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- Dashboard Data -->
+        <record model="dsl.student.accounts.dashboard" id="opd_student_accounts_dashboard_type_1">
+            <field name="active">True</field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="multi_approval_type_view_list" model="ir.ui.view">
+        <field name="name">multi_approval_type_view_list</field>
+        <field name="model">multi.approval.type</field>
+        <field name="arch" type="xml">
+            <list string="Approval Types" import="false">
+                <field name="name" decoration-bf="True" />
+                <field name="description" optional="hide" />
+                <field name="line_ids" string="Approvers" widget="many2many_tags" optional="show" />
+                <field name="approval_minimum" string="Min. Approvers" optional="show" />
+                <field name="submitted_nb" string="Pending"
+                       decoration-danger="submitted_nb &gt; 0"
+                       decoration-bf="submitted_nb &gt; 0"
+                       decoration-muted="submitted_nb == 0"
+                       optional="show" />
+                <field name="my_request_nb" string="My Request"
+                       decoration-warning="my_request_nb &gt; 0"
+                       decoration-bf="my_request_nb &gt; 0"
+                       decoration-muted="my_request_nb == 0"
+                       optional="show" />
+                <field name="all_request_nb" string="All Request"
+                       decoration-success="all_request_nb &gt; 0"
+                       decoration-bf="all_request_nb &gt; 0"
+                       decoration-muted="all_request_nb == 0"
+                       optional="show" />
+                <field name="document_opt" optional="hide" />
+                <field name="amount_opt" optional="hide" />
+                <field name="date_opt" optional="hide" />
+                <field name="contact_opt" optional="hide" />
+                <field name="location_opt" optional="hide" />
+                <button name="open_submitted_request" type="object"
+                        string="Pending" icon="fa-clock-o"
+                        class="btn-link"
+                        invisible="submitted_nb == 0" />
+                <button name="open_all_request" type="object"
+                        string="All" icon="fa-list"
+                        class="btn-link"
+                        invisible="all_request_nb == 0" />
+                <button name="create_request" type="object"
+                        string="New Request" icon="fa-plus"
+                        class="btn-primary btn-sm" />
+            </list>
+        </field>
+    </record>
+
+    <record id="multi_approval_type_view_form" model="ir.ui.view">
+        <field name="name">multi_approval_type_view_form</field>
+        <field name="model">multi.approval.type</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <field name="active" invisible="1" />
+                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger" invisible="active == True" />
+                    <field name="image" widget="image" class="oe_avatar" options="{&quot;preview_image&quot;: &quot;image&quot;, &quot;size&quot;: [80, 80]}" />
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only" />
+                        <h1>
+                            <field name="name" placeholder="Approvals Type" />
+                        </h1>
+                    </div>
+                    <group>
+                        <field name="description" />
+                    </group>
+                    <notebook>
+                        <page string="Options" name="options">
+                            <group string="Fields" name="option_settings">
+                                <group>
+                                    <field name="document_opt" widget="radio" options="{'horizontal': true}" />
+                                    <field name="contact_opt" widget="radio" options="{'horizontal': true}" />
+                                    <field name="date_opt" widget="radio" options="{'horizontal': true}" />
+                                    <field name="period_opt" widget="radio" options="{'horizontal': true}" />
+                                    <field name="item_opt" widget="radio" options="{'horizontal': true}" />
+                                </group>
+                                <group>
+                                    <field name="quantity_opt" widget="radio" options="{'horizontal': true}" />
+                                    <field name="amount_opt" widget="radio" options="{'horizontal': true}" />
+                                    <field name="payment_opt" widget="radio" options="{'horizontal': true}" />
+                                    <field name="reference_opt" widget="radio" options="{'horizontal': true}" />
+                                    <field name="location_opt" widget="radio" options="{'horizontal': true}" />
+                                </group>
+                            </group>
+                            <group string="Approvers" name="approvers">
+                                <group>
+                                    <field name="approval_minimum" />
+                                </group>
+                                <field name="line_ids">
+                                    <list editable="bottom">
+                                        <field name="sequence" widget="handle" />
+                                        <field name="name" />
+                                        <field name="user_id" />
+                                        <field name="require_opt" />
+                                    </list>
+                                </field>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="multi_approval_type_view_filter" model="ir.ui.view">
+        <field name="name">multi_approval_type_view_filter</field>
+        <field name="model">multi.approval.type</field>
+        <field name="arch" type="xml">
+            <search string="Approvals">
+                <separator />
+                <filter string="To Reviews" name="to_review" domain="[('submitted_nb','&gt;', 0)]" />
+                <separator />
+                <filter string="My Approvals" name="my_approval" domain="[('my_request_nb','&gt;', 0)]" />
+                <separator />
+            </search>
+        </field>
+    </record>
+
+    <record id="multi_approval_type_view_kanban" model="ir.ui.view">
+        <field name="name">multi_approval_type_view_kanban</field>
+        <field name="model">multi.approval.type</field>
+        <field name="arch" type="xml">
+            <kanban class="o_multi_approval_kanban" import="false">
+                <field name="name" />
+                <field name="id" />
+                <field name="image" />
+                <field name="description" />
+                <field name="approval_minimum" />
+                <field name="submitted_nb" />
+                <field name="my_request_nb" />
+                <field name="all_request_nb" />
+                <templates>
+                    <t t-name="card">
+                        <div class="o_ma_card">
+                            <div class="o_ma_card_header">
+                                <div class="o_ma_icon_box">
+                                    <t t-if="record.image.raw_value">
+                                        <field name="image" widget="image" options="{'preview_image': 'image'}" class="o_ma_type_img" />
+                                    </t>
+                                    <t t-else="">
+                                        <i class="fa fa-check-square-o" aria-hidden="true" />
+                                    </t>
+                                </div>
+                                <div class="o_ma_title_wrap">
+                                    <h3 class="o_ma_title" t-att-title="record.name.value">
+                                        <field name="name" />
+                                    </h3>
+                                    <p t-if="record.description.raw_value" class="o_ma_subtitle" t-att-title="record.description.value">
+                                        <field name="description" />
+                                    </p>
+                                    <span t-elif="record.approval_minimum.raw_value" class="o_ma_meta">
+                                        <i class="fa fa-shield me-1" aria-hidden="true" />
+                                        Min. <t t-esc="record.approval_minimum.raw_value" /> approver<t t-if="record.approval_minimum.raw_value &gt; 1">s</t>
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="o_ma_kpi_grid">
+                                <a type="object"
+                                   name="open_submitted_request"
+                                   context="{'type_id':'active_id'}"
+                                   t-attf-class="o_ma_kpi_item #{record.submitted_nb.raw_value &gt; 0 ? 'o_ma_kpi_pending' : 'o_ma_kpi_muted'}">
+                                    <span class="o_ma_kpi_value">
+                                        <field name="submitted_nb" />
+                                    </span>
+                                    <span class="o_ma_kpi_label">Pending</span>
+                                </a>
+                                <a type="object"
+                                   name="open_my_request"
+                                   context="{'type_id':'active_id'}"
+                                   t-attf-class="o_ma_kpi_item #{record.my_request_nb.raw_value &gt; 0 ? 'o_ma_kpi_mine' : 'o_ma_kpi_muted'}">
+                                    <span class="o_ma_kpi_value">
+                                        <field name="my_request_nb" />
+                                    </span>
+                                    <span class="o_ma_kpi_label">My Request</span>
+                                </a>
+                                <a type="object"
+                                   name="open_all_request"
+                                   context="{'type_id':'active_id'}"
+                                   t-attf-class="o_ma_kpi_item #{record.all_request_nb.raw_value &gt; 0 ? 'o_ma_kpi_all' : 'o_ma_kpi_muted'}">
+                                    <span class="o_ma_kpi_value">
+                                        <field name="all_request_nb" />
+                                    </span>
+                                    <span class="o_ma_kpi_label">All</span>
+                                </a>
+                            </div>
+
+                            <div class="o_ma_card_footer">
+                                <button type="object"
+                                        name="create_request"
+                                        context="{'type_id':'active_id'}"
+                                        class="btn btn-primary btn-sm o_ma_create_btn">
+                                    <i class="fa fa-plus" aria-hidden="true" />
+                                    <span>New Request</span>
+                                </button>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+</odoo>

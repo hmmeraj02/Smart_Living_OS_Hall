@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ══ Wizard Form View ══════════════════════════════════════════ -->
+    <record id="view_dining_due_report_wizard_form" model="ir.ui.view">
+        <field name="name">dsl.sl.dining.due.report.wizard.form</field>
+        <field name="model">dsl.sl.dining.due.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Dining Due Report">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>Dining Due Report</h1>
+                        <p class="text-muted">Generate a payable / paid / due summary for registered dining users.</p>
+                    </div>
+                    <group string="Filters">
+                        <group>
+                            <field name="from_date" required="1"/>
+                            <field name="to_date" required="1"/>
+                        </group>
+                        <group>
+                            <field name="sl_type_id" options="{'no_create': True}"/>
+                            <field name="user_ids" widget="many2many_tags"
+                                   options="{'no_create': True}"
+                                   domain="[('share','=',False)]"/>
+                        </group>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_print_pdf"
+                            string="Print PDF"
+                            type="object"
+                            class="btn-primary"
+                            icon="fa-file-pdf-o"/>
+                    <button name="action_print_excel"
+                            string="Export Excel"
+                            type="object"
+                            class="btn-success"
+                            icon="fa-file-excel-o"/>
+                    <button string="Close"
+                            class="btn-secondary"
+                            special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- ══ Wizard Action ═════════════════════════════════════════════ -->
+    <record id="action_dining_due_report_wizard" model="ir.actions.act_window">
+        <field name="name">Dining Due Report</field>
+        <field name="res_model">dsl.sl.dining.due.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- ══ Reports menu (sequence 90, before Configuration=100) ══════ -->
+    <menuitem id="menu_dining_reports"
+              name="Reports"
+              parent="dsl_sl_dining.menu_dining_root"
+              groups="dsl_sl_dining.group_dining_manager"
+              sequence="90"/>
+
+    <!-- Reports > Due Report -->
+    <menuitem id="menu_dining_due_report"
+              name="Due Report"
+              parent="menu_dining_reports"
+              action="action_dining_due_report_wizard"
+              sequence="10"/>
+
+</odoo>

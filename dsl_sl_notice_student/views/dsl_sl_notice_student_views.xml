@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ══ FORM VIEW INHERITANCE ════════════════════════════════════ -->
+    <record id="view_dsl_sl_notice_form_student" model="ir.ui.view">
+        <field name="name">dsl.sl.core.notice.form.student</field>
+        <field name="model">dsl.sl.core.notice</field>
+        <field name="inherit_id" ref="dsl_sl_notice.view_dsl_sl_notice_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Add student targeting fields after the by_user block -->
+            <field name="user_ids" position="after">
+
+                <!-- All Students (no extra field needed) -->
+
+                <!-- By Student -->
+                <field name="student_ids" widget="many2many_tags"
+                       invisible="target != 'by_student'"
+                       required="target == 'by_student'"
+                       options="{'no_create': True}"/>
+
+                <!-- By Gender -->
+                <field name="gender"
+                       invisible="target != 'by_gender'"
+                       required="target == 'by_gender'"/>
+
+            </field>
+        </field>
+    </record>
+
+    <!-- ══ LIST VIEW INHERITANCE ════════════════════════════════════ -->
+    <record id="view_dsl_sl_notice_list_student" model="ir.ui.view">
+        <field name="name">dsl.sl.core.notice.list.student</field>
+        <field name="model">dsl.sl.core.notice</field>
+        <field name="inherit_id" ref="dsl_sl_notice.view_dsl_sl_notice_list"/>
+        <field name="arch" type="xml">
+            <!-- Add gender column (optional) after target -->
+            <field name="target" position="after">
+                <field name="gender" optional="show"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- ══ SEARCH VIEW INHERITANCE ══════════════════════════════════ -->
+    <record id="view_dsl_sl_notice_search_student" model="ir.ui.view">
+        <field name="name">dsl.sl.core.notice.search.student</field>
+        <field name="model">dsl.sl.core.notice</field>
+        <field name="inherit_id" ref="dsl_sl_notice.view_dsl_sl_notice_search"/>
+        <field name="arch" type="xml">
+            <!-- Append student-based filters after the By User filter -->
+            <filter name="filter_by_user" position="after">
+                <filter string="All Students"  name="filter_all_students"
+                        domain="[('target', '=', 'all_students')]"/>
+                <filter string="By Student"    name="filter_by_student"
+                        domain="[('target', '=', 'by_student')]"/>
+                <filter string="By Gender"     name="filter_by_gender"
+                        domain="[('target', '=', 'by_gender')]"/>
+                <separator/>
+                <filter string="Male"          name="filter_gender_male"
+                        domain="[('gender', '=', 'male')]"/>
+                <filter string="Female"        name="filter_gender_female"
+                        domain="[('gender', '=', 'female')]"/>
+            </filter>
+        </field>
+    </record>
+
+</odoo>

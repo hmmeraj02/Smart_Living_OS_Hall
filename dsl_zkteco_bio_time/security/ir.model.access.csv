@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_zkteco_biotime_config_hr_manager,zkteco.biotime.config - HR Manager,model_zkteco_biotime_config,hr.group_hr_manager,1,1,1,1
+access_zkteco_biotime_config_att_manager,zkteco.biotime.config - Attendance Manager,model_zkteco_biotime_config,hr_attendance.group_hr_attendance_manager,1,1,1,1
+access_zkteco_biotime_config_officer,zkteco.biotime.config - Attendance Officer,model_zkteco_biotime_config,hr_attendance.group_hr_attendance_officer,1,1,1,1
+access_biotime_attendance_log_hr_manager,biotime.attendance.log - HR Manager,model_biotime_attendance_log,hr.group_hr_manager,1,1,1,0
+access_biotime_attendance_log_att_manager,biotime.attendance.log - Attendance Manager,model_biotime_attendance_log,hr_attendance.group_hr_attendance_manager,1,1,1,0
+access_biotime_attendance_log_officer,biotime.attendance.log - Attendance Officer,model_biotime_attendance_log,hr_attendance.group_hr_attendance_officer,1,1,1,0

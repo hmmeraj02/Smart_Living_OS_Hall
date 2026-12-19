@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- BioTime Connection List View -->
+    <record id="view_biotime_connection_list" model="ir.ui.view">
+        <field name="name">biotime.connection.list</field>
+        <field name="model">biotime.connection</field>
+        <field name="arch" type="xml">
+            <list string="BioTime Connections">
+                <field name="name"/>
+                <field name="host"/>
+                <field name="port"/>
+                <field name="database"/>
+                <field name="user"/>
+                <field name="auto_sync" widget="boolean_toggle"/>
+                <field name="last_sync_id"/>
+                <field name="last_sync_time"/>
+                <field name="total_data_count" string="Logs"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'connected'"
+                       decoration-danger="state == 'failed'"
+                       decoration-info="state == 'draft'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- BioTime Connection Form View -->
+    <record id="view_biotime_connection_form" model="ir.ui.view">
+        <field name="name">biotime.connection.form</field>
+        <field name="model">biotime.connection</field>
+        <field name="arch" type="xml">
+            <form string="BioTime Connection">
+                <header>
+                    <button name="action_test_connection" string="Test Connection" type="object"
+                            class="btn-secondary" icon="fa-plug"/>
+                    <button name="action_fetch_and_store_data" string="Sync Now" type="object"
+                            class="btn-primary" icon="fa-refresh"/>
+                    <button name="action_reset_sync" string="Reset Sync Pointer" type="object"
+                            class="btn-link"
+                            confirm="Are you sure you want to reset the sync pointer to 0? The next sync will re-read historical punch records."/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,connected,failed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_data" type="object" class="oe_stat_button" icon="fa-clock-o">
+                            <div class="o_stat_info">
+                                <field name="total_data_count" class="o_stat_value"/>
+                                <span class="o_stat_text">Synced Logs</span>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. Main BioTime Server"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="MySQL Database Credentials">
+                            <field name="host"/>
+                            <field name="port"/>
+                            <field name="database"/>
+                            <field name="user"/>
+                            <field name="password" password="True"/>
+                        </group>
+                        <group string="Synchronization Settings">
+                            <field name="auto_sync"/>
+                            <field name="auto_create_attendance"/>
+                            <field name="sync_batch_size"/>
+                            <field name="last_sync_id"/>
+                            <field name="last_sync_time"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Notes &amp; Information">
+                            <field name="notes" placeholder="Additional details or notes about this database connection..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- BioTime Connection Search View -->
+    <record id="view_biotime_connection_search" model="ir.ui.view">
+        <field name="name">biotime.connection.search</field>
+        <field name="model">biotime.connection</field>
+        <field name="arch" type="xml">
+            <search string="Search BioTime Connections">
+                <field name="name"/>
+                <field name="host"/>
+                <field name="database"/>
+                <filter string="Connected" name="connected" domain="[('state', '=', 'connected')]"/>
+                <filter string="Connection Failed" name="failed" domain="[('state', '=', 'failed')]"/>
+                <separator/>
+                <filter string="Auto Sync Enabled" name="auto_sync" domain="[('auto_sync', '=', True)]"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action for BioTime Connection -->
+    <record id="action_biotime_connection" model="ir.actions.act_window">
+        <field name="name">BioTime Connections</field>
+        <field name="res_model">biotime.connection</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Configure your BioTime Database Connection!
+            </p>
+            <p>
+                Connect directly to your ZKTeco BioTime MySQL database to synchronize biometric punch transactions in real time.
+            </p>
+        </field>
+    </record>
+</odoo>

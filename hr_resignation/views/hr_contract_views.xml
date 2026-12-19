@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Inherits the 'hr.contract' form view to include the 'notice_days' field -->
+    <record id="hr_contract_view_form_inherit_resignation" model="ir.ui.view">
+        <field name="name">hr.contract.view.form.inherit.hr.resignation</field>
+        <field name="model">hr.contract</field>
+        <field name="inherit_id" ref="hr_contract.hr_contract_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='date_end']" position="after">
+                <field name="notice_days"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

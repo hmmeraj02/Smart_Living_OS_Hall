@@ -1,0 +1,192 @@
+/* ============================================================
+   DSL Smart Living — Login Page Override
+   Linked directly via web.login template (no asset bundle).
+   .oe_login_form is the actual rendered container.
+   ============================================================ */
+
+/* ── Hide website header / footer ── */
+body:has(.oe_website_login_container) #wrapwrap > header,
+body:has(.oe_website_login_container) #wrapwrap > footer,
+body:has(.oe_website_login_container) .o_top_fixed_element {
+    display: none !important;
+}
+
+/* ── Full page dark background ── */
+body:has(.oe_website_login_container),
+body:has(.oe_website_login_container) #wrapwrap {
+    background: #0d0f1a !important;
+    background-image:
+        radial-gradient(ellipse at 20% 50%, rgba(108,99,255,0.18) 0%, transparent 55%),
+        radial-gradient(ellipse at 80% 20%, rgba(62,207,207,0.12) 0%, transparent 50%),
+        radial-gradient(ellipse at 55% 80%, rgba(108,99,255,0.08) 0%, transparent 40%) !important;
+    font-family: 'Inter', sans-serif !important;
+    min-height: 100vh;
+}
+
+/* ── Center the login form vertically ── */
+body:has(.oe_website_login_container) #wrapwrap > main {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 100vh !important;
+    background: transparent !important;
+    padding: 40px 16px !important;
+}
+
+body:has(.oe_website_login_container) .oe_website_login_container {
+    display: flex !important;
+    justify-content: center !important;
+    width: 100% !important;
+    padding: 0 !important;
+}
+
+/* ── .oe_login_form IS the card — style it directly ── */
+.oe_login_form {
+    width: 400px !important;
+    max-width: 400px !important;
+    background: rgba(20, 23, 40, 0.93) !important;
+    backdrop-filter: blur(24px) !important;
+    -webkit-backdrop-filter: blur(24px) !important;
+    border: 1px solid rgba(108,99,255,0.28) !important;
+    border-radius: 20px !important;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.04) inset !important;
+    padding: 36px 40px !important;
+    position: relative !important;
+    margin: 0 auto !important;
+    box-sizing: border-box !important;
+}
+
+/* Purple top accent line */
+.oe_login_form::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #6c63ff 0%, #3ecfcf 100%);
+    border-radius: 20px 20px 0 0;
+}
+
+/* ── Smart Living branding ── */
+.sl-login-brand {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.sl-login-logo-wrap {
+    width: 52px; height: 52px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #6c63ff, #3ecfcf);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 12px;
+    box-shadow: 0 8px 28px rgba(108,99,255,0.4);
+}
+
+.sl-login-brand-name {
+    font-family: 'Inter', sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: -0.02em;
+    margin: 0 0 4px;
+    line-height: 1;
+}
+
+.sl-login-brand-name span { color: #3ecfcf; }
+
+.sl-login-brand-tag {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.3);
+    margin: 0;
+}
+
+/* ── mb-3 field containers — full width ── */
+.oe_login_form .mb-3,
+.oe_login_form .field-login {
+    width: 100% !important;
+    box-sizing: border-box !important;
+    margin-bottom: 16px !important;
+}
+
+/* ── Button container — full width ── */
+.oe_login_form .oe_login_buttons {
+    width: 100% !important;
+    box-sizing: border-box !important;
+    padding-top: 8px !important;
+    margin-bottom: 4px !important;
+}
+
+/* ── Labels ── */
+.oe_login_form label,
+.oe_login_form .form-label {
+    font-family: 'Inter', sans-serif !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    color: rgba(255,255,255,0.45) !important;
+    letter-spacing: 0.08em !important;
+    text-transform: uppercase !important;
+    margin-bottom: 6px !important;
+}
+
+/* ── Inputs — full width ── */
+.oe_login_form .form-control {
+    width: 100% !important;
+    box-sizing: border-box !important;
+    background: rgba(255,255,255,0.06) !important;
+    border: 1px solid rgba(255,255,255,0.1) !important;
+    border-radius: 10px !important;
+    color: #ffffff !important;
+    padding: 11px 14px !important;
+    font-family: 'Inter', sans-serif !important;
+    font-size: 14px !important;
+    transition: border-color 0.2s, box-shadow 0.2s !important;
+}
+
+.oe_login_form .form-control:focus {
+    border-color: rgba(108,99,255,0.6) !important;
+    box-shadow: 0 0 0 3px rgba(108,99,255,0.15) !important;
+    background: rgba(255,255,255,0.09) !important;
+    color: #ffffff !important;
+    outline: none !important;
+}
+
+.oe_login_form .form-control::placeholder {
+    color: rgba(255,255,255,0.2) !important;
+}
+
+/* ── Log In button — full width ── */
+.oe_login_form .btn-primary {
+    width: 100% !important;
+    background: linear-gradient(135deg, #6c63ff 0%, #3ecfcf 100%) !important;
+    border: none !important;
+    border-radius: 10px !important;
+    padding: 12px 20px !important;
+    font-family: 'Inter', sans-serif !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    color: #ffffff !important;
+    box-shadow: 0 6px 20px rgba(108,99,255,0.35) !important;
+    transition: opacity 0.2s, transform 0.2s !important;
+}
+
+.oe_login_form .btn-primary:hover {
+    opacity: 0.88 !important;
+    transform: translateY(-1px) !important;
+    color: #ffffff !important;
+}
+
+/* ── Alerts ── */
+.oe_login_form .alert-danger {
+    background: rgba(255,107,107,0.12) !important;
+    border: 1px solid rgba(255,107,107,0.3) !important;
+    border-radius: 10px !important;
+    color: #ffaaaa !important;
+    font-size: 13px !important;
+    font-family: 'Inter', sans-serif !important;
+}
+
+/* ── Links ── */
+.oe_login_form a { color: #6c63ff !important; }
+.oe_login_form .btn-link { color: #6c63ff !important; font-size: 12px !important; }

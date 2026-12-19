@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cost_advance_form" model="ir.ui.view">
+        <field name="name">cost.advance.form</field>
+        <field name="model">cost.advance</field>
+        <field name="arch" type="xml">
+            <form class="o_bill_budget_form">
+                <header>
+                    <field name="state" widget="statusbar" options="{'statusbar_visible': 'draft,forwarded,approved,accounts,payment_ready,paid'}"/>
+
+                    <button string="Accounts" type="object" class="oe_highlight" name="action_to_accounts"
+                            invisible="state != 'approved'"/>
+
+                    <button string="Generate Advance" type="object" class="oe_highlight" name="open_bill_form"
+                            invisible="state != 'accounts' or invoice_id"/>
+
+                    <button string="Payment Ready" type="object" class="oe_highlight" name="action_payment_ready"
+                            invisible="state != 'accounts' or not invoice_id"/>
+
+                    <button string="Paid" type="object" class="oe_highlight" name="mark_as_paid"
+                            invisible="state != 'payment_ready'"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="open_bill_form" type="object" class="oe_stat_button" icon="fa-pencil-square-o" invisible="not invoice_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Vendor Bill</span>
+                            </div>
+                        </button>
+                    </div>
+                    <field name="invoice_id" invisible="1"/>
+                    <field name="can_approve_or_forward" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="advance_number" string="Advance Name"/>
+                        <h1>
+                            <field name="advance_number" placeholder="e.g. Advance for Materials" required="1"
+                                   readonly="state != 'draft'"/>
+                        </h1>
+                    </div>
+
+                    <group colspan="2">
+                        <group string="Budget &amp; Job Information" style="grid-template-columns: fit-content(200px) 1fr;">
+                            <field name="name_job_center" placeholder="Cost Center"
+                                   readonly="state != 'draft'" options="{'no_create': True, 'no_create_edit': True}"/>
+                            <field name="name_job_create" string="Job Name" placeholder="Job Name"
+                                   readonly="state != 'draft'" options="{'no_create': True, 'no_create_edit': True}"/>
+                            <field name="budget_name" placeholder="Budget Name"
+                                   readonly="state != 'draft'"/>
+                            <field name="user_id" placeholder="Assign to"
+                                   readonly="state != 'draft'"/>
+                            <field name="super_visor" placeholder="Supervisor" readonly="1"/>
+                            <field name="accounts_team_id" placeholder="Accounts Team"
+                                   readonly="state in ['accounts', 'payment_ready', 'paid', 'rejected']"
+                                   options="{'no_create': True, 'no_create_edit': True}"/>
+                        </group>
+                        <group string="Vendor &amp; Reference Information" style="grid-template-columns: fit-content(200px) 1fr;">
+                            <field name="vendor_name" placeholder="Vendor Name"
+                                   readonly="state != 'draft'"/>
+                            <field name="work_order_number" placeholder="Work Order Number"
+                                   readonly="state != 'draft'" options="{'no_create': True, 'no_create_edit': True}"/>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="ref_no" placeholder="Reference No"
+                                   readonly="1" force_save="1"/>
+                            <field name="invoice_id" string="Vendor Bill" readonly="1" invisible="not invoice_id"/>
+                            <field name="note" placeholder="Add internal notes or purpose..."
+                                   readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+
+                    <group string="Advance Amount Information" colspan="2">
+                        <group style="grid-template-columns: fit-content(220px) 1fr;">
+                            <field name="app_amount" readonly="1"/>
+                            <field name="total_advance_approve" string="Total Advance Paid" readonly="1"/>
+                            <field name="advance_amount" placeholder="Advance Request Amount"
+                                   readonly="not can_approve_or_forward"/>
+                            <field name="advance_approve" placeholder="Advance Approve Amount"
+                                   readonly="not can_approve_or_forward"/>
+                        </group>
+                        <group style="grid-template-columns: fit-content(220px) 1fr;">
+                            <field name="is_percentage" readonly="not can_approve_or_forward"/>
+                            <field name="is_vat_excluded" invisible="1"/>
+                            <field name="is_ait_excluded" invisible="1"/>
+                            <label for="vat_rate" string="VAT (%)"/>
+                            <div class="d-flex align-items-center gap-2">
+                                <field name="vat_rate" readonly="not can_approve_or_forward" class="oe_inline text-end" style="max-width: 85px;" nolabel="1"/>
+                                <field name="vat_type" widget="selection_badge" options="{'size': 'sm'}" readonly="not can_approve_or_forward" class="tax_type_badge oe_inline mb-0" nolabel="1"/>
+                            </div>
+                            <label for="ait_rate" string="AIT (%)"/>
+                            <div class="d-flex align-items-center gap-2">
+                                <field name="ait_rate" readonly="not can_approve_or_forward" class="oe_inline text-end" style="max-width: 85px;" nolabel="1"/>
+                                <field name="ait_type" widget="selection_badge" options="{'size': 'sm'}" readonly="not can_approve_or_forward" class="tax_type_badge oe_inline mb-0" nolabel="1"/>
+                            </div>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Advance Details" name="advance_details">
+                            <group string="Items" name="item_group">
+                                <field name="items" readonly="not can_approve_or_forward" nolabel="1" context="{'default_is_percentage': is_percentage}">
+                                    <list editable="bottom">
+                                        <field name="item_name"/>
+                                        <field name="unit"/>
+                                        <field name="quantity"/>
+                                        <field name="unit_price"/>
+                                        <field name="percentage" column_invisible="not parent.is_percentage"/>
+                                        <field name="total" readonly="1"/>
+                                    </list>
+                                </field>
+                                <field name="subtotal" invisible="1"/>
+                                <field name="vat_amount" invisible="1"/>
+                                <field name="ait_amount" invisible="1"/>
+                                <div class="d-flex justify-content-end w-100 mt-2" colspan="2">
+                                    <field name="tax_totals_summary_html" nolabel="1" readonly="1"/>
+                                </div>
+                            </group>
+
+                            <group string="Approver" name="approver_group">
+                                <field name="approver" readonly="state in ['approved', 'accounts', 'payment_ready', 'paid']">
+                                    <list create="false" edit="false" delete="false">
+                                        <field name="user_id"/>
+                                        <field name="option"/>
+                                        <field name="recommended_user_id"
+                                               invisible="option != 'recommendation'"/>
+                                        <field name="status_display"/>
+                                        <field name="note"/>
+                                        <field name="time_of_approval"/>
+                                        <field name="approved_amount"/>
+                                    </list>
+                                </field>
+                            </group>
+
+                            <div invisible="not can_approve_or_forward">
+                                <hr style="margin-top: 20px; margin-bottom: 20px; border: 0; border-top: 1px solid #eee;" />
+
+                                <group style="background-color: #f8f9fa; padding: 15px; border-radius: 5px;">
+                                    <group>
+                                        <field name="input_performance_type" options="{'no_create': True}"/>
+                                        <field name="input_forward_to_user_id"
+                                               invisible="input_performance_type != 'recommendation'"
+                                               required="input_performance_type == 'recommendation'"
+                                               options="{'no_create': True, 'no_create_edit': True}"/>
+                                    </group>
+                                    <group>
+                                        <field name="input_note"/>
+                                    </group>
+                                </group>
+                                <div style="text-align: center; margin-top: 10px;">
+                                    <button name="action_submit_approver" string="SUBMIT" type="object" class="btn-success" style="padding: 8px 40px; font-weight: bold; border-radius: 3px;"/>
+                                </div>
+                            </div>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cost_advance_tree" model="ir.ui.view">
+        <field name="name">cost.advance.list</field>
+        <field name="model">cost.advance</field>
+        <field name="arch" type="xml">
+            <list default_order="id desc">
+                <field name="ref_no" string="Reference No" optional="show"/>
+                <field name="advance_display_name" string="Advance Name"/>
+                <field name="budget_name" string="Budget Name"/>
+                <field name="name_job_create" string="Job Name" options="{'no_create': True, 'no_create_edit': True}"/>
+                <field name="name_job_center" string="Cost Center" options="{'no_create': True, 'no_create_edit': True}"/>
+                <field name="user_id" string="Assign To"/>
+                <field name="forward_to_user_id" string="Forward To"/>
+                <field name="accounts_team_id" string="Accounts Team" optional="show"/>
+                <field name="advance_status_label" string="Status"/>
+                <field name="advance_amount" string="Proposed Amount"/>
+                <field name="advance_approve" string="Approved/Paid Amount"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cost_advance_search" model="ir.ui.view">
+        <field name="name">cost.advance.search</field>
+        <field name="model">cost.advance</field>
+        <field name="arch" type="xml">
+            <search string="Search Advance Requests">
+                <field name="advance_number" string="Advance Name"/>
+                <field name="advance_display_name"/>
+                <field name="budget_name"/>
+                <field name="name_job_create" string="Job Name"/>
+                <field name="name_job_center" string="Cost Center"/>
+                <field name="accounts_team_id" string="Accounts Team"/>
+                <field name="vendor_name"/>
+                <field name="user_id"/>
+                <filter string="My Requests" name="my_request" domain="[('user_id', '=', uid)]"/>
+                <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Forwarded" name="forwarded" domain="[('state', '=', 'forwarded')]"/>
+                <filter string="Approved" name="approved" domain="[('state', '=', 'approved')]"/>
+                <filter string="Accounts" name="accounts" domain="[('state', '=', 'accounts')]"/>
+                <filter string="Payment Ready" name="payment_ready" domain="[('state', '=', 'payment_ready')]"/>
+                <filter string="Paid" name="paid" domain="[('state', '=', 'paid')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Cost Center" name="group_cost_center" context="{'group_by': 'name_job_center'}"/>
+                    <filter string="Job" name="group_job" context="{'group_by': 'name_job_create'}"/>
+                    <filter string="Accounts Team" name="group_accounts_team" context="{'group_by': 'accounts_team_id'}"/>
+                    <filter string="Status" name="group_status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="job_advance_name" model="ir.actions.act_window">
+        <field name="name">Advance Request and Approve</field>
+        <field name="res_model">cost.advance</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[]</field>
+        <field name="context">{"search_default_my_request": 1}</field>
+        <field name="search_view_id" ref="view_cost_advance_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Add a new approval request
+            </p>
+        </field>
+    </record>
+</odoo>

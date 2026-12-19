@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_security_user_roles" model="ir.module.category">
+        <field name="name">Access Control</field>
+        <field name="parent_id" ref="base.module_category_administration"/>
+        <field name="sequence">30</field>
+    </record>
+
+    <!-- Hide separate Access Management dropdown; managed cleanly via Access Control Manager -->
+    <record id="om_access_manager.group_access_manager" model="res.groups">
+        <field name="category_id" ref="base.module_category_hidden"/>
+    </record>
+
+    <record id="group_access_control_user" model="res.groups">
+        <field name="name">User</field>
+        <field name="category_id" ref="dsl_security_user_roles.module_category_security_user_roles"/>
+        <field name="implied_ids" eval="[(6, 0, [ref('base.group_user')])]"/>
+        <field name="comment">Can view Access Control Dashboard and perform Employee Onboarding.</field>
+    </record>
+
+    <record id="group_access_control_hr" model="res.groups">
+        <field name="name">HR</field>
+        <field name="category_id" ref="dsl_security_user_roles.module_category_security_user_roles"/>
+        <field name="implied_ids" eval="[(6, 0, [ref('dsl_security_user_roles.group_access_control_user')])]"/>
+        <field name="comment">Can view Dashboard, perform Employee Onboarding, manage User Roles (Access Rights &amp; Hide Apps), and change roles of existing users.</field>
+    </record>
+
+    <record id="group_user_role_manager" model="res.groups">
+        <field name="name">Manager</field>
+        <field name="category_id" ref="dsl_security_user_roles.module_category_security_user_roles"/>
+        <field name="implied_ids" eval="[(6, 0, [ref('dsl_security_user_roles.group_access_control_hr'), ref('om_access_manager.group_access_manager')])]"/>
+        <field name="comment">Full access to Access Control: Dashboard, Employee Onboarding, User Roles, Role Assignment, Users, Access Manager, User Audit, and Settings.</field>
+    </record>
+
+    <record id="base.group_system" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('dsl_security_user_roles.group_user_role_manager'))]"/>
+    </record>
+
+    <record id="user_role_manager_device_rule" model="ir.rule">
+        <field name="name">User Role Managers can read all devices</field>
+        <field name="model_id" ref="base.model_res_device"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('dsl_security_user_roles.group_user_role_manager'))]"/>
+    </record>
+
+    <record id="user_role_manager_device_log_rule" model="ir.rule">
+        <field name="name">User Role Managers can read all device logs</field>
+        <field name="model_id" ref="base.model_res_device_log"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('dsl_security_user_roles.group_user_role_manager'))]"/>
+    </record>
+
+    <record id="access_control_user_contract_read_rule" model="ir.rule">
+        <field name="name">Access Control Users can read onboarded contracts</field>
+        <field name="model_id" ref="hr_contract.model_hr_contract"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('dsl_security_user_roles.group_access_control_user'))]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+</odoo>

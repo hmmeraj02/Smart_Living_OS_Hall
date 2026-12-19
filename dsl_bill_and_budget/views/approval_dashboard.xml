@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- List-Style Kanban View for Unified Dashboard -->
+    <record id="view_approval_dashboard_kanban" model="ir.ui.view">
+        <field name="name">approval.dashboard.unified.kanban</field>
+        <field name="model">approval.dashboard.unified</field>
+        <field name="arch" type="xml">
+            <kanban class="approval_process_kanban" create="false" edit="false">
+                <field name="name"/>
+                <field name="cost_center"/>
+                <field name="job_center"/>
+                <field name="record_type"/>
+                <field name="status"/>
+                <field name="assign_to_name"/>
+                <field name="supervisor_name"/>
+                <field name="proposed_amount"/>
+                <field name="approved_amount"/>
+                <field name="res_model"/>
+                <field name="res_id"/>
+                
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_global_click approval_process_record">
+                            <a type="object" name="action_open_record" class="approval_record_link">
+                                
+                                <!-- Name & Cost Center -->
+                                <div class="approval_col approval_col_main">
+                                    <div class="approval_field">
+                                        <strong>Bill / Budget / Advance:</strong> <t t-esc="record.name.value"/>
+                                    </div>
+                                    <div class="approval_field approval_field_sub">
+                                        <strong>Cost Center:</strong> <t t-esc="record.cost_center.value or ''"/>
+                                    </div>
+                                    <div class="approval_field approval_field_sub">
+                                        <strong>Job Center:</strong> <t t-esc="record.job_center.value or ''"/>
+                                    </div>
+                                </div>
+                                
+                                <!-- Particulars -->
+                                <div class="approval_col approval_col_assign">
+                                    <div class="approval_field">
+                                        <strong>Assign To:</strong> <t t-esc="record.assign_to_name.value or ''"/>
+                                    </div>
+                                    <div class="approval_field approval_field_sub">
+                                        <strong>Forward By:</strong> <t t-esc="record.supervisor_name.value or ''"/>
+                                    </div>
+                                </div>
+                                
+                                <!-- Status & Type -->
+                                <div class="approval_col approval_col_status">
+                                    <div class="approval_field">
+                                        <strong>Type:</strong> 
+                                        <span t-attf-class="approval_badge #{record.record_type.value == 'Budget' ? 'approval_badge_budget' : (record.record_type.value == 'Advance' ? 'approval_badge_advance' : 'approval_badge_bill')}">
+                                            <t t-esc="record.record_type.value"/>
+                                        </span>
+                                    </div>
+                                    <div class="approval_field approval_field_sub">
+                                        <strong>Status:</strong> 
+                                        <span class="approval_status_text">
+                                            <t t-esc="record.status.value and record.status.value.toUpperCase() or ''"/>
+                                        </span>
+                                    </div>
+                                </div>
+                                
+                                <!-- Amount -->
+                                <div class="approval_col approval_col_amount">
+                                    <div class="approval_field">
+                                        <strong>Proposed:</strong> ৳ <t t-esc="record.proposed_amount.value"/>
+                                    </div>
+                                    <div class="approval_field approval_field_sub">
+                                        <strong>Approved:</strong> <t t-if="record.status.value in ['Approved', 'Accounts', 'Payment Ready', 'Paid']">৳ <t t-esc="record.approved_amount.value"/></t>
+                                    </div>
+                                </div>
+                                
+                            </a>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Search View for Unified Dashboard -->
+    <record id="view_approval_dashboard_search" model="ir.ui.view">
+        <field name="name">approval.dashboard.unified.search</field>
+        <field name="model">approval.dashboard.unified</field>
+        <field name="arch" type="xml">
+            <search string="Search Approval Requests">
+                <field name="name" string="Bill / Budget / Advance"/>
+                <field name="cost_center"/>
+                <field name="job_center"/>
+                <field name="assign_to_name"/>
+                <field name="supervisor_name"/>
+                <filter string="Budget" name="filter_budget" domain="[('record_type', '=', 'Budget')]"/>
+                <filter string="Advance" name="filter_advance" domain="[('record_type', '=', 'Advance')]"/>
+                <filter string="Bill" name="filter_bill" domain="[('record_type', '=', 'Bill')]"/>
+                <filter string="Adjustment" name="filter_adjustment" domain="[('record_type', '=', 'Adjustment')]"/>
+                <separator/>
+                <filter string="Forwarded" name="filter_forwarded" domain="[('status', '=', 'Forwarded')]"/>
+                <filter string="Accounts" name="filter_accounts" domain="[('status', '=', 'Accounts')]"/>
+                <filter string="Payment Ready" name="filter_payment_ready" domain="[('status', '=', 'Payment Ready')]"/>
+                <filter string="Approved" name="filter_approved" domain="[('status', '=', 'Approved')]"/>
+                <filter string="Paid" name="filter_paid" domain="[('status', '=', 'Paid')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Type" name="group_record_type" context="{'group_by': 'record_type'}"/>
+                    <filter string="Status" name="group_status" context="{'group_by': 'status'}"/>
+                    <filter string="Cost Center" name="group_cost_center" context="{'group_by': 'cost_center'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Unified Dashboard Action -->
+    <record id="action_approval_dashboard_unified" model="ir.actions.act_window">
+        <field name="name">Approval Process</field>
+        <field name="res_model">approval.dashboard.unified</field>
+        <field name="view_mode">kanban</field>
+        <field name="view_id" ref="view_approval_dashboard_kanban"/>
+        <field name="search_view_id" ref="view_approval_dashboard_search"/>
+        <field name="domain">[('status', 'in', ['Forwarded', 'Accounts']), ('forward_to_user_id', '=', uid)]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No pending requests found.
+            </p>
+        </field>
+    </record>
+    
+    <!-- Override the existing menu item to point to our new action -->
+    <menuitem id="dsl_bill_and_budget.menu_kanban_dashboard" name="Approval Process" 
+              parent="dsl_bill_and_budget.menu_multi_approval_root"
+              action="action_approval_dashboard_unified" sequence="2" 
+              groups="dsl_bill_and_budget.bill_and_budget_user"/>
+
+</odoo>

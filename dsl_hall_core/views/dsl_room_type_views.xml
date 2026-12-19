@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_dsl_room_type_hall_form" model="ir.ui.view">
+        <field name="name">dsl.room.type.hall.form</field>
+        <field name="model">dsl.room.type</field>
+        <field name="arch" type="xml">
+            <form string="Room Type">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only" string="Room Type Name"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. Single Room"/>
+                        </h1>
+                        <h2>
+                            <field name="code"/>
+                        </h2>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="capacity"/>
+                            <field name="registration_fee" groups="dsl_hall_core.group_accounts_officer,dsl_hall_core.group_hall_officer,dsl_hall_core.group_hall_provost,dsl_hall_core.group_hall_admin"/>
+                        </group>
+                        <group>
+                            <field name="room_count"/>
+                            <field name="sl_type_id" domain="[('search_code', '=', 'SH')]"/>
+                            <field name="sl_type_code" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Rent Config" groups="dsl_hall_core.group_accounts_officer,dsl_hall_core.group_hall_officer,dsl_hall_core.group_hall_provost,dsl_hall_core.group_hall_admin">
+                            <field name="rent_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="booking_type_id"/>
+                                    <field name="semester_type_id"/>
+                                    <field name="name"/>
+                                    <field name="amount"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="note"/>
+                                    <field name="is_publish"/>
+
+                                </list>
+                            </field>
+                        </page>
+                        <page name="notes" string="Notes">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+</odoo>

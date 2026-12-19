@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Global rules (no groups) are AND-combined with the rules that apply to
+        the current user. The conditional domain makes the restriction apply
+        only to members of Basic User; everyone else keeps an open domain.
+    -->
+    <record id="hr_employee_basic_user_rule" model="ir.rule">
+        <field name="name">Basic User: Own hr.employee record only</field>
+        <field name="model_id" ref="hr.model_hr_employee"/>
+        <field name="domain_force">[('user_id', '=', user.id)] if user.has_group('dsl_employee_only.group_basic_user') else [(1, '=', 1)]</field>
+        <field name="groups" eval="[]"/>
+    </record>
+
+    <!-- hr.employee.public is a read-only SQL view, so only read is relevant -->
+    <record id="hr_employee_public_basic_user_rule" model="ir.rule">
+        <field name="name">Basic User: Own hr.employee.public record only</field>
+        <field name="model_id" ref="hr.model_hr_employee_public"/>
+        <field name="domain_force">[('user_id', '=', user.id)] if user.has_group('dsl_employee_only.group_basic_user') else [(1, '=', 1)]</field>
+        <field name="groups" eval="[]"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+</odoo>

@@ -1,0 +1,439 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         1. SIDEBAR — Add "Venue Booking" link
+    ══════════════════════════════════════════════════════════════ -->
+    <template id="portal_sh_sidebar_venues"
+              inherit_id="dsl_sl_core_portal.portal_user_sidebar">
+        <xpath expr="//a[contains(@href,'/my/invoices')]" position="after">
+            <a t-attf-href="/my/sl/hall/venues"
+               t-att-class="'active' if page_name in ('sh_venues', 'sh_venue_detail', 'sh_venue_new') else ''">
+                <span class="nav-icon"><i class="fa fa-map-marker"/></span> Venue Booking
+            </a>
+        </xpath>
+    </template>
+
+    <!-- breadcrumb entries for venue pages are now inlined per template below -->
+
+    <!-- 3. DASHBOARD stat card removed - student portal is no longer a dependency -->
+
+
+    <!-- ══════════════════════════════════════════════════════════════
+         4. VENUE LIST PAGE — /my/sl/hall/venues
+    ══════════════════════════════════════════════════════════════ -->
+    <template id="portal_sh_venues" name="Hall Venue Bookings">
+        <t t-call="portal.portal_layout">
+            <div class="sl-portal-wrapper">
+                <t t-call="dsl_sl_core_portal.portal_user_sidebar"/>
+                <div class="sl-portal-main">
+                    <t t-call="dsl_sl_core_portal.portal_user_breadcrumb_bar">
+                        <li class="active"><i class="fa fa-map-marker"/> Venue Bookings</li>
+                    </t>
+
+                    <div class="portal-page-header">
+                        <h1 class="portal-page-title">
+                            <i class="fa fa-map-marker"/> Venue Bookings
+                        </h1>
+                        <t t-if="has_alloc">
+                            <a href="/my/sl/hall/venue/new" class="portal-btn portal-btn-primary">
+                                <i class="fa fa-plus"/> New Booking
+                            </a>
+                        </t>
+                    </div>
+
+                    <t t-if="request.params.get('error')">
+                        <div class="portal-alert portal-alert-danger">
+                            <i class="fa fa-exclamation-circle"/>
+                            <t t-esc="request.params.get('error')"/>
+                        </div>
+                    </t>
+                    <t t-if="not has_alloc">
+                        <div style="background:#fef3c7;border:1px solid #fcd34d;color:#92400e;padding:12px 16px;border-radius:8px;margin-bottom:16px;">
+                            <i class="fa fa-info-circle"/> You do not have an approved Hall allocation. Venue booking requires an active allocation.
+                        </div>
+                    </t>
+
+                    <div class="portal-section-card">
+                        <div class="portal-section-header">
+                            <h3 class="portal-section-title">Booking History</h3>
+                        </div>
+                        <div class="portal-section-body">
+                            <table class="portal-table">
+                                <thead>
+                                    <tr>
+                                        <th>Reference</th>
+                                        <th>Room</th>
+                                        <th>Start</th>
+                                        <th>End</th>
+                                        <th>Payment</th>
+                                        <th>Status</th>
+                                        <th class="text-center">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="venues" t-as="v">
+                                        <tr>
+                                            <td><strong><t t-esc="v.name"/></strong></td>
+                                            <td><t t-esc="v.room_id.name"/></td>
+                                            <td><t t-esc="v.start_datetime"/></td>
+                                            <td><t t-esc="v.end_datetime"/></td>
+                                            <td>
+                                                <t t-if="v.invoice_id">
+                                                    <t t-if="v.payment_state == 'paid'">
+                                                        <span class="portal-badge" style="background:#dcfce7;color:#166534;border:1px solid #86efac;">Paid</span>
+                                                    </t>
+                                                    <t t-elif="v.payment_state == 'partial'">
+                                                        <span class="portal-badge" style="background:#fef3c7;color:#92400e;border:1px solid #fcd34d;">Partial</span>
+                                                    </t>
+                                                    <t t-else="">
+                                                        <span class="portal-badge" style="background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;">Unpaid</span>
+                                                    </t>
+                                                </t>
+                                                <t t-else="">—</t>
+                                            </td>
+                                            <td>
+                                                <t t-if="v.state == 'draft'"><span class="portal-badge" style="background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;">Draft</span></t>
+                                                <t t-elif="v.state == 'submit'"><span class="portal-badge" style="background:#dbeafe;color:#1e40af;border:1px solid #93c5fd;">Submitted</span></t>
+                                                <t t-elif="v.state == 'verify'"><span class="portal-badge" style="background:#ede9fe;color:#5b21b6;border:1px solid #c4b5fd;">Verified</span></t>
+                                                <t t-elif="v.state == 'approve'"><span class="portal-badge" style="background:#fef3c7;color:#92400e;border:1px solid #fcd34d;">Approved</span></t>
+                                                <t t-elif="v.state == 'allocate'"><span class="portal-badge" style="background:#dcfce7;color:#166534;border:1px solid #86efac;">Allocated</span></t>
+                                                <t t-elif="v.state == 'reject'"><span class="portal-badge" style="background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;">Rejected</span></t>
+                                                <t t-elif="v.state == 'cancel'"><span class="portal-badge" style="background:#f1f5f9;color:#6b7280;border:1px solid #d1d5db;">Cancelled</span></t>
+                                            </td>
+                                            <td class="text-center">
+                                                <a t-attf-href="/my/sl/hall/venue/#{v.id}"
+                                                   class="portal-btn portal-btn-outline"
+                                                   style="padding:4px 10px;font-size:12px;">
+                                                    <i class="fa fa-eye"/> View
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                    <t t-if="not venues">
+                                        <tr>
+                                            <td colspan="7" class="text-center text-muted" style="padding:24px;">
+                                                No venue bookings yet.
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         5. NEW BOOKING FORM — /my/sl/hall/venue/new
+    ══════════════════════════════════════════════════════════════ -->
+    <template id="portal_sh_venue_new" name="New Hall Venue Booking">
+        <t t-call="portal.portal_layout">
+            <div class="sl-portal-wrapper">
+                <t t-call="dsl_sl_core_portal.portal_user_sidebar"/>
+                <div class="sl-portal-main">
+                    <t t-call="dsl_sl_core_portal.portal_user_breadcrumb_bar">
+                        <li><a href="/my/sl/hall/venues"><i class="fa fa-map-marker"/> Venue Bookings</a></li>
+                        <li class="separator"><i class="fa fa-chevron-right"/></li>
+                        <li class="active">New Booking</li>
+                    </t>
+
+                    <div class="portal-page-header">
+                        <h1 class="portal-page-title">
+                            <i class="fa fa-calendar-plus-o"/> New Venue Booking
+                        </h1>
+                        <a href="/my/sl/hall/venues" class="portal-btn portal-btn-outline">
+                            <i class="fa fa-arrow-left"/> Back
+                        </a>
+                    </div>
+
+                    <t t-if="error">
+                        <div style="background:#fee2e2;border:1px solid #fca5a5;color:#991b1b;padding:12px 16px;border-radius:8px;margin-bottom:16px;display:flex;align-items:center;gap:8px;">
+                            <i class="fa fa-exclamation-circle fa-lg"/> <span><t t-esc="error"/></span>
+                        </div>
+                    </t>
+
+                    <form method="post" action="/my/sl/hall/venue/submit">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                        <!-- Location -->
+                        <div class="portal-section-card" style="margin-bottom:20px;">
+                            <div class="portal-section-header" style="background:linear-gradient(135deg,#1e3a8a,#2563eb);padding:14px 20px;border-radius:8px 8px 0 0;">
+                                <h3 class="portal-section-title" style="color:#fff;font-size:15px;margin:0;font-weight:600;">
+                                    <i class="fa fa-map-marker me-2"/> Location
+                                </h3>
+                            </div>
+                            <div class="portal-section-body" style="padding:20px;">
+                                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;">
+                                    <!-- Hall (readonly) -->
+                                    <div>
+                                        <label style="font-weight:600;color:#374151;font-size:13px;margin-bottom:6px;display:block;">Smart Living (Hall)</label>
+                                        <input type="text" class="portal-form-input" readonly="readonly"
+                                               t-att-value="hall.name"
+                                               style="background:#f1f5f9;cursor:default;color:#64748b;border:1px solid #e2e8f0;border-radius:6px;padding:8px 12px;width:100%;"/>
+                                        <input type="hidden" name="hall_id" t-att-value="hall.id"/>
+                                    </div>
+                                    <!-- Level -->
+                                    <div>
+                                        <label style="font-weight:600;color:#374151;font-size:13px;margin-bottom:6px;display:block;">
+                                            Level <span style="color:#ef4444;">*</span>
+                                        </label>
+                                        <select name="level_id" id="sh_venue_level_id"
+                                                onchange="loadShVenueRooms(this.value)"
+                                                required="required"
+                                                style="border:1px solid #e2e8f0;border-radius:6px;padding:8px 12px;width:100%;background:#fff;">
+                                            <option value="">— Select Level —</option>
+                                            <t t-foreach="levels" t-as="lvl">
+                                                <option t-att-value="lvl.id"><t t-esc="lvl.name"/></option>
+                                            </t>
+                                        </select>
+                                    </div>
+                                    <!-- Room -->
+                                    <div>
+                                        <label style="font-weight:600;color:#374151;font-size:13px;margin-bottom:6px;display:block;">
+                                            Venue Room <span style="color:#ef4444;">*</span>
+                                        </label>
+                                        <select name="room_id" id="sh_venue_room_id"
+                                                required="required"
+                                                style="border:1px solid #e2e8f0;border-radius:6px;padding:8px 12px;width:100%;background:#fff;">
+                                            <option value="">— Select Level first —</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Schedule -->
+                        <div class="portal-section-card" style="margin-bottom:20px;">
+                            <div class="portal-section-header" style="background:linear-gradient(135deg,#1e3a8a,#2563eb);padding:14px 20px;border-radius:8px 8px 0 0;">
+                                <h3 class="portal-section-title" style="color:#fff;font-size:15px;margin:0;font-weight:600;">
+                                    <i class="fa fa-clock-o me-2"/> Schedule
+                                </h3>
+                            </div>
+                            <div class="portal-section-body" style="padding:20px;">
+                                <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+                                    <div>
+                                        <label style="font-weight:600;color:#374151;font-size:13px;margin-bottom:6px;display:block;">
+                                            Start Date &amp; Time <span style="color:#ef4444;">*</span>
+                                        </label>
+                                        <input type="datetime-local" name="start_datetime" required="required"
+                                               style="border:1px solid #e2e8f0;border-radius:6px;padding:8px 12px;width:100%;font-size:14px;"/>
+                                    </div>
+                                    <div>
+                                        <label style="font-weight:600;color:#374151;font-size:13px;margin-bottom:6px;display:block;">
+                                            End Date &amp; Time <span style="color:#ef4444;">*</span>
+                                        </label>
+                                        <input type="datetime-local" name="end_datetime" required="required"
+                                               style="border:1px solid #e2e8f0;border-radius:6px;padding:8px 12px;width:100%;font-size:14px;"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Note -->
+                        <div class="portal-section-card" style="margin-bottom:24px;">
+                            <div class="portal-section-header" style="background:linear-gradient(135deg,#1e3a8a,#2563eb);padding:14px 20px;border-radius:8px 8px 0 0;">
+                                <h3 class="portal-section-title" style="color:#fff;font-size:15px;margin:0;font-weight:600;">
+                                    <i class="fa fa-pencil me-2"/> Additional Note
+                                </h3>
+                            </div>
+                            <div class="portal-section-body" style="padding:20px;">
+                                <textarea name="note" rows="3" placeholder="Any special requirements or details..."
+                                          style="border:1px solid #e2e8f0;border-radius:6px;padding:10px 12px;width:100%;font-size:14px;resize:vertical;font-family:inherit;"/>
+                            </div>
+                        </div>
+
+                        <div style="display:flex;gap:12px;align-items:center;">
+                            <button type="submit" class="portal-btn portal-btn-primary"
+                                    style="padding:10px 28px;font-size:15px;font-weight:600;">
+                                <i class="fa fa-paper-plane"/> Submit Booking
+                            </button>
+                            <a href="/my/sl/hall/venues" class="portal-btn portal-btn-outline"
+                               style="padding:10px 20px;">
+                                <i class="fa fa-times"/> Cancel
+                            </a>
+                        </div>
+                    </form>
+
+                    <script>
+                    (function() {
+                        function setOption(sel, val, txt) {
+                            sel.options.length = 0;
+                            var o = document.createElement('option');
+                            o.value = val; o.text = txt; sel.add(o);
+                        }
+                        window.loadShVenueRooms = function(levelId) {
+                            var roomSel = document.getElementById('sh_venue_room_id');
+                            if (!levelId) { setOption(roomSel, '', '— Select Level first —'); return; }
+                            setOption(roomSel, '', 'Loading...');
+                            fetch('/web/dataset/call_kw', {
+                                method: 'POST',
+                                headers: {'Content-Type': 'application/json'},
+                                body: JSON.stringify({
+                                    jsonrpc: '2.0', method: 'call', id: Date.now(),
+                                    params: {
+                                        model: 'dsl.room', method: 'search_read',
+                                        args: [[[  'level_id', '=', Number(levelId)], ['is_venue', '=', true]]],
+                                        kwargs: {fields: ['id', 'name'], limit: 100}
+                                    }
+                                })
+                            })
+                            .then(function(r) { return r.json(); })
+                            .then(function(data) {
+                                var rooms = data.result || [];
+                                roomSel.options.length = 0;
+                                if (!rooms.length) {
+                                    setOption(roomSel, '', 'No venue rooms in this level');
+                                } else {
+                                    var ph = document.createElement('option');
+                                    ph.value = ''; ph.text = '— Select Room —'; roomSel.add(ph);
+                                    rooms.forEach(function(rm) {
+                                        var o = document.createElement('option');
+                                        o.value = rm.id; o.text = rm.name; roomSel.add(o);
+                                    });
+                                }
+                            })
+                            .catch(function() { setOption(roomSel, '', 'Error loading rooms'); });
+                        };
+                        document.addEventListener('DOMContentLoaded', function() {
+                            var lvl = document.getElementById('sh_venue_level_id');
+                            if (lvl &amp;&amp; lvl.value) { window.loadShVenueRooms(lvl.value); }
+                        });
+                    })();
+                    </script>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         6. VENUE DETAIL PAGE — /my/sl/hall/venue/<id>
+    ══════════════════════════════════════════════════════════════ -->
+    <template id="portal_sh_venue_detail" name="Hall Venue Booking Detail">
+        <t t-call="portal.portal_layout">
+            <div class="sl-portal-wrapper">
+                <t t-call="dsl_sl_core_portal.portal_user_sidebar"/>
+                <div class="sl-portal-main">
+                    <t t-call="dsl_sl_core_portal.portal_user_breadcrumb_bar">
+                        <li><a href="/my/sl/hall/venues"><i class="fa fa-map-marker"/> Venue Bookings</a></li>
+                        <li class="separator"><i class="fa fa-chevron-right"/></li>
+                        <li class="active"><strong><t t-esc="venue.name"/></strong></li>
+                    </t>
+
+                    <div class="portal-page-header">
+                        <h1 class="portal-page-title">
+                            <i class="fa fa-map-marker"/> <t t-esc="venue.name"/>
+                        </h1>
+                        <a href="/my/sl/hall/venues" class="portal-btn portal-btn-outline">
+                            <i class="fa fa-arrow-left"/> Back
+                        </a>
+                    </div>
+
+                    <t t-if="success">
+                        <div style="background:#dcfce7;border:1px solid #86efac;color:#166534;padding:12px 16px;border-radius:8px;margin-bottom:16px;display:flex;align-items:center;gap:8px;">
+                            <i class="fa fa-check-circle fa-lg"/> <t t-esc="success"/>
+                        </div>
+                    </t>
+                    <t t-if="error">
+                        <div style="background:#fee2e2;border:1px solid #fca5a5;color:#991b1b;padding:12px 16px;border-radius:8px;margin-bottom:16px;display:flex;align-items:center;gap:8px;">
+                            <i class="fa fa-exclamation-circle fa-lg"/> <t t-esc="error"/>
+                        </div>
+                    </t>
+
+                    <div class="portal-section-card" style="margin-bottom:20px;">
+                        <!-- Header bar with status -->
+                        <div style="background:linear-gradient(135deg,#1e3a8a,#2563eb);padding:16px 20px;border-radius:8px 8px 0 0;display:flex;justify-content:space-between;align-items:center;">
+                            <div>
+                                <div style="color:rgba(255,255,255,0.65);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px;">Hall Venue Booking</div>
+                                <div style="color:#fff;font-size:19px;font-weight:700;"><t t-esc="venue.name"/></div>
+                            </div>
+                            <t t-if="venue.state == 'draft'"><span style="background:rgba(255,255,255,0.18);color:#fff;border:1px solid rgba(255,255,255,0.35);padding:6px 16px;border-radius:20px;font-size:13px;font-weight:600;">Draft</span></t>
+                            <t t-elif="venue.state == 'submit'"><span style="background:#bfdbfe;color:#1e40af;padding:6px 16px;border-radius:20px;font-size:13px;font-weight:600;"><i class="fa fa-paper-plane"/> Submitted</span></t>
+                            <t t-elif="venue.state == 'verify'"><span style="background:#ede9fe;color:#5b21b6;padding:6px 16px;border-radius:20px;font-size:13px;font-weight:600;"><i class="fa fa-check"/> Verified</span></t>
+                            <t t-elif="venue.state == 'approve'"><span style="background:#fef9c3;color:#854d0e;padding:6px 16px;border-radius:20px;font-size:13px;font-weight:600;"><i class="fa fa-thumbs-up"/> Approved</span></t>
+                            <t t-elif="venue.state == 'allocate'"><span style="background:#dcfce7;color:#166534;padding:6px 16px;border-radius:20px;font-size:13px;font-weight:600;"><i class="fa fa-check-circle"/> Allocated</span></t>
+                            <t t-elif="venue.state == 'reject'"><span style="background:#fee2e2;color:#991b1b;padding:6px 16px;border-radius:20px;font-size:13px;font-weight:600;"><i class="fa fa-times-circle"/> Rejected</span></t>
+                            <t t-elif="venue.state == 'cancel'"><span style="background:rgba(255,255,255,0.18);color:rgba(255,255,255,0.8);border:1px solid rgba(255,255,255,0.35);padding:6px 16px;border-radius:20px;font-size:13px;font-weight:600;">Cancelled</span></t>
+                        </div>
+
+                        <!-- Info grid -->
+                        <div style="padding:20px;">
+                            <div style="display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;">
+                                <div style="padding:14px 18px;border-right:1px solid #e2e8f0;background:#fff;">
+                                    <div style="color:#94a3b8;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Smart Living</div>
+                                    <div style="font-size:15px;font-weight:600;color:#1e293b;"><t t-esc="venue.sl_id.name or '—'"/></div>
+                                </div>
+                                <div style="padding:14px 18px;border-right:1px solid #e2e8f0;background:#fff;">
+                                    <div style="color:#94a3b8;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Venue Room</div>
+                                    <div style="font-size:15px;font-weight:700;color:#1e3a8a;"><t t-esc="venue.room_id.name or '—'"/></div>
+                                </div>
+                                <div style="padding:14px 18px;background:#fff;">
+                                    <div style="color:#94a3b8;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Applied From</div>
+                                    <div style="font-size:15px;color:#475569;text-transform:capitalize;"><t t-esc="venue.apply_from or '—'"/></div>
+                                </div>
+                                <div style="padding:14px 18px;border-right:1px solid #e2e8f0;border-top:1px solid #e2e8f0;background:#f8fafc;">
+                                    <div style="color:#94a3b8;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Start Date &amp; Time</div>
+                                    <div style="font-size:15px;font-weight:500;color:#1e293b;">
+                                        <i class="fa fa-calendar-o" style="color:#2563eb;margin-right:5px;"/>
+                                        <t t-esc="venue.start_datetime"/>
+                                    </div>
+                                </div>
+                                <div style="padding:14px 18px;border-right:1px solid #e2e8f0;border-top:1px solid #e2e8f0;background:#f8fafc;">
+                                    <div style="color:#94a3b8;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">End Date &amp; Time</div>
+                                    <div style="font-size:15px;font-weight:500;color:#1e293b;">
+                                        <i class="fa fa-calendar-check-o" style="color:#2563eb;margin-right:5px;"/>
+                                        <t t-esc="venue.end_datetime"/>
+                                    </div>
+                                </div>
+                                <div style="padding:14px 18px;border-top:1px solid #e2e8f0;background:#f8fafc;">
+                                    <div style="color:#94a3b8;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Payment</div>
+                                    <div style="font-size:15px;color:#1e293b;">
+                                        <t t-if="venue.invoice_id">
+                                            <strong><t t-esc="venue.invoice_amount"/></strong>
+                                            <span style="margin:0 5px;color:#94a3b8;">—</span>
+                                            <t t-if="venue.payment_state == 'paid'"><span style="background:#dcfce7;color:#166534;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:600;">Paid</span></t>
+                                            <t t-elif="venue.payment_state == 'partial'"><span style="background:#fef3c7;color:#92400e;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:600;">Partial</span></t>
+                                            <t t-else=""><span style="background:#fee2e2;color:#991b1b;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:600;">Unpaid</span></t>
+                                        </t>
+                                        <t t-else=""><span style="color:#94a3b8;">No invoice</span></t>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <t t-if="venue.note">
+                                <div style="margin-top:16px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:14px 18px;">
+                                    <div style="color:#94a3b8;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;"><i class="fa fa-pencil" style="margin-right:4px;"/> Note</div>
+                                    <div style="font-size:14px;color:#334155;line-height:1.7;"><t t-esc="venue.note"/></div>
+                                </div>
+                            </t>
+
+                            <t t-if="venue.reject_note">
+                                <div style="margin-top:16px;background:#fee2e2;border:1px solid #fca5a5;border-radius:8px;padding:14px 18px;">
+                                    <div style="color:#991b1b;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;"><i class="fa fa-times-circle" style="margin-right:4px;"/> Rejection Reason</div>
+                                    <div style="color:#7f1d1d;font-size:14px;line-height:1.6;"><t t-esc="venue.reject_note"/></div>
+                                </div>
+                            </t>
+
+                            <t t-if="venue.state not in ('cancel', 'reject', 'allocate', 'approve', 'verify')">
+                                <div style="margin-top:20px;padding-top:18px;border-top:1px solid #e2e8f0;">
+                                    <form t-attf-action="/my/sl/hall/venue/#{venue.id}/cancel" method="post">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <button type="submit"
+                                                style="background:#fff;color:#991b1b;border:1.5px solid #fca5a5;padding:8px 20px;border-radius:6px;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;"
+                                                onclick="return confirm('Are you sure you want to cancel this booking?')">
+                                            <i class="fa fa-times-circle"/> Cancel Booking
+                                        </button>
+                                    </form>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </t>
+    </template>
+
+</odoo>

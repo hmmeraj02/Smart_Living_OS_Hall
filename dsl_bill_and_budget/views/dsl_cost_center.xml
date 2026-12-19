@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_job_center_form" model="ir.ui.view">
+        <field name="name">job.center.form</field>
+        <field name="model">job.center</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_budgets" type="object" class="oe_stat_button" icon="fa-calendar">
+                            <div class="o_stat_info">
+                                <field name="budget_count" class="o_stat_value"/>
+                                <span class="o_stat_text">Budgets</span>
+                            </div>
+                        </button>
+                        <button name="action_open_advances" type="object" class="oe_stat_button" icon="fa-money">
+                            <div class="o_stat_info">
+                                <field name="advance_count" class="o_stat_value"/>
+                                <span class="o_stat_text">Advances</span>
+                            </div>
+                        </button>
+                        <button name="action_open_bills" type="object" class="oe_stat_button" icon="fa-file-text-o">
+                            <div class="o_stat_info">
+                                <field name="bill_count" class="o_stat_value"/>
+                                <span class="o_stat_text">Bills</span>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name" string="Cost Center Name"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. IT Department, Main Building..." required="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Location Information">
+                            <field name="hall_id" options="{'no_create': True}"/>
+                            <field name="location" placeholder="Location"/>
+                        </group>
+                        <group string="Financial Summary">
+                            <field name="approved_budget_total" readonly="1"/>
+                            <field name="approved_bill_total" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Approved Cost Center Activity">
+                        <field name="related_overview_html" nolabel="1" readonly="1"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_job_center_tree" model="ir.ui.view">
+        <field name="name">job.center.list</field>
+        <field name="model">job.center</field>
+        <field name="priority">1</field>
+        <field name="arch" type="xml">
+            <list default_order="id desc">
+                <field name="name"/>
+                <field name="location"/>
+                <field name="hall_id" optional="show"/>
+                <field name="approved_budget_total"/>
+                <field name="approved_bill_total"/>
+            </list>
+        </field>
+    </record>
+
+</odoo>

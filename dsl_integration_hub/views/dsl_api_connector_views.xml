@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="view_dsl_api_connector_list" model="ir.ui.view">
+            <field name="name">dsl.api.connector.list</field>
+            <field name="model">dsl.api.connector</field>
+            <field name="arch" type="xml">
+                <list string="Integrations" decoration-muted="health_status == 'disabled'">
+                    <field name="health_status" widget="badge"
+                           decoration-success="health_status == 'healthy'"
+                           decoration-warning="health_status == 'warning'"
+                           decoration-danger="health_status == 'error'"
+                           decoration-muted="health_status in ('disabled', 'no_data')"/>
+                    <field name="name"/>
+                    <field name="code"/>
+                    <field name="module_name"/>
+                    <field name="last_call_at"/>
+                    <field name="calls_today" string="Today"/>
+                    <field name="success_rate" string="Success %"/>
+                    <field name="log_count"/>
+                    <field name="active" widget="boolean_toggle"/>
+                    <button type="object" name="action_test_connection" string="Test" class="btn-link" icon="fa-bolt"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_dsl_api_connector_form" model="ir.ui.view">
+            <field name="name">dsl.api.connector.form</field>
+            <field name="model">dsl.api.connector</field>
+            <field name="arch" type="xml">
+                <form string="Integration Connector">
+                    <header>
+                        <field name="active" widget="boolean_toggle" class="oe_inline"/>
+                        <button type="object" name="action_test_connection" string="Test Connection"
+                                class="btn-primary" icon="fa-bolt"/>
+                        <field name="health_status" widget="badge" class="oe_inline float-end"
+                               decoration-success="health_status == 'healthy'"
+                               decoration-warning="health_status == 'warning'"
+                               decoration-danger="health_status == 'error'"
+                               decoration-muted="health_status in ('disabled', 'no_data')"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button type="object" name="action_view_logs" class="oe_stat_button" icon="fa-list-alt">
+                                <field name="log_count" widget="statinfo" string="Calls Logged"/>
+                            </button>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="name"/>
+                                <field name="code"/>
+                                <field name="module_name"/>
+                            </group>
+                            <group>
+                                <field name="base_url"/>
+                                <field name="timeout"/>
+                                <field name="retry_count"/>
+                            </group>
+                        </group>
+                        <group string="Recent Activity">
+                            <group>
+                                <field name="last_call_at"/>
+                                <field name="calls_today"/>
+                            </group>
+                            <group>
+                                <field name="success_rate" string="Success Rate (last 20 calls)"/>
+                            </group>
+                        </group>
+                        <group string="Authentication">
+                            <field name="auth_type"/>
+                            <field name="api_key_header" invisible="auth_type != 'api_key'"/>
+                            <field name="api_key" invisible="auth_type != 'api_key'" password="True"/>
+                            <field name="username" invisible="auth_type != 'basic'"/>
+                            <field name="password" invisible="auth_type != 'basic'" password="True"/>
+                            <field name="extra_headers_json" invisible="auth_type != 'custom_header'"/>
+                        </group>
+                        <group string="Extra Config">
+                            <field name="config_json" nolabel="1" placeholder='{"created_by": "710002592"}'/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_dsl_api_connector" model="ir.actions.act_window">
+            <field name="name">Integrations</field>
+            <field name="res_model">dsl.api.connector</field>
+            <field name="view_mode">list,form</field>
+        </record>
+
+    </data>
+</odoo>

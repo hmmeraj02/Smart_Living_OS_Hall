@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Root App Menu -->
+    <menuitem id="menu_dsl_sl_notice_root"
+              name="Notice"
+              web_icon="dsl_sl_notice,static/description/icon.png"
+              sequence="56"
+              groups="dsl_sl_notice.group_notice_user,dsl_sl_notice.group_notice_manager"/>
+
+    <!-- Notices list -->
+    <menuitem id="menu_dsl_sl_notice"
+              name="Notices"
+              parent="menu_dsl_sl_notice_root"
+              action="action_dsl_sl_notice"
+              sequence="10"
+              groups="dsl_sl_notice.group_notice_user,dsl_sl_notice.group_notice_manager"/>
+</odoo>

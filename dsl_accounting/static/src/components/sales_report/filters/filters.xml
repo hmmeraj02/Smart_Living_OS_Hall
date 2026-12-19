@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates>
+    <t t-name="dsl_accounting.SalesReportFilters" t-inherit="dsl_accounting.AccountReportFiltersCustomizable">
+        <xpath expr="//t[@t-if='hasExtraOptionsFilter']" position="before">
+            <t t-if='hasCodesFilter' t-call="dsl_accounting.SalesReportFilterCode"/>
+        </xpath>
+    </t>
+</templates>

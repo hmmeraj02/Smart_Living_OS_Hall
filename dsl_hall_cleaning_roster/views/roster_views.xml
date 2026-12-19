@@ -1,0 +1,448 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Client Action for Full Multi-Hall Interactive Roster App -->
+    <record id="action_dsl_hall_cleaning_app" model="ir.actions.client">
+        <field name="name">Hall Cleaning Roster</field>
+        <field name="tag">dsl_hall_cleaning_roster.roster_app</field>
+    </record>
+
+    <!-- HR Employee Extension: Hall Cleaner Details (No ERP Login Required) -->
+    <record id="view_employee_form_hall_cleaner" model="ir.ui.view">
+        <field name="name">hr.employee.form.hall.cleaner</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Hall Cleaning Duty" name="hall_cleaning_duty">
+                    <group>
+                        <group>
+                            <field name="is_hall_cleaner"/>
+                            <field name="hall_sl_id" invisible="not is_hall_cleaner"/>
+                            <field name="name_bn" invisible="not is_hall_cleaner"/>
+                        </group>
+                        <group>
+                            <field name="cleaner_id_code" invisible="not is_hall_cleaner"/>
+                            <field name="cleaner_weekly_off" invisible="not is_hall_cleaner"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Posts / Zones Views -->
+    <record id="view_dsl_hall_cleaning_post_list" model="ir.ui.view">
+        <field name="name">dsl.hall.cleaning.post.list</field>
+        <field name="model">dsl.hall.cleaning.post</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="hall_id"/>
+                <field name="code"/>
+                <field name="short_code"/>
+                <field name="name"/>
+                <field name="name_bn"/>
+                <field name="post_type"/>
+                <field name="level_id"/>
+                <field name="inspection_group"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_dsl_hall_cleaning_post_form" model="ir.ui.view">
+        <field name="name">dsl.hall.cleaning.post.form</field>
+        <field name="model">dsl.hall.cleaning.post</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group string="Post Definition">
+                            <field name="hall_id"/>
+                            <field name="code"/>
+                            <field name="short_code"/>
+                            <field name="name"/>
+                            <field name="name_bn"/>
+                            <field name="post_type"/>
+                            <field name="active"/>
+                        </group>
+                        <group string="Floor &amp; Inspection Mapping">
+                            <field name="level_id"/>
+                            <field name="fallback_room_count"/>
+                            <field name="fallback_common_rooms" invisible="post_type != 'ground'"/>
+                            <field name="office_zones" invisible="post_type != 'floor_1'"/>
+                            <field name="inspection_group"/>
+                        </group>
+                    </group>
+                    <group string="Relief &amp; Squad Coverage" invisible="post_type not in ('reliever', 'squad')">
+                        <field name="preferred_post_ids" widget="many2many_tags"/>
+                        <field name="squad_zone_post_ids" widget="many2many_tags" invisible="post_type != 'squad'"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_dsl_hall_cleaning_post" model="ir.actions.act_window">
+        <field name="name">Hall Cleaning Posts &amp; Zones</field>
+        <field name="res_model">dsl.hall.cleaning.post</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Staff Views -->
+    <record id="view_dsl_hall_cleaning_staff_list" model="ir.ui.view">
+        <field name="name">dsl.hall.cleaning.staff.list</field>
+        <field name="model">dsl.hall.cleaning.staff</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="hall_id"/>
+                <field name="sl"/>
+                <field name="name"/>
+                <field name="name_bn"/>
+                <field name="employee_id_code"/>
+                <field name="employee_id" optional="show"/>
+                <field name="post_id"/>
+                <field name="weekly_off"/>
+                <field name="designated_substitute"/>
+                <field name="duty_category" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_dsl_hall_cleaning_staff_form" model="ir.ui.view">
+        <field name="name">dsl.hall.cleaning.staff.form</field>
+        <field name="model">dsl.hall.cleaning.staff</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group string="Cleaner Identity (No ERP Login Required)">
+                            <field name="hall_id"/>
+                            <field name="sl"/>
+                            <field name="employee_id"/>
+                            <field name="name"/>
+                            <field name="name_bn"/>
+                            <field name="employee_id_code"/>
+                            <field name="active"/>
+                        </group>
+                        <group string="Post &amp; Permanent Off-Day">
+                            <field name="post_id"/>
+                            <field name="floor_key"/>
+                            <field name="assigned_role"/>
+                            <field name="assigned_role_bn"/>
+                            <field name="weekly_off"/>
+                            <field name="designated_substitute"/>
+                            <field name="designated_substitute_bn"/>
+                            <field name="duty_category"/>
+                        </group>
+                    </group>
+                    <group string="Auxiliary Responsibility">
+                        <field name="auxiliary_responsibility"/>
+                        <field name="auxiliary_responsibility_bn"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_dsl_hall_cleaning_staff" model="ir.actions.act_window">
+        <field name="name">Cleaning Staff</field>
+        <field name="res_model">dsl.hall.cleaning.staff</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Floor Schedule Views -->
+    <record id="view_dsl_hall_cleaning_schedule_list" model="ir.ui.view">
+        <field name="name">dsl.hall.cleaning.schedule.list</field>
+        <field name="model">dsl.hall.cleaning.schedule</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="is_weekly_off">
+                <field name="hall_id"/>
+                <field name="floor_key"/>
+                <field name="date"/>
+                <field name="day_name_en"/>
+                <field name="morning_rooms"/>
+                <field name="star_room" decoration-bf="1"/>
+                <field name="active_worker_name"/>
+                <field name="substitute_note" optional="show"/>
+                <field name="special_task" optional="hide"/>
+                <field name="is_weekly_off" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_dsl_hall_cleaning_schedule_search" model="ir.ui.view">
+        <field name="name">dsl.hall.cleaning.schedule.search</field>
+        <field name="model">dsl.hall.cleaning.schedule</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="hall_id"/>
+                <field name="floor_key"/>
+                <field name="active_worker_name"/>
+                <field name="morning_rooms"/>
+                <field name="star_room"/>
+                <filter name="weekly_off" string="Weekly Off Days" domain="[('is_weekly_off', '=', True)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_hall" string="Hall" context="{'group_by': 'hall_id'}"/>
+                    <filter name="group_floor" string="Floor" context="{'group_by': 'floor_key'}"/>
+                    <filter name="group_week" string="Week" context="{'group_by': 'week_number'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_dsl_hall_cleaning_schedule" model="ir.actions.act_window">
+        <field name="name">Monthly Floor Schedules</field>
+        <field name="res_model">dsl.hall.cleaning.schedule</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_group_hall': 1, 'search_default_group_floor': 1}</field>
+    </record>
+
+    <!-- Supervisor Inspection Views -->
+    <record id="view_dsl_hall_cleaning_supervisor_list" model="ir.ui.view">
+        <field name="name">dsl.hall.cleaning.supervisor.line.list</field>
+        <field name="model">dsl.hall.cleaning.supervisor.line</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" decoration-muted="is_off">
+                <field name="hall_id"/>
+                <field name="date"/>
+                <field name="day_name_en"/>
+                <field name="group_key"/>
+                <field name="inspection_order"/>
+                <field name="surprise_check"/>
+                <field name="corridor_ok"/>
+                <field name="washroom_ok"/>
+                <field name="room_card_signed"/>
+                <field name="stairs_ok"/>
+                <field name="is_off" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_dsl_hall_cleaning_supervisor_line" model="ir.actions.act_window">
+        <field name="name">Supervisor Inspection Plan</field>
+        <field name="res_model">dsl.hall.cleaning.supervisor.line</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- Daily Attendance & Room Exception Logs -->
+    <record id="view_dsl_hall_cleaning_daily_att_list" model="ir.ui.view">
+        <field name="name">dsl.hall.cleaning.daily.attendance.list</field>
+        <field name="model">dsl.hall.cleaning.daily.attendance</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="hall_id"/>
+                <field name="date"/>
+                <field name="staff_id"/>
+                <field name="post_id"/>
+                <field name="status"/>
+                <field name="backup_staff_id"/>
+                <field name="note"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_dsl_hall_cleaning_daily_att" model="ir.actions.act_window">
+        <field name="name">Daily Roll Call &amp; Backups</field>
+        <field name="res_model">dsl.hall.cleaning.daily.attendance</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="view_dsl_hall_cleaning_room_log_list" model="ir.ui.view">
+        <field name="name">dsl.hall.cleaning.room.log.list</field>
+        <field name="model">dsl.hall.cleaning.room.log</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="hall_id"/>
+                <field name="date"/>
+                <field name="post_id"/>
+                <field name="room_code"/>
+                <field name="is_star_clean"/>
+                <field name="state"/>
+                <field name="rescheduled_date"/>
+                <field name="supervisor_signed"/>
+                <field name="note"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_dsl_hall_cleaning_room_log" model="ir.actions.act_window">
+        <field name="name">Room Cleaning Exception Logs</field>
+        <field name="res_model">dsl.hall.cleaning.room.log</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- Daily Routine, Role Routines, Aux & History -->
+    <record id="view_dsl_hall_cleaning_routine_list" model="ir.ui.view">
+        <field name="name">dsl.hall.cleaning.routine.list</field>
+        <field name="model">dsl.hall.cleaning.routine</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="hall_id"/>
+                <field name="time_range"/>
+                <field name="time_slot_bn"/>
+                <field name="duration"/>
+                <field name="title"/>
+                <field name="task_title_bn"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_dsl_hall_cleaning_routine" model="ir.actions.act_window">
+        <field name="name">Daily Routine Slots</field>
+        <field name="res_model">dsl.hall.cleaning.routine</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="view_dsl_hall_cleaning_role_routine_list" model="ir.ui.view">
+        <field name="name">dsl.hall.cleaning.role.routine.list</field>
+        <field name="model">dsl.hall.cleaning.role.routine</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="hall_id"/>
+                <field name="role_key"/>
+                <field name="day_en"/>
+                <field name="time_en"/>
+                <field name="work_en"/>
+                <field name="work_bn" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_dsl_hall_cleaning_role_routine" model="ir.actions.act_window">
+        <field name="name">Role &amp; Weekday Routines</field>
+        <field name="res_model">dsl.hall.cleaning.role.routine</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="view_dsl_hall_cleaning_auxiliary_list" model="ir.ui.view">
+        <field name="name">dsl.hall.cleaning.auxiliary.list</field>
+        <field name="model">dsl.hall.cleaning.auxiliary</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="hall_id"/>
+                <field name="task_title"/>
+                <field name="frequency"/>
+                <field name="time_slot"/>
+                <field name="assigned_staff"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_dsl_hall_cleaning_auxiliary" model="ir.actions.act_window">
+        <field name="name">Auxiliary Tasks</field>
+        <field name="res_model">dsl.hall.cleaning.auxiliary</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="view_dsl_hall_cleaning_rotation_history_list" model="ir.ui.view">
+        <field name="name">dsl.hall.cleaning.rotation.history.list</field>
+        <field name="model">dsl.hall.cleaning.rotation.history</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="hall_id"/>
+                <field name="period_start"/>
+                <field name="period_end"/>
+                <field name="sl"/>
+                <field name="staff_name"/>
+                <field name="employee_id_code"/>
+                <field name="floor_key"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_dsl_hall_cleaning_rotation_history" model="ir.actions.act_window">
+        <field name="name">Assignment History</field>
+        <field name="res_model">dsl.hall.cleaning.rotation.history</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="view_dsl_hall_cleaning_rotation_log_list" model="ir.ui.view">
+        <field name="name">dsl.hall.cleaning.rotation.log.list</field>
+        <field name="model">dsl.hall.cleaning.rotation.log</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="hall_id"/>
+                <field name="rotation_date"/>
+                <field name="period_bn"/>
+                <field name="note"/>
+                <field name="user_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_dsl_hall_cleaning_rotation_log" model="ir.actions.act_window">
+        <field name="name">Rotation Audit Log</field>
+        <field name="res_model">dsl.hall.cleaning.rotation.log</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Config Views -->
+    <record id="view_dsl_hall_cleaning_config_list" model="ir.ui.view">
+        <field name="name">dsl.hall.cleaning.config.list</field>
+        <field name="model">dsl.hall.cleaning.config</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="hall_id"/>
+                <field name="roster_start_date"/>
+                <field name="roster_end_date"/>
+                <field name="state"/>
+                <field name="enable_weekly_swap"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_dsl_hall_cleaning_config_form" model="ir.ui.view">
+        <field name="name">dsl.hall.cleaning.config.form</field>
+        <field name="model">dsl.hall.cleaning.config</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_regenerate_schedules" type="object"
+                            string="Regenerate Hall Schedules" class="btn-primary"/>
+                    <button name="action_print_master_pdf" type="object" string="Master PDF" class="btn-secondary"/>
+                    <button name="action_print_supervisor_pdf" type="object" string="Supervisor PDF" class="btn-secondary"/>
+                    <button name="action_print_all_workers_pdf" type="object" string="Workers PDF" class="btn-secondary"/>
+                    <button name="action_print_all_doors_pdf" type="object" string="Door Cards PDF" class="btn-secondary"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,active,closed"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Hall &amp; Period">
+                            <field name="name"/>
+                            <field name="hall_id"/>
+                            <field name="institution_name_bn"/>
+                            <field name="hall_name_bn"/>
+                            <field name="roster_title_bn"/>
+                            <field name="roster_period_bn"/>
+                            <field name="office_hours_bn"/>
+                        </group>
+                        <group string="Schedule Dates">
+                            <field name="roster_start_date"/>
+                            <field name="roster_end_date"/>
+                            <field name="enable_weekly_swap"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <group string="Notices &amp; Operational Rules">
+                        <field name="door_card_instruction_bn"/>
+                        <field name="worker_monthly_header_bn"/>
+                        <field name="maintenance_rule_bn"/>
+                        <field name="emergency_backup_rule_bn"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_dsl_hall_cleaning_config" model="ir.actions.act_window">
+        <field name="name">Hall Roster Periods</field>
+        <field name="res_model">dsl.hall.cleaning.config</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- Default configuration: OFF until an administrator switches "Sync Enabled" on. -->
+        <record id="eduerp_student_sync_config_default" model="dsl.student.eduerp.sync.config">
+            <field name="name">EduERP Student Sync</field>
+            <field name="sync_enabled" eval="False"/>
+            <field name="scan_semesters">3</field>
+            <field name="gap_tolerance">8</field>
+            <field name="time_budget">240</field>
+            <field name="fetch_photo" eval="True"/>
+        </record>
+
+        <!-- Every 12 hours: 01:00 and 13:00 Bangladesh time (19:00 and 07:00 UTC). Does nothing while Sync Enabled is off. -->
+        <record id="ir_cron_eduerp_student_discovery" model="ir.cron">
+            <field name="name">Sync Student: discover new students from EduERP</field>
+            <field name="model_id" ref="model_dsl_student_eduerp_sync_config"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_run()</field>
+            <field name="interval_number">12</field>
+            <field name="interval_type">hours</field>
+            <field name="nextcall" eval="(DateTime.now().replace(hour=19, minute=0, second=0, microsecond=0) + timedelta(days=1)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="active" eval="True"/>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="diu_payroll_advance_salary_report" model="ir.actions.report">
+        <field name="name">Advance Salary Report</field>
+        <field name="model">diu_payroll_advance_salary.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">diu_payroll_report.advance_salary_report_pdf</field>
+        <field name="report_file">diu_payroll_report.advance_salary_report_pdf</field>
+    </record>
+
+    <record id="diu_payroll_clpb_report" model="ir.actions.report">
+        <field name="name">CLPB Report</field>
+        <field name="model">diu_payroll_clpb_report.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">diu_payroll_report.clpb_report_pdf</field>
+        <field name="report_file">diu_payroll_report.clpb_report_pdf</field>
+    </record>
+
+    <record id="diu_payroll_cpl_report" model="ir.actions.report">
+        <field name="name">CPL Report</field>
+        <field name="model">diu_payroll_cpl_report.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">diu_payroll_report.cpl_report_pdf</field>
+        <field name="report_file">diu_payroll_report.cpl_report_pdf</field>
+    </record>
+
+    <record id="diu_payroll_group_insurance_report" model="ir.actions.report">
+        <field name="name">Group Insurance Report</field>
+        <field name="model">diu_payroll_group_insurance.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">diu_payroll_report.group_insurance_report_pdf</field>
+        <field name="report_file">diu_payroll_report.group_insurance_report_pdf</field>
+    </record>
+
+    <record id="diu_payroll_benevolent_fund_report" model="ir.actions.report">
+        <field name="name">Benevolent Fund Report</field>
+        <field name="model">diu_payroll_benevolent_fund.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">diu_payroll_report.benevolent_fund_report_pdf</field>
+        <field name="report_file">diu_payroll_report.benevolent_fund_report_pdf</field>
+    </record>
+
+    <record id="diu_payroll_provident_fund_report" model="ir.actions.report">
+        <field name="name">Provident Fund Report</field>
+        <field name="model">diu_payroll_provident_fund.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">diu_payroll_report.provident_fund_report_pdf</field>
+        <field name="report_file">diu_payroll_report.provident_fund_report_pdf</field>
+    </record>
+
+    <record id="diu_payroll_salary_deduction_report" model="ir.actions.report">
+        <field name="name">Salary Deduction Report</field>
+        <field name="model">diu_payroll_salary_deduction.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">diu_payroll_report.salary_deduction_report_pdf</field>
+        <field name="report_file">diu_payroll_report.salary_deduction_report_pdf</field>
+    </record>
+
+    <record id="diu_payroll_tax_report" model="ir.actions.report">
+        <field name="name">Tax Report</field>
+        <field name="model">diu_payroll_tax_report.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">diu_payroll_report.tax_report_pdf</field>
+        <field name="report_file">diu_payroll_report.tax_report_pdf</field>
+    </record>
+
+    <record id="diu_payroll_tarnsfort_report" model="ir.actions.report">
+        <field name="name">Transport Report</field>
+        <field name="model">diu_payroll_transfort_report.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">diu_payroll_report.transfort_report_pdf</field>
+        <field name="report_file">diu_payroll_report.transfort_report_pdf</field>
+    </record>
+</odoo>

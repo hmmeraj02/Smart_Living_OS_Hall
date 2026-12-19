@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <record  id="category_ssp_review_dashboard_security" model="ir.module.category">
+            <field name="name">SSP Dashboard</field>
+        </record>
+
+        <record id="group_ssp_review_dashboard_user" model="res.groups">
+            <field name="name">User</field>
+            <field name="category_id" ref="category_ssp_review_dashboard_security" />
+            <field name="implied_ids" eval="[(4, ref('base.group_user')),(4, ref('account.group_account_manager'))]"/>
+            <field name="users" eval="[(4, ref('base.user_root')),(4, ref('base.user_admin'))]"/>
+        </record>
+
+        
+        <record id="group_ssp_review_dashboard_manager" model="res.groups">
+            <field name="name">Manager</field>
+            <field name="category_id" ref="category_ssp_review_dashboard_security" />
+            <field name="implied_ids" eval="[(4, ref('base.group_user')),(4, ref('dsl_ssp_review_hms.group_ssp_review_dashboard_user')),(4, ref('account.group_account_manager'))]"/>
+            <field name="users" eval="[(4, ref('base.user_root')),(4, ref('base.user_admin'))]"/>
+        </record>
+
+    </data>
+
+    <record id="rule_ssp_review_company" model="ir.rule">
+        <field name="name">SSP review: allowed companies</field>
+        <field name="model_id" ref="model_ssp_review"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="rule_ssp_review_cogs_company" model="ir.rule">
+        <field name="name">SSP review_cogs: allowed companies</field>
+        <field name="model_id" ref="model_ssp_review_cogs"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="rule_ssp_review_income_company" model="ir.rule">
+        <field name="name">SSP review_income: allowed companies</field>
+        <field name="model_id" ref="model_ssp_review_income"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="rule_ssp_review_expense_company" model="ir.rule">
+        <field name="name">SSP review_expense: allowed companies</field>
+        <field name="model_id" ref="model_ssp_review_expense"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="rule_ssp_review_csv_company" model="ir.rule">
+        <field name="name">SSP review_csv: allowed companies</field>
+        <field name="model_id" ref="model_ssp_review_csv"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="rule_ssp_review_cih_company" model="ir.rule">
+        <field name="name">SSP review_cih: allowed companies</field>
+        <field name="model_id" ref="model_ssp_review_cih"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="rule_ssp_review_cab_company" model="ir.rule">
+        <field name="name">SSP review_cab: allowed companies</field>
+        <field name="model_id" ref="model_ssp_review_cab"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="rule_ssp_review_receivable_company" model="ir.rule">
+        <field name="name">SSP review_receivable: allowed companies</field>
+        <field name="model_id" ref="model_ssp_review_receivable"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="rule_ssp_review_payable_company" model="ir.rule">
+        <field name="name">SSP review_payable: allowed companies</field>
+        <field name="model_id" ref="model_ssp_review_payable"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

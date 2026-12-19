@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- ============================================================ -->
+        <!-- 3. INVENTORY MENU INSIDE SUPPLY CHAIN                        -->
+        <!-- ============================================================ -->
+        <menuitem id="menu_supply_chain_inventory_group"
+                  name="Inventory"
+                  parent="dsl_sl_core_requisition.menu_sl_core_requisition_root"
+                  groups="stock.group_stock_user,dsl_general_requisition.group_requisition_store_keeper,dsl_general_requisition.group_requisition_dept_manager,dsl_general_requisition.group_requisition_manager"
+                  sequence="30"/>
+
+        <!-- Operations -->
+        <menuitem id="menu_sc_inv_operations"
+                  name="Operations"
+                  parent="menu_supply_chain_inventory_group"
+                  sequence="10"/>
+
+        <menuitem id="menu_sc_inv_receipts"
+                  name="Receipts"
+                  parent="menu_sc_inv_operations"
+                  action="stock.action_picking_tree_incoming"
+                  sequence="10"/>
+
+        <menuitem id="menu_sc_inv_deliveries"
+                  name="Deliveries"
+                  parent="menu_sc_inv_operations"
+                  action="stock.action_picking_tree_outgoing"
+                  sequence="20"/>
+
+        <!-- Adjustments (Physical Inventory + Disposal Approval & Committee) -->
+        <menuitem id="menu_sc_inv_adjustments"
+                  name="Adjustments"
+                  parent="menu_supply_chain_inventory_group"
+                  sequence="20"/>
+
+        <menuitem id="menu_sc_inv_physical_inventory"
+                  name="Physical Inventory"
+                  parent="menu_sc_inv_adjustments"
+                  action="stock.action_view_inventory_tree"
+                  sequence="10"/>
+
+        <menuitem id="menu_dsl_disposal_approval"
+                  name="Disposal Approval"
+                  parent="menu_sc_inv_adjustments"
+                  action="action_disposal_approval"
+                  sequence="20"/>
+
+        <menuitem id="menu_dsl_disposal_committee"
+                  name="Disposal Committee"
+                  parent="menu_sc_inv_adjustments"
+                  action="action_disposal_committee"
+                  sequence="30"/>
+
+        <!-- Products (Clean Goods Catalog + Asset Categories) -->
+        <menuitem id="menu_sc_inv_products_group"
+                  name="Products"
+                  parent="menu_supply_chain_inventory_group"
+                  sequence="30"/>
+
+        <menuitem id="menu_sc_inv_products"
+                  name="Products"
+                  parent="menu_sc_inv_products_group"
+                  action="action_supply_chain_products"
+                  sequence="10"/>
+
+        <menuitem id="menu_sc_inv_product_categories"
+                  name="Product Categories"
+                  parent="menu_sc_inv_products_group"
+                  action="product.product_category_action_form"
+                  sequence="20"/>
+
+        <!-- Reporting -->
+        <menuitem id="menu_sc_inv_reporting"
+                  name="Reporting"
+                  parent="menu_supply_chain_inventory_group"
+                  sequence="40"/>
+
+        <menuitem id="menu_sc_inv_stock_report"
+                  name="Stock"
+                  parent="menu_sc_inv_reporting"
+                  action="stock.dashboard_open_quants"
+                  sequence="10"/>
+
+        <menuitem id="menu_sc_inv_moves_history"
+                  name="Moves History"
+                  parent="menu_sc_inv_reporting"
+                  action="stock.stock_move_line_action"
+                  sequence="20"/>
+
+        <!-- ============================================================ -->
+        <!-- 4. PURCHASE MENU INSIDE SUPPLY CHAIN                         -->
+        <!-- ============================================================ -->
+        <menuitem id="menu_supply_chain_purchase_group"
+                  name="Purchase"
+                  parent="dsl_sl_core_requisition.menu_sl_core_requisition_root"
+                  groups="purchase.group_purchase_user,dsl_general_requisition.group_requisition_purchase_officer,dsl_general_requisition.group_requisition_po_approver_1,dsl_general_requisition.group_requisition_po_approver_2,dsl_general_requisition.group_requisition_po_signatory,dsl_general_requisition.group_requisition_manager"
+                  sequence="40"/>
+
+        <menuitem id="menu_sc_pur_orders_group"
+                  name="Orders"
+                  parent="menu_supply_chain_purchase_group"
+                  sequence="10"/>
+
+        <menuitem id="menu_sc_pur_rfq"
+                  name="Requests for Quotation"
+                  parent="menu_sc_pur_orders_group"
+                  action="purchase.purchase_rfq"
+                  sequence="10"/>
+
+        <menuitem id="menu_sc_pur_po"
+                  name="Purchase Orders"
+                  parent="menu_sc_pur_orders_group"
+                  action="purchase.purchase_form_action"
+                  sequence="20"/>
+
+        <menuitem id="menu_sc_pur_vendors"
+                  name="Vendors"
+                  parent="menu_supply_chain_purchase_group"
+                  action="account.res_partner_action_supplier"
+                  sequence="20"/>
+
+        <menuitem id="menu_sc_pur_products"
+                  name="Products"
+                  parent="menu_supply_chain_purchase_group"
+                  action="action_supply_chain_products"
+                  sequence="30"/>
+
+        <!-- ============================================================ -->
+        <!-- 5. INVENTORY APP ADJUSTMENTS: Replace Scrap w/ Disposal (P9) -->
+        <!-- ============================================================ -->
+        <record id="stock.menu_stock_scrap" model="ir.ui.menu">
+            <field name="active" eval="False"/>
+        </record>
+
+        <menuitem id="menu_stock_disposal_approval"
+                  name="Disposal Approval"
+                  parent="stock.menu_stock_adjustments"
+                  action="action_disposal_approval"
+                  sequence="25"/>
+
+        <menuitem id="menu_stock_disposal_committee"
+                  name="Disposal Committee"
+                  parent="stock.menu_stock_adjustments"
+                  action="action_disposal_committee"
+                  sequence="26"/>
+    </data>
+</odoo>

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_account_analytic_account_form_inherit_budget" model="ir.ui.view">
+        <field name="name">account.analytic.account.form.inherit.budget</field>
+        <field name="model">account.analytic.account</field>
+        <field name="inherit_id" ref="analytic.view_account_analytic_account_form"/>
+        <field name="priority" eval="50"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='main']" position='after'>
+                <notebook groups="account.group_account_user">
+                    <page string="Budget Items">
+                        <field name="crossovered_budget_line" colspan="4" nolabel="1" mode="list">
+                            <list string="Budget Items" editable="top"
+                                  decoration-success="is_above_budget and type != 'expense'"
+                                  decoration-danger="is_above_budget and type == 'expense'">
+                                <field name="currency_id" column_invisible="True"/>
+                                <field name="is_above_budget" column_invisible="True"/>
+                                <field name="crossovered_budget_id"/>
+                                <field name="general_budget_id"/>
+                                <field name="type" widget="badge"
+                                       decoration-success="type == 'income'"
+                                       decoration-danger="type == 'expense'"
+                                       decoration-info="type == 'profit_loss'"/>
+                                <field name="date_from"/>
+                                <field name="date_to"/>
+                                <field name="paid_date" optional="hide"/>
+                                <field name="planned_amount" widget="monetary"/>
+                                <field name="practical_amount" widget="monetary"/>
+                                <field name="variance_amount" widget="monetary"
+                                       decoration-success="variance_amount &gt; 0"
+                                       decoration-danger="variance_amount &lt; 0"
+                                       optional="show"/>
+                                <field name="theoritical_amount" widget="monetary" optional="hide"/>
+                                <field name="percentage" widget="percentage"/>
+                            </list>
+                            <form string="Budget Items">
+                                <group>
+                                    <group>
+                                        <field name="currency_id" invisible="1"/>
+                                        <field name="crossovered_budget_id"/>
+                                        <field name="general_budget_id"/>
+                                        <field name="type"/>
+                                    </group>
+                                    <group>
+                                        <field name="date_from"/>
+                                        <field name="date_to"/>
+                                        <field name="paid_date"/>
+                                        <field name="planned_amount" widget="monetary"/>
+                                    </group>
+                                </group>
+                            </form>
+                        </field>
+                    </page>
+                </notebook>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

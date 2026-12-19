@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Application Category for Account Dashboard in User Access Rights -->
+        <record id="module_category_account_dashboard" model="ir.module.category">
+            <field name="name">Account Dashboard</field>
+            <field name="description">Access rights for Account Dashboard</field>
+            <field name="sequence">26</field>
+        </record>
+
+        <!-- Account Admin Access Group -->
+        <record id="group_accountant_dashboard_admin" model="res.groups">
+            <field name="name">Account Admin</field>
+            <field name="category_id" ref="dsl_sl_accountant_dashboard.module_category_account_dashboard"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('dsl_financial_reports.group_dsl_fin_reports')), (4, ref('account.group_account_invoice')), (4, ref('dsl_bill_and_budget.bill_and_budget_user'))]"/>
+            <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+        </record>
+    </data>
+</odoo>

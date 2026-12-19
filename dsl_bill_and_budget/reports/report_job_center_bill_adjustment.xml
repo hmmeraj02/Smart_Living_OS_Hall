@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_job_center_bill_adjustment">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.basic_layout">
+                    <div class="page">
+                        <div class="advance-form">
+                            <div class="row" style="margin-bottom: 20px;">
+                                <div class="col-4 text-left">
+                                    <img t-if="res_company.logo"
+                                         t-att-src="image_data_uri(res_company.logo)"
+                                         style="max-height: 80px; max-width: 100%;"/>
+                                </div>
+                                <div class="col-8 text-right">
+                                    <h3 style="font-weight: bold; color: #2c3e50; text-transform: uppercase; margin-bottom: 5px;">
+                                        <t t-if="doc.bill_type == 'adjustment'">Adjustment Payment Form</t>
+                                        <t t-else="">Bill Payment Form</t>
+                                    </h3>
+                                    <p style="margin: 0; font-size: 14px; color: #555;">
+                                        <strong>Project:</strong> <t t-esc="res_company.name"/><br/>
+                                        <t t-esc="res_company.street"/>, <t t-esc="res_company.city"/>
+                                    </p>
+                                </div>
+                            </div>
+                            <div style="border-bottom: 2px solid #2c3e50; margin-bottom: 20px;"></div>
+
+                            <!--                            <div style="text-align: center; border: 2px solid #000; padding: 5px; margin: 0 auto 10px; width: 25%; font-weight: bold;">-->
+                            <!--                                Bill Payment Form-->
+                            <!--                            </div>-->
+                            <div style="clear: both;"></div>
+                            <div>
+                                <p style="font-size: smaller;">
+                                    <strong>To</strong>
+                                    <br/>
+                                    <strong>The Registrar/Deputy Registrar</strong>
+                                    <br/>
+                                    <strong>Daffodil International University</strong>
+                                    <br/>
+                                    <strong>Daffodil Smart City, Ashulia, Dhaka.</strong>
+                                </p>
+                            </div>
+                        </div>
+                        <style>
+                            .section {
+                            margin-bottom: 20px;
+                            }
+                            .box {
+                            padding: 8px;
+                            margin-bottom: 12px;
+                            page-break-inside: avoid;
+                            }
+                            table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            margin-top: 5px;
+                            font-size: 13px;
+                            }
+                            table, th, td {
+                            border: 1px solid #ddd;
+                            }
+                            th, td {
+                            padding: 6px 5px;
+                            text-align: left;
+                            }
+                        </style>
+                        <div class="section">
+                            <h2>Job Center Report</h2>
+                            <table>
+                                <tbody>
+                                    <tr>
+                                        <td>Name:</td>
+                                        <td>
+                                            <t t-esc="doc.name"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>Location:</td>
+                                        <td>
+                                            <t t-esc="doc.location"/>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <t t-foreach="doc.job_center_ids" t-as="job_create">
+                            <div class="box">
+                                <h4>Bill/Adjustment Details -
+                                    <t t-esc="job_create.job_id.name"/>
+                                </h4>
+                                <table>
+                                    <tbody>
+                                        <tr>
+                                            <td>Bill Name:</td>
+                                            <td>
+                                                <t t-esc="job_create.name"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Job Name:</td>
+                                            <td>
+                                                <t t-esc="job_create.job_id.name"/>
+                                            </td>
+                                        </tr>
+                                        <tr t-if="job_create.category_id">
+                                            <td>Category:</td>
+                                            <td>
+                                                <t t-esc="job_create.category_id.name"/>
+                                            </td>
+                                        </tr>
+                                        <tr t-if="job_create.ref_no">
+                                            <td>Reference No:</td>
+                                            <td>
+                                                <t t-esc="job_create.ref_no"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Advance Approve Amount:</td>
+                                            <td>
+                                                <t t-esc="job_create.total_advance_approve"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Approved Amount:</td>
+                                            <td>
+                                                <t t-esc="job_create.app_amount"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Total Payable Amount:</td>
+                                            <td>
+                                                <t t-esc="job_create.payable_amount"/>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <div class="box">
+                                    <h2>Bill/Adjustment Products</h2>
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>Item Name</th>
+                                                <th>Quantity</th>
+                                                <th>Unit Price</th>
+                                                <t t-if="job_create.is_percentage">
+                                                    <th>Percentage (%)</th>
+                                                </t>
+                                                <th>Total</th>
+                                                <th>Approved Amount</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <t t-foreach="job_create.products" t-as="item">
+                                                <tr>
+                                                    <td>
+                                                        <t t-esc="item.item_name"/>
+                                                    </td>
+                                                    <td>
+                                                        <t t-esc="item.quantity"/>
+                                                    </td>
+                                                    <td>
+                                                        <t t-esc="item.unit_price"/>
+                                                    </td>
+                                                    <t t-if="job_create.is_percentage">
+                                                        <td style="text-align: center;">
+                                                            <t t-if="item.percentage"><t t-esc="item.percentage"/>%</t>
+                                                            <t t-else="">-</t>
+                                                        </td>
+                                                    </t>
+                                                    <td>
+                                                        <t t-esc="item.total"/>
+                                                    </td>
+                                                    <td>
+                                                        <t t-esc="item.approved_amount"/>
+                                                    </td>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="box">
+                                    <h2>Bill/Adjustment Approver</h2>
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>User</th>
+                                                <th>Flow</th>
+                                                <th>Forwarded Person</th>
+                                                <th>Status</th>
+                                                <th>Time of Forward/Approve</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <t t-foreach="job_create.approver" t-as="approver">
+                                                <tr>
+                                                    <td>
+                                                        <t t-esc="approver.user_id.name"/>
+                                                    </td>
+                                                    <td>
+                                                        <t t-esc="approver.option"/>
+                                                    </td>
+                                                    <td>
+                                                        <t t-esc="approver.recommended_user_id.name"/>
+                                                    </td>
+                                                    <td>
+                                                        <t t-esc="approver.status_display"/>
+                                                    </td>
+                                                    <td>
+                                                        <t t-esc="approver.time_of_approval"/>
+                                                    </td>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_job_center_bill_adjustment_card" model="ir.actions.report">
+        <field name="name">Bill And Budget Report</field>
+        <field name="model">job.center</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">dsl_bill_and_budget.report_job_center_bill_adjustment</field>
+        <field name="report_file">dsl_bill_and_budget.report_job_center_bill_adjustment</field>
+        <field name="binding_model_id" ref="dsl_bill_and_budget.model_job_center"/>
+        <field name="binding_type">report</field>
+        <field name="binding_view_types">list,form</field>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
+        <field name="paperformat_id" ref="dsl_bill_and_budget.paperformat_portrait_custom"/>
+    </record>
+
+</odoo>

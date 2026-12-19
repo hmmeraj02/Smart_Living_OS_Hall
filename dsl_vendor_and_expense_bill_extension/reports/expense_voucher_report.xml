@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Inherit Expense Voucher Report Template -->
+    <template id="report_external_expense_inherit" inherit_id="dsl_external_entries.external_expense_report_document">
+
+        <!-- 1. Adjust header table columns width to bring Date & Reference more to the left with more space, and rename Memo to Reference -->
+        <xpath expr="//table[hasclass('table-sm')]" position="replace">
+            <table class="table table-sm">
+                <col width="55%"/>
+                <col width="45%"/>
+                <tr>
+                    <td align="left">
+                        <strong>
+                            <span class="fw-bold">Created By:</span>
+                        </strong>
+                        <t t-esc="docs.create_uid.name"/>
+                    </td>
+                    <td align="left">
+                        <strong>
+                            <span class="fw-bold">Date:</span>
+                        </strong>
+                        <t t-esc="docs.entry_date"/>
+                    </td>
+                </tr>
+                <tr>
+                    <td align="left">
+                        <strong>
+                            <span class="fw-bold">Serial No.:</span>
+                        </strong>
+                        <t t-esc="docs.name"/>
+                    </td>
+                    <td align="left">
+                        <strong>
+                            <span class="fw-bold">Reference:</span>
+                        </strong>
+                        <t t-esc="docs.memo"/>
+                    </td>
+                </tr>
+            </table>
+        </xpath>
+
+        <!-- 2. Fix 1st row of table: Payment Journal amount in Credit column, not Debit -->
+        <xpath expr="//table[hasclass('table-bordered')]/tbody/tr[1]" position="replace">
+            <tr>
+                <td>
+                    <span t-esc="docs.payment_journal.default_account_id.code"/>
+                    <span t-esc="docs.payment_journal.default_account_id.name"/>
+                </td>
+                <td>
+                    <span>-</span>
+                </td>
+                <td>
+                    <span t-field="docs.amount" />
+                </td>
+            </tr>
+        </xpath>
+
+        <!-- 3. Signatures: 4 clean columns (Prepared By, Checked By, Recommended By, Approved By) with NO table borders -->
+        <xpath expr="//div[hasclass('col-12')]/table[hasclass('table-bordered')]" position="replace">
+            <div style="width: 100%; margin-top: 45px; clear: both; overflow: hidden;">
+                <div style="float: left; width: 25%; text-align: center;">
+                    <div style="border-top: 1px solid #000; width: 80%; margin: 0 auto 6px auto;"></div>
+                    <strong style="font-size: 13px;">Prepared By</strong>
+                </div>
+                <div style="float: left; width: 25%; text-align: center;">
+                    <div style="border-top: 1px solid #000; width: 80%; margin: 0 auto 6px auto;"></div>
+                    <strong style="font-size: 13px;">Checked By</strong>
+                </div>
+                <div style="float: left; width: 25%; text-align: center;">
+                    <div style="border-top: 1px solid #000; width: 80%; margin: 0 auto 6px auto;"></div>
+                    <strong style="font-size: 13px;">Recommended By</strong>
+                </div>
+                <div style="float: left; width: 25%; text-align: center;">
+                    <div style="border-top: 1px solid #000; width: 80%; margin: 0 auto 6px auto;"></div>
+                    <strong style="font-size: 13px;">Approved By</strong>
+                </div>
+            </div>
+        </xpath>
+
+    </template>
+
+</odoo>

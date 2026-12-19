@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <!-- Action -->
+        <record id="action_op_academic_payment_head_view" model="ir.actions.act_window">
+            <field name="name">Academic Payment Heads</field>
+            <field name="res_model">op.academic.payment.head</field>
+            <field name="view_mode">list,form</field>
+        </record>
+
+        <!-- Tree View -->
+        <record id="op_academic_payment_head_new_tree_view" model="ir.ui.view">
+            <field name="name">op.academic.payment.head.new.tree.view</field>
+            <field name="model">op.academic.payment.head</field>
+            <field name="priority" eval="7" />
+            <field name="arch" type="xml">
+                <list>
+                    <field name="sequence"/>
+                    <field name="name"/>
+                    <field name="erp_code"/>
+                    <field name="is_other"/>
+                    <field name="state"/>
+                    <field name="note"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- Form View -->
+        <record id="op_academic_payment_head_new_form_view" model="ir.ui.view">
+            <field name="name">op.academic.payment.head.form.new.view</field>
+            <field name="model">op.academic.payment.head</field>
+            <field name="priority" eval="7"/>
+            <field name="arch" type="xml">
+                <form>
+                    <header>
+                        <field name="state" widget="statusbar"/>
+                    </header>
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="name" readonly="state in 'done'"/>
+                                <field name="sequence" readonly="state in 'done'"/>
+                            </group>
+                            <group>
+                                <field name="erp_code" readonly="state in 'done'"/>
+                                <field name="is_other" readonly="state in 'done'"/>
+                            </group>
+                        </group>
+                        <group>
+                            <field name="note" readonly="state in 'done'"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+    </data>
+</odoo>

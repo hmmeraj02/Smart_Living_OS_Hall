@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Search Filter -->
+    <record id="res_partner_search_filter" model="ir.ui.view">
+        <field name="name">res.partner.search.filter</field>
+        <field name="model">res.partner</field>
+        <field name="priority" eval="7" />
+        <field name="inherit_id" ref="base.view_res_partner_filter" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="ref" string="Employee ID" filter_domain="[('ref', 'ilike', self)]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="res_partner_form_view" model="ir.ui.view">
+        <field name="name">res.partner.form.view</field>
+        <field name="model">res.partner</field>
+        <field name="priority" eval="7" />
+        <field name="inherit_id" ref="base.view_partner_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='email']" position="after">
+                <field name="ref" string="Employee ID" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- List View -->
+    <record id="res_partner_tree_view" model="ir.ui.view">
+        <field name="name">res.partner.list.view</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='complete_name']" position="after">
+                <field name="ref" string="Employee ID"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

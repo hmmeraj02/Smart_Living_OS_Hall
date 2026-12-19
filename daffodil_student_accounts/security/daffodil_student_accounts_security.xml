@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="category_daffodil_student_accounts" model="ir.module.category">
+            <field name="name">Daffodil Student Accounts</field>
+            <field name="description">Helps you manage your Student Accounts</field>
+        </record>
+
+        <record id="group_daffodil_payment_collection" model="res.groups">
+            <field name="name">Payment Collection</field>
+            <field name="category_id" ref="category_daffodil_student_accounts"/>
+        </record>
+        <record id="group_daffodil_payment_receivable" model="res.groups">
+            <field name="name">Payment Receivable</field>
+            <field name="category_id" ref="category_daffodil_student_accounts"/>
+        </record>
+        <record id="group_daffodil_payment_ledger" model="res.groups">
+            <field name="name">Payment Ledger</field>
+            <field name="category_id" ref="category_daffodil_student_accounts"/>
+        </record>
+        <record id="group_daffodil_payment_configuration" model="res.groups">
+            <field name="name">Payment Configuration</field>
+            <field name="category_id" ref="category_daffodil_student_accounts"/>
+        </record>
+
+        <record id="daffodil_student_accounts_clearnce" model="ir.rule">
+            <field name="name">Student Accounts Clearance</field>
+            <field name="model_id" ref="model_opd_student_clearance"/>
+            <field name="domain_force">[('user_id', '=', user.id)]
+            </field>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+            <field name="perm_create" eval="1"/>
+            <field name="perm_write" eval="1"/>
+            <field name="perm_unlink" eval="0"/>
+            <field name="perm_read" eval="1"/>
+        </record>
+
+        <record id="daffodil_student_accounts_head_wise_receivable" model="ir.rule">
+            <field name="name">Student Accounts Head Wise Receivable</field>
+            <field name="model_id" ref="model_opd_other_payment_head_payable_receivable"/>
+            <field name="domain_force">[('user_id', '=', user.id)]
+            </field>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+            <field name="perm_create" eval="1"/>
+            <field name="perm_write" eval="1"/>
+            <field name="perm_unlink" eval="0"/>
+            <field name="perm_read" eval="1"/>
+        </record>
+
+        <record id="daffodil_student_accounts_payable" model="ir.rule">
+            <field name="name">Student Accounts Payable</field>
+            <field name="model_id" ref="model_opd_payment_collection"/>
+            <field name="domain_force">[('user_id', '=', user.id)]
+            </field>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+            <field name="perm_create" eval="1"/>
+            <field name="perm_write" eval="1"/>
+            <field name="perm_unlink" eval="0"/>
+            <field name="perm_read" eval="1"/>
+        </record>
+
+    </data>
+</odoo>
+

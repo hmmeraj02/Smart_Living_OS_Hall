@@ -1,0 +1,719 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+<!-- â•â• GUARDIAN BREADCRUMB (inline, inside sl-portal-main) â•â•â•â•â•â• -->
+<template id="portal_guardian_breadcrumb_bar" name="Guardian Breadcrumb Bar">
+    <nav class="guardian-breadcrumb-bar">
+        <ol class="guardian-bc-list">
+            <li class="guardian-bc-item">
+                <a href="/my" class="guardian-bc-link">
+                    <i class="fa fa-home"/> Home
+                </a>
+            </li>
+            <t t-out="0"/>
+        </ol>
+    </nav>
+</template>
+
+<!-- â•â• SIDEBAR â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+<template id="portal_guardian_sidebar" name="Guardian Sidebar">
+    <input type="checkbox" id="sidebar-toggle" class="sidebar-toggle-checkbox"/>
+    <label for="sidebar-toggle" class="sidebar-toggle-btn"><i class="fa fa-bars"/></label>
+    <label for="sidebar-toggle" class="sidebar-overlay"/>
+    <div class="sl-portal-sidebar">
+        <div class="sidebar-profile">
+            <div class="sidebar-avatar-placeholder" style="background:linear-gradient(135deg,#1e3a8a,#2563eb);">
+                <i class="fa fa-user-circle" style="font-size:2rem;"/>
+            </div>
+            <div class="sidebar-name"><t t-esc="guardian.name"/></div>
+            <div class="sidebar-info"><i class="fa fa-phone"/> <t t-esc="guardian.mobile or 'â€”'"/></div>
+            <div class="sidebar-info"><i class="fa fa-envelope"/> <t t-esc="guardian.email or 'â€”'"/></div>
+            <span class="sidebar-id-badge"><t t-esc="guardian.code"/></span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/my" t-att-class="'active' if page_name == 'guardian_home' else ''">
+                <span class="nav-icon"><i class="fa fa-home"/></span> Dashboard
+            </a>
+            <a href="/my/guardian/allocations" t-att-class="'active' if page_name == 'guardian_allocations' else ''">
+                <span class="nav-icon"><i class="fa fa-bed"/></span> Hall Allocations
+            </a>
+            <a href="/my/guardian/invoices" t-att-class="'active' if page_name == 'guardian_invoices' else ''">
+                <span class="nav-icon"><i class="fa fa-file-text-o"/></span> Invoices
+            </a>
+            <a href="/my/guardian/complains" t-att-class="'active' if page_name == 'guardian_complains' else ''">
+                <span class="nav-icon"><i class="fa fa-comment"/></span> Complains
+            </a>
+            <a href="/my/guardian/notices" t-att-class="'active' if page_name == 'guardian_notices' else ''">
+                <span class="nav-icon"><i class="fa fa-bullhorn"/></span> Notices
+            </a>
+
+            <div class="nav-divider"/>
+
+            <a href="/my/guardian/profile" t-att-class="'active' if page_name == 'guardian_profile' else ''">
+                <span class="nav-icon"><i class="fa fa-user-circle"/></span> My Profile
+            </a>
+            <a href="/my/guardian/security" t-att-class="'active' if page_name == 'guardian_security' else ''">
+                <span class="nav-icon"><i class="fa fa-lock"/></span> Change Password
+            </a>
+
+            <div class="nav-divider"/>
+
+            <a href="/web/session/logout" class="nav-logout">
+                <span class="nav-icon"><i class="fa fa-sign-out"/></span> Logout
+            </a>
+        </nav>
+    </div>
+</template>
+
+<!-- â•â• HOME DASHBOARD â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+<template id="portal_guardian_home" name="Guardian Dashboard">
+    <t t-call="portal.portal_layout">
+        <t t-set="page_name" t-value="'guardian_home'"/>
+        <div class="sl-portal-wrapper">
+            <t t-call="dsl_sl_guardian_portal.portal_guardian_sidebar"/>
+            <div class="sl-portal-main">
+
+                <t t-call="dsl_sl_guardian_portal.portal_guardian_breadcrumb_bar">
+                    <li class="guardian-bc-item guardian-bc-active">Dashboard</li>
+                </t>
+
+                <div class="portal-page-header">
+                    <h1 class="portal-page-title"><i class="fa fa-home"/> Guardian Dashboard</h1>
+                </div>
+
+                <!-- stat cards -->
+                <div class="guardian-stats-grid" style="margin-bottom:24px;">
+                    <a href="/my/guardian/invoices" class="stat-card stat-card-blue">
+                        <div class="stat-card-info">
+                            <div class="stat-card-label">Total Payable</div>
+                            <div class="stat-card-value" style="font-size:22px;">Tk. <t t-esc="'{:,.0f}'.format(total_payable)"/></div>
+                        </div>
+                        <div class="stat-card-icon"><i class="fa fa-file-text-o"/></div>
+                    </a>
+                    <a href="/my/guardian/invoices" class="stat-card stat-card-green">
+                        <div class="stat-card-info">
+                            <div class="stat-card-label">Total Paid</div>
+                            <div class="stat-card-value" style="font-size:22px;">Tk. <t t-esc="'{:,.0f}'.format(total_paid)"/></div>
+                        </div>
+                        <div class="stat-card-icon"><i class="fa fa-check-circle"/></div>
+                    </a>
+                    <a href="/my/guardian/invoices" class="stat-card stat-card-red">
+                        <div class="stat-card-info">
+                            <div class="stat-card-label">Total Due</div>
+                            <div class="stat-card-value" style="font-size:22px;">Tk. <t t-esc="'{:,.0f}'.format(total_due)"/></div>
+                        </div>
+                        <div class="stat-card-icon"><i class="fa fa-exclamation-circle"/></div>
+                    </a>
+                    <a href="/my/guardian/allocations" class="stat-card stat-card-teal">
+                        <div class="stat-card-info">
+                            <div class="stat-card-label">Allocations</div>
+                            <div class="stat-card-value"><t t-esc="alloc_count"/></div>
+                        </div>
+                        <div class="stat-card-icon"><i class="fa fa-bed"/></div>
+                    </a>
+                    <a href="/my/guardian/complains" class="stat-card stat-card-purple">
+                        <div class="stat-card-info">
+                            <div class="stat-card-label">Complains</div>
+                            <div class="stat-card-value"><t t-esc="complain_count"/></div>
+                        </div>
+                        <div class="stat-card-icon"><i class="fa fa-comment"/></div>
+                    </a>
+                    <a href="/my/guardian/notices" class="stat-card stat-card-orange">
+                        <div class="stat-card-info">
+                            <div class="stat-card-label">Notices</div>
+                            <div class="stat-card-value"><t t-esc="notice_count"/></div>
+                        </div>
+                        <div class="stat-card-icon"><i class="fa fa-bullhorn"/></div>
+                    </a>
+                </div>
+
+                <!-- linked students -->
+                <div class="portal-section-card" style="margin-bottom:20px;">
+                    <div class="portal-section-header">
+                        <div class="portal-section-title"><i class="fa fa-users"/> Linked Students</div>
+                    </div>
+                    <div class="portal-section-body">
+                        <t t-if="students">
+                            <div class="guardian-student-grid">
+                                <t t-foreach="students" t-as="s">
+                                    <div class="guardian-student-card">
+                                        <div class="guardian-student-avatar"><i class="fa fa-user"/></div>
+                                        <div>
+                                            <div class="guardian-student-name"><t t-esc="s.name"/></div>
+                                            <div class="guardian-student-reg"><t t-esc="s.student_registration_no or 'â€”'"/></div>
+                                        </div>
+                                    </div>
+                                </t>
+                            </div>
+                        </t>
+                        <t t-else=""><div style="padding:20px 24px;"><p class="text-muted mb-0">No students linked.</p></div></t>
+                    </div>
+                </div>
+
+                <!-- recent allocations -->
+                <div class="portal-section-card" style="margin-bottom:20px;">
+                    <div class="portal-section-header">
+                        <div class="portal-section-title"><i class="fa fa-bed"/> Recent Allocations</div>
+                        <a href="/my/guardian/allocations" class="portal-btn portal-btn-outline" style="font-size:13px;padding:5px 12px;">View All</a>
+                    </div>
+                    <div class="portal-section-body">
+                        <t t-if="allocations">
+                            <table class="portal-table">
+                                <thead><tr><th>Ref</th><th>Student</th><th>Hall</th><th>Room</th><th>Status</th></tr></thead>
+                                <tbody>
+                                    <t t-foreach="allocations" t-as="a">
+                                        <tr>
+                                            <td style="font-weight:600;color:#1e3a8a;"><t t-esc="a.name"/></td>
+                                            <td><t t-esc="a.student_id.name"/></td>
+                                            <td><t t-esc="a.sl_id.name or 'â€”'"/></td>
+                                            <td><t t-esc="a.room_id.name or 'â€”'"/></td>
+                                            <td><span t-attf-style="background:#ede9fe;color:#5b21b6;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;"><t t-esc="a.state"/></span></td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </t>
+                        <t t-else=""><p class="text-muted mb-0">No allocations found.</p></t>
+                    </div>
+                </div>
+
+                <!-- recent notices -->
+                <div class="portal-section-card" style="margin-bottom:20px;">
+                    <div class="portal-section-header">
+                        <div class="portal-section-title"><i class="fa fa-bullhorn"/> Recent Notices</div>
+                        <a href="/my/guardian/notices" class="portal-btn portal-btn-outline" style="font-size:13px;padding:5px 12px;">View All</a>
+                    </div>
+                    <div class="portal-section-body">
+                        <div class="portal-form-wrap" style="padding:16px 20px;">
+                            <t t-if="notices">
+                                <t t-foreach="notices" t-as="n">
+                                    <div class="guardian-notice-card">
+                                        <div class="guardian-notice-title"><t t-esc="n.name"/></div>
+                                        <div class="guardian-notice-meta">
+                                            <i class="fa fa-calendar"/> <t t-esc="n.from_date"/> â€” <t t-esc="n.to_date"/>
+                                        </div>
+                                    </div>
+                                </t>
+                            </t>
+                            <t t-else=""><p class="text-muted mb-0">No notices available.</p></t>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- recent invoices -->
+                <div class="portal-section-card">
+                    <div class="portal-section-header">
+                        <div class="portal-section-title"><i class="fa fa-file-text-o"/> Recent Invoices</div>
+                        <a href="/my/guardian/invoices" class="portal-btn portal-btn-outline" style="font-size:13px;padding:5px 12px;">View All</a>
+                    </div>
+                    <div class="portal-section-body">
+                        <t t-if="invoices">
+                            <table class="portal-table">
+                                <thead><tr><th>Invoice #</th><th>Student</th><th>Date</th><th>Amount</th><th>Due</th><th>Status</th></tr></thead>
+                                <tbody>
+                                    <t t-foreach="invoices" t-as="inv">
+                                        <tr>
+                                            <td><a t-attf-href="/my/guardian/invoice/#{inv.id}" style="color:#2563eb;font-weight:600;"><t t-esc="inv.name"/></a></td>
+                                            <td><t t-esc="inv.partner_id.name"/></td>
+                                            <td><t t-esc="inv.invoice_date or 'â€”'"/></td>
+                                            <td>Tk. <t t-esc="'{:,.0f}'.format(inv.amount_total)"/></td>
+                                            <td>Tk. <t t-esc="'{:,.0f}'.format(inv.amount_residual)"/></td>
+                                            <td>
+                                                <t t-if="inv.payment_state == 'paid'"><span style="background:#dcfce7;color:#166534;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;">Paid</span></t>
+                                                <t t-elif="inv.payment_state == 'partial'"><span style="background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;">Partial</span></t>
+                                                <t t-else=""><span style="background:#fee2e2;color:#991b1b;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;">Unpaid</span></t>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </t>
+                        <t t-else=""><p class="text-muted mb-0">No invoices found.</p></t>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </t>
+</template>
+
+<!-- â•â• NO GUARDIAN RECORD â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+<template id="portal_guardian_no_record" name="Guardian No Record">
+    <t t-call="portal.portal_layout">
+        <div style="max-width:500px;margin:60px auto;text-align:center;padding:40px;background:#fff;border-radius:16px;box-shadow:0 4px 24px rgba(0,0,0,.08);">
+            <i class="fa fa-user-times" style="font-size:3rem;color:#94a3b8;margin-bottom:16px;"/>
+            <h3 style="color:#1e293b;font-weight:700;">No Guardian Record Found</h3>
+            <p style="color:#64748b;">Your account is set as a guardian but no profile is linked yet. Please contact the Smart Living administration.</p>
+        </div>
+    </t>
+</template>
+
+<!-- â•â• INVOICES LIST â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+<template id="portal_guardian_invoices" name="Guardian Invoices">
+    <t t-call="portal.portal_layout">
+        <t t-set="page_name" t-value="'guardian_invoices'"/>
+        <div class="sl-portal-wrapper">
+            <t t-call="dsl_sl_guardian_portal.portal_guardian_sidebar"/>
+            <div class="sl-portal-main">
+                <t t-call="dsl_sl_guardian_portal.portal_guardian_breadcrumb_bar">
+                    <li class="guardian-bc-item"><a href="/my" class="guardian-bc-link">Dashboard</a></li>
+                    <li class="guardian-bc-item guardian-bc-active">Invoices</li>
+                </t>
+                <div class="portal-page-header">
+                    <h1 class="portal-page-title"><i class="fa fa-file-text-o"/> All Invoices</h1>
+                    <a href="/my" class="portal-btn portal-btn-outline"><i class="fa fa-arrow-left"/> Back</a>
+                </div>
+                <div class="portal-section-card">
+                    <div class="portal-section-body">
+                        <t t-if="invoices">
+                            <table class="portal-table">
+                                <thead><tr><th>Invoice #</th><th>Student</th><th>Date</th><th>Due Date</th><th>Amount</th><th>Due</th><th>Status</th></tr></thead>
+                                <tbody>
+                                    <t t-foreach="invoices" t-as="inv">
+                                        <tr>
+                                            <td><a t-attf-href="/my/guardian/invoice/#{inv.id}" style="color:#2563eb;font-weight:600;"><t t-esc="inv.name"/></a></td>
+                                            <td><t t-esc="inv.partner_id.name"/></td>
+                                            <td><t t-esc="inv.invoice_date or 'â€”'"/></td>
+                                            <td><t t-esc="inv.invoice_date_due or 'â€”'"/></td>
+                                            <td style="font-weight:600;">Tk. <t t-esc="'{:,.0f}'.format(inv.amount_total)"/></td>
+                                            <td style="color:#991b1b;">Tk. <t t-esc="'{:,.0f}'.format(inv.amount_residual)"/></td>
+                                            <td>
+                                                <t t-if="inv.payment_state == 'paid'"><span style="background:#dcfce7;color:#166534;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;">Paid</span></t>
+                                                <t t-elif="inv.payment_state == 'partial'"><span style="background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;">Partial</span></t>
+                                                <t t-else=""><span style="background:#fee2e2;color:#991b1b;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;">Unpaid</span></t>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </t>
+                        <t t-else=""><div style="text-align:center;padding:40px;color:#94a3b8;"><i class="fa fa-file-o fa-3x" style="opacity:.4;margin-bottom:12px;"/><p>No invoices found.</p></div></t>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</template>
+
+<!-- â•â• INVOICE DETAIL â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+<template id="portal_guardian_invoice_detail" name="Guardian Invoice Detail">
+    <t t-call="portal.portal_layout">
+        <t t-set="page_name" t-value="'guardian_invoice_detail'"/>
+        <div class="sl-portal-wrapper">
+            <t t-call="dsl_sl_guardian_portal.portal_guardian_sidebar"/>
+            <div class="sl-portal-main">
+                <t t-call="dsl_sl_guardian_portal.portal_guardian_breadcrumb_bar">
+                    <li class="guardian-bc-item"><a href="/my" class="guardian-bc-link">Dashboard</a></li>
+                    <li class="guardian-bc-item"><a href="/my/guardian/invoices" class="guardian-bc-link">Invoices</a></li>
+                    <li class="guardian-bc-item guardian-bc-active"><t t-esc="invoice.name"/></li>
+                </t>
+                <div class="portal-page-header">
+                    <h1 class="portal-page-title"><i class="fa fa-file-text-o"/> <t t-esc="invoice.name"/></h1>
+                    <a href="/my/guardian/invoices" class="portal-btn portal-btn-outline"><i class="fa fa-arrow-left"/> Back</a>
+                </div>
+                <div class="portal-section-card">
+                    <div style="background:linear-gradient(135deg,#1e3a8a,#2563eb);padding:16px 20px;border-radius:8px 8px 0 0;display:flex;justify-content:space-between;align-items:center;">
+                        <div>
+                            <div style="color:rgba(255,255,255,.65);font-size:11px;font-weight:700;text-transform:uppercase;margin-bottom:4px;">Invoice</div>
+                            <div style="color:#fff;font-size:18px;font-weight:700;"><t t-esc="invoice.name"/></div>
+                        </div>
+                        <t t-if="invoice.payment_state == 'paid'"><span style="background:#dcfce7;color:#166534;padding:5px 14px;border-radius:20px;font-size:12px;font-weight:600;">Paid</span></t>
+                        <t t-elif="invoice.payment_state == 'partial'"><span style="background:#fef9c3;color:#854d0e;padding:5px 14px;border-radius:20px;font-size:12px;font-weight:600;">Partial</span></t>
+                        <t t-else=""><span style="background:#fee2e2;color:#991b1b;padding:5px 14px;border-radius:20px;font-size:12px;font-weight:600;">Unpaid</span></t>
+                    </div>
+                    <div style="padding:20px;">
+                        <div style="display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;margin-bottom:20px;">
+                            <div style="padding:14px 18px;border-right:1px solid #e2e8f0;"><div style="color:#94a3b8;font-size:11px;font-weight:700;text-transform:uppercase;margin-bottom:4px;">Student</div><div style="font-weight:600;color:#1e293b;"><t t-esc="invoice.partner_id.name"/></div></div>
+                            <div style="padding:14px 18px;border-right:1px solid #e2e8f0;"><div style="color:#94a3b8;font-size:11px;font-weight:700;text-transform:uppercase;margin-bottom:4px;">Invoice Date</div><div style="color:#1e293b;"><t t-esc="invoice.invoice_date or 'â€”'"/></div></div>
+                            <div style="padding:14px 18px;"><div style="color:#94a3b8;font-size:11px;font-weight:700;text-transform:uppercase;margin-bottom:4px;">Due Date</div><div style="color:#1e293b;"><t t-esc="invoice.invoice_date_due or 'â€”'"/></div></div>
+                            <div style="padding:14px 18px;border-right:1px solid #e2e8f0;border-top:1px solid #e2e8f0;background:#f8fafc;"><div style="color:#94a3b8;font-size:11px;font-weight:700;text-transform:uppercase;margin-bottom:4px;">Total</div><div style="font-size:17px;font-weight:700;color:#1e3a8a;">Tk. <t t-esc="'{:,.0f}'.format(invoice.amount_total)"/></div></div>
+                            <div style="padding:14px 18px;border-right:1px solid #e2e8f0;border-top:1px solid #e2e8f0;background:#f8fafc;"><div style="color:#94a3b8;font-size:11px;font-weight:700;text-transform:uppercase;margin-bottom:4px;">Paid</div><div style="font-size:17px;font-weight:700;color:#166534;">Tk. <t t-esc="'{:,.0f}'.format(invoice.amount_total - invoice.amount_residual)"/></div></div>
+                            <div style="padding:14px 18px;border-top:1px solid #e2e8f0;background:#f8fafc;"><div style="color:#94a3b8;font-size:11px;font-weight:700;text-transform:uppercase;margin-bottom:4px;">Due</div><div style="font-size:17px;font-weight:700;color:#991b1b;">Tk. <t t-esc="'{:,.0f}'.format(invoice.amount_residual)"/></div></div>
+                        </div>
+                        <t t-if="invoice.invoice_line_ids">
+                            <table class="portal-table">
+                                <thead><tr><th>Description</th><th style="text-align:right;">Qty</th><th style="text-align:right;">Unit Price</th><th style="text-align:right;">Amount</th></tr></thead>
+                                <tbody>
+                                    <t t-foreach="invoice.invoice_line_ids.filtered(lambda l: l.display_type == 'product')" t-as="line">
+                                        <tr>
+                                            <td><t t-esc="line.name"/></td>
+                                            <td style="text-align:right;"><t t-esc="line.quantity"/></td>
+                                            <td style="text-align:right;">Tk. <t t-esc="'{:,.0f}'.format(line.price_unit)"/></td>
+                                            <td style="text-align:right;font-weight:600;">Tk. <t t-esc="'{:,.0f}'.format(line.price_subtotal)"/></td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</template>
+
+<!-- â•â• ALLOCATIONS / RENEWALS / CANCELLATIONS â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+<template id="portal_guardian_allocations" name="Guardian Allocations">
+    <t t-call="portal.portal_layout">
+        <t t-set="page_name" t-value="'guardian_allocations'"/>
+        <div class="sl-portal-wrapper">
+            <t t-call="dsl_sl_guardian_portal.portal_guardian_sidebar"/>
+            <div class="sl-portal-main">
+                <t t-call="dsl_sl_guardian_portal.portal_guardian_breadcrumb_bar">
+                    <li class="guardian-bc-item"><a href="/my" class="guardian-bc-link">Dashboard</a></li>
+                    <li class="guardian-bc-item guardian-bc-active">Hall Allocations</li>
+                </t>
+                <div class="portal-page-header">
+                    <h1 class="portal-page-title"><i class="fa fa-bed"/> Hall Allocations</h1>
+                    <a href="/my" class="portal-btn portal-btn-outline"><i class="fa fa-arrow-left"/> Back</a>
+                </div>
+
+                <!-- Allocations -->
+                <div class="portal-section-card" style="margin-bottom:20px;">
+                    <div class="portal-section-header"><div class="portal-section-title"><i class="fa fa-home"/> Allocation Requests</div></div>
+                    <div class="portal-section-body">
+                        <t t-if="allocations">
+                            <table class="portal-table">
+                                <thead><tr><th>Ref</th><th>Student</th><th>Hall</th><th>Level</th><th>Room</th><th>Status</th></tr></thead>
+                                <tbody>
+                                    <t t-foreach="allocations" t-as="a">
+                                        <tr>
+                                            <td style="font-weight:600;color:#1e3a8a;"><t t-esc="a.name"/></td>
+                                            <td><t t-esc="a.student_id.name"/></td>
+                                            <td><t t-esc="a.sl_id.name or 'â€”'"/></td>
+                                            <td><t t-esc="a.level_id.name or 'â€”'"/></td>
+                                            <td><t t-esc="a.room_id.name or 'â€”'"/></td>
+                                            <td><span style="background:#ede9fe;color:#5b21b6;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;"><t t-esc="a.state"/></span></td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </t>
+                        <t t-else=""><div style="padding:16px 20px;"><p class="text-muted mb-0"><i class="fa fa-info-circle me-1"/>No allocation requests found.</p></div></t>
+                    </div>
+                </div>
+
+                <!-- Renewals -->
+                <div class="portal-section-card" style="margin-bottom:20px;">
+                    <div class="portal-section-header"><div class="portal-section-title"><i class="fa fa-refresh"/> Renewal Requests</div></div>
+                    <div class="portal-section-body">
+                        <t t-if="renewals">
+                            <table class="portal-table">
+                                <thead><tr><th>Ref</th><th>Student</th><th>Hall</th><th>Room</th><th>Status</th></tr></thead>
+                                <tbody>
+                                    <t t-foreach="renewals" t-as="r">
+                                        <tr>
+                                            <td style="font-weight:600;color:#1e3a8a;"><t t-esc="r.name"/></td>
+                                            <td><t t-esc="r.student_id.name"/></td>
+                                            <td><t t-esc="r.sl_id.name or 'â€”'"/></td>
+                                            <td><t t-esc="r.room_id.name or 'â€”'"/></td>
+                                            <td><span style="background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;"><t t-esc="r.state"/></span></td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </t>
+                        <t t-else=""><div style="padding:16px 20px;"><p class="text-muted mb-0"><i class="fa fa-info-circle me-1"/>No renewal requests found.</p></div></t>
+                    </div>
+                </div>
+
+                <!-- Cancellations -->
+                <div class="portal-section-card">
+                    <div class="portal-section-header"><div class="portal-section-title"><i class="fa fa-times-circle"/> Cancellation Requests</div></div>
+                    <div class="portal-section-body">
+                        <t t-if="cancellations">
+                            <table class="portal-table">
+                                <thead><tr><th>Ref</th><th>Student</th><th>Hall</th><th>Room</th><th>Status</th></tr></thead>
+                                <tbody>
+                                    <t t-foreach="cancellations" t-as="c">
+                                        <tr>
+                                            <td style="font-weight:600;color:#1e3a8a;"><t t-esc="c.name"/></td>
+                                            <td><t t-esc="c.student_id.name"/></td>
+                                            <td><t t-esc="c.sl_id.name or 'â€”'"/></td>
+                                            <td><t t-esc="c.room_id.name or 'â€”'"/></td>
+                                            <td><span style="background:#fee2e2;color:#991b1b;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;"><t t-esc="c.state"/></span></td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </t>
+                        <t t-else=""><div style="padding:16px 20px;"><p class="text-muted mb-0"><i class="fa fa-info-circle me-1"/>No cancellation requests found.</p></div></t>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</template>
+
+<!-- â•â• COMPLAIN LIST â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+<template id="portal_guardian_complains" name="Guardian Complains">
+    <t t-call="portal.portal_layout">
+        <t t-set="page_name" t-value="'guardian_complains'"/>
+        <div class="sl-portal-wrapper">
+            <t t-call="dsl_sl_guardian_portal.portal_guardian_sidebar"/>
+            <div class="sl-portal-main">
+                <t t-call="dsl_sl_guardian_portal.portal_guardian_breadcrumb_bar">
+                    <li class="guardian-bc-item"><a href="/my" class="guardian-bc-link">Dashboard</a></li>
+                    <li class="guardian-bc-item guardian-bc-active">Complains</li>
+                </t>
+                <div class="portal-page-header">
+                    <h1 class="portal-page-title"><i class="fa fa-comment"/> Complains</h1>
+                    <a href="/my/guardian/complain/new" class="portal-btn portal-btn-primary"><i class="fa fa-plus"/> New Complain</a>
+                </div>
+                <div class="portal-section-card">
+                    <div class="portal-section-body">
+                        <t t-if="complains">
+                            <table class="portal-table">
+                                <thead><tr><th>Code</th><th>Title</th><th>Student</th><th>Category</th><th>Date</th><th>Status</th></tr></thead>
+                                <tbody>
+                                    <t t-foreach="complains" t-as="c">
+                                        <tr>
+                                            <td style="font-weight:600;color:#1e3a8a;"><t t-esc="c.code"/></td>
+                                            <td><t t-esc="c.name"/></td>
+                                            <td><t t-esc="c.student_id.name or 'â€”'"/></td>
+                                            <td><t t-esc="c.complain_category_id.name or 'â€”'"/></td>
+                                            <td><t t-esc="c.complain_date or 'â€”'"/></td>
+                                            <td>
+                                                <t t-if="c.state == 'new'"><span style="background:#dbeafe;color:#1e40af;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;">New</span></t>
+                                                <t t-elif="c.state == 'in_progress'"><span style="background:#fef3c7;color:#92400e;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;">In Progress</span></t>
+                                                <t t-elif="c.state == 'completed'"><span style="background:#dcfce7;color:#166534;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;">Completed</span></t>
+                                                <t t-elif="c.state == 'cancelled'"><span style="background:#fee2e2;color:#991b1b;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;">Cancelled</span></t>
+                                                <t t-else=""><span style="background:#f1f5f9;color:#64748b;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;"><t t-esc="c.state"/></span></t>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </t>
+                        <t t-else=""><div style="text-align:center;padding:40px;color:#94a3b8;"><i class="fa fa-comment-o fa-3x" style="opacity:.4;margin-bottom:12px;"/><p>No complains submitted yet. <a href="/my/guardian/complain/new">Create one</a>.</p></div></t>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</template>
+
+<!-- â•â• COMPLAIN FORM â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+<template id="portal_guardian_complain_form" name="Guardian New Complain">
+    <t t-call="portal.portal_layout">
+        <t t-set="page_name" t-value="'guardian_complain_new'"/>
+        <div class="sl-portal-wrapper">
+            <t t-call="dsl_sl_guardian_portal.portal_guardian_sidebar"/>
+            <div class="sl-portal-main">
+                <t t-call="dsl_sl_guardian_portal.portal_guardian_breadcrumb_bar">
+                    <li class="guardian-bc-item"><a href="/my" class="guardian-bc-link">Dashboard</a></li>
+                    <li class="guardian-bc-item"><a href="/my/guardian/complains" class="guardian-bc-link">Complains</a></li>
+                    <li class="guardian-bc-item guardian-bc-active">New Complain</li>
+                </t>
+                <div class="portal-page-header">
+                    <h1 class="portal-page-title"><i class="fa fa-comment"/> New Complain</h1>
+                    <a href="/my/guardian/complains" class="portal-btn portal-btn-outline"><i class="fa fa-arrow-left"/> Back</a>
+                </div>
+                <div class="portal-section-card">
+                    <div class="portal-section-body">
+                        <div class="portal-form-wrap guardian-form">
+                            <form method="post" action="/my/guardian/complain/new">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <div class="portal-form-row" style="margin-bottom:16px;">
+                                    <div>
+                                        <label class="portal-form-label">Student <span class="required">*</span></label>
+                                        <select name="student_id" class="form-control" required="required">
+                                            <option value="">â€” Select Student â€”</option>
+                                            <t t-foreach="students" t-as="s">
+                                                <option t-att-value="s.id"><t t-esc="s.name"/></option>
+                                            </t>
+                                        </select>
+                                        <t t-if="error.get('student_id')"><small class="text-danger"><t t-esc="error['student_id']"/></small></t>
+                                    </div>
+                                    <div>
+                                        <label class="portal-form-label">Category <span class="required">*</span></label>
+                                        <select name="complain_category_id" class="form-control" required="required">
+                                            <option value="">â€” Select Category â€”</option>
+                                            <t t-foreach="categories" t-as="cat">
+                                                <option t-att-value="cat.id"><t t-esc="cat.name"/></option>
+                                            </t>
+                                        </select>
+                                        <t t-if="error.get('complain_category_id')"><small class="text-danger"><t t-esc="error['complain_category_id']"/></small></t>
+                                    </div>
+                                </div>
+                                <div style="margin-bottom:16px;">
+                                    <label class="portal-form-label">Title <span class="required">*</span></label>
+                                    <input type="text" name="name" class="form-control" placeholder="Complain title" t-att-value="kwargs.get('name','')"/>
+                                    <t t-if="error.get('name')"><small class="text-danger"><t t-esc="error['name']"/></small></t>
+                                </div>
+                                <div style="margin-bottom:20px;">
+                                    <label class="portal-form-label">Details <span class="required">*</span></label>
+                                    <textarea name="complain_body" class="form-control" rows="6" placeholder="Describe the issue in detail..."><t t-esc="kwargs.get('complain_body','')"/></textarea>
+                                    <t t-if="error.get('complain_body')"><small class="text-danger"><t t-esc="error['complain_body']"/></small></t>
+                                </div>
+                                <button type="submit" class="portal-btn portal-btn-primary"><i class="fa fa-paper-plane"/> Submit Complain</button>
+                                <a href="/my/guardian/complains" class="portal-btn portal-btn-outline" style="margin-left:10px;">Cancel</a>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</template>
+
+<!-- â•â• NOTICES â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+<template id="portal_guardian_notices" name="Guardian Notices">
+    <t t-call="portal.portal_layout">
+        <t t-set="page_name" t-value="'guardian_notices'"/>
+        <div class="sl-portal-wrapper">
+            <t t-call="dsl_sl_guardian_portal.portal_guardian_sidebar"/>
+            <div class="sl-portal-main">
+                <t t-call="dsl_sl_guardian_portal.portal_guardian_breadcrumb_bar">
+                    <li class="guardian-bc-item"><a href="/my" class="guardian-bc-link">Dashboard</a></li>
+                    <li class="guardian-bc-item guardian-bc-active">Notices</li>
+                </t>
+                <div class="portal-page-header">
+                    <h1 class="portal-page-title"><i class="fa fa-bullhorn"/> Notices</h1>
+                    <a href="/my" class="portal-btn portal-btn-outline"><i class="fa fa-arrow-left"/> Back</a>
+                </div>
+                <div class="portal-section-card">
+                    <div class="portal-section-body">
+                        <div style="padding:16px 20px;">
+                            <t t-if="notices">
+                                <t t-foreach="notices" t-as="n">
+                                    <div class="guardian-notice-card">
+                                        <div class="guardian-notice-title"><t t-esc="n.name"/></div>
+                                        <div class="guardian-notice-meta">
+                                            <i class="fa fa-calendar"/> <t t-esc="n.from_date"/> â€” <t t-esc="n.to_date"/>
+                                        </div>
+                                        <t t-if="n.description">
+                                            <div class="guardian-notice-body" t-raw="n.description"/>
+                                        </t>
+                                    </div>
+                                </t>
+                            </t>
+                            <t t-else="">
+                                <div style="text-align:center;padding:40px;color:#94a3b8;">
+                                    <i class="fa fa-bullhorn fa-3x" style="opacity:.4;margin-bottom:12px;"/>
+                                    <p class="mb-0">No notices available for your students.</p>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</template>
+
+<!-- â•â• MY PROFILE â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+<template id="portal_guardian_profile" name="Guardian Profile">
+    <t t-call="portal.portal_layout">
+        <t t-set="page_name" t-value="'guardian_profile'"/>
+        <div class="sl-portal-wrapper">
+            <t t-call="dsl_sl_guardian_portal.portal_guardian_sidebar"/>
+            <div class="sl-portal-main">
+                <t t-call="dsl_sl_guardian_portal.portal_guardian_breadcrumb_bar">
+                    <li class="guardian-bc-item"><a href="/my" class="guardian-bc-link">Dashboard</a></li>
+                    <li class="guardian-bc-item guardian-bc-active">My Profile</li>
+                </t>
+                <div class="portal-page-header">
+                    <h1 class="portal-page-title"><i class="fa fa-user-circle"/> My Profile</h1>
+                    <a href="/my" class="portal-btn portal-btn-outline"><i class="fa fa-arrow-left"/> Back</a>
+                </div>
+                <div class="portal-section-card" style="max-width:640px;">
+                    <div class="portal-section-header">
+                        <div class="portal-section-title"><i class="fa fa-edit"/> Update Profile</div>
+                    </div>
+                    <div class="portal-section-body">
+                        <div class="portal-form-wrap guardian-form">
+                            <t t-if="success">
+                                <div class="portal-alert portal-alert-success" style="margin-bottom:20px;">
+                                    <i class="fa fa-check-circle"/> Profile updated successfully.
+                                </div>
+                            </t>
+                            <form method="post" action="/my/guardian/profile">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <div style="margin-bottom:16px;">
+                                    <label class="portal-form-label">Full Name <span class="required">*</span></label>
+                                    <input type="text" name="name" class="form-control"
+                                           t-att-value="kwargs.get('name', guardian.name) or ''"/>
+                                    <t t-if="error.get('name')"><small class="text-danger"><t t-esc="error['name']"/></small></t>
+                                </div>
+                                <div style="margin-bottom:16px;">
+                                    <label class="portal-form-label">Mobile</label>
+                                    <input type="text" name="mobile" class="form-control"
+                                           t-att-value="kwargs.get('mobile', guardian.mobile) or ''"/>
+                                </div>
+                                <div style="margin-bottom:20px;">
+                                    <label class="portal-form-label">Email <span class="required">*</span></label>
+                                    <input type="email" name="email" class="form-control"
+                                           t-att-value="kwargs.get('email', guardian.email) or ''"/>
+                                    <t t-if="error.get('email')"><small class="text-danger"><t t-esc="error['email']"/></small></t>
+                                </div>
+                                <button type="submit" class="portal-btn portal-btn-primary">
+                                    <i class="fa fa-save"/> Save Changes
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</template>
+
+<!-- â•â• CHANGE PASSWORD â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+<template id="portal_guardian_security" name="Guardian Security">
+    <t t-call="portal.portal_layout">
+        <t t-set="page_name" t-value="'guardian_security'"/>
+        <div class="sl-portal-wrapper">
+            <t t-call="dsl_sl_guardian_portal.portal_guardian_sidebar"/>
+            <div class="sl-portal-main">
+                <t t-call="dsl_sl_guardian_portal.portal_guardian_breadcrumb_bar">
+                    <li class="guardian-bc-item"><a href="/my" class="guardian-bc-link">Dashboard</a></li>
+                    <li class="guardian-bc-item guardian-bc-active">Change Password</li>
+                </t>
+                <div class="portal-page-header">
+                    <h1 class="portal-page-title"><i class="fa fa-lock"/> Change Password</h1>
+                    <a href="/my" class="portal-btn portal-btn-outline"><i class="fa fa-arrow-left"/> Back</a>
+                </div>
+                <div class="portal-section-card" style="max-width:500px;">
+                    <div class="portal-section-header">
+                        <div class="portal-section-title"><i class="fa fa-shield"/> Security Settings</div>
+                    </div>
+                    <div class="portal-section-body">
+                        <div class="portal-form-wrap guardian-form">
+                            <t t-if="success">
+                                <div class="portal-alert portal-alert-success" style="margin-bottom:20px;">
+                                    <i class="fa fa-check-circle"/> Password changed successfully.
+                                </div>
+                            </t>
+                            <form method="post" action="/my/guardian/security">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <div style="margin-bottom:16px;">
+                                    <label class="portal-form-label">Current Password <span class="required">*</span></label>
+                                    <input type="password" name="old_password" class="form-control" autocomplete="current-password"/>
+                                    <t t-if="error.get('old_password')"><small class="text-danger"><t t-esc="error['old_password']"/></small></t>
+                                </div>
+                                <div style="margin-bottom:16px;">
+                                    <label class="portal-form-label">New Password <span class="required">*</span></label>
+                                    <input type="password" name="new_password" class="form-control" autocomplete="new-password"/>
+                                    <t t-if="error.get('new_password')"><small class="text-danger"><t t-esc="error['new_password']"/></small></t>
+                                    <small style="color:#94a3b8;margin-top:4px;display:block;">Minimum 6 characters.</small>
+                                </div>
+                                <div style="margin-bottom:24px;">
+                                    <label class="portal-form-label">Confirm New Password <span class="required">*</span></label>
+                                    <input type="password" name="confirm_password" class="form-control" autocomplete="new-password"/>
+                                    <t t-if="error.get('confirm_password')"><small class="text-danger"><t t-esc="error['confirm_password']"/></small></t>
+                                </div>
+                                <button type="submit" class="portal-btn portal-btn-primary">
+                                    <i class="fa fa-lock"/> Update Password
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</template>
+
+</odoo>
+

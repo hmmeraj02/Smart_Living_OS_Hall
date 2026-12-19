@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="confirm_wizard_form" model="ir.ui.view">
+        <field name="name">confirm_wizard.form</field>
+        <field name="model">diu_payroll.confirm_wizard</field>
+        <field name="arch" type="xml">
+            <form string="Confirm Dialog">
+                <field name="yes_no" readonly="1"/>
+                <footer>
+                    <button class="btn-primary" name="yes" string="Yes" type="object"/>
+                    <button class="btn-secondary" name="no" string="No" type="object"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

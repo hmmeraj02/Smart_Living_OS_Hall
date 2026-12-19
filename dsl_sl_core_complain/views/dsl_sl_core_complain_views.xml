@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- ══ FORM VIEW ════════════════════════════════════════════════ -->
+    <record id="view_dsl_sl_core_complain_form" model="ir.ui.view">
+        <field name="name">dsl.sl.core.complain.form</field>
+        <field name="model">dsl.sl.core.complain</field>
+        <field name="arch" type="xml">
+            <form string="Smart Living Complain">
+                <header>
+                    <button name="action_in_progress" string="In Progress" type="object"
+                            class="oe_highlight"
+                            invisible="state != 'new' or not can_act"/>
+                    <button name="action_pending" string="Mark Pending" type="object"
+                            invisible="state != 'in_progress' or not can_act"/>
+                    <button name="action_in_progress" string="Resume" type="object"
+                            class="oe_highlight"
+                            invisible="state != 'pending' or not can_act"/>
+                    <button name="action_complete" string="Complete" type="object"
+                            class="oe_highlight"
+                            invisible="state not in ['in_progress', 'pending'] or not can_act"/>
+                    <button name="action_cancel" string="Cancel" type="object"
+                            invisible="state in ['completed', 'cancelled'] or not can_act"/>
+                    <button name="action_reset_new" string="Reset to New" type="object"
+                            invisible="state != 'cancelled' or not can_act"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="new,in_progress,pending,completed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="code" readonly="1"/>
+                        </h1>
+                        <h3>
+                            <field name="name" placeholder="Complain Title..."/>
+                        </h3>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="sl_id"/>
+                            <field name="level_id" domain="[('sl_id', '=', sl_id)]"/>
+                            <field name="room_id" domain="[('level_id', '=', level_id)]"/>
+                            <field name="room_allocated_user_ids" invisible="1"/>
+                            <field name="user_id"
+                                   domain="[('id', 'in', room_allocated_user_ids)]"
+                                   options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="complain_date"/>
+                            <field name="sl_type_id"/>
+                            <field name="complain_category_id"/>
+                            <field name="responsible_user_ids" widget="many2many_tags"
+                                   readonly="1" force_save="1"/>
+                        </group>
+                    </group>
+
+                    <group string="Response">
+                        <group>
+                            <field name="response_user_id" readonly="1"/>
+                            <field name="response_date" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="response_note"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Complain Details" name="details">
+                            <field name="complain_body" placeholder="Describe your complaint in detail..."/>
+                            <separator string="Attachments"/>
+                            <field name="attachment_ids" widget="many2many_binary"/>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note" placeholder="Internal note..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ══ LIST VIEW ════════════════════════════════════════════════ -->
+    <record id="view_dsl_sl_core_complain_list" model="ir.ui.view">
+        <field name="name">dsl.sl.core.complain.list</field>
+        <field name="model">dsl.sl.core.complain</field>
+        <field name="arch" type="xml">
+            <list string="Smart Living Complaints" create="false">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="user_id"/>
+                <field name="sl_id"/>
+                <field name="room_id"/>
+                <field name="complain_category_id"/>
+                <field name="complain_date"/>
+                <field name="response_user_id" optional="hide"/>
+                <field name="response_date" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'new'"
+                       decoration-success="state == 'completed'"
+                       decoration-warning="state == 'in_progress'"
+                       decoration-danger="state in ['pending','cancelled']"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ══ SEARCH VIEW ══════════════════════════════════════════════ -->
+    <record id="view_dsl_sl_core_complain_search" model="ir.ui.view">
+        <field name="name">dsl.sl.core.complain.search</field>
+        <field name="model">dsl.sl.core.complain</field>
+        <field name="arch" type="xml">
+            <search string="Search Complaints">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="user_id"/>
+                <field name="sl_id"/>
+                <field name="room_id"/>
+                <field name="complain_category_id"/>
+                <filter string="New" name="filter_new" domain="[('state', '=', 'new')]"/>
+                <filter string="In Progress" name="filter_in_progress" domain="[('state', '=', 'in_progress')]"/>
+                <filter string="Pending" name="filter_pending" domain="[('state', '=', 'pending')]"/>
+                <filter string="Completed" name="filter_completed" domain="[('state', '=', 'completed')]"/>
+                <filter string="Complaints" name="filter_mine"
+                        domain="[('responsible_user_ids', 'in', [uid])]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Category" name="group_category" context="{'group_by': 'complain_category_id'}"/>
+                    <filter string="Smart Living" name="group_sl" context="{'group_by': 'sl_id'}"/>
+                    <filter string="Complainant" name="group_user" context="{'group_by': 'user_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ══ ACTION ═══════════════════════════════════════════════════ -->
+    <record id="action_dsl_sl_core_complain" model="ir.actions.act_window">
+        <field name="name">Smart Living Complaints</field>
+        <field name="res_model">dsl.sl.core.complain</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Submit your first complaint
+            </p>
+        </field>
+    </record>
+</odoo>

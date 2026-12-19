@@ -1,0 +1,337 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================
+         STANDALONE BASE LAYOUT
+         Does NOT call website.layout — completely self-contained.
+         CSS/JS loaded directly so they NEVER affect other pages.
+    ============================================================ -->
+    <template id="sl_layout" name="Smart Living Layout">
+        <html lang="en">
+            <head>
+                <meta charset="utf-8"/>
+                <meta name="viewport" content="width=device-width, initial-scale=1"/>
+                <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+                <title>Smart Living Platform</title>
+                <link rel="preconnect" href="https://fonts.googleapis.com"/>
+                <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"/>
+                <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+                <link rel="stylesheet" href="/dsl_sl_website/static/src/css/website.css?v=6"/>
+            </head>
+            <body>
+
+                <div class="sl-root">
+
+                    <!-- ── LEFT SIDEBAR ── -->
+                    <aside class="sl-sidebar" id="slSidebar">
+
+                        <!-- Brand -->
+                        <div class="sl-brand">
+                            <div class="sl-brand-icon">
+                                <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <rect width="40" height="40" rx="10" fill="url(#bGrad)"/>
+                                    <path d="M20 8L32 16V32H8V16L20 8Z" fill="white" opacity="0.9"/>
+                                    <rect x="15" y="22" width="10" height="10" rx="1" fill="rgba(255,255,255,0.4)"/>
+                                    <defs>
+                                        <linearGradient id="bGrad" x1="0" y1="0" x2="40" y2="40">
+                                            <stop offset="0%" stop-color="#6C63FF"/>
+                                            <stop offset="100%" stop-color="#3ECFCF"/>
+                                        </linearGradient>
+                                    </defs>
+                                </svg>
+                            </div>
+                            <div class="sl-brand-text">
+                                <span class="sl-brand-name">Smart Living</span>
+                                <span class="sl-brand-tagline">YOUR CAMPUS, CONNECTED</span>
+                            </div>
+                        </div>
+
+                        <!-- Org Card -->
+                        <div class="sl-org-card">
+                            <div class="sl-org-avatar">SL</div>
+                            <div class="sl-org-info">
+                                <span class="sl-org-name">DSL Smart City</span>
+                                <span class="sl-org-sub">Daffodil Smart City</span>
+                            </div>
+                        </div>
+
+                        <!-- Navigation -->
+                        <nav class="sl-nav">
+
+                            <div class="sl-nav-section-label">MAIN</div>
+
+                            <a href="/smart-living" class="sl-nav-item" data-path="/smart-living">
+                                <span class="sl-nav-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                                        <polyline points="9 22 9 12 15 12 15 22"/>
+                                    </svg>
+                                </span>
+                                <span class="sl-nav-label">Overview</span>
+                            </a>
+
+                            <a href="/events" class="sl-nav-item" data-path="/events">
+                                <span class="sl-nav-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                                        <line x1="16" y1="2" x2="16" y2="6"/>
+                                        <line x1="8" y1="2" x2="8" y2="6"/>
+                                        <line x1="3" y1="10" x2="21" y2="10"/>
+                                    </svg>
+                                </span>
+                                <span class="sl-nav-label">Events</span>
+                            </a>
+
+                            <a href="/smart-living/about" class="sl-nav-item" data-path="/smart-living/about">
+                                <span class="sl-nav-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="12" cy="12" r="10"/>
+                                        <line x1="12" y1="8" x2="12" y2="12"/>
+                                        <line x1="12" y1="16" x2="12.01" y2="16"/>
+                                    </svg>
+                                </span>
+                                <span class="sl-nav-label">About Us</span>
+                            </a>
+
+                            <div class="sl-nav-section-label">FACILITIES</div>
+
+                            <a href="/smart-living/hall" class="sl-nav-item" data-path="/smart-living/hall">
+                                <span class="sl-nav-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="3" y="3" width="18" height="18" rx="2"/>
+                                        <path d="M3 9h18M9 21V9"/>
+                                    </svg>
+                                </span>
+                                <span class="sl-nav-label">Hall</span>
+                            </a>
+
+                            <a href="/smart-living/apartment" class="sl-nav-item" data-path="/smart-living/apartment">
+                                <span class="sl-nav-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M2 20h20M4 20V8l8-6 8 6v12"/>
+                                        <rect x="9" y="14" width="6" height="6"/>
+                                    </svg>
+                                </span>
+                                <span class="sl-nav-label">Apartment</span>
+                            </a>
+
+                            <a href="/smart-living/co-living" class="sl-nav-item" data-path="/smart-living/co-living">
+                                <span class="sl-nav-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                                        <circle cx="9" cy="7" r="4"/>
+                                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                                    </svg>
+                                </span>
+                                <span class="sl-nav-label">Co-Living</span>
+                            </a>
+
+                            <a href="/smart-living/corporate-housing" class="sl-nav-item" data-path="/smart-living/corporate-housing">
+                                <span class="sl-nav-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="2" y="7" width="20" height="14" rx="2"/>
+                                        <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+                                    </svg>
+                                </span>
+                                <span class="sl-nav-label">Corporate Housing</span>
+                            </a>
+
+                            <a href="/smart-living/hostel" class="sl-nav-item" data-path="/smart-living/hostel">
+                                <span class="sl-nav-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M3 22V12l9-9 9 9v10"/>
+                                        <rect x="9" y="15" width="6" height="7"/>
+                                    </svg>
+                                </span>
+                                <span class="sl-nav-label">Hostel</span>
+                            </a>
+
+                            <a href="/smart-living/hotel" class="sl-nav-item" data-path="/smart-living/hotel">
+                                <span class="sl-nav-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M3 2h18v20H3zM12 2v20M3 12h18"/>
+                                    </svg>
+                                </span>
+                                <span class="sl-nav-label">Hotel</span>
+                            </a>
+
+                            <a href="/smart-living/institutional-housing" class="sl-nav-item" data-path="/smart-living/institutional-housing">
+                                <span class="sl-nav-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                                    </svg>
+                                </span>
+                                <span class="sl-nav-label">Institutional Housing</span>
+                            </a>
+
+                            <a href="/smart-living/residential-township" class="sl-nav-item" data-path="/smart-living/residential-township">
+                                <span class="sl-nav-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="1" y="3" width="15" height="13"/>
+                                        <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/>
+                                        <circle cx="5.5" cy="18.5" r="2.5"/>
+                                        <circle cx="18.5" cy="18.5" r="2.5"/>
+                                    </svg>
+                                </span>
+                                <span class="sl-nav-label">Residential Township</span>
+                            </a>
+
+                            <a href="/smart-living/service-apartment" class="sl-nav-item" data-path="/smart-living/service-apartment">
+                                <span class="sl-nav-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                                    </svg>
+                                </span>
+                                <span class="sl-nav-label">Service Apartment</span>
+                            </a>
+
+
+
+                            <a href="/smart-living/university-residence" class="sl-nav-item" data-path="/smart-living/university-residence">
+                                <span class="sl-nav-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M22 10v6M2 10l10-5 10 5-10 5-10-5z"/>
+                                        <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                                    </svg>
+                                </span>
+                                <span class="sl-nav-label">University Residence</span>
+                            </a>
+
+                        </nav>
+
+                        <!-- Sidebar Footer -->
+                        <div class="sl-sidebar-footer">
+                            <div class="sl-footer-user">
+                                <div class="sl-footer-avatar">SL</div>
+                                <div class="sl-footer-info">
+                                    <span class="sl-footer-name">Smart Living</span>
+                                    <span class="sl-footer-role">Platform</span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </aside>
+
+                    <!-- ── MAIN AREA ── -->
+                    <main class="sl-main" id="slMain">
+
+                        <!-- Top Bar -->
+                        <div class="sl-topbar">
+                            <button class="sl-hamburger" id="slHamburger" aria-label="Toggle sidebar">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                    <line x1="3" y1="6" x2="21" y2="6"/>
+                                    <line x1="3" y1="12" x2="21" y2="12"/>
+                                    <line x1="3" y1="18" x2="21" y2="18"/>
+                                </svg>
+                            </button>
+                            <div class="sl-breadcrumb">
+                                <span class="sl-breadcrumb-parent">Smart Living</span>
+                                <span class="sl-breadcrumb-sep">›</span>
+                                <span class="sl-breadcrumb-current" id="slPageTitle">Overview</span>
+                            </div>
+                            <div class="sl-topbar-actions">
+
+                                <!-- Theme Toggle -->
+                                <button class="sl-topbar-btn sl-theme-btn" id="slThemeToggle" title="Toggle Theme">
+                                    <svg class="sl-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                                    </svg>
+                                    <svg class="sl-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none">
+                                        <circle cx="12" cy="12" r="5"/>
+                                        <line x1="12" y1="1" x2="12" y2="3"/>
+                                        <line x1="12" y1="21" x2="12" y2="23"/>
+                                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                                        <line x1="1" y1="12" x2="3" y2="12"/>
+                                        <line x1="21" y1="12" x2="23" y2="12"/>
+                                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                                    </svg>
+                                </button>
+
+                                <!-- Phone icon -->
+                                <a href="tel:+8809638000000" class="sl-topbar-btn" title="Call Us">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.36 12 19.79 19.79 0 0 1 1.27 3.47 2 2 0 0 1 3.24 1.27h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.09 9.27a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+                                    </svg>
+                                </a>
+
+                                <!-- User icon + dropdown -->
+                                <div class="sl-user-menu" id="slUserMenu">
+                                    <t t-if="sl_is_logged_in">
+                                        <!-- Logged in: icon + name + chevron -->
+                                        <button class="sl-topbar-btn sl-user-logged-btn" id="slLoginToggle" title="Account">
+                                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                                <circle cx="12" cy="7" r="4"/>
+                                            </svg>
+                                            <span class="sl-user-name-label" t-esc="sl_user_name"/>
+                                            <svg class="sl-chevron-down" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                                <polyline points="6 9 12 15 18 9"/>
+                                            </svg>
+                                        </button>
+                                    </t>
+                                    <t t-else="">
+                                        <!-- Guest: icon only -->
+                                        <button class="sl-topbar-btn" id="slLoginToggle" title="Account">
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                                                <circle cx="12" cy="7" r="4"/>
+                                            </svg>
+                                        </button>
+                                    </t>
+
+                                    <div class="sl-login-dropdown" id="slLoginDropdown">
+                                        <t t-if="sl_is_logged_in">
+                                            <a href="/odoo" class="sl-dropdown-item">
+                                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <rect x="3" y="3" width="7" height="7"/>
+                                                    <rect x="14" y="3" width="7" height="7"/>
+                                                    <rect x="3" y="14" width="7" height="7"/>
+                                                    <rect x="14" y="14" width="7" height="7"/>
+                                                </svg>
+                                                Backend Dashboard
+                                            </a>
+                                            <div class="sl-dropdown-divider"/>
+                                            <a href="/web/session/logout?redirect=/" class="sl-dropdown-item sl-dropdown-logout">
+                                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                                                    <polyline points="16 17 21 12 16 7"/>
+                                                    <line x1="21" y1="12" x2="9" y2="12"/>
+                                                </svg>
+                                                Logout
+                                            </a>
+                                        </t>
+                                        <t t-else="">
+                                            <a href="/web/login?redirect=/" class="sl-dropdown-item">
+                                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+                                                    <polyline points="10 17 15 12 10 7"/>
+                                                    <line x1="15" y1="12" x2="3" y2="12"/>
+                                                </svg>
+                                                Sign In
+                                            </a>
+                                        </t>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <!-- Page Content -->
+                        <div class="sl-content">
+                            <t t-out="0"/>
+                        </div>
+
+                    </main>
+
+                </div><!-- /.sl-root -->
+
+                <script src="/dsl_sl_website/static/src/js/website.js?v=5"></script>
+
+            </body>
+        </html>
+    </template>
+
+</odoo>

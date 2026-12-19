@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_sl_core_complain" model="ir.module.category">
+        <field name="name">Smart Living Core Complain</field>
+        <field name="description">Manage Smart Living Core Complaints.</field>
+        <field name="sequence">46</field>
+    </record>
+
+    <record id="group_core_complain_user" model="res.groups">
+        <field name="name">Complain User</field>
+        <field name="category_id" ref="module_category_sl_core_complain"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="group_core_complain_manager" model="res.groups">
+        <field name="name">Complain Manager</field>
+        <field name="category_id" ref="module_category_sl_core_complain"/>
+        <field name="implied_ids" eval="[(4, ref('dsl_sl_core_complain.group_core_complain_user'))]"/>
+    </record>
+
+    <!-- Record Rule: Users can see all complaints, but only update their own -->
+    <record id="rule_core_complain_user" model="ir.rule">
+        <field name="name">Core Complain: Users update only their own</field>
+        <field name="model_id" ref="model_dsl_sl_core_complain"/>
+        <field name="groups" eval="[(4, ref('dsl_sl_core_complain.group_core_complain_user'))]"/>
+        <field name="domain_force">['|', ('responsible_user_ids', 'in', [user.id]), ('user_id', '=', user.id)]</field>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rule_core_complain_user_read_all" model="ir.rule">
+        <field name="name">Core Complain: Users read all</field>
+        <field name="model_id" ref="model_dsl_sl_core_complain"/>
+        <field name="groups" eval="[(4, ref('dsl_sl_core_complain.group_core_complain_user'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <!-- Record Rule: Managers see all -->
+    <record id="rule_core_complain_manager" model="ir.rule">
+        <field name="name">Core Complain: Managers see all</field>
+        <field name="model_id" ref="model_dsl_sl_core_complain"/>
+        <field name="groups" eval="[(4, ref('dsl_sl_core_complain.group_core_complain_manager'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="True"/>
+        <field name="perm_unlink" eval="True"/>
+    </record>
+</odoo>

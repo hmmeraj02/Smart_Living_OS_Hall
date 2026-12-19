@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_cost_advance">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.basic_layout">
+                    <div class="page" style="font-family: Arial, sans-serif; font-size: 13px; color: #222;">
+                        <!-- Header Section -->
+                        <div class="row" style="margin-bottom: 8px;">
+                            <div class="col-4 text-left">
+                                <img t-if="res_company.logo"
+                                     t-att-src="image_data_uri(res_company.logo)"
+                                     style="max-height: 70px; max-width: 100%;"/>
+                            </div>
+                            <div class="col-8 text-right">
+                                <h3 style="font-weight: bold; color: #2c3e50; text-transform: uppercase; margin-bottom: 3px; font-size: 19px;">
+                                    Advance Requisition Form
+                                </h3>
+                                <p style="margin: 0; font-size: 13px; color: #555;">
+                                    <strong>Project:</strong> <t t-esc="res_company.name"/><br/>
+                                    <t t-esc="res_company.street"/>, <t t-esc="res_company.city"/>
+                                </p>
+                            </div>
+                        </div>
+
+                        <div style="border-bottom: 2px solid #2c3e50; margin-bottom: 8px;"></div>
+
+                        <!-- Date -->
+                        <div style="margin-bottom: 6px; font-size: 13px;">
+                            <p style="margin: 0; font-weight: bold;">Date:
+                                <span style="font-weight: normal; color: black;">
+                                    <t t-esc="time.strftime('%Y-%m-%d')"/>
+                                </span>
+                            </p>
+                        </div>
+
+                        <!-- Info Section -->
+                        <div class="row" style="margin-bottom: 10px; font-size: 13px; line-height: 1.4;">
+                            <div class="col-6">
+                                <strong>To</strong><br/>
+                                <strong>Chairman</strong><br/>
+                                <strong><t t-esc="res_company.name"/></strong><br/>
+                                <strong><t t-esc="res_company.street"/> <t t-esc="res_company.city"/></strong>
+                                <p style="margin-top: 5px; margin-bottom: 0;">Through:</p>
+                            </div>
+                            <div class="col-6 text-right">
+                                <p style="margin: 0 0 3px 0;"><strong>Advance Name:</strong> <t t-esc="doc.advance_number"/></p>
+                                <p style="margin: 0 0 3px 0;"><strong>Subject:</strong> <t t-esc="doc.name_job_create.name"/></p>
+                                <p t-if="doc.budget_name" style="margin: 0 0 3px 0;"><strong>Budget Name:</strong> <t t-esc="doc.budget_name"/></p>
+                                <p style="margin: 0 0 3px 0;"><strong>Reference No:</strong> <t t-esc="doc.ref_no"/></p>
+                                <p style="margin: 0 0 3px 0;"><strong>Work Order Reference No:</strong> <t t-esc="doc.work_order_number.name"/></p>
+                                <p style="margin: 0 0 3px 0;"><strong>Reason For Development:</strong> <t t-esc="doc.note"/></p>
+                            </div>
+                        </div>
+
+                        <h4 style="text-align: center; font-size: 16px; font-weight: bold; margin: 8px 0;">Details Information</h4>
+
+                        <div class="row" style="margin-bottom: 8px; font-size: 13px;">
+                            <div class="col-6">
+                                <strong>Vendor Name:</strong> <t t-esc="doc.vendor_name.name"/>
+                            </div>
+                            <div class="col-6 text-right">
+                                <strong>Proposed Amount:</strong> <t t-esc="doc.advance_amount"/>
+                                <span style="margin-left: 15px;"><strong>Approved Amount:</strong> <t t-esc="doc.advance_approve"/></span>
+                            </div>
+                        </div>
+
+                        <!-- Items Table -->
+                        <table class="table table-sm table-bordered" style="margin-top: 5px; margin-bottom: 12px; width: 100%; font-size: 13px;">
+                            <thead style="background-color: #f2f4f7;">
+                                <tr>
+                                    <th style="text-align: center; width: 5%; padding: 6px 5px;">S/N</th>
+                                    <th colspan="2" t-att-style="'padding: 6px 5px; width: ' + (doc.is_percentage and '25%' or '35%') + ';'">Item Details</th>
+                                    <th style="text-align: center; width: 8%; padding: 6px 5px;">Unit</th>
+                                    <th style="text-align: center; width: 10%; padding: 6px 5px;">Quantity</th>
+                                    <th style="text-align: center; width: 12%; padding: 6px 5px;">Rate Per Unit</th>
+                                    <t t-if="doc.is_percentage">
+                                        <th style="text-align: center; width: 10%; padding: 6px 5px;">Percentage (%)</th>
+                                    </t>
+                                    <th style="text-align: center; width: 15%; padding: 6px 5px;">Total Bill</th>
+                                    <th style="text-align: center; width: 15%; padding: 6px 5px;">Approve Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-set="sn" t-value="1"/>
+                                <t t-foreach="doc.items" t-as="item">
+                                    <tr>
+                                        <td style="text-align: center; padding: 6px 5px;">
+                                             <t t-esc="sn"/>
+                                        </td>
+                                        <td colspan="2" style="padding: 6px 5px;">
+                                             <t t-esc="item.item_name"/>
+                                        </td>
+                                        <td style="text-align: center; padding: 6px 5px;">
+                                             <t t-esc="item.unit"/>
+                                        </td>
+                                        <td style="text-align: center; padding: 6px 5px;">
+                                             <t t-esc="item.quantity"/>
+                                        </td>
+                                        <td style="text-align: center; padding: 6px 5px;">
+                                             <t t-esc="item.unit_price"/>
+                                        </td>
+                                        <t t-if="doc.is_percentage">
+                                             <td style="text-align: center; padding: 6px 5px;">
+                                                 <t t-if="item.percentage">
+                                                     <t t-esc="item.percentage"/>%
+                                                 </t>
+                                                 <t t-else="">
+                                                     -
+                                                 </t>
+                                             </td>
+                                        </t>
+                                        <td style="text-align: center; padding: 6px 5px;">
+                                             <t t-esc="item.total"/>
+                                        </td>
+                                        <td style="text-align: center; padding: 6px 5px;">
+                                             <t t-esc="item.advance_approve_related"/>
+                                        </td>
+                                    </tr>
+                                    <t t-set="sn" t-value="sn + 1"/>
+                                </t>
+                                <t t-if="not doc.items">
+                                    <tr>
+                                        <td style="text-align: center; padding: 6px 5px;">1</td>
+                                        <td t-att-colspan="doc.is_percentage and 6 or 5" style="padding: 6px 5px; text-align: left;">
+                                             Advance Request <t t-if="doc.note"> - <t t-esc="doc.note"/></t>
+                                        </td>
+                                        <td style="text-align: center; padding: 6px 5px;">
+                                             <t t-esc="doc.advance_amount"/>
+                                        </td>
+                                        <td style="text-align: center; padding: 6px 5px;">
+                                             <t t-esc="doc.advance_approve"/>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                            <tfoot>
+                                <tr style="background-color: #f8f9fa;">
+                                    <td t-att-colspan="doc.is_percentage and 7 or 6" style="text-align: right; font-weight: bold; padding: 6px 5px;">
+                                        <t t-esc="doc.subtotal_label or 'Subtotal'"/>
+                                    </td>
+                                    <td style="text-align: center; font-weight: bold; padding: 6px 5px;">
+                                        <t t-esc="'{:,.2f}'.format(doc.subtotal) if doc.subtotal else '0.00'"/>
+                                    </td>
+                                    <td style="text-align: center; font-weight: bold; padding: 6px 5px;">
+                                        <t t-esc="'{:,.2f}'.format(sum(doc.items.mapped('advance_approve_related')) if (doc.items and any(doc.items.mapped('advance_approve_related'))) else (doc.subtotal or 0.0))"/>
+                                    </td>
+                                </tr>
+                                <tr t-if="doc.has_tax_excluded">
+                                    <td t-att-colspan="doc.is_percentage and 7 or 6" style="text-align: right; font-weight: bold; padding: 6px 5px;">
+                                        <t t-esc="doc.tax_excluded_label"/>
+                                    </td>
+                                    <td style="text-align: center; font-weight: bold; padding: 6px 5px;">
+                                        <t t-esc="'{:,.2f}'.format(doc.tax_excluded_amount) if doc.tax_excluded_amount else '0.00'"/>
+                                    </td>
+                                    <td style="text-align: center; font-weight: bold; padding: 6px 5px;">
+                                        <t t-esc="'{:,.2f}'.format(doc.tax_excluded_amount) if doc.tax_excluded_amount else '0.00'"/>
+                                    </td>
+                                </tr>
+                                <tr style="background-color: #f8f9fa;">
+                                    <td t-att-colspan="doc.is_percentage and 7 or 6" style="text-align: right; font-weight: bold; padding: 6px 5px;">
+                                        Total Advance
+                                    </td>
+                                    <td style="text-align: center; font-weight: bold; padding: 6px 5px;">
+                                        <t t-esc="'{:,.2f}'.format(doc.advance_amount or doc.subtotal) if (doc.advance_amount or doc.subtotal) else '0.00'"/>
+                                    </td>
+                                    <td style="text-align: center; font-weight: bold; padding: 6px 5px;">
+                                        <t t-esc="'{:,.2f}'.format(doc.advance_approve or doc.advance_amount or doc.subtotal) if (doc.advance_approve or doc.advance_amount or doc.subtotal) else '0.00'"/>
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+
+                        <!-- Redirect Summary Table -->
+                        <div style="margin-top: 10px; page-break-inside: avoid;">
+                            <h4 style="font-size: 15px; font-weight: bold; margin-bottom: 6px;">Redirect Summary</h4>
+                            <table class="table table-sm table-bordered" style="margin-top: 4px; width: 100%; font-size: 12px;">
+                                <thead style="background-color: #f2f4f7;">
+                                    <tr>
+                                        <th style="text-align: center; width: 18%; padding: 5px 4px;">Requested by</th>
+                                        <th style="text-align: center; width: 12%; padding: 5px 4px;">Status</th>
+                                        <th style="text-align: center; width: 16%; padding: 5px 4px;">Redirect to</th>
+                                        <th style="text-align: center; width: 22%; padding: 5px 4px;">Note</th>
+                                        <th style="text-align: center; width: 18%; padding: 5px 4px;">Time Of Approval</th>
+                                        <th style="text-align: center; width: 14%; padding: 5px 4px;">Approved Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="doc.approver" t-as="approver">
+                                        <tr>
+                                            <td style="text-align: center; padding: 5px 4px;">
+                                                <t t-esc="approver.user_id.name"/>
+                                            </td>
+                                            <td style="text-align: center; padding: 5px 4px;">
+                                                <t t-esc="approver.status_display"/>
+                                            </td>
+                                            <td style="text-align: center; padding: 5px 4px;">
+                                                <t t-esc="approver.recommended_user_id.name"/>
+                                            </td>
+                                            <td style="text-align: center; padding: 5px 4px;">
+                                                <t t-esc="approver.note"/>
+                                            </td>
+                                            <td style="text-align: center; padding: 5px 4px;">
+                                                <t t-esc="approver.time_of_approval"/>
+                                            </td>
+                                            <td style="text-align: center; padding: 5px 4px;">
+                                                <t t-esc="approver.approved_amount"/>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+
+                            <!-- Signature block -->
+                            <div class="row" style="margin-top: 45px; page-break-inside: avoid;">
+                                <div class="col-8"></div>
+                                <div class="col-4 text-center">
+                                    <div style="border-top: 1px solid black; padding-top: 5px;">
+                                        <p style="font-weight: bold; margin: 0; font-size: 13px;">
+                                            <t t-esc="doc.sudo().create_uid.name"/>
+                                        </p>
+                                        <p style="font-size: 12px; margin: 0;">(<t t-esc="doc.sudo().create_uid.employee_ids and doc.sudo().create_uid.employee_ids[0].job_title or 'Officer'"/>)</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <record id="report_cost_advance_card" model="ir.actions.report">
+        <field name="name">Advance Requisition Form</field>
+        <field name="model">cost.advance</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">dsl_bill_and_budget.report_cost_advance</field>
+        <field name="report_file">dsl_bill_and_budget.report_cost_advance</field>
+        <field name="binding_model_id" ref="dsl_bill_and_budget.model_cost_advance"/>
+        <field name="binding_type">report</field>
+        <field name="binding_view_types">list,form</field>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
+        <field name="paperformat_id" ref="dsl_bill_and_budget.paperformat_portrait_custom"/>
+    </record>
+
+</odoo>

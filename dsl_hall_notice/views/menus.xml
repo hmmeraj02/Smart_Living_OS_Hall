@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Action scoped to Hall Management (SH) notices -->
+    <record id="action_dsl_hall_notice" model="ir.actions.act_window">
+        <field name="name">Notices</field>
+        <field name="res_model">dsl.sl.core.notice</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('sl_type_code', '=', 'SH')]</field>
+        <field name="context">{'default_sl_type_search_code': 'SH'}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('dsl_sl_notice.view_dsl_sl_notice_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('dsl_hall_notice.view_dsl_hall_notice_form')}),
+        ]"/>
+    </record>
+
+    <!-- Notice menu item under Hall Management root -->
+    <menuitem id="menu_dsl_hall_notice"
+              name="Notice"
+              parent="dsl_hall_core.menu_dsl_sl_operation"
+              action="action_dsl_hall_notice"
+              sequence="35"
+              groups="dsl_hall_core.group_hall_admin,dsl_hall_core.group_hall_officer,dsl_hall_core.group_hall_provost"/>
+</odoo>

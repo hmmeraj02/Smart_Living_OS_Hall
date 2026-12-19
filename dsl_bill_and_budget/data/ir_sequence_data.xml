@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <!-- Job Create Sequence (JOB) -->
+    <record id="seq_job_create_ref" model="ir.sequence">
+        <field name="name">Job Create Reference</field>
+        <field name="code">dsl.job.create.ref</field>
+        <field name="padding">4</field>
+        <field name="number_next">1</field>
+        <field name="number_increment">1</field>
+        <field name="use_date_range">True</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <!-- Budget Summary Sequence (BUD) -->
+    <record id="seq_job_summary_ref" model="ir.sequence">
+        <field name="name">Budget Summary Reference</field>
+        <field name="code">dsl.job.summary.ref</field>
+        <field name="padding">4</field>
+        <field name="number_next">1</field>
+        <field name="number_increment">1</field>
+        <field name="use_date_range">True</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <!-- Advance Request Sequence (ADV) -->
+    <record id="seq_cost_advance_ref" model="ir.sequence">
+        <field name="name">Advance Request Reference</field>
+        <field name="code">dsl.cost.advance.ref</field>
+        <field name="padding">4</field>
+        <field name="number_next">1</field>
+        <field name="number_increment">1</field>
+        <field name="use_date_range">True</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <!-- Bill Sequence (BILL) -->
+    <record id="seq_bill_ref" model="ir.sequence">
+        <field name="name">Bill Reference</field>
+        <field name="code">dsl.bill.ref</field>
+        <field name="padding">4</field>
+        <field name="number_next">1</field>
+        <field name="number_increment">1</field>
+        <field name="use_date_range">True</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <!-- Adjustment Sequence (ADJ) -->
+    <record id="seq_adjustment_ref" model="ir.sequence">
+        <field name="name">Adjustment Reference</field>
+        <field name="code">dsl.adjustment.ref</field>
+        <field name="padding">4</field>
+        <field name="number_next">1</field>
+        <field name="number_increment">1</field>
+        <field name="use_date_range">True</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+</odoo>
+

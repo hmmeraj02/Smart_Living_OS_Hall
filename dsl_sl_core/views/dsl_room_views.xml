@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_dsl_room_form" model="ir.ui.view">
+        <field name="name">dsl.room.form</field>
+        <field name="model">dsl.room</field>
+        <field name="priority">1</field>
+        <field name="arch" type="xml">
+            <form string="Room">
+                <sheet>
+                    <field name="picture" widget="image" class="oe_avatar" options="{'size': [128, 128]}"/>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only" string="Room Name / No"/>
+                        <h1><field name="name" placeholder="Room Name"/></h1>
+                        <h2><field name="code"/></h2>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="room_type_id"/>
+                            <field name="sl_id"/>
+                            <field name="level_id" domain="[('sl_id', '=', sl_id)]"/>
+                        </group>
+                        <group>
+                            <field name="capacity"/>
+                            <field name="sl_type_id"/>
+                            <field name="sl_type_code"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="gallery" string="Gallery">
+                            <field name="image_ids" mode="kanban">
+                                <kanban string="Images">
+                                    <field name="id"/>
+                                    <field name="name"/>
+                                    <field name="image"/>
+                                    <templates>
+                                        <t t-name="card">
+                                            <div class="oe_kanban_global_click d-flex flex-column align-items-center">
+                                                <field name="image" widget="image" options="{'preview_image': 'image', 'size': [150, 150]}"/>
+                                                <div class="mt-2 text-center text-truncate w-100 fw-bold"><field name="name"/></div>
+                                            </div>
+                                        </t>
+                                    </templates>
+                                </kanban>
+                                <form>
+                                    <sheet>
+                                        <group>
+                                            <field name="name"/>
+                                            <field name="sequence"/>
+                                        </group>
+                                        <field name="image" widget="image"/>
+                                    </sheet>
+                                </form>
+                            </field>
+                        </page>
+                        <page name="notes" string="Notes">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_dsl_room_list" model="ir.ui.view">
+        <field name="name">dsl.room.list</field>
+        <field name="model">dsl.room</field>
+        <field name="priority">1</field>
+        <field name="arch" type="xml">
+            <list string="Rooms">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="sl_id"/>
+                <field name="level_id"/>
+                <field name="room_type_id"/>
+                <field name="capacity" sum="total"/>
+            </list>
+        </field>
+    </record>
+    
+    <record id="view_dsl_room_search" model="ir.ui.view">
+        <field name="name">dsl.room.search</field>
+        <field name="model">dsl.room</field>
+        <field name="arch" type="xml">
+            <search string="Search Rooms">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="sl_id"/>
+                <field name="level_id"/>
+                <field name="room_type_id"/>
+                <group expand="0" string="Group By">
+                    <filter string="Building" name="group_sl" context="{'group_by': 'sl_id'}"/>
+                    <filter string="Level" name="group_level" context="{'group_by': 'level_id'}"/>
+                    <filter string="Room Type" name="group_room_type" context="{'group_by': 'room_type_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_dsl_room" model="ir.actions.act_window">
+        <field name="name">Rooms</field>
+        <field name="res_model">dsl.room</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

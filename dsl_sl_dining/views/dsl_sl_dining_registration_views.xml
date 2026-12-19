@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ══ LIST ═══════════════════════════════════════════════════ -->
+    <record id="view_dining_registration_list" model="ir.ui.view">
+        <field name="name">dsl.sl.dining.registration.list</field>
+        <field name="model">dsl.sl.dining.registration</field>
+        <field name="arch" type="xml">
+            <list string="Dining Registrations" default_order="id desc"
+                  decoration-success="state == 'register'"
+                  decoration-info="state in ('submit','recommend','approve')"
+                  decoration-muted="state == 'cancel'"
+                  decoration-warning="state == 'cancel_request'"
+                  decoration-bf="is_hold">
+                <field name="code"/>
+                <field name="name" string="User Name"/>
+                <field name="user_id"/>
+                <field name="sl_type_id"/>
+                <field name="building_id"/>
+                <field name="room_id"/>
+                <field name="mobile"/>
+                <field name="is_hold" widget="boolean" string="On Hold"/>
+                <field name="invoice_count" string="Invoices"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'register'"
+                       decoration-info="state in ('submit','recommend','approve')"
+                       decoration-warning="state in ('draft','cancel_request')"
+                       decoration-danger="state == 'cancel'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ══ FORM ═══════════════════════════════════════════════════ -->
+    <record id="view_dining_registration_form" model="ir.ui.view">
+        <field name="name">dsl.sl.dining.registration.form</field>
+        <field name="model">dsl.sl.dining.registration</field>
+        <field name="arch" type="xml">
+            <form string="Dining Registration">
+                <header>
+                    <button name="action_submit" string="Submit" type="object"
+                            class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_recommend" string="Recommend" type="object"
+                            class="oe_highlight" invisible="state != 'submit'"/>
+                    <button name="action_approve" string="Approve" type="object"
+                            class="oe_highlight" invisible="state != 'recommend'"/>
+                    <button name="action_register" string="Register (Done)" type="object"
+                            class="oe_highlight" invisible="state != 'approve'"/>
+                    <!-- Hold / Unhold -->
+                    <button name="action_hold" string="Hold" type="object"
+                            class="btn-warning"
+                            invisible="state != 'register' or is_hold"/>
+                    <button name="action_unhold" string="Unhold" type="object"
+                            class="btn-secondary"
+                            invisible="not is_hold"/>
+                    <!-- Cancel Request handling -->
+                    <button name="action_approve_cancel" string="Approve Cancellation" type="object"
+                            class="btn-danger"
+                            invisible="state != 'cancel_request'"/>
+                    <button name="action_reject_cancel" string="Reject Cancellation" type="object"
+                            class="btn-secondary"
+                            invisible="state != 'cancel_request'"/>
+                    <button name="action_cancel" string="Cancel" type="object"
+                            class="btn-danger"
+                            invisible="state in ('cancel','cancel_request','draft')"/>
+                    <button name="action_reset_draft" string="Reset to Draft" type="object"
+                            invisible="state != 'cancel'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,submit,recommend,approve,register"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <!-- Invoices -->
+                        <button name="action_view_invoices" type="object"
+                                class="oe_stat_button" icon="fa-file-text-o"
+                                invisible="invoice_count == 0">
+                            <field name="invoice_count" widget="statinfo" string="Invoices"/>
+                        </button>
+                        <!-- Monthly Cron -->
+                        <button name="action_view_cron" type="object"
+                                class="oe_stat_button" icon="fa-clock-o"
+                                invisible="cron_count == 0">
+                            <field name="cron_count" widget="statinfo" string="Monthly Cron"/>
+                        </button>
+                        <!-- Hold status -->
+                        <button name="action_unhold" type="object"
+                                class="oe_stat_button" icon="fa-pause-circle"
+                                invisible="not is_hold">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_value">ON HOLD</span>
+                                <span class="o_stat_text">Click to Unhold</span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <div class="oe_title">
+                        <label for="code"/>
+                        <h1><field name="code" readonly="1"/></h1>
+                        <h2><field name="name" readonly="1"/></h2>
+                        <div>
+                            <span class="o_form_label">Reg No: </span>
+                            <field name="registration_no" readonly="1" class="o_field_char"/>
+                        </div>
+                    </div>
+
+                    <group>
+                        <group string="User Information">
+                            <field name="user_id" options="{'no_create': True}"
+                                   readonly="state != 'draft'"/>
+                            <field name="partner_id" readonly="1"/>
+                            <field name="mobile"/>
+                            <field name="email"/>
+                        </group>
+                        <group string="Identity">
+                            <field name="nid_no" readonly="state not in ('draft','submit')"/>
+                            <field name="nid_file" widget="binary"
+                                   readonly="state not in ('draft','submit')"/>
+                            <field name="registration_type"/>
+                        </group>
+                    </group>
+
+                    <group>
+                        <group string="SL Type">
+                            <field name="sl_type_id" options="{'no_create': True}"
+                                   readonly="state != 'draft'"/>
+                            <field name="sl_search_code" invisible="1"/>
+                            <field name="is_allocate_approver" readonly="1" widget="boolean_toggle"/>
+                        </group>
+                        <group string="Room (Auto-filled)">
+                            <field name="building_id" readonly="1"/>
+                            <field name="level_id" readonly="1"/>
+                            <field name="room_id" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Session Lines">
+                            <field name="line_ids" readonly="state not in ('draft',)">
+                                <list editable="bottom"
+                                      decoration-muted="is_cancelled">
+                                    <field name="type_id" options="{'no_create': True}"/>
+                                    <field name="session_id" options="{'no_create': True}"/>
+                                    <field name="time_details" readonly="1" string="Time"/>
+                                    <field name="amount" readonly="1" string="Meal Rate"/>
+                                    <field name="weekly_product_summary" readonly="1"
+                                           string="Weekly Menu (Products)" widget="text"/>
+                                    <field name="total_meal" readonly="1"/>
+                                    <field name="used_meal" readonly="1"/>
+                                    <field name="balance_meal" readonly="1"/>
+                                    <field name="is_cancelled" readonly="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Approval">
+                            <group>
+                                <group string="Approval Info">
+                                    <field name="is_allocate_approver" readonly="1"/>
+                                    <field name="allocate_approve_id" readonly="1"/>
+                                    <field name="allocate_approved_date" readonly="1"/>
+                                    <field name="allocate_approve_type_id"/>
+                                </group>
+                            </group>
+                            <field name="allocate_approve_line_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="user_id"/>
+                                    <field name="state"/>
+                                    <field name="deadline"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Dining Orders">
+                            <field name="dining_order_ids" nolabel="1" readonly="1">
+                                <list string="Dining Orders"
+                                      decoration-success="state == 'ready'"
+                                      decoration-info="state == 'submit'"
+                                      decoration-muted="state == 'cancel'">
+                                    <field name="name" string="Reference"/>
+                                    <field name="date" string="Order Date"/>
+                                    <field name="session_id" string="Session"/>
+                                    <field name="total_meal" string="Total Meals"/>
+                                    <field name="state" widget="badge"
+                                           decoration-success="state == 'ready'"
+                                           decoration-info="state == 'submit'"
+                                           decoration-warning="state == 'draft'"
+                                           decoration-danger="state == 'cancel'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Note">
+                            <field name="note" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ══ SEARCH ═════════════════════════════════════════════════ -->
+    <record id="view_dining_registration_search" model="ir.ui.view">
+        <field name="name">dsl.sl.dining.registration.search</field>
+        <field name="model">dsl.sl.dining.registration</field>
+        <field name="arch" type="xml">
+            <search string="Search Registrations">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="user_id"/>
+                <field name="sl_type_id"/>
+                <field name="room_id"/>
+                <filter string="Draft"      name="f_draft"    domain="[('state','=','draft')]"/>
+                <filter string="Submitted"  name="f_submit"   domain="[('state','=','submit')]"/>
+                <filter string="Recommended" name="f_rec"     domain="[('state','=','recommend')]"/>
+                <filter string="Approved"   name="f_approve"  domain="[('state','=','approve')]"/>
+                <filter string="Registered" name="f_register" domain="[('state','=','register')]"/>
+                <filter string="Cancelled"  name="f_cancel"   domain="[('state','=','cancel')]"/>
+                <separator/>
+                <filter string="My Registrations" name="f_mine"
+                        domain="[('user_id','=',uid)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="SL Type"  name="g_type"  context="{'group_by':'sl_type_id'}"/>
+                    <filter string="Status"   name="g_state" context="{'group_by':'state'}"/>
+                    <filter string="Building" name="g_bldg"  context="{'group_by':'building_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ══ ACTION ═════════════════════════════════════════════════ -->
+    <record id="action_dining_registration" model="ir.actions.act_window">
+        <field name="name">Dining Registrations</field>
+        <field name="res_model">dsl.sl.dining.registration</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

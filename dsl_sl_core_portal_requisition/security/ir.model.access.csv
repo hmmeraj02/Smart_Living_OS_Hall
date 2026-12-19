@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_portal_requisition_portal,dsl.sl.core.requisition portal,dsl_sl_core_requisition.model_dsl_sl_core_requisition,base.group_portal,1,0,1,0
+access_portal_requisition_line_portal,dsl.sl.core.requisition.line portal,dsl_sl_core_requisition.model_dsl_sl_core_requisition_line,base.group_portal,1,0,1,0
+access_portal_requisition_user,dsl.sl.core.requisition user,dsl_sl_core_requisition.model_dsl_sl_core_requisition,base.group_user,1,0,1,0
+access_portal_requisition_line_user,dsl.sl.core.requisition.line user,dsl_sl_core_requisition.model_dsl_sl_core_requisition_line,base.group_user,1,0,1,0

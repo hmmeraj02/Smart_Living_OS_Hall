@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="report_customer_vendor_payment_report" model="ir.actions.report">
+            <field name="name">Payment Report</field>
+            <field name="model">payment.report.data.meta</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">dsl_payment_report_newtec.customer_vendor_payment_report_document</field>
+            <!-- <field name="report_file">dsl_payment_report_newtec.customer_vendor_payment_report_document</field> -->
+            <field name="print_report_name">'Payment_Report'</field>
+            <field name="attachment_use">False</field>
+        </record>
+
+
+        <template id="customer_vendor_payment_report_document">
+            <t t-call="web.html_container">
+                <t t-call="web.basic_layout">
+                    <t t-set="company" t-value="res_company or (docs and hasattr(docs, 'company_id') and docs.company_id) or (docs and hasattr(docs[0], 'company_id') and docs[0].company_id) or env.company"/>
+                    <!-- Custom Header -->
+                    <div class="header" style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 11px;">
+                        <div class="row align-items-center" style="border-bottom: 2px solid #005088; padding-bottom: 10px; margin-bottom: 15px;">
+                            <div class="col-6" style="text-align: left;">
+                                <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" style="max-height: 80px; max-width: 250px;" alt="Logo"/>
+                            </div>
+                            <div class="col-6 text-end text-right" style="text-align: right; line-height: 1.4; color: #333;">
+                                <h5 class="fw-bold mb-1" style="color: #005088; font-size: 15px;" t-esc="company.name"/>
+                                <div t-if="company.street" t-esc="company.street"/>
+                                <div t-if="company.street2" t-esc="company.street2"/>
+                                <div>
+                                    <span t-if="company.city" t-esc="company.city"/>
+                                    <span t-if="company.state_id">, <span t-esc="company.state_id.name"/></span>
+                                    <span t-if="company.zip"> - <span t-esc="company.zip"/></span>
+                                </div>
+                                <div t-if="company.country_id" t-esc="company.country_id.name"/>
+                                <div t-if="company.vat" class="mt-1" style="font-weight: 500;">
+                                    Tax ID: <span t-esc="company.vat"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="page">
+
+                        <div class="row">
+                            <div class="col-md-12 text-center" style="padding-bottom:30px;">
+                                <h4 style="color:#005088; font-weight:bold;">
+                                    <t t-if="docs[0].partner_type == 'inbound'">Sales</t>
+                                    <t t-if="docs[0].partner_type == 'outbound'">Purchase</t>
+                                    Payment Statement
+                                </h4>
+                                <h5>
+                                    <span t-esc="docs[0].start_date"/>
+                                    To
+                                    <span t-esc="docs[0].end_date"/>
+                                </h5>
+                                <!-- <h5>Date: <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%d-%m-%Y')"/></h5> -->
+                            </div>
+
+                        </div>
+
+                        <table class="table table-sm table-condensed">
+                            <!-- <colgroup>
+                                <col width='auto' />
+                                <col width='auto' />
+                                <col width='auto' />
+                                <col width='auto' />
+                                <col width='auto' />
+                                <col width='auto' />
+                                <col width='auto' />
+                            </colgroup> -->
+                            <thead>
+                                <tr style="background:#005088;color:#ffffff;">
+                                    <th style="width:auto;color:#ffffff;">Date</th>
+                                    <t t-if="docs[0].partner_type == 'inbound'">
+                                        <th style="color:#ffffff;">INV / MR</th>
+                                    </t>
+                                    <t t-if="docs[0].partner_type != 'inbound'">
+                                        <th style="color:#ffffff;">BILL</th>
+                                    </t>
+                                    <th style="color:#ffffff;">Partner name</th>
+                                    <th style="text-align: right;color:#ffffff;">Cash</th>
+                                    <th style="text-align: right;color:#ffffff;">Bank</th>
+                                    <t t-if="docs[0].partner_type == 'inbound'">
+                                        <th style="text-align: right;color:#ffffff;">Inv. Amount</th>
+                                    </t>
+                                    <t t-if="docs[0].partner_type != 'inbound'">
+                                        <th style="text-align: right;color:#ffffff;">BILL Amount</th>
+                                    </t>
+                                    <th style="text-align: right;color:#ffffff;">Due</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-set="due" t-value="0"/>
+                                <t t-set="cash" t-value="0"/>
+                                <t t-set="bank" t-value="0"/>
+                                <t t-set="inv" t-value="0"/>
+                                <t t-foreach="docs" t-as="line">
+                                    <tr>
+                                        <td style="width:auto;">
+                                            <span t-field="line.date"/>
+                                        </td>
+                                        <td>
+                                            <span t-field="line.communication"/>
+                                        </td>
+                                        <td>
+                                            <span t-field="line.customer_id"/>
+                                        </td>
+                                        <td align='right'>
+                                            <span t-field="line.cash"/>
+                                        </td>
+                                        <td align='right'>
+                                            <span t-field="line.bank"/>
+                                        </td>
+                                        <td align='right'>
+                                            <span t-field="line.inv_amount"/>
+                                        </td>
+                                        <td align='right'>
+                                            <span t-field="line.due"/>
+                                        </td>
+                                        <t t-set='cash' t-value='line.cash + cash'/>
+                                        <t t-set='bank' t-value='line.bank + bank'/>
+                                        <t t-set='inv' t-value='line.inv_amount + inv'/>
+                                        <t t-set='due' t-value='line.due + due'/>
+                                    </tr>
+                                </t>
+                                <tr>
+                                    <td colspan='3'>
+                                        <b>Total</b>
+                                    </td>
+                                    <td align='right'>
+                                        <b>
+                                            <span t-esc="cash"
+                                                  t-options="{'widget': 'monetary', 'display_currency': docs[0].currency_id}"/>
+                                        </b>
+                                    </td>
+                                    <td align='right'>
+                                        <b>
+                                            <span t-esc="bank"
+                                                  t-options="{'widget': 'monetary', 'display_currency': docs[0].currency_id}"/>
+                                        </b>
+                                    </td>
+                                    <td align='right'>
+                                        <b>
+                                            <span t-esc="inv"
+                                                  t-options="{'widget': 'monetary', 'display_currency': docs[0].currency_id}"/>
+                                        </b>
+                                    </td>
+                                    <td align='right'>
+                                        <b>
+                                            <span t-esc="due"
+                                                  t-options="{'widget': 'monetary', 'display_currency': docs[0].currency_id}"/>
+                                        </b>
+                                    </td>
+                                    <!-- <td colspan='3'><b>Total </b></td>
+                                    <td align='right'><b><span t-esc="cash" /></b></td>
+                                    <td align='right'><b><span t-esc="bank" /></b></td>
+                                    <td align='right'><b><span t-esc="inv" /></b></td>
+                                    <td align='right'><b><span t-esc="due" /></b></td> -->
+                                </tr>
+                            </tbody>
+                        </table>
+                        <br/>
+                        <br/>
+
+                        <div class='row' style="border: 1px solid black; margin-left:65%;margin-right:3%;">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>
+                                            <t t-if="docs[0].partner_type == 'inbound'">Total Inv. Amount</t>
+                                            <t t-if="docs[0].partner_type != 'inbound'">Total Bill Amount</t>
+                                        </th>
+                                        <th>:
+                                            <span t-esc="inv"
+                                                  t-options="{'widget': 'monetary', 'display_currency': docs[0].currency_id}"/>
+                                        </th>
+                                    </tr>
+                                    <tr>
+                                        <th>
+                                            <t t-if="docs[0].partner_type == 'inbound'">Total Rec. Amount</t>
+                                            <t t-if="docs[0].partner_type != 'inbound'">Total Paid Amount</t>
+                                        </th>
+                                        <th>:
+                                            <span t-esc="cash + bank"
+                                                  t-options="{'widget': 'monetary', 'display_currency': docs[0].currency_id}"/>
+                                        </th>
+                                    </tr>
+                                    <tr>
+                                        <th>
+                                            <t t-if="docs[0].partner_type == 'inbound'">Total Due Amount</t>
+                                            <t t-if="docs[0].partner_type != 'inbound'">Total Due Amount</t>
+                                        </th>
+                                        <th>:
+                                            <span t-esc="due"
+                                                  t-options="{'widget': 'monetary', 'display_currency': docs[0].currency_id}"/>
+                                        </th>
+                                    </tr>
+
+                                </thead>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Custom Footer -->
+                    <div class="footer" style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 10px; color: #555;">
+                        <div class="row pt-2" style="border-top: 1px solid #005088;">
+                            <div class="col-8 text-start text-left" style="text-align: left;">
+                                <span t-if="company.phone"><span t-esc="company.phone"/> | </span>
+                                <span t-if="company.email"><span t-esc="company.email"/> | </span>
+                                <span t-if="company.website"><span t-esc="company.website"/> | </span>
+                                <span t-if="company.vat">Tax ID: <span t-esc="company.vat"/></span>
+                            </div>
+                            <div class="col-4 text-end text-right" style="text-align: right;">
+                                Page <span class="page"/> of <span class="topage"/>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </template>
+
+    </data>
+</odoo>

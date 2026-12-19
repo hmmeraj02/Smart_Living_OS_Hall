@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Payslip Run (Batch) Form View Extension -->
+        <record id="hr_payslip_run_extra_feature_form" model="ir.ui.view">
+            <field name="name">hr.payslip.run.view.form.inherit.diu</field>
+            <field name="model">hr.payslip.run</field>
+            <field name="inherit_id" ref="hr_payroll_community.hr_payslip_run_view_form"/>
+            <field name="arch" type="xml">
+                <header position="inside">
+                    <field name="payslip_signature_ids" invisible="1"/>
+                    <field name="compile_all" invisible="1"/>
+                    <button string="All Compute" name="re_generate" type="object"
+                            class="oe_highlight" confirm="Do you confirm this All Compute Sheet?"
+                            invisible="state == 'close'"/>
+                    <button string="Reset To Draft" name="reset_to_draft" type="object"
+                            class="btn-danger" confirm="Do you confirm Reset To Draft?"
+                            invisible="state == 'draft'"/>
+                    <button string="Compile All" name="process_all_payslips" type="object"
+                            invisible="compile_all"
+                            class="btn-success"/>
+                    <button string="Salary Apply and Approve" name="generate_salary_apply_approve"
+                            invisible="state != 'draft'"
+                            type="object"
+                            class="oe_highlight" confirm="Do you confirm this Generate Sheet?"/>
+                    <button string="Salary Process" name="salary_process"
+                            invisible="state != 'apply_approve'" type="object"
+                            class="oe_highlight" confirm="Do you confirm Salary Process?"/>
+                    <button string="Salary Done" name="salary_done"
+                            invisible="state != 'process'" type="object"
+                            class="oe_highlight"/>
+                    <button string="Export Salary Sheet (XLSX)" name="action_export_salary_sheet_xlsx"
+                            type="object" class="btn-secondary"/>
+                    <button string="Export Bank Sheet (XLSX)" name="action_export_bank_disbursement_xlsx"
+                            type="object" class="btn-secondary"/>
+                    <button string="Export Bonus Sheet (XLSX)" name="action_export_bonus_sheet_xlsx"
+                            type="object" class="btn-secondary"/>
+                </header>
+
+                <xpath expr="//field[@name='credit_note']" position="before">
+                    <label for="application_date_start" string="Application Period"/>
+                    <div>
+                        <field name="application_date_start" class="oe_inline"/>
+                        -
+                        <field name="application_date_end" class="oe_inline"/>
+                    </div>
+                    <field name="batch_sequence" readonly="1"/>
+                </xpath>
+
+                <xpath expr="//field[@name='credit_note']" position="after">
+                    <field name="salary_category_id"/>
+                    <field name="apply_employee"/>
+                    <field name="approve_employee"/>
+                </xpath>
+
+                <xpath expr="//field[@name='slip_ids']" position="attributes">
+                    <attribute name="readonly">0</attribute>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- Payslip List View Extension -->
+        <record id="hr_payslip_tree_extra_button" model="ir.ui.view">
+            <field name="name">hr.payslip.view.list.inherit.diu</field>
+            <field name="model">hr.payslip</field>
+            <field name="inherit_id" ref="hr_payroll_community.hr_payslip_view_tree"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='employee_id']" position="before">
+                    <field name="contract_id" optional="show"/>
+                    <field name="employee" optional="show"/>
+                </xpath>
+                <xpath expr="//field[@name='state']" position="after">
+                    <field name="track_state" column_invisible="True"/>
+                    <field name="salary_disbursement" column_invisible="True"/>
+                    <button string="Apply" invisible="track_state != 'draft' or state == 'done'" name="salary_apply"
+                            type="object" class="oe_highlight"/>
+                    <button string="Approve" invisible="track_state != 'apply' or state == 'done'"
+                            name="salary_approve" type="object" class="oe_highlight"/>
+                    <button string="Salary"
+                            invisible="salary_disbursement != False"
+                            name="salary_disbursement_action" type="object" class="oe_highlight"/>
+                    <button string="Not Salary"
+                            invisible="salary_disbursement != True"
+                            name="salary_disbursement_not_action" type="object" class="btn-secondary"/>
+                </xpath>
+            </field>
+        </record>
+
+        <!-- Payslip Form View Extension -->
+        <record id="hr_payslip_extra_feature_form" model="ir.ui.view">
+            <field name="name">hr.payslip.view.form.inherit.diu</field>
+            <field name="model">hr.payslip</field>
+            <field name="inherit_id" ref="hr_payroll_community.hr_payslip_view_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//button[@name='action_payslip_done']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <header position="inside">
+                    <button string="Apply and Approve Request" name="apply_approve_request" type="object"
+                            invisible="state != 'draft'"
+                            class="oe_highlight" confirm="Do you confirm Sent Apply and Approve Request"/>
+                    <button string="Reset To Draft" name="reset_to_draft" type="object"
+                            invisible="state == 'draft'"
+                            class="btn-danger"/>
+                </header>
+            </field>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="pdf_print_preview.PreviewDialog">
+        <Dialog title="title" size="dialogSize" close="props.close" contentClass="'o_pdf_preview_dialog_content'" bodyClass="'o_pdf_preview_dialog_body p-0'">
+            <t t-set-slot="header">
+                <div class="d-flex align-items-center flex-grow-1 overflow-hidden me-2">
+                    <h5 class="modal-title text-truncate me-2" t-esc="title"/>
+                    <span t-if="state.useHtmlFallback" class="badge bg-info text-dark me-2">HTML Mode</span>
+                </div>
+                <button t-if="props.htmlUrl and !state.useHtmlFallback and !state.loading" type="button" class="btn btn-outline-secondary btn-sm me-2 shadow-none" t-on-click="switchToHtml" title="View as HTML">
+                    <i class="fa fa-code me-1"/> HTML
+                </button>
+                <button t-if="state.useHtmlFallback" type="button" class="btn btn-outline-primary btn-sm me-2 shadow-none" t-on-click="switchToPdf" title="Switch back to PDF">
+                    <i class="fa fa-file-pdf-o me-1"/> PDF
+                </button>
+                <button type="button" class="btn btn-link text-secondary p-1 me-2 shadow-none" t-on-click="toggleMaximize" t-att-title="state.isMaximized ? 'Restore' : 'Maximize'">
+                    <i t-att-class="maximizeIcon"/>
+                </button>
+                <button type="button" class="btn-close" aria-label="Close" t-on-click="props.close"/>
+            </t>
+
+            <!-- Loading State -->
+            <div t-if="state.loading" class="d-flex flex-column align-items-center justify-content-center w-100 h-100 p-5">
+                <div class="spinner-border text-primary mb-3" role="status" style="width: 3.5rem; height: 3.5rem;">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <h5 class="text-secondary fw-semibold">Loading Report Preview...</h5>
+                <p class="text-muted small">Please wait while the document is being prepared.</p>
+            </div>
+
+            <!-- Error State -->
+            <div t-elif="state.error" class="d-flex flex-column align-items-center justify-content-center w-100 h-100 p-4 text-center">
+                <div class="rounded-circle bg-warning bg-opacity-10 p-3 mb-3">
+                    <i class="fa fa-exclamation-triangle text-warning fa-3x"/>
+                </div>
+                <h5 class="text-danger fw-bold mb-2">Unable to Load PDF Preview</h5>
+                <p class="text-muted text-break max-w-75 mb-4" style="max-width: 600px;" t-esc="state.error"/>
+                <div class="d-flex flex-wrap gap-2 justify-content-center">
+                    <button type="button" class="btn btn-primary" t-on-click="loadPdf">
+                        <i class="fa fa-refresh me-1"/> Retry
+                    </button>
+                    <button t-if="props.htmlUrl" type="button" class="btn btn-outline-secondary" t-on-click="switchToHtml">
+                        <i class="fa fa-file-code-o me-1"/> View as HTML
+                    </button>
+                    <a t-att-href="props.url" target="_blank" class="btn btn-outline-info">
+                        <i class="fa fa-external-link me-1"/> Open Report Link
+                    </a>
+                </div>
+            </div>
+
+            <!-- Normal Preview Iframe -->
+            <div t-else="" class="o_preview_pdfjs w-100 h-100">
+                <iframe
+                    class="w-100 h-100 border-0"
+                    allowfullscreen="allowfullscreen"
+                    webkitallowfullscreen="webkitallowfullscreen"
+                    t-att-src="viewerUrl"/>
+            </div>
+
+            <t t-set-slot="footer">
+                <button type="button" class="btn btn-secondary me-auto" t-on-click="downloadPdf" t-att-disabled="state.loading">
+                    <i class="fa fa-download me-1"/> Download
+                </button>
+                <button type="button" class="btn btn-secondary me-2" t-on-click="printPdf" t-att-disabled="state.loading">
+                    <i class="fa fa-print me-1"/> Print
+                </button>
+                <button type="button" class="btn btn-primary" t-on-click="props.close">Close</button>
+            </t>
+        </Dialog>
+    </t>
+</templates>

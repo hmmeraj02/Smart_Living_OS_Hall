@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_dsl_sl_notice_recipient_wizard_form" model="ir.ui.view">
+        <field name="name">dsl.sl.core.notice.recipient.wizard.form</field>
+        <field name="model">dsl.sl.core.notice.recipient.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Notice Recipients">
+                <sheet>
+                    <div class="oe_title">
+                        <h3><field name="notice_id" readonly="1"/></h3>
+                    </div>
+                    <group>
+                        <field name="recipient_count" readonly="1" string="Total Recipients"/>
+                    </group>
+                    <separator string="Recipient Users"/>
+                    <field name="recipient_user_ids" readonly="1">
+                        <list>
+                            <field name="name"/>
+                            <field name="login"/>
+                            <field name="partner_id" string="Partner"/>
+                        </list>
+                    </field>
+                </sheet>
+                <footer>
+                    <button string="Close" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ══ LIST ═══════════════════════════════════════════════════ -->
+    <record id="view_dining_session_list" model="ir.ui.view">
+        <field name="name">dsl.sl.dining.session.list</field>
+        <field name="model">dsl.sl.dining.session</field>
+        <field name="arch" type="xml">
+            <list string="Dining Sessions" default_order="id desc"
+                  decoration-success="state == 'active'"
+                  decoration-info="state in ('submit','recommend','approve')"
+                  decoration-muted="state == 'cancel'"
+                  decoration-warning="state == 'hold'">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="sl_type_id"/>
+                <field name="dining_type_id"/>
+                <field name="menu_id"/>
+                <field name="from_date"/>
+                <field name="to_date"/>
+                <field name="capacity"/>
+                <field name="registered_count" string="Registered"/>
+                <field name="is_full" widget="boolean" string="Full"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'active'"
+                       decoration-info="state in ('submit','recommend','approve')"
+                       decoration-warning="state == 'draft'"
+                       decoration-danger="state == 'cancel'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ══ FORM ═══════════════════════════════════════════════════ -->
+    <record id="view_dining_session_form" model="ir.ui.view">
+        <field name="name">dsl.sl.dining.session.form</field>
+        <field name="model">dsl.sl.dining.session</field>
+        <field name="arch" type="xml">
+            <form string="Dining Session">
+                <header>
+                    <button name="action_submit" string="Submit" type="object"
+                            class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_recommend" string="Recommend" type="object"
+                            class="oe_highlight" invisible="state != 'submit'"/>
+                    <button name="action_approve" string="Approve" type="object"
+                            class="oe_highlight" invisible="state != 'recommend'"/>
+                    <button name="action_activate" string="Activate" type="object"
+                            class="oe_highlight" invisible="state != 'approve'"/>
+                    <button name="action_hold" string="Hold" type="object"
+                            class="btn-warning"
+                            invisible="state != 'active'"
+                            confirm="The session will be put on hold and the cron will stop. Continue?"/>
+                    <button name="action_re_activate" string="Re-Activate" type="object"
+                            class="oe_highlight"
+                            invisible="state != 'hold'"/>
+                    <button name="action_cancel" string="Cancel" type="object"
+                            class="btn-danger"
+                            invisible="state in ('cancel','draft')"
+                            confirm="This will cancel the session and stop the cron. Continue?"/>
+                    <button name="action_reset_draft" string="Reset to Draft" type="object"
+                            invisible="state not in ('cancel',)"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,submit,recommend,approve,active,hold"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_cron" type="object"
+                                class="oe_stat_button" icon="fa-clock-o"
+                                invisible="not cron_id">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_value">
+                                    <field name="cron_id" readonly="1" nolabel="1"/>
+                                </span>
+                                <span class="o_stat_text">Cron Job</span>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Session Name..."/></h1>
+                    </div>
+                    <group>
+                        <group string="General">
+                            <field name="code" readonly="1"/>
+                            <field name="sl_type_id" options="{'no_create': True}"
+                                   readonly="state != 'draft'"/>
+                            <field name="sl_search_code" invisible="1"/>
+                            <field name="menu_id" options="{'no_create': True}"
+                                   readonly="state != 'draft'"/>
+                            <field name="active" widget="boolean_toggle" invisible="1"/>
+                        </group>
+                        <group string="Period">
+                            <field name="from_date" readonly="state != 'draft'"/>
+                            <field name="to_date" readonly="state != 'draft'"/>
+                            <field name="time_details"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Capacity" name="capacity_group">
+                            <field name="capacity"
+                                   help="Maximum registrations. 0 = unlimited."/>
+                            <field name="registered_count" readonly="1"/>
+                            <field name="is_full" readonly="1"
+                                   invisible="capacity == 0"/>
+                        </group>
+                        <group string="Location">
+                            <field name="building_id" options="{'no_create': True}"/>
+                            <field name="level_id" options="{'no_create': True}"
+                                   domain="[('sl_id','=',building_id)]"/>
+                            <field name="room_id" options="{'no_create': True}"
+                                   domain="[('level_id','=',level_id)]"/>
+                            <field name="dining_type_id" options="{'no_create': True}"/>
+                        </group>
+                        <group string="Approval">
+                            <field name="s_allocate_approver" readonly="1"/>
+                            <field name="allocate_approve_id" readonly="1"/>
+                            <field name="allocate_approved_date" readonly="1"/>
+                            <field name="allocate_approve_type_id"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Agreement &amp; Billing">
+                            <field name="agreement_type"/>
+                        </group>
+                        <group string="Subsidy">
+                            <field name="allow_subsidy" widget="boolean_toggle"/>
+                            <field name="subsidy_type"
+                                   invisible="not allow_subsidy"
+                                   required="allow_subsidy"/>
+                            <field name="subsidy_category"
+                                   invisible="not allow_subsidy"
+                                   required="allow_subsidy"/>
+                            <field name="subsidy_amount"
+                                   invisible="not allow_subsidy or subsidy_category != 'fixed'"/>
+                            <field name="subsidy_percentage"
+                                   invisible="not allow_subsidy or subsidy_category != 'percentage'"/>
+                        </group>
+                    </group>
+
+                    <!-- Off Days -->
+                    <group string="Off Days">
+                        <field name="off_day_ids"
+                               widget="many2many_tags"
+                               options="{'no_create': True, 'no_open': True}"
+                               nolabel="1"
+                               colspan="2"/>
+                    </group>
+
+                    <notebook>
+                        <page string="Allowed Users">
+                            <field name="allow_user_ids" widget="many2many_tags"
+                                   options="{'no_create': True}"
+                                   domain="[('share','=',False)]"/>
+                        </page>
+                        <page string="Next Day Students">
+                            <group>
+                                <field name="next_day_date" readonly="1" string="Meal Date (Tomorrow)"/>
+                                <field name="next_day_student_count" readonly="1" string="Total Eating"/>
+                            </group>
+                            <field name="next_day_student_ids" readonly="1"
+                                   widget="many2many_tags"
+                                   string="Students Eating Tomorrow"/>
+                        </page>
+                        <page string="Applications">
+                            <field name="application_ids" readonly="1">
+                                <list>
+                                    <field name="registration_no" string="Reg No"/>
+                                    <field name="parent_id" string="Registration"/>
+                                    <field name="type_id"/>
+                                    <field name="amount" string="Meal Rate"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Approval Trail">
+                            <field name="allocate_approve_line_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="user_id"/>
+                                    <field name="state"/>
+                                    <field name="deadline"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Note">
+                            <field name="note" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ══ SEARCH ═════════════════════════════════════════════════ -->
+    <record id="view_dining_session_search" model="ir.ui.view">
+        <field name="name">dsl.sl.dining.session.search</field>
+        <field name="model">dsl.sl.dining.session</field>
+        <field name="arch" type="xml">
+            <search string="Search Sessions">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="sl_type_id"/>
+                <field name="menu_id"/>
+                <filter string="Draft"     name="f_draft"     domain="[('state','=','draft')]"/>
+                <filter string="Submitted" name="f_submit"    domain="[('state','=','submit')]"/>
+                <filter string="Active"    name="f_active"    domain="[('state','=','active')]"/>
+                <filter string="Cancelled" name="f_cancelled" domain="[('state','=','cancel')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="SL Type" name="g_type"  context="{'group_by':'sl_type_id'}"/>
+                    <filter string="Status"  name="g_state" context="{'group_by':'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ══ ACTION ═════════════════════════════════════════════════ -->
+    <record id="action_dining_session" model="ir.actions.act_window">
+        <field name="name">Dining Sessions</field>
+        <field name="res_model">dsl.sl.dining.session</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

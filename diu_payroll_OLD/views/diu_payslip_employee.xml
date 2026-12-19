@@ -1,0 +1,135 @@
+<odoo>
+     <template id="report_payslip_employee">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="o">
+                    <t t-call="web.external_layout">
+                        <div class="page">
+                            <h2>Pay Slip</h2>
+                            <p t-field="o.name"/>
+
+                            <table class="table table-sm table-bordered">
+                                <tr>
+                                    <td>
+                                        <strong>Name</strong>
+                                    </td>
+                                    <td>
+                                        <span t-field="o.employee_id"/>
+                                    </td>
+                                    <td>
+                                        <strong>Designation</strong>
+                                    </td>
+                                    <td>
+                                        <span t-field="o.employee_id.job_id"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <strong>Address</strong>
+                                    </td>
+                                    <td colspan="3">
+                                        <t t-set="emp" t-value="o.employee_id.sudo()"/>
+                                        <t t-if="emp.private_street or emp.private_street2 or emp.private_city or emp.private_zip or emp.private_country_id or emp.private_phone">
+                                            <div t-esc="', '.join(filter(None, [emp.private_street, emp.private_street2, emp.private_city, emp.private_state_id.name if emp.private_state_id else None, emp.private_zip, emp.private_country_id.name if emp.private_country_id else None]))"/>
+                                            <div t-if="emp.private_phone">
+                                                <i class="fa fa-phone" role="img" aria-label="Phone" title="Phone"/> <span t-esc="emp.private_phone"/>
+                                            </div>
+                                        </t>
+                                        <div t-elif="o.employee_id.work_contact_id"
+                                             t-field="o.employee_id.work_contact_id"
+                                             t-options='{"widget": "contact", "fields": ["address", "name", "phone"], "no_marker": True, "phone_icons": True}'/>
+                                        <div t-elif="o.employee_id.address_id"
+                                             t-field="o.employee_id.address_id"
+                                             t-options='{"widget": "contact", "fields": ["address", "name", "phone"], "no_marker": True, "phone_icons": True}'/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <strong>Email</strong>
+                                    </td>
+                                    <td>
+                                        <span t-field="o.employee_id.work_email"/>
+                                    </td>
+                                    <td>
+                                        <strong>Employee ID</strong>
+                                    </td>
+                                    <td>
+                                        <span t-field="o.employee_id.employee_id"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <strong>Reference</strong>
+                                    </td>
+                                    <td>
+                                        <span t-field="o.number"/>
+                                    </td>
+                                    <td>
+                                        <strong>Bank Account</strong>
+                                    </td>
+                                    <td>
+                                        <span t-field="o.contract_id.bank_account_id"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <strong>Date From</strong>
+                                    </td>
+                                    <td>
+                                        <span t-field="o.date_from"/>
+                                    </td>
+                                    <td>
+                                        <strong>Date To</strong>
+                                    </td>
+                                    <td>
+                                        <span t-field="o.date_to"/>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="o.line_ids.filtered(lambda line: line.appears_on_payslip)"
+                                        t-as="line">
+                                        <td>
+                                            <t t-if=" 'Basic' in line.name">
+                                                <span>Basic Salary</span>
+                                            </t>
+                                            <t t-elif=" 'House Rent' in line.name">
+                                                <span>House Rent Allowance</span>
+                                            </t>
+                                            <t t-elif=" 'Medical' in line.name">
+                                                <span>Medical Allowance</span>
+                                            </t>
+                                            <t t-elif=" 'Conveyance' in line.name">
+                                                <span>Conveyance Allowance</span>
+                                            </t>
+                                            <t t-elif=" 'Recreation' in line.name">
+                                                <span>Recreation Allowance</span>
+                                            </t>
+                                            <t t-else="">
+                                                <span t-field="line.name"/>
+                                            </t>
+                                        </td>
+                                        <td>
+                                            <span t-esc="line.total"/> BDT
+                                        </td>
+
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <p class="text-end" style="text-align: right;">
+                                <strong>Authorized signature</strong>
+                            </p>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </template>
+</odoo>

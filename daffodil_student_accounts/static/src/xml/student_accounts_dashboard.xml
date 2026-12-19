@@ -1,0 +1,255 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="StudentAccountsDashboardMain">
+        <div class="student_accounts_custom_dashboards">
+            <div class="container-fluid o_student_accounts_dashboard">
+            </div>
+        </div>
+    </t>
+    <t t-name="student_accounts_information">
+        <link rel="stylesheet" href="/daffodil_student_accounts/static/src/css/web_assets_backend.css"/>
+
+        <div class="row mr-0">
+            <div class="col-md-12 col-sm-12">
+                <div class="card mt-2 ml-5 shadow-lg bg-white rounded">
+                    <div class="card-body" style="padding: 10px;">
+                        <h2>Daily Information</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mr-0 mt-3">
+            <div class="col-md-4 col-sm-6">
+                <div class="card mt-2 ml-5 shadow-lg bg-white rounded">
+                    <div class="card-body p-0">
+                        <div class="container-fluid">
+                            <div class="row">
+                                <div class="col-md-4 col-sm-6 col-md-4 col-sm-6 w-30 text-center py-5 sa-stat-icon-blue">
+                                    <i class="fa fa-usd fa-5x sa-dashboard-icons"/>
+                                </div>
+                                <div class="col-md-6 col-sm-6 pt-5">
+                                    <h3>Total Collection</h3>
+                                    <h2 class="ml-2"><t t-esc="widget.total_collection"/></h2>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-6">
+                <div class="card mt-2 ml-5 shadow-lg bg-white rounded">
+                    <div class="card-body p-0">
+                        <div class="container-fluid">
+                            <div class="row">
+                                <div class="col-md-4 col-sm-6 col-md-4 col-sm-6 w-30 text-center py-5 sa-stat-icon-green">
+                                    <i class="fa fa-files-o fa-5x sa-dashboard-icons"/>
+                                </div>
+                                <div class="col-md-6 col-sm-6 pt-5">
+                                    <h3>Total Clearance Given</h3>
+                                    <h2 class="ml-2"><t t-esc="widget.total_clearance_given"/></h2>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-6">
+                <div class="card mt-2 ml-5 shadow-lg bg-white rounded">
+                    <div class="card-body p-0">
+                        <div class="container-fluid">
+                            <div class="row">
+                                <div class="col-md-4 col-sm-6 col-md-4 col-sm-6 w-30 text-center py-5 sa-stat-icon-purple">
+                                    <i class="fa fa-money fa-5x sa-dashboard-icons"/>
+                                </div>
+                                <div class="col-md-6 col-sm-6 pt-5">
+                                    <h3>Total Collected Amount</h3>
+                                    <h2 class="ml-2"><t t-esc="widget.total_collection_amount"/></h2>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mr-0 mt-3">
+<!--            <div class="col-md-6 col-sm-6">-->
+<!--                <div class="card mt-2 ml-5 shadow-lg bg-white rounded">-->
+<!--                    <div class="card-body p-0">-->
+<!--                        <div class="container-fluid">-->
+<!--                            <div class="row sa-stat-icon-orange">-->
+<!--                                <div class="col-md-4 col-sm-6 col-md-4 col-sm-6 w-30 text-center py-3">-->
+<!--                                    <i class="fa fa-info-circle fa-3x sa-dashboard-icons"/>-->
+<!--                                </div>-->
+<!--                                <div class="col-md-6 col-sm-6 pt-4">-->
+<!--                                    <h3 class="sa-dashboard-header">Total Collection (Journal-wise)</h3>-->
+<!--                                </div>-->
+<!--                            </div>-->
+<!--                            <div class="row pt-3">-->
+<!--                                <div class="col-md-4 col-sm-4 w-30 text-center">-->
+<!--                                    <h3 class="float-left ml-5">Bank</h3>-->
+<!--                                </div>-->
+<!--                                <div class="col-md-4 col-sm-4 w-30 text-center">-->
+<!--                                    <h3 class="mr-5"><t t-esc="widget.total_bank_collection"/></h3>-->
+<!--                                </div>-->
+<!--                                <div class="col-md-4 col-sm-4 w-30 text-center">-->
+<!--                                    <h3 class="mr-5"><t t-esc="widget.total_bank_collection_amount"/></h3>-->
+<!--                                </div>-->
+<!--                                <div class="col-md-4 col-sm-4 w-30 text-center">-->
+<!--                                    <h3 class="float-left ml-5">Cash</h3>-->
+<!--                                </div>-->
+<!--                                <div class="col-md-4 col-sm-4 w-30 text-center">-->
+<!--                                    <h3 class="mr-5"><t t-esc="widget.total_cash_collection"/></h3>-->
+<!--                                </div>-->
+<!--                                <div class="col-md-4 col-sm-4 w-30 text-center">-->
+<!--                                    <h3 class="mr-5"><t t-esc="widget.total_cash_collection_amount"/></h3>-->
+<!--                                </div>-->
+<!--                            </div>-->
+<!--                        </div>-->
+<!--                    </div>-->
+<!--                </div>-->
+<!--            </div>-->
+            <div class="col-md-6 col-sm-6">
+                <div class="card mt-2 ml-5 shadow-lg bg-white rounded">
+                    <div class="card-body p-0">
+                        <div class="container-fluid">
+                            <div class="row sa-stat-icon-orange">
+                                <div class="col-md-4 col-sm-6 col-md-4 col-sm-6 w-30 text-center py-3">
+                                    <i class="fa fa-info-circle fa-3x sa-dashboard-icons"/>
+                                </div>
+                                <div class="col-md-6 col-sm-6 pt-4">
+                                    <h3 class="sa-dashboard-header">Clearance Given (Today)</h3>
+                                </div>
+                            </div>
+                            <div class="row pt-3">
+                                <div class="col-md-12 col-sm-12 w-30 text-center">
+                                    <table class="table table-hover">
+                                        <thead>
+                                          <tr>
+                                              <th>Employee Name</th>
+                                              <th>Clearance Given Count</th>
+                                          </tr>
+                                        </thead>
+                                        <tbody>
+                                          <tr t-foreach="widget.clearance" t-as="clearance_v">
+                                            <td t-esc="clearance_v.employee_name"></td>
+                                            <td t-esc="clearance_v.check_data"></td>
+                                          </tr>
+                                        </tbody>
+                                  </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-sm-6">
+                <div class="card mt-2 ml-5 shadow-lg bg-white rounded">
+                    <div class="card-body p-0">
+                        <div class="container-fluid">
+                            <div class="row sa-stat-icon-blue">
+                                <div class="col-md-4 col-sm-6 col-md-4 col-sm-6 w-30 text-center py-3">
+                                    <i class="fa fa-file fa-3x sa-dashboard-icons"/>
+                                </div>
+                                <div class="col-md-6 col-sm-6 pt-4">
+                                    <h3 class="sa-dashboard-header">Ledger History (Today)</h3>
+                                </div>
+                            </div>
+                            <div class="row pt-3">
+                                <div class="col-md-12 col-sm-12 w-30 text-center">
+                                    <table class="table table-hover">
+                                        <thead>
+                                          <tr>
+                                              <th>Employee Name</th>
+                                              <th>Check Ledger Count</th>
+                                          </tr>
+                                        </thead>
+                                        <tbody>
+                                          <tr t-foreach="widget.ledger_histories" t-as="ledger">
+                                            <td t-esc="ledger.employee_name"></td>
+                                            <td t-esc="ledger.check_data"></td>
+                                          </tr>
+                                        </tbody>
+                                  </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mr-0 mt-5">
+            <div class="col-md-12 col-sm-12">
+                <div class="card mt-2 ml-5 shadow-lg bg-white rounded">
+                    <div class="card-body" style="padding: 10px;">
+                        <h2>Monthly Information</h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mr-0 mt-3">
+            <div class="col-md-4 col-sm-6">
+                <div class="card mt-2 ml-5 shadow-lg bg-white rounded">
+                    <div class="card-body p-0">
+                        <div class="container-fluid">
+                            <div class="row">
+                                <div class="col-md-4 col-sm-6 col-md-4 col-sm-6 w-30 text-center py-5 sa-stat-icon-purple">
+                                    <i class="fa fa-usd fa-5x sa-dashboard-icons"/>
+                                </div>
+                                <div class="col-md-6 col-sm-6 pt-5">
+                                    <h3>Total Collection</h3>
+                                    <h2 class="ml-2"><t t-esc="widget.total_collection_monthly"/></h2>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-6">
+                <div class="card mt-2 ml-5 shadow-lg bg-white rounded">
+                    <div class="card-body p-0">
+                        <div class="container-fluid">
+                            <div class="row">
+                                <div class="col-md-4 col-sm-6 col-md-4 col-sm-6 w-30 text-center py-5 sa-stat-icon-orange">
+                                    <i class="fa fa-files-o fa-5x sa-dashboard-icons"/>
+                                </div>
+                                <div class="col-md-6 col-sm-6 pt-5">
+                                    <h3>Total Clearance Given</h3>
+                                    <h2 class="ml-2"><t t-esc="widget.total_clearance_given_monthly"/></h2>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-6">
+                <div class="card mt-2 ml-5 shadow-lg bg-white rounded">
+                    <div class="card-body p-0">
+                        <div class="container-fluid">
+                            <div class="row">
+                                <div class="col-md-4 col-sm-6 col-md-4 col-sm-6 w-30 text-center py-5 sa-stat-icon-green">
+                                    <i class="fa fa-money fa-5x sa-dashboard-icons"/>
+                                </div>
+                                <div class="col-md-6 col-sm-6 pt-5">
+                                    <h3>Total Collected Amount</h3>
+                                    <h2 class="ml-2"><t t-esc="widget.total_collection_amount_monthly"/></h2>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="EmployeeWarning">
+        <div>
+            <p>Error : Could not find employee linked to user</p>
+            <p>Please contact system admin for the setup</p>
+        </div>
+    </t>
+
+</templates>

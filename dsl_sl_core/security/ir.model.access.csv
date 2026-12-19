@@ -1,0 +1,21 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_sl_type_user,dsl.sl.type user,model_dsl_sl_type,base.group_user,1,1,0,1
+access_sl_type_system,dsl.sl.type system,model_dsl_sl_type,base.group_system,1,1,0,1
+
+access_room_type_user,dsl.room_type.user,model_dsl_room_type,dsl_sl_core.group_sl_user,1,1,1,0
+access_room_type_admin,dsl.room_type.admin,model_dsl_room_type,dsl_sl_core.group_sl_admin,1,1,1,1
+
+access_sl_user,dsl.sl.user,model_dsl_sl,dsl_sl_core.group_sl_user,1,1,1,0
+access_sl_admin,dsl.sl.admin,model_dsl_sl,dsl_sl_core.group_sl_admin,1,1,1,1
+access_sl_image_admin,dsl.sl.image.admin,model_dsl_sl_image,dsl_sl_core.group_sl_user,1,1,1,1
+access_sl_image_admin,dsl.sl.image.admin,model_dsl_sl_image,dsl_sl_core.group_sl_admin,1,1,1,1
+
+access_level_user,dsl.level.user,model_dsl_level,dsl_sl_core.group_sl_user,1,1,1,0
+access_level_admin,dsl.level.admin,model_dsl_level,dsl_sl_core.group_sl_admin,1,1,1,1
+access_level_image_admin,dsl.level.image.admin,model_dsl_level_image,dsl_sl_core.group_sl_user,1,1,1,1
+access_level_image_admin,dsl.level.image.admin,model_dsl_level_image,dsl_sl_core.group_sl_admin,1,1,1,1
+
+access_room_user,dsl.room.user,model_dsl_room,dsl_sl_core.group_sl_user,1,1,1,0
+access_room_admin,dsl.room.admin,model_dsl_room,dsl_sl_core.group_sl_admin,1,1,1,1
+access_room_image_admin,dsl.room.image.admin,model_dsl_room_image,dsl_sl_core.group_sl_user,1,1,1,1
+access_room_image_admin,dsl.room.image.admin,model_dsl_room_image,dsl_sl_core.group_sl_admin,1,1,1,1

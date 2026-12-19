@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <menuitem id="menu_sl_availability_report"
+              name="Smart Living Consolidated Report"
+              parent="dsl_hall_core.menu_dsl_all_reports"
+              action="action_sl_consolidated_report_wizard"
+              sequence="10"/>
+</odoo>

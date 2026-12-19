@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <!-- Kanban View -->
+        <record id="maintenance_team_kanban_view" model="ir.ui.view">
+            <field name="name">maintenance.team.kanban.view</field>
+            <field name="model">maintenance.team</field>
+            <field name="inherit_id" ref="maintenance.maintenance_team_kanban"/>
+            <field name="arch" type="xml">
+                <data>
+                    <xpath expr="//t[@t-name='card']/a" position="attributes">
+                        <attribute name="class">text-dark text-decoration-none</attribute>
+                    </xpath>
+
+                    <xpath expr="//t[@t-name='card']/div/div[2]" position="attributes">
+                        <attribute name="class">d-none</attribute>
+                    </xpath>
+                </data>
+            </field>
+        </record>
+
+        <!-- Form View Inherit -->
+        <record id="maintenance_team_view_form_inherit" model="ir.ui.view">
+            <field name="name">maintenance.team.form.inherit</field>
+            <field name="model">maintenance.team</field>
+            <field name="inherit_id" ref="maintenance.maintenance_team_view_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='member_ids']" position="attributes">
+                    <attribute name="domain">['|', ('company_id', '=', False), ('company_id', '=', company_id)]</attribute>
+                </xpath>
+            </field>
+        </record>
+
+    </data>
+</odoo>

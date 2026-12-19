@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record model="ir.ui.view" id="hr_employee_project_task_inherit_form_view">
+            <field name="name">hr.employee.form.view</field>
+            <field name="model">hr.employee</field>
+            <field name="inherit_id" ref="hr.view_employee_form"/>
+            <field name="priority">9</field>
+            <field name="arch" type="xml">
+                <div class="oe_button_box" position="inside">
+                    <button class="oe_stat_button" name="project_view" type="object" icon="fa-puzzle-piece">
+                        <field string="Projects" name="project_count" widget="statinfo"/>
+                    </button>
+                    <button class="oe_stat_button" name="task_view" type="object" icon="fa-list-alt">
+                        <field string="Tasks" name="task_count" widget="statinfo"/>
+                    </button>
+                    <button class="oe_stat_button" type="object" name="timesheet_view" icon="fa-calendar">
+                        <field string="Timesheet" name="timesheet_count" widget="statinfo"/>
+                    </button>
+                </div>
+            </field>
+        </record>
+    </data>
+</odoo>

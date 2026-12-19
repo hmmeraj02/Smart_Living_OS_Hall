@@ -1,0 +1,629 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="dsl_sl_dashboard.Dashboard" owl="1">
+        <div class="dsl-dashboard-container">
+            <!-- Main Content: row -->
+            <div class="row w-100 m-0 p-3" style="background-color: #f4f6fa;">
+                
+                <!-- Main Dashboard Stats Area -->
+                <div class="col-12 col-xl-8">
+                    <div class="d-flex align-items-center mb-4">
+                        <h4 class="m-0 fw-bold" style="color: #4a3c7c; font-size: 1.8rem; text-shadow: 1px 1px 2px rgba(0,0,0,0.1);">
+                            <i class="fa fa-line-chart me-2"></i> Overall Dashboard
+                        </h4>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <!-- Total Smart Living -->
+                        <div class="col-md-4">
+                            <div class="card dsl-stat-card dsl-bg-gradient-success cursor-pointer" t-on-click="openSls" style="cursor: pointer;">
+                                <div class="card-body d-flex align-items-center">
+                                    <div class="icon-wrapper">
+                                        <i class="fa fa-building fa-2x"></i>
+                                    </div>
+                                    <div class="ms-3">
+                                        <h6 class="text-muted mb-1">Total Smart Living</h6>
+                                        <h4 class="mb-0 fw-bold"><t t-esc="state.slCount"/></h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Total Level -->
+                        <div class="col-md-4">
+                            <div class="card dsl-stat-card dsl-bg-gradient-info cursor-pointer" t-on-click="openLevels" style="cursor: pointer;">
+                                <div class="card-body d-flex align-items-center">
+                                    <div class="icon-wrapper">
+                                        <i class="fa fa-sitemap fa-2x"></i>
+                                    </div>
+                                    <div class="ms-3">
+                                        <h6 class="text-muted mb-1">Total Level</h6>
+                                        <h4 class="mb-0 fw-bold"><t t-esc="state.levelCount"/></h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Total Room -->
+                        <div class="col-md-4">
+                            <div class="card dsl-stat-card dsl-bg-gradient-primary cursor-pointer" t-on-click="openRooms" style="cursor: pointer;">
+                                <div class="card-body d-flex align-items-center">
+                                    <div class="icon-wrapper">
+                                        <i class="fa fa-bed fa-2x"></i>
+                                    </div>
+                                    <div class="ms-3">
+                                        <h6 class="text-muted mb-1">Total Room</h6>
+                                        <h4 class="mb-0 fw-bold"><t t-esc="state.roomCount"/></h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Second Row: Room Specific Stats -->
+                    <div class="row g-3">
+                        <!-- Total Capacity -->
+                        <div class="col-md-4">
+                            <div class="card dsl-stat-card dsl-bg-gradient-warning cursor-pointer" t-on-click="openCapacityRooms" style="cursor: pointer;">
+                                <div class="card-body d-flex align-items-center">
+                                    <div class="icon-wrapper">
+                                        <i class="fa fa-users fa-2x"></i>
+                                    </div>
+                                    <div class="ms-3">
+                                        <h6 class="text-muted mb-1">Total Capacity</h6>
+                                        <h4 class="mb-0 fw-bold"><t t-esc="state.totalCapacity"/></h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Total Allocated -->
+                        <div class="col-md-4">
+                            <div class="card dsl-stat-card dsl-bg-gradient-danger cursor-pointer" t-on-click="openAllocatedRooms" style="cursor: pointer;">
+                                <div class="card-body d-flex align-items-center">
+                                    <div class="icon-wrapper">
+                                        <i class="fa fa-check-square-o fa-2x"></i>
+                                    </div>
+                                    <div class="ms-3">
+                                        <h6 class="text-muted mb-1">Total Allocated</h6>
+                                        <h4 class="mb-0 fw-bold"><t t-esc="state.totalAllocated"/></h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Total Available -->
+                        <div class="col-md-4">
+                            <div class="card dsl-stat-card dsl-bg-gradient-purple cursor-pointer" t-on-click="openAvailableRooms" style="cursor: pointer;">
+                                <div class="card-body d-flex align-items-center">
+                                    <div class="icon-wrapper">
+                                        <i class="fa fa-check-circle-o fa-2x"></i>
+                                    </div>
+                                    <div class="ms-3">
+                                        <h6 class="text-muted mb-1">Total Available</h6>
+                                        <h4 class="mb-0 fw-bold"><t t-esc="state.totalAvailable"/></h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Daily Activity Section -->
+                    <div class="d-flex align-items-center mt-5 mb-4">
+                        <h4 class="m-0 fw-bold" style="color: #4a3c7c; font-size: 1.8rem; text-shadow: 1px 1px 2px rgba(0,0,0,0.1);">
+                            <i class="fa fa-tasks me-2"></i> Daily Activity
+                        </h4>
+                    </div>
+
+                    <!-- Allocation Requests -->
+                    <h5 class="fw-bold mb-3" style="color: #4a3c7c;"><i class="fa fa-ticket me-2"></i> Allocation Requests</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <div class="card dsl-stat-card dsl-bg-gradient-secondary cursor-pointer" t-on-click="openAllocSlRec" style="cursor: pointer;">
+                                <div class="card-body d-flex align-items-center">
+                                    <div class="icon-wrapper">
+                                        <i class="fa fa-paper-plane fa-2x"></i>
+                                    </div>
+                                    <div class="ms-3">
+                                        <h6 class="text-muted mb-1">Pending Hall Recommend</h6>
+                                        <h4 class="mb-0 fw-bold"><t t-esc="state.allocSlRec"/></h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card dsl-stat-card dsl-bg-gradient-warning cursor-pointer" t-on-click="openAllocAccRec" style="cursor: pointer;">
+                                <div class="card-body d-flex align-items-center">
+                                    <div class="icon-wrapper">
+                                        <i class="fa fa-calculator fa-2x"></i>
+                                    </div>
+                                    <div class="ms-3">
+                                        <h6 class="text-muted mb-1">Pending Accounts Recommend</h6>
+                                        <h4 class="mb-0 fw-bold"><t t-esc="state.allocAccRec"/></h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card dsl-stat-card dsl-bg-gradient-primary cursor-pointer" t-on-click="openAllocProvRec" style="cursor: pointer;">
+                                <div class="card-body d-flex align-items-center">
+                                    <div class="icon-wrapper">
+                                        <i class="fa fa-check-square-o fa-2x"></i>
+                                    </div>
+                                    <div class="ms-3">
+                                        <h6 class="text-muted mb-1">Pending Provost Allocation</h6>
+                                        <h4 class="mb-0 fw-bold"><t t-esc="state.allocProvRec"/></h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Renewal Requests -->
+                    <h5 class="fw-bold mb-3" style="color: #4a3c7c;"><i class="fa fa-refresh me-2"></i> Renewal Requests</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <div class="card dsl-stat-card dsl-bg-gradient-success cursor-pointer" t-on-click="openRenewDraft" style="cursor: pointer;">
+                                <div class="card-body d-flex align-items-center">
+                                    <div class="icon-wrapper">
+                                        <i class="fa fa-pencil fa-2x"></i>
+                                    </div>
+                                    <div class="ms-3">
+                                        <h6 class="text-muted mb-1">Pending Submit</h6>
+                                        <h4 class="mb-0 fw-bold"><t t-esc="state.renewDraft"/></h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card dsl-stat-card dsl-bg-gradient-info cursor-pointer" t-on-click="openRenewSlRec" style="cursor: pointer;">
+                                <div class="card-body d-flex align-items-center">
+                                    <div class="icon-wrapper">
+                                        <i class="fa fa-refresh fa-2x"></i>
+                                    </div>
+                                    <div class="ms-3">
+                                        <h6 class="text-muted mb-1">Pending Hall Recommend</h6>
+                                        <h4 class="mb-0 fw-bold"><t t-esc="state.renewSlRec"/></h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card dsl-stat-card dsl-bg-gradient-purple cursor-pointer" t-on-click="openRenewAccRec" style="cursor: pointer;">
+                                <div class="card-body d-flex align-items-center">
+                                    <div class="icon-wrapper">
+                                        <i class="fa fa-calculator fa-2x"></i>
+                                    </div>
+                                    <div class="ms-3">
+                                        <h6 class="text-muted mb-1">Pending Accounts</h6>
+                                        <h4 class="mb-0 fw-bold"><t t-esc="state.renewAccRec"/></h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cancellation Requests -->
+                    <h5 class="fw-bold mb-3" style="color: #4a3c7c;"><i class="fa fa-times-circle me-2"></i> Cancellation Requests</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <div class="card dsl-stat-card dsl-bg-gradient-danger cursor-pointer" t-on-click="openCancelSlRec" style="cursor: pointer;">
+                                <div class="card-body d-flex align-items-center">
+                                    <div class="icon-wrapper">
+                                        <i class="fa fa-ban fa-2x"></i>
+                                    </div>
+                                    <div class="ms-3">
+                                        <h6 class="text-muted mb-1">Pending Hall Recommend</h6>
+                                        <h4 class="mb-0 fw-bold"><t t-esc="state.cancelSlRec"/></h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card dsl-stat-card dsl-bg-gradient-warning cursor-pointer" t-on-click="openCancelAccRec" style="cursor: pointer;">
+                                <div class="card-body d-flex align-items-center">
+                                    <div class="icon-wrapper">
+                                        <i class="fa fa-calculator fa-2x"></i>
+                                    </div>
+                                    <div class="ms-3">
+                                        <h6 class="text-muted mb-1">Pending Accounts</h6>
+                                        <h4 class="mb-0 fw-bold"><t t-esc="state.cancelAccRec"/></h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card dsl-stat-card dsl-bg-gradient-success cursor-pointer" t-on-click="openCancelProvRec" style="cursor: pointer;">
+                                <div class="card-body d-flex align-items-center">
+                                    <div class="icon-wrapper">
+                                        <i class="fa fa-check-circle fa-2x"></i>
+                                    </div>
+                                    <div class="ms-3">
+                                        <h6 class="text-muted mb-1">Pending Provost Approved</h6>
+                                        <h4 class="mb-0 fw-bold"><t t-esc="state.cancelProvRec"/></h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Room Transfer Requests -->
+                    <h5 class="fw-bold mb-3 mt-4" style="color: #4a3c7c;"><i class="fa fa-exchange me-2"></i> Room Transfer Requests</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <div class="card dsl-stat-card dsl-bg-gradient-secondary cursor-pointer" t-on-click="openTransferPendingSubmit" style="cursor: pointer;">
+                                <div class="card-body d-flex align-items-center">
+                                    <div class="icon-wrapper">
+                                        <i class="fa fa-pencil-square-o fa-2x"></i>
+                                    </div>
+                                    <div class="ms-3">
+                                        <h6 class="text-muted mb-1">Pending Submit</h6>
+                                        <h4 class="mb-0 fw-bold"><t t-esc="state.transferPendingSubmit"/></h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card dsl-stat-card dsl-bg-gradient-warning cursor-pointer" t-on-click="openTransferPendingApprove" style="cursor: pointer;">
+                                <div class="card-body d-flex align-items-center">
+                                    <div class="icon-wrapper">
+                                        <i class="fa fa-thumbs-up fa-2x"></i>
+                                    </div>
+                                    <div class="ms-3">
+                                        <h6 class="text-muted mb-1">Pending Approve</h6>
+                                        <h4 class="mb-0 fw-bold"><t t-esc="state.transferPendingApprove"/></h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card dsl-stat-card dsl-bg-gradient-success cursor-pointer" t-on-click="openTransferPendingDone" style="cursor: pointer;">
+                                <div class="card-body d-flex align-items-center">
+                                    <div class="icon-wrapper">
+                                        <i class="fa fa-check-circle fa-2x"></i>
+                                    </div>
+                                    <div class="ms-3">
+                                        <h6 class="text-muted mb-1">Pending Done</h6>
+                                        <h4 class="mb-0 fw-bold"><t t-esc="state.transferPendingDone"/></h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Requisition Requests -->
+                    <h5 class="fw-bold mb-3 mt-4" style="color: #4a3c7c;"><i class="fa fa-wrench me-2"></i> Requisition Requests</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <div class="card dsl-stat-card dsl-bg-gradient-info cursor-pointer" t-on-click="openReqNew" style="cursor: pointer;">
+                                <div class="card-body d-flex align-items-center">
+                                    <div class="icon-wrapper">
+                                        <i class="fa fa-plus-circle fa-2x"></i>
+                                    </div>
+                                    <div class="ms-3">
+                                        <h6 class="text-muted mb-1">New Request</h6>
+                                        <h4 class="mb-0 fw-bold"><t t-esc="state.reqNew"/></h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card dsl-stat-card dsl-bg-gradient-warning cursor-pointer" t-on-click="openReqInProgress" style="cursor: pointer;">
+                                <div class="card-body d-flex align-items-center">
+                                    <div class="icon-wrapper">
+                                        <i class="fa fa-spinner fa-2x"></i>
+                                    </div>
+                                    <div class="ms-3">
+                                        <h6 class="text-muted mb-1">In Progress / Pending</h6>
+                                        <h4 class="mb-0 fw-bold"><t t-esc="state.reqInProgress"/></h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card dsl-stat-card dsl-bg-gradient-success cursor-pointer" t-on-click="openReqCompleted" style="cursor: pointer;">
+                                <div class="card-body d-flex align-items-center">
+                                    <div class="icon-wrapper">
+                                        <i class="fa fa-check-circle fa-2x"></i>
+                                    </div>
+                                    <div class="ms-3">
+                                        <h6 class="text-muted mb-1">Completed</h6>
+                                        <h4 class="mb-0 fw-bold"><t t-esc="state.reqCompleted"/></h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Complaint Requests -->
+                    <h5 class="fw-bold mb-3 mt-4" style="color: #4a3c7c;"><i class="fa fa-exclamation-triangle me-2"></i> Complaint Requests</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <div class="card dsl-stat-card dsl-bg-gradient-danger cursor-pointer" t-on-click="openCmpNew" style="cursor: pointer;">
+                                <div class="card-body d-flex align-items-center">
+                                    <div class="icon-wrapper">
+                                        <i class="fa fa-plus-circle fa-2x"></i>
+                                    </div>
+                                    <div class="ms-3">
+                                        <h6 class="text-muted mb-1">New Request</h6>
+                                        <h4 class="mb-0 fw-bold"><t t-esc="state.cmpNew"/></h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card dsl-stat-card dsl-bg-gradient-warning cursor-pointer" t-on-click="openCmpInProgress" style="cursor: pointer;">
+                                <div class="card-body d-flex align-items-center">
+                                    <div class="icon-wrapper">
+                                        <i class="fa fa-spinner fa-2x"></i>
+                                    </div>
+                                    <div class="ms-3">
+                                        <h6 class="text-muted mb-1">In Progress / Pending</h6>
+                                        <h4 class="mb-0 fw-bold"><t t-esc="state.cmpInProgress"/></h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card dsl-stat-card dsl-bg-gradient-success cursor-pointer" t-on-click="openCmpCompleted" style="cursor: pointer;">
+                                <div class="card-body d-flex align-items-center">
+                                    <div class="icon-wrapper">
+                                        <i class="fa fa-check-circle fa-2x"></i>
+                                    </div>
+                                    <div class="ms-3">
+                                        <h6 class="text-muted mb-1">Completed</h6>
+                                        <h4 class="mb-0 fw-bold"><t t-esc="state.cmpCompleted"/></h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Notice List -->
+                    <h5 class="fw-bold mb-3 mt-4" style="color: #4a3c7c;"><i class="fa fa-bullhorn me-2"/> Notice</h5>
+                    <div class="card shadow-sm border-0 mb-4">
+                        <div class="card-header d-flex justify-content-between align-items-center text-white" style="background-color: #4a3c7c;">
+                            <h6 class="m-0 fw-bold text-white">Recent Notices</h6>
+                            <button class="btn btn-sm btn-light text-dark fw-bold" t-on-click="openNotices" style="border-radius: 20px; font-size: 0.8rem;">
+                                View More
+                            </button>
+                        </div>
+                        <div class="card-body p-4" style="background-color: #f8f9fa;">
+                            <div class="row g-3">
+                                <t t-if="state.notices and state.notices.length > 0">
+                                    <t t-foreach="state.notices" t-as="notice" t-key="notice.id">
+                                        <div class="col-12 col-md-4">
+                                            <div class="p-3 border rounded shadow-sm bg-white" 
+                                                 style="transition: transform 0.2s, box-shadow 0.2s; cursor: pointer; border-left: 4px solid #4a3c7c !important;" 
+                                                 t-att-data-id="notice.id" 
+                                                 t-on-click="openNotice"
+                                                 onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 .5rem 1rem rgba(0,0,0,.15)';"
+                                                 onmouseout="this.style.transform='none'; this.style.boxShadow='0 .125rem .25rem rgba(0,0,0,.075)';">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="icon-wrapper text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px; background: linear-gradient(135deg, #4a3c7c 0%, #6c5ce7 100%);">
+                                                        <i class="fa fa-bullhorn"/>
+                                                    </div>
+                                                    <div class="flex-grow-1 overflow-hidden">
+                                                        <h6 class="mb-1 fw-bold text-dark text-truncate"><t t-esc="notice.name"/></h6>
+                                                        <div class="small text-muted text-truncate">
+                                                            <i class="fa fa-calendar-check-o text-success me-1"/> <t t-esc="notice.from_date"/>
+                                                            <span class="mx-1 fw-bold">|</span>
+                                                            <i class="fa fa-calendar-times-o text-danger me-1"/> <t t-esc="notice.to_date"/>
+                                                        </div>
+                                                    </div>
+                                                    <div class="ms-2">
+                                                        <i class="fa fa-chevron-right text-muted" style="opacity: 0.5;"/>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </t>
+                                </t>
+                                <t t-else="">
+                                    <div class="col-12 text-center py-4 text-muted">
+                                        <i class="fa fa-folder-open-o fa-3x mb-2" style="opacity: 0.5;"></i>
+                                        <p class="mb-0">No recent notices found.</p>
+                                    </div>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Sidebar (Filters) -->
+                <div class="col-12 col-xl-4 mt-4 mt-xl-0">
+                    <div class="dsl-filter-sidebar bg-white p-4 rounded shadow-sm w-100">
+                    <div class="text-center mb-4">
+                        <h5 class="fw-bold" style="color: #4a3c7c;"><i class="fa fa-building"></i> Filter Data Admin</h5>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-muted small"><i class="fa fa-calendar"></i> Filter by Date</label>
+                        <div class="mb-2">
+                            <small class="text-uppercase text-muted" style="font-size: 0.7rem;">Start Date</small>
+                            <input type="date" class="form-control form-control-sm" t-model="state.startDate"/>
+                        </div>
+                        <div>
+                            <small class="text-uppercase text-muted" style="font-size: 0.7rem;">End Date</small>
+                            <input type="date" class="form-control form-control-sm" t-model="state.endDate"/>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-muted small"><i class="fa fa-building-o"></i> Filter by Smart Living</label>
+                        <select class="form-select form-select-sm" t-model="state.selectedSl">
+                            <option value="all">All Smart Livings</option>
+                            <t t-foreach="state.sls" t-as="sl" t-key="sl.id">
+                                <option t-att-value="sl.id"><t t-esc="sl.name"/></option>
+                            </t>
+                        </select>
+                    </div>
+
+                    <div class="mb-3" t-if="state.isSlAdmin">
+                        <label class="form-label text-muted small"><i class="fa fa-user"></i> Filter by User</label>
+                        <select class="form-select form-select-sm" t-model="state.selectedUser">
+                            <option value="all">All Users</option>
+                            <t t-foreach="state.users" t-as="user" t-key="user.id">
+                                <option t-att-value="user.id"><t t-esc="user.name"/></option>
+                            </t>
+                        </select>
+                    </div>
+
+                    <div class="d-grid mt-4">
+                        <button class="btn btn-primary dsl-btn-primary" t-on-click="applyFilter">
+                            <i class="fa fa-filter"></i> Apply Filter
+                        </button>
+                    </div>
+
+                    <!-- Summary Graph -->
+                    <div class="mt-4 p-3 border rounded bg-light">
+                        <h6 class="fw-bold mb-3 text-center" style="color: #4a3c7c;"><i class="fa fa-bar-chart me-2"></i> Gender wise Smart Living Summary</h6>
+                        
+                        <!-- Male Smart Livings -->
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between small fw-bold mb-1" style="color: #4a3c7c;">
+                                <span>Male (Total: <t t-esc="state.maleTotal"/>)</span>
+                            </div>
+                            <div class="progress" style="height: 20px; border-radius: 10px; background-color: #e9ecef;">
+                                <div class="progress-bar bg-danger" t-attf-style="width: {{ state.maleTotal ? (state.maleAllocated / state.maleTotal * 100) : 0 }}%; border-radius: 10px 0 0 10px;" title="Allocated">
+                                    <t t-if="state.maleAllocated > 0"><t t-esc="state.maleAllocated"/></t>
+                                </div>
+                                <div class="progress-bar bg-warning text-dark" t-attf-style="width: {{ state.maleTotal ? (state.maleInProgress / state.maleTotal * 100) : 0 }}%;" title="In Progress">
+                                    <t t-if="state.maleInProgress > 0"><t t-esc="state.maleInProgress"/></t>
+                                </div>
+                                <div class="progress-bar bg-success" t-attf-style="width: {{ state.maleTotal ? (state.maleAvailable / state.maleTotal * 100) : 0 }}%; border-radius: 0 10px 10px 0;" title="Available">
+                                    <t t-if="state.maleAvailable > 0"><t t-esc="state.maleAvailable"/></t>
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-between small text-muted mt-1" style="font-size: 0.75rem;">
+                                <span><i class="fa fa-square text-danger"></i> Allocated</span>
+                                <span><i class="fa fa-square text-warning"></i> In Progress</span>
+                                <span><i class="fa fa-square text-success"></i> Available</span>
+                            </div>
+                        </div>
+
+                        <!-- Female Smart Livings -->
+                        <div>
+                            <div class="d-flex justify-content-between small fw-bold mb-1" style="color: #4a3c7c;">
+                                <span>Female (Total: <t t-esc="state.femaleTotal"/>)</span>
+                            </div>
+                            <div class="progress" style="height: 20px; border-radius: 10px; background-color: #e9ecef;">
+                                <div class="progress-bar bg-danger" t-attf-style="width: {{ state.femaleTotal ? (state.femaleAllocated / state.femaleTotal * 100) : 0 }}%; border-radius: 10px 0 0 10px;" title="Allocated">
+                                    <t t-if="state.femaleAllocated > 0"><t t-esc="state.femaleAllocated"/></t>
+                                </div>
+                                <div class="progress-bar bg-warning text-dark" t-attf-style="width: {{ state.femaleTotal ? (state.femaleInProgress / state.femaleTotal * 100) : 0 }}%;" title="In Progress">
+                                    <t t-if="state.femaleInProgress > 0"><t t-esc="state.femaleInProgress"/></t>
+                                </div>
+                                <div class="progress-bar bg-success" t-attf-style="width: {{ state.femaleTotal ? (state.femaleAvailable / state.femaleTotal * 100) : 0 }}%; border-radius: 0 10px 10px 0;" title="Available">
+                                    <t t-if="state.femaleAvailable > 0"><t t-esc="state.femaleAvailable"/></t>
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-between small text-muted mt-1" style="font-size: 0.75rem;">
+                                <span><i class="fa fa-square text-danger"/> Allocated</span>
+                                <span><i class="fa fa-square text-warning"/> In Progress</span>
+                                <span><i class="fa fa-square text-success"/> Available</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Request Summary Chart -->
+                    <div class="mt-4 p-3 border rounded bg-light">
+                        <h6 class="fw-bold mb-3 text-center" style="color: #4a3c7c;"><i class="fa fa-bar-chart me-2"></i> Request Summary</h6>
+                        <div style="height: 300px; width: 100%;">
+                            <canvas t-ref="requestChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Requisition & Complaint Pie Charts -->
+                    <div class="row g-3 mt-4">
+                        <div class="col-12">
+                            <div class="p-3 border rounded bg-light text-center">
+                                <h6 class="fw-bold mb-3" style="color: #4a3c7c;"><i class="fa fa-pie-chart me-2"></i> Requisition Ratio</h6>
+                                <div style="height: 250px; width: 100%;">
+                                    <canvas t-ref="reqChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="p-3 border rounded bg-light text-center">
+                                <h6 class="fw-bold mb-3" style="color: #4a3c7c;"><i class="fa fa-pie-chart me-2"></i> Complaint Ratio</h6>
+                                <div style="height: 250px; width: 100%;">
+                                    <canvas t-ref="cmpChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Assistant floating chat -->
+        <div class="dsl-ai-widget">
+            <button t-if="!state.aiOpen" class="dsl-ai-fab" t-on-click="toggleAi" title="Ask the Hall AI">
+                <i class="fa fa-comments"/>
+            </button>
+
+            <div t-if="state.aiOpen" t-attf-class="dsl-ai-panel {{ state.aiMaximized ? 'dsl-ai-maximized' : '' }}">
+                <div class="dsl-ai-header">
+                    <span><i class="fa fa-magic me-2"/> Hall AI Assistant</span>
+                    <div class="dsl-ai-header-actions">
+                        <button class="dsl-ai-icon-btn" t-on-click="toggleAiMax"
+                                t-att-title="state.aiMaximized ? 'Restore' : 'Maximize'">
+                            <i t-attf-class="fa fa-{{ state.aiMaximized ? 'compress' : 'expand' }}"/>
+                        </button>
+                        <button class="dsl-ai-icon-btn" t-on-click="toggleAi" title="Close">
+                            <i class="fa fa-times"/>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="dsl-ai-body" t-ref="aiBody">
+                    <t t-if="state.aiMessages.length === 0">
+                        <div class="dsl-ai-empty">
+                            <i class="fa fa-comments-o fa-2x mb-2"/>
+                            <p class="mb-0">Ask me about students, allocations, rooms,
+                                complaints, requisitions, venues or HR.</p>
+                        </div>
+                    </t>
+                    <t t-foreach="state.aiMessages" t-as="msg" t-key="msg_index">
+                        <div t-attf-class="dsl-ai-msg dsl-ai-{{ msg.role }}">
+                            <div t-if="msg.role === 'assistant'" class="dsl-ai-bubble dsl-ai-rich" t-out="formatAi(msg.text)"/>
+                            <div t-else="" class="dsl-ai-bubble"><t t-esc="msg.text"/></div>
+                        </div>
+                    </t>
+                    <div t-if="state.aiLoading" class="dsl-ai-msg dsl-ai-assistant">
+                        <div class="dsl-ai-bubble dsl-ai-typing">Thinking…</div>
+                    </div>
+                </div>
+
+                <div class="dsl-ai-inputbar">
+                    <div t-if="state.aiFile" class="dsl-ai-attachment">
+                        <i class="fa fa-paperclip"/>
+                        <span class="dsl-ai-attachment-name" t-esc="state.aiFile.name"/>
+                        <button class="dsl-ai-attachment-remove" t-on-click="removeAiFile" title="Remove">
+                            <i class="fa fa-times"/>
+                        </button>
+                    </div>
+                    <div class="dsl-ai-input">
+                        <input type="file" t-ref="aiFileInput" class="d-none" t-on-change="onAiFile"/>
+                        <button class="dsl-ai-tool-btn" t-on-click="pickAiFile" title="Attach a file">
+                            <i class="fa fa-paperclip"/>
+                        </button>
+                        <button t-attf-class="dsl-ai-tool-btn {{ state.aiListening ? 'dsl-ai-listening' : '' }}"
+                                t-on-click="toggleVoice"
+                                t-att-title="state.aiListening ? 'Stop listening' : 'Voice input'">
+                            <i class="fa fa-microphone"/>
+                        </button>
+                        <input type="text" placeholder="Ask the AI…"
+                               t-model="state.aiInput" t-on-keydown="onAiKeydown"/>
+                        <button class="dsl-ai-send" t-on-click="sendAi" t-att-disabled="state.aiLoading" title="Send">
+                            <i class="fa fa-paper-plane"/>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        </div>
+    </t>
+</templates>

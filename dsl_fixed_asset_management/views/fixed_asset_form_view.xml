@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <record model="ir.ui.view" id="view_account_asset_asset_form1">
+            <field name="name">account.asset.asset.form</field>
+            <field name="model">account.asset.asset</field>
+            <field name="priority" eval="0"/>
+            <field name="arch" type="xml">
+                <form string="Asset">
+                    <header>
+                        <button name="validate" invisible="state != 'draft'" string="Confirm" type="object" class="oe_highlight"/>
+                        <button type="object" name="compute_depreciation_board" string="Compute Depreciation" invisible="state != 'draft'"/>
+                        <button name="set_to_close" invisible="state != 'open'" string="Sell or Dispose" type="object" class="oe_highlight"/>
+                        <button name="set_to_draft" string="Reset to Draft" type="object" invisible="state != 'open'"/>
+                        <button name="%(om_account_asset.action_asset_modify)d" invisible="state != 'open'" string="Modify Depreciation" type="action"/>
+                        <button name="action_post_backdated_depreciation" invisible="state != 'open'" string="Post Previous Depreciation" type="object" class="oe_highlight"/>
+                        <field name="state" widget="statusbar" statusbar_visible="draft,open"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button class="oe_stat_button" name="open_entries" type="object" icon="fa-pencil">
+                                <field string="Items" name="entry_count" widget="statinfo" />
+                            </button>
+                        </div>
+                        <div class="oe_title">
+                            <label for="name" class="oe_edit_only"/>
+                            <h1>
+                                <field name="name" placeholder="e.g. Laptop iBook"/>
+                            </h1>
+                        </div>
+                        <group>
+                            <group string="General Info">
+                                <field name="asset_code" class="oe_read_only"/>
+                                <field name="inventory_number"/>
+                                <field name="barcode" class="oe_read_only"/>
+                                <field name="category_id" string="Asset Category" domain="[('type', '=', 'purchase')]" context="{'default_type': 'purchase'}" help="Category of asset"/>
+                                <field name="asset_group_id" string="Asset Group"/>
+                                <field name="manufacturer"/>
+                                <field name="serial_number"/>
+                                <field name="model_number"/>
+                                <field name="code"/>
+                                <field name="expiry_date"/>
+                            </group>
+
+                            <group string="Depreciation Info">
+                                <field name="date" help="Date of asset"/>
+                                <field name="date_first_depreciation"/>
+                                <field name="first_depreciation_manual_date"
+                                       invisible="date_first_depreciation != 'manual'"
+                                       required="date_first_depreciation == 'manual'"/>
+                                <field name="value" widget="monetary" options="{'currency_field': 'currency_id'}" help="Gross value of asset"/>
+                                <field name="salvage_value" widget="monetary" options="{'currency_field': 'currency_id'}" invisible="type == 'sale'"/>
+                                <field name="value_residual" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                <field name="type" invisible="True"/>
+                                <field name="account_analytic_id" groups="analytic.group_analytic_accounting" />
+                                <field name="analytic_distribution" widget="analytic_distribution" groups="analytic.group_analytic_accounting"/>
+                            </group>
+
+                            <group string="Purchase Info">
+                                <field name="partner_id" string="Vendor" widget="res_partner_many2one"
+                                       context="{'res_partner_search_mode': 'supplier'}"/>
+                                <field name="invoice_id" string="Invoice" options="{'no_create': True}"/>
+                                <field name="date_of_purchase_approve"/>
+                                <field name="purchase_order_number"/>
+                                <field name="challan_number"/>
+                                <field name="warranty_guarantee_selection"/>
+                                <field name="warranty_guarantee_date_selection"/>
+                            </group>
+
+                            <group string="Custody Info">
+                                <field name="location_id" domain="[('parent_location_id', '=', False)]" readonly="state in ['open']"/>
+                                <field name="sub_location_id" readonly="state in ['open']" domain="[('parent_location_id', '=', location_id)]" context="{'default_parent_location_id': location_id}"/>
+                                <field name="employee_id" string="Responsible Employee" readonly="state in ['open']"/>
+                                <field name="employee_designation_id"/>
+                                <field name="date_of_issue"/>
+                                <field name="remarks"/>
+                                <field name="currency_id" groups="base.group_multi_currency"/>
+                                <field name="company_id" options="{'no_create': True}" groups="base.group_multi_company"/>
+                            </group>
+                        </group>
+                        <notebook colspan="4">
+                            <page string="Depreciation Board">
+                                <field name="depreciation_line_ids" mode="list" options="{'reload_whole_on_button': true}">
+                                    <list string="Depreciation Lines" decoration-info="(move_check == False)" create="false">
+                                        <field name="depreciation_date"/>
+                                        <field name="amount" widget="monetary" string="Depreciation"/>
+                                        <field name="depreciated_value" readonly="True"/>
+                                        <field name="remaining_value" readonly="True" widget="monetary" string="Residual"/>
+                                        <field name="move_check" readonly="True" invisible="parent_state != 'open'"/>
+                                        <field name="move_posted_check" column_invisible="True"/>
+                                        <field name="parent_state" column_invisible="True"/>
+                                    </list>
+                                    <form string="Depreciation Lines" create="false">
+                                        <group>
+                                            <group>
+                                                <field name="parent_state" invisible="True"/>
+                                                <field name="name"/>
+                                                <field name="sequence"/>
+                                                <field name="move_id"/>
+                                                <field name="move_check"/>
+                                            </group>
+                                            <group>
+                                                <field name="amount" widget="monetary"/>
+                                                <field name="depreciation_date"/>
+                                                <field name="depreciated_value"/>
+                                                <field name="remaining_value"/>
+                                            </group>
+                                        </group>
+                                    </form>
+                                </field>
+                            </page>
+                            <page string="Depreciation Information">
+                                <group>
+                                    <field name="method" widget="radio" invisible="type == 'sale'"/>
+                                    <field name="method_progress_factor" invisible="method == 'linear'" required="method == 'degressive'"/>
+                                    <field name="method_time" string="Time Method Based On" widget="radio" invisible="type != 'purchase'"/>
+                                    <field name="prorata" invisible="method_time == 'end'"/>
+                                </group>
+                                <group>
+                                    <field name="method_number" invisible="method_time == 'end'" required="method_time == 'number'"/>
+                                    <field name="method_period"/>
+                                    <field name="method_end" required="method_time == 'end'" invisible="method_time == 'number'"/>
+                                </group>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+    </data>
+</odoo>

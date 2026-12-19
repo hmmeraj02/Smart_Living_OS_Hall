@@ -1,0 +1,756 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="dsl_smart_billing_report.BillingReport">
+        <div class="dsl-billing-report-wrapper">
+
+            <!-- Top Control Bar: Actions, Title, Search, Refresh -->
+            <div class="dsl-report-control-bar">
+                <div class="dsl-control-left">
+                    <button class="dsl-btn-pdf" t-on-click="onDownloadPdf" title="Download Statement as PDF">
+                        <i class="fa fa-file-pdf-o"></i>
+                        <span>PDF</span>
+                    </button>
+                    <button class="dsl-btn-xlsx" t-on-click="onDownloadXlsx" title="Download Statement as Excel">
+                        <i class="fa fa-file-excel-o"></i>
+                        <span>XLSX</span>
+                    </button>
+                    <h4 class="dsl-report-header-title" t-esc="state.data.title || (state.reportMode === 'due' ? 'Student Ledger' : 'Collection Report')"/>
+                </div>
+
+                <div class="dsl-control-right">
+                    <!-- Search Input -->
+                    <input type="text"
+                           class="dsl-search-input"
+                           t-att-placeholder="state.reportMode === 'due' ? 'Search by Student ID, Reg No or Name...' : 'Search student, ID, reg no or invoice...'"
+                           t-att-value="state.searchQuery"
+                           t-on-input="onSearchChange"/>
+
+                    <!-- Mini Pager -->
+                    <div class="dsl-pager-mini" t-if="filteredLines.length &gt; 0">
+                        <span class="dsl-pager-mini-text"><strong t-esc="startRecord"/>-<strong t-esc="endRecord"/> / <strong t-esc="totalRecords"/></span>
+                        <button type="button" class="dsl-pager-mini-btn" t-att-disabled="state.currentPage &lt;= 1" t-on-click="goToPrevPage" title="Previous 100">
+                            <i class="fa fa-chevron-left"></i>
+                        </button>
+                        <button type="button" class="dsl-pager-mini-btn" t-att-disabled="state.currentPage &gt;= totalPages" t-on-click="goToNextPage" title="Next 100">
+                            <i class="fa fa-chevron-right"></i>
+                        </button>
+                    </div>
+
+                    <!-- Refresh Button -->
+                    <button class="dsl-btn-refresh" t-on-click="onRefresh" title="Refresh Report Data">
+                        <i t-attf-class="fa fa-refresh #{state.loading ? 'fa-spin' : ''}"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filter Toolbar: Clean, Responsive, Zero Horizontal Scrolling -->
+            <div class="dsl-report-filter-bar">
+                <!-- From Date -->
+                <div class="dsl-filter-group" title="Start Date">
+                    <span class="dsl-filter-label"><i class="fa fa-calendar me-1"></i>From:</span>
+                    <input type="date"
+                           class="dsl-input-date"
+                           t-att-value="state.startDate"
+                           t-on-change="onStartDateChange"/>
+                </div>
+
+                <!-- To Date -->
+                <div class="dsl-filter-group" title="End Date">
+                    <span class="dsl-filter-label"><i class="fa fa-calendar me-1"></i>To:</span>
+                    <input type="date"
+                           class="dsl-input-date"
+                           t-att-value="state.endDate"
+                           t-on-change="onEndDateChange"/>
+                </div>
+
+                <!-- DUE REPORT FILTERS -->
+                <t t-if="state.reportMode === 'due'">
+                    <!-- Type Filter -->
+                    <select class="dsl-select-filter"
+                            t-att-value="state.dueReportType"
+                            t-on-change="onDueReportTypeChange"
+                            title="Filter by Type">
+                        <option value="dues">Dues</option>
+                        <option value="advance">Advance</option>
+                        <option value="history">All(with history)</option>
+                        <option value="all">All students(Inclue No History/0 balance)</option>
+                    </select>
+
+                    <!-- Hall Multi-select -->
+                    <div class="dsl-multiselect-dropdown">
+                        <button type="button"
+                                class="dsl-multiselect-btn"
+                                t-att-class="{ 'active': state.activeDropdown === 'halls' }"
+                                t-on-click="(ev) => this.toggleDropdown(ev, 'halls')"
+                                title="Filter by Halls">
+                            <span class="dsl-multiselect-btn-text" t-esc="getButtonLabel('selectedHalls', 'halls', 'Hall', 'Halls')"/>
+                            <i class="fa fa-caret-down ms-1"></i>
+                        </button>
+                        <div class="dsl-multiselect-menu" t-if="state.activeDropdown === 'halls'" t-on-click="(ev) => ev.stopPropagation()">
+                            <div class="dsl-multiselect-header">
+                                <span class="dsl-multiselect-action" t-on-click="() => this.selectAll('selectedHalls', 'halls')">Select All</span>
+                                <span class="dsl-multiselect-action" t-on-click="() => this.clearAll('selectedHalls')">Clear</span>
+                            </div>
+                            <div class="dsl-multiselect-list">
+                                <t t-foreach="state.options.halls || []" t-as="h" t-key="h.id">
+                                    <div class="dsl-multiselect-item" t-on-click="() => this.toggleItem('selectedHalls', h.id)">
+                                        <input type="checkbox"
+                                               t-att-checked="isItemSelected('selectedHalls', h.id)"
+                                               style="pointer-events: none;"/>
+                                        <span t-esc="h.name"/>
+                                    </div>
+                                </t>
+                            </div>
+                            <div class="dsl-multiselect-footer">
+                                <button type="button" class="dsl-multiselect-apply" t-on-click="applyFilter">Apply</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Semester Select -->
+                    <select class="dsl-select-filter"
+                            t-att-value="state.semesterId"
+                            t-on-change="onSemesterChange"
+                            title="Filter by Semester">
+                        <option value="">All Semesters</option>
+                        <t t-foreach="state.options.semesters || []" t-as="sm" t-key="sm.id">
+                            <option t-att-value="sm.id" t-esc="sm.name"/>
+                        </t>
+                    </select>
+
+                    <!-- Semester Year -->
+                    <input type="text"
+                           class="dsl-filter-text-input"
+                           placeholder="Year (e.g. 2026)"
+                           t-att-value="state.semesterYear"
+                           t-on-change="onSemesterYearChange"
+                           title="Semester Year"/>
+
+                    <!-- Student Multi-select -->
+                    <div class="dsl-multiselect-dropdown">
+                        <button type="button"
+                                class="dsl-multiselect-btn"
+                                t-att-class="{ 'active': state.activeDropdown === 'students' }"
+                                t-on-click="(ev) => this.toggleDropdown(ev, 'students')"
+                                title="Filter by Specific Students">
+                            <span class="dsl-multiselect-btn-text" t-esc="getButtonLabel('selectedStudents', 'students', 'Student', 'Students')"/>
+                            <i class="fa fa-caret-down ms-1"></i>
+                        </button>
+                        <div class="dsl-multiselect-menu" t-if="state.activeDropdown === 'students'" t-on-click="(ev) => ev.stopPropagation()">
+                            <div class="dsl-multiselect-search-box">
+                                <input type="text"
+                                       class="dsl-multiselect-search-input"
+                                       placeholder="Search ID, Reg No or Name..."
+                                       t-att-value="state.studentSearchQuery"
+                                       t-on-input="(ev) => { this.state.studentSearchQuery = ev.target.value; }"/>
+                            </div>
+                            <div class="dsl-multiselect-header">
+                                <span class="dsl-multiselect-action" t-on-click="() => this.selectAll('selectedStudents', 'students')">Select All</span>
+                                <span class="dsl-multiselect-action" t-on-click="() => this.clearAll('selectedStudents')">Clear</span>
+                            </div>
+                            <div class="dsl-multiselect-list">
+                                <t t-foreach="dropdownStudents || []" t-as="st" t-key="st.id">
+                                    <div class="dsl-multiselect-item" t-on-click="() => this.toggleItem('selectedStudents', st.id)">
+                                        <input type="checkbox"
+                                               t-att-checked="isItemSelected('selectedStudents', st.id)"
+                                               style="pointer-events: none;"/>
+                                        <span t-esc="st.display || st.name"/>
+                                    </div>
+                                </t>
+                            </div>
+                            <div class="dsl-multiselect-footer">
+                                <button type="button" class="dsl-multiselect-apply" t-on-click="applyFilter">Apply</button>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+
+                <!-- COLLECTION REPORT FILTERS (Daily / Monthly) -->
+                <t t-else="">
+                    <!-- Hall Multi-select -->
+                    <div class="dsl-multiselect-dropdown">
+                        <button type="button"
+                                class="dsl-multiselect-btn"
+                                t-att-class="{ 'active': state.activeDropdown === 'halls' }"
+                                t-on-click="(ev) => this.toggleDropdown(ev, 'halls')"
+                                title="Filter by Halls">
+                            <span class="dsl-multiselect-btn-text" t-esc="getButtonLabel('selectedHalls', 'halls', 'Hall', 'Halls')"/>
+                            <i class="fa fa-caret-down ms-1"></i>
+                        </button>
+                        <div class="dsl-multiselect-menu" t-if="state.activeDropdown === 'halls'" t-on-click="(ev) => ev.stopPropagation()">
+                            <div class="dsl-multiselect-header">
+                                <span class="dsl-multiselect-action" t-on-click="() => this.selectAll('selectedHalls', 'halls')">Select All</span>
+                                <span class="dsl-multiselect-action" t-on-click="() => this.clearAll('selectedHalls')">Clear</span>
+                            </div>
+                            <div class="dsl-multiselect-list">
+                                <t t-foreach="state.options.halls || []" t-as="h" t-key="h.id">
+                                    <div class="dsl-multiselect-item" t-on-click="() => this.toggleItem('selectedHalls', h.id)">
+                                        <input type="checkbox"
+                                               t-att-checked="isItemSelected('selectedHalls', h.id)"
+                                               style="pointer-events: none;"/>
+                                        <span t-esc="h.name"/>
+                                    </div>
+                                </t>
+                            </div>
+                            <div class="dsl-multiselect-footer">
+                                <button type="button" class="dsl-multiselect-apply" t-on-click="applyFilter">Apply</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Level Multi-select -->
+                    <div class="dsl-multiselect-dropdown">
+                        <button type="button"
+                                class="dsl-multiselect-btn"
+                                t-att-class="{ 'active': state.activeDropdown === 'levels' }"
+                                t-on-click="(ev) => this.toggleDropdown(ev, 'levels')"
+                                title="Filter by Levels">
+                            <span class="dsl-multiselect-btn-text" t-esc="getButtonLabel('selectedLevels', 'levels', 'Level', 'Levels')"/>
+                            <i class="fa fa-caret-down ms-1"></i>
+                        </button>
+                        <div class="dsl-multiselect-menu" t-if="state.activeDropdown === 'levels'" t-on-click="(ev) => ev.stopPropagation()">
+                            <div class="dsl-multiselect-header">
+                                <span class="dsl-multiselect-action" t-on-click="() => this.selectAll('selectedLevels', 'levels')">Select All</span>
+                                <span class="dsl-multiselect-action" t-on-click="() => this.clearAll('selectedLevels')">Clear</span>
+                            </div>
+                            <div class="dsl-multiselect-list">
+                                <t t-foreach="state.options.levels || []" t-as="l" t-key="l.id">
+                                    <div class="dsl-multiselect-item" t-on-click="() => this.toggleItem('selectedLevels', l.id)">
+                                        <input type="checkbox"
+                                               t-att-checked="isItemSelected('selectedLevels', l.id)"
+                                               style="pointer-events: none;"/>
+                                        <span t-esc="l.name"/>
+                                    </div>
+                                </t>
+                            </div>
+                            <div class="dsl-multiselect-footer">
+                                <button type="button" class="dsl-multiselect-apply" t-on-click="applyFilter">Apply</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Journal Multi-select -->
+                    <div class="dsl-multiselect-dropdown">
+                        <button type="button"
+                                class="dsl-multiselect-btn"
+                                t-att-class="{ 'active': state.activeDropdown === 'journals' }"
+                                t-on-click="(ev) => this.toggleDropdown(ev, 'journals')"
+                                title="Filter by Journals">
+                            <span class="dsl-multiselect-btn-text" t-esc="getButtonLabel('selectedJournals', 'journals', 'Journal', 'Journals')"/>
+                            <i class="fa fa-caret-down ms-1"></i>
+                        </button>
+                        <div class="dsl-multiselect-menu" t-if="state.activeDropdown === 'journals'" t-on-click="(ev) => ev.stopPropagation()">
+                            <div class="dsl-multiselect-header">
+                                <span class="dsl-multiselect-action" t-on-click="() => this.selectAll('selectedJournals', 'journals')">Select All</span>
+                                <span class="dsl-multiselect-action" t-on-click="() => this.clearAll('selectedJournals')">Clear</span>
+                            </div>
+                            <div class="dsl-multiselect-list">
+                                <t t-foreach="state.options.journals || []" t-as="j" t-key="j.id">
+                                    <div class="dsl-multiselect-item" t-on-click="() => this.toggleItem('selectedJournals', j.id)">
+                                        <input type="checkbox"
+                                               t-att-checked="isItemSelected('selectedJournals', j.id)"
+                                               style="pointer-events: none;"/>
+                                        <span t-esc="j.name"/>
+                                    </div>
+                                </t>
+                            </div>
+                            <div class="dsl-multiselect-footer">
+                                <button type="button" class="dsl-multiselect-apply" t-on-click="applyFilter">Apply</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- User Multi-select -->
+                    <div class="dsl-multiselect-dropdown">
+                        <button type="button"
+                                class="dsl-multiselect-btn"
+                                t-att-class="{ 'active': state.activeDropdown === 'users' }"
+                                t-on-click="(ev) => this.toggleDropdown(ev, 'users')"
+                                title="Filter by Users">
+                            <span class="dsl-multiselect-btn-text" t-esc="getButtonLabel('selectedUsers', 'users', 'User', 'Users')"/>
+                            <i class="fa fa-caret-down ms-1"></i>
+                        </button>
+                        <div class="dsl-multiselect-menu" t-if="state.activeDropdown === 'users'" t-on-click="(ev) => ev.stopPropagation()">
+                            <div class="dsl-multiselect-header">
+                                <span class="dsl-multiselect-action" t-on-click="() => this.selectAll('selectedUsers', 'users')">Select All</span>
+                                <span class="dsl-multiselect-action" t-on-click="() => this.clearAll('selectedUsers')">Clear</span>
+                            </div>
+                            <div class="dsl-multiselect-list">
+                                <t t-foreach="state.options.users || []" t-as="u" t-key="u.id">
+                                    <div class="dsl-multiselect-item" t-on-click="() => this.toggleItem('selectedUsers', u.id)">
+                                        <input type="checkbox"
+                                               t-att-checked="isItemSelected('selectedUsers', u.id)"
+                                               style="pointer-events: none;"/>
+                                        <span t-esc="u.name"/>
+                                    </div>
+                                </t>
+                            </div>
+                            <div class="dsl-multiselect-footer">
+                                <button type="button" class="dsl-multiselect-apply" t-on-click="applyFilter">Apply</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payment Type Selection -->
+                    <select class="dsl-select-filter"
+                            t-att-value="state.paymentType"
+                            t-on-change="onPaymentTypeChange"
+                            title="Filter by Payment Type">
+                        <option value="all">All Payment Types</option>
+                        <option value="invoice_payment">Invoice Payment</option>
+                        <option value="advance_payment">Advance Payment</option>
+                    </select>
+                </t>
+            </div>
+
+            <!-- Scrollable Report Canvas -->
+            <div class="dsl-report-canvas">
+                <t t-if="state.loading">
+                    <div class="dsl-loading-state">
+                        <i class="fa fa-circle-o-notch fa-spin fa-3x mb-3"></i>
+                        <h5>Loading statement...</h5>
+                    </div>
+                </t>
+
+                <t t-else="">
+                    <!-- White Paper Sheet Container -->
+                    <div class="dsl-report-sheet">
+
+                        <!-- ============================================================= -->
+                        <!-- DUE REPORT / STUDENT LEDGER (Matches Picture 1 & 2) -->
+                        <!-- ============================================================= -->
+                        <t t-if="state.reportMode === 'due'">
+                            <!-- Statement Title & Header (Matches Picture 1) -->
+                            <div class="dsl-due-header">
+                                <h2 class="dsl-due-main-title">Student Ledger</h2>
+                                <h4 class="dsl-due-sub-title" t-esc="state.data.subtitle || 'All Students'"/>
+                                <h6 class="dsl-due-period-title">
+                                    <t t-if="state.data.start_date and state.data.end_date">
+                                        From: <span t-esc="state.data.start_date"/> Till: <span t-esc="state.data.end_date"/>
+                                    </t>
+                                    <t t-elif="state.data.start_date">
+                                        From: <span t-esc="state.data.start_date"/>
+                                    </t>
+                                    <t t-elif="state.data.end_date">
+                                        Till: <span t-esc="state.data.end_date"/>
+                                    </t>
+                                    <t t-else="">
+                                        All Transactions / All Dates
+                                    </t>
+                                </h6>
+                            </div>
+
+                            <!-- Filter Summary Chips on Sheet -->
+                            <div class="dsl-sheet-filter-summary">
+                                <div class="dsl-filter-pill-row">
+                                    <div class="dsl-filter-pill-item">
+                                        <strong>Halls:</strong> <span t-esc="state.data.filters ? state.data.filters.halls : 'All Halls'"/>
+                                    </div>
+                                    <div class="dsl-filter-pill-item">
+                                        <strong>Semester:</strong> <span t-esc="state.data.filters ? state.data.filters.semester : 'All'"/>
+                                    </div>
+                                    <div class="dsl-filter-pill-item">
+                                        <strong>Semester Year:</strong> <span t-esc="state.data.filters ? state.data.filters.semester_year : 'All'"/>
+                                    </div>
+                                    <div class="dsl-filter-pill-item">
+                                        <strong>Type:</strong> <span t-esc="state.data.filters ? state.data.filters.type : 'Dues'"/>
+                                    </div>
+                                    <div class="dsl-filter-pill-item" t-if="state.data.filters and state.data.filters.students !== 'All Students'">
+                                        <strong>Students:</strong> <span t-esc="state.data.filters.students"/>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Top Pager -->
+                            <t t-if="filteredLines.length > 0">
+                                <div class="dsl-pager-container">
+                                    <div class="dsl-pager-info">
+                                        Showing <strong t-esc="startRecord"/> - <strong t-esc="endRecord"/> of <strong t-esc="totalRecords"/> records (100 per page)
+                                    </div>
+                                    <div class="dsl-pager-controls">
+                                        <button type="button" class="dsl-pager-btn" t-att-disabled="state.currentPage &lt;= 1" t-on-click="goToFirstPage" title="First Page">
+                                            <i class="fa fa-angle-double-left"></i>
+                                        </button>
+                                        <button type="button" class="dsl-pager-btn" t-att-disabled="state.currentPage &lt;= 1" t-on-click="goToPrevPage" title="Previous Page">
+                                            <i class="fa fa-chevron-left"></i>
+                                        </button>
+                                        <span class="dsl-pager-page-label">
+                                            Page <strong t-esc="state.currentPage"/> / <strong t-esc="totalPages"/>
+                                        </span>
+                                        <button type="button" class="dsl-pager-btn" t-att-disabled="state.currentPage &gt;= totalPages" t-on-click="goToNextPage" title="Next Page">
+                                            <i class="fa fa-chevron-right"></i>
+                                        </button>
+                                        <button type="button" class="dsl-pager-btn" t-att-disabled="state.currentPage &gt;= totalPages" t-on-click="goToLastPage" title="Last Page">
+                                            <i class="fa fa-angle-double-right"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </t>
+
+                            <!-- Student Ledger Table (Matches Picture 1) -->
+                            <div class="dsl-table-responsive">
+                                <table class="dsl-report-table dsl-due-table">
+                                    <thead>
+                                        <tr>
+                                            <th class="dsl-text-center" style="width: 4%;">SL NO</th>
+                                            <th class="dsl-text-center" style="width: 11%;">STUDENT ID</th>
+                                            <th class="dsl-text-center" style="width: 10%;">REGISTRATION NO.</th>
+                                            <th class="dsl-text-left" style="width: 18%;">STUDENT</th>
+                                            <th class="dsl-text-left" style="width: 20%;">HALL / LEVEL / ROOM</th>
+                                            <th class="dsl-text-right" style="width: 10%;">DEBIT</th>
+                                            <th class="dsl-text-right" style="width: 10%;">CREDIT</th>
+                                            <th class="dsl-text-right" style="width: 11%;">BALANCE</th>
+                                            <th class="dsl-text-center" style="width: 6%;">DR/CR</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-if="filteredLines.length === 0">
+                                            <tr>
+                                                <td colspan="9" class="dsl-text-center py-5 text-muted">
+                                                    <i class="fa fa-folder-open-o fa-2x mb-2 d-block"></i>
+                                                    <span>No student ledger records found for the selected criteria.</span>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                        <t t-foreach="paginatedLines || []" t-as="row" t-key="row_index">
+                                            <tr>
+                                                <td class="dsl-text-center" t-esc="row.sl_no or (startRecord + row_index)"/>
+                                                <td class="dsl-text-center dsl-no-wrap" t-esc="row.student_id_string or ''"/>
+                                                <td class="dsl-text-center dsl-no-wrap" t-esc="row.reg_no or ''"/>
+                                                <td class="dsl-text-left" t-esc="row.student_name or ''"/>
+                                                <td class="dsl-text-left">
+                                                    <div class="fw-bold" t-esc="row.hall_name or '—'"/>
+                                                    <div class="text-muted" style="font-size: 0.72rem;" t-if="row.level_name or row.room_name">
+                                                        <span t-if="row.level_name" t-esc="row.level_name"/>
+                                                        <span t-if="row.level_name and row.room_name"> - </span>
+                                                        <span t-if="row.room_name" t-esc="'Room: ' + row.room_name"/>
+                                                    </div>
+                                                </td>
+                                                <td class="dsl-text-right dsl-no-wrap dsl-due-debit" t-esc="formatNumber(row.debit)"/>
+                                                <td class="dsl-text-right dsl-no-wrap dsl-due-credit" t-esc="formatNumber(row.credit)"/>
+                                                <td class="dsl-text-right dsl-no-wrap" t-esc="formatNumber(row.balance)"/>
+                                                <td class="dsl-text-center dsl-no-wrap" style="font-weight: 500;" t-esc="row.dr_cr or 'Dr'"/>
+                                            </tr>
+                                        </t>
+
+                                        <!-- Totals Row (Matches Picture 2 top) -->
+                                        <t t-if="filteredLines.length > 0">
+                                            <tr class="dsl-due-total-row">
+                                                <td colspan="5" class="dsl-text-left">
+                                                    <strong>Total:</strong>
+                                                </td>
+                                                <td class="dsl-text-right dsl-no-wrap dsl-due-debit" t-esc="formatNumber(pageTotals.total_debit)"/>
+                                                <td class="dsl-text-right dsl-no-wrap dsl-due-credit" t-esc="formatNumber(pageTotals.total_credit)"/>
+                                                <td class="dsl-text-right dsl-no-wrap" t-esc="formatNumber(pageTotals.total_balance)"/>
+                                                <td class="dsl-text-center dsl-no-wrap" t-esc="pageTotals.total_balance_dr_cr"/>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Bottom Pager -->
+                            <t t-if="totalPages &gt; 1">
+                                <div class="dsl-pager-container dsl-pager-container-bottom">
+                                    <div class="dsl-pager-info">
+                                        Showing <strong t-esc="startRecord"/> - <strong t-esc="endRecord"/> of <strong t-esc="totalRecords"/> records
+                                    </div>
+                                    <div class="dsl-pager-controls">
+                                        <button type="button" class="dsl-pager-btn" t-att-disabled="state.currentPage &lt;= 1" t-on-click="goToFirstPage" title="First Page">
+                                            <i class="fa fa-angle-double-left"></i>
+                                        </button>
+                                        <button type="button" class="dsl-pager-btn" t-att-disabled="state.currentPage &lt;= 1" t-on-click="goToPrevPage" title="Previous Page">
+                                            <i class="fa fa-chevron-left"></i>
+                                        </button>
+                                        <span class="dsl-pager-page-label">
+                                            Page <strong t-esc="state.currentPage"/> / <strong t-esc="totalPages"/>
+                                        </span>
+                                        <button type="button" class="dsl-pager-btn" t-att-disabled="state.currentPage &gt;= totalPages" t-on-click="goToNextPage" title="Next Page">
+                                            <i class="fa fa-chevron-right"></i>
+                                        </button>
+                                        <button type="button" class="dsl-pager-btn" t-att-disabled="state.currentPage &gt;= totalPages" t-on-click="goToLastPage" title="Last Page">
+                                            <i class="fa fa-angle-double-right"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </t>
+
+                            <!-- Summary Box (Matches Picture 2 middle) -->
+                            <t t-if="filteredLines.length > 0">
+                                <div class="dsl-due-summary-container">
+                                    <table class="dsl-due-summary-table">
+                                        <thead>
+                                            <tr>
+                                                <th colspan="2">Total Transactional Students</th>
+                                                <th class="dsl-text-right" t-esc="totals.total_transactional_students"/>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td rowspan="4" class="dsl-due-summary-left-label">Total Balance</td>
+                                                <td class="dsl-due-summary-metric">Total Invoice (Debit)</td>
+                                                <td class="dsl-due-summary-val">
+                                                    <span class="dsl-sq-marker">■</span> <span t-esc="formatNumber(totals.total_debit)"/> Dr
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="dsl-due-summary-metric">Total Paid (Credit)</td>
+                                                <td class="dsl-due-summary-val">
+                                                    <span class="dsl-sq-marker">■</span> <span t-esc="formatNumber(totals.total_credit)"/> Cr
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="dsl-due-summary-metric">Total Active Dues (Balance)</td>
+                                                <td class="dsl-due-summary-val">
+                                                    <span class="dsl-sq-marker">■</span> <span t-esc="formatBalance(totals.total_active_dues)"/> Dr
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="dsl-due-summary-metric">Total Advance</td>
+                                                <td class="dsl-due-summary-val">
+                                                    <span class="dsl-sq-marker">■</span> <span t-esc="formatNumber(totals.total_advance)"/> Cr
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <!-- Note Box (Matches Picture 2 bottom) -->
+                                <div class="dsl-due-note-box">
+                                    <div class="dsl-due-note-title">Note:</div>
+                                    <ul class="dsl-due-note-list">
+                                        <li>
+                                            Students with Multiple Invoices: <span t-esc="state.data.notes ? state.data.notes.multi_inv_students : 0"/> Students (Total Invoices: <span t-esc="state.data.notes ? state.data.notes.total_multi_invoices : 0"/>)
+                                        </li>
+                                        <li>
+                                            Students with Multiple Payments: <span t-esc="state.data.notes ? state.data.notes.multi_pay_students : 0"/> Students (Total Payments: <span t-esc="state.data.notes ? state.data.notes.total_multi_payments : 0"/>)
+                                        </li>
+                                        <li>
+                                            Students with Invoices (No Payment Received Yet): <span t-esc="state.data.notes ? state.data.notes.no_pay_students : 0"/> Student(s)
+                                        </li>
+                                    </ul>
+                                </div>
+                            </t>
+
+                            <!-- Three Signatures Block -->
+                            <div class="dsl-signatures-row">
+                                <div class="dsl-signature-col">
+                                    <div class="dsl-signature-line">PREPARED BY</div>
+                                </div>
+                                <div class="dsl-signature-col">
+                                    <div class="dsl-signature-line">CHECKED BY</div>
+                                </div>
+                                <div class="dsl-signature-col">
+                                    <div class="dsl-signature-line">DIRECTOR / HEAD</div>
+                                </div>
+                            </div>
+                        </t>
+
+                        <!-- ============================================================= -->
+                        <!-- COLLECTION REPORT (Daily / Monthly) -->
+                        <!-- ============================================================= -->
+                        <t t-else="">
+                            <!-- Statement Title & Header -->
+                            <div class="dsl-statement-header">
+                                <h4 class="dsl-statement-company" t-esc="state.data.company_name"/>
+                                <h2 class="dsl-statement-title" t-esc="state.data.title"/>
+                                <h5 class="dsl-statement-period">
+                                    <t t-if="state.data.start_date and state.data.end_date">
+                                        Period: <span t-esc="state.data.start_date"/> To <span t-esc="state.data.end_date"/>
+                                    </t>
+                                    <t t-elif="state.data.start_date">
+                                        From: <span t-esc="state.data.start_date"/>
+                                    </t>
+                                    <t t-elif="state.data.end_date">
+                                        Till: <span t-esc="state.data.end_date"/>
+                                    </t>
+                                    <t t-else="">
+                                        Period: All Dates (All Records)
+                                    </t>
+                                </h5>
+                            </div>
+
+                            <!-- Filter Summary Chips on Sheet -->
+                            <div class="dsl-sheet-filter-summary">
+                                <div class="dsl-filter-pill-row">
+                                    <div class="dsl-filter-pill-item">
+                                        <strong>Halls:</strong> <span t-esc="state.data.filters ? state.data.filters.halls : 'All Halls'"/>
+                                    </div>
+                                    <div class="dsl-filter-pill-item">
+                                        <strong>Levels:</strong> <span t-esc="state.data.filters ? state.data.filters.levels : 'All Levels'"/>
+                                    </div>
+                                    <div class="dsl-filter-pill-item">
+                                        <strong>Journal:</strong> <span t-esc="state.data.filters ? state.data.filters.journal : 'All Journals'"/>
+                                    </div>
+                                    <div class="dsl-filter-pill-item">
+                                        <strong>Payment Type:</strong> <span t-esc="state.data.filters ? state.data.filters.payment_type : 'All'"/>
+                                    </div>
+                                    <div class="dsl-filter-pill-item">
+                                        <strong>Collected By:</strong> <span t-esc="state.data.filters ? state.data.filters.users : 'All Users'"/>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Top Pager -->
+                            <t t-if="filteredLines.length > 0">
+                                <div class="dsl-pager-container">
+                                    <div class="dsl-pager-info">
+                                        Showing <strong t-esc="startRecord"/> - <strong t-esc="endRecord"/> of <strong t-esc="totalRecords"/> records (100 per page)
+                                    </div>
+                                    <div class="dsl-pager-controls">
+                                        <button type="button" class="dsl-pager-btn" t-att-disabled="state.currentPage &lt;= 1" t-on-click="goToFirstPage" title="First Page">
+                                            <i class="fa fa-angle-double-left"></i>
+                                        </button>
+                                        <button type="button" class="dsl-pager-btn" t-att-disabled="state.currentPage &lt;= 1" t-on-click="goToPrevPage" title="Previous Page">
+                                            <i class="fa fa-chevron-left"></i>
+                                        </button>
+                                        <span class="dsl-pager-page-label">
+                                            Page <strong t-esc="state.currentPage"/> / <strong t-esc="totalPages"/>
+                                        </span>
+                                        <button type="button" class="dsl-pager-btn" t-att-disabled="state.currentPage &gt;= totalPages" t-on-click="goToNextPage" title="Next Page">
+                                            <i class="fa fa-chevron-right"></i>
+                                        </button>
+                                        <button type="button" class="dsl-pager-btn" t-att-disabled="state.currentPage &gt;= totalPages" t-on-click="goToLastPage" title="Last Page">
+                                            <i class="fa fa-angle-double-right"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </t>
+
+                            <!-- Data Table -->
+                            <div class="dsl-table-responsive">
+                                <table class="dsl-report-table">
+                                    <thead>
+                                        <tr>
+                                            <th class="dsl-text-center" style="width: 4%;">SL NO</th>
+                                            <th class="dsl-text-center" style="width: 8%; white-space: nowrap;">DATE</th>
+                                            <t t-if="state.reportMode === 'daily'">
+                                                <th class="dsl-text-center" style="width: 12%; white-space: nowrap;">STUDENT ID</th>
+                                                <th class="dsl-text-left" style="width: 16%;">NAME</th>
+                                                <th class="dsl-text-left" style="width: 14%;">INVOICE NO</th>
+                                                <th class="dsl-text-left" style="width: 12%;">PAYMENT MODE</th>
+                                            </t>
+                                            <th class="dsl-text-right" style="width: 8%; white-space: nowrap;">REG. AMOUNT</th>
+                                            <th class="dsl-text-right" style="width: 8%; white-space: nowrap;">RENT AMOUNT</th>
+                                            <th class="dsl-text-right" style="width: 8%; white-space: nowrap;">OTHER AMOUNT</th>
+                                            <th class="dsl-text-right" style="width: 10%; white-space: nowrap;">TOTAL</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-if="filteredLines.length === 0">
+                                            <tr>
+                                                <td t-att-colspan="state.reportMode === 'daily' ? 10 : 6" class="dsl-text-center py-5 text-muted">
+                                                    <i class="fa fa-folder-open-o fa-2x mb-2 d-block"></i>
+                                                    <span>No records found for the selected period.</span>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                        <t t-foreach="paginatedLines || []" t-as="row" t-key="row_index">
+                                            <tr>
+                                                <td class="dsl-text-center" t-esc="row.sl_no or (startRecord + row_index)"/>
+                                                <td class="dsl-text-center dsl-no-wrap" t-esc="row.date or ''"/>
+                                                <t t-if="state.reportMode === 'daily'">
+                                                    <td class="dsl-text-center dsl-no-wrap">
+                                                        <div t-esc="row.student_id or ''"/>
+                                                        <div class="text-muted" style="font-size: 0.72rem;" t-if="row.reg_no and row.reg_no !== row.student_id" t-esc="'Reg: ' + row.reg_no"/>
+                                                    </td>
+                                                    <td class="dsl-text-left" t-esc="row.name or ''"/>
+                                                    <td class="dsl-text-left" t-esc="row.invoice_no or ''"/>
+                                                    <td class="dsl-text-left" t-esc="row.payment_mode or ''"/>
+                                                </t>
+                                                <td class="dsl-text-right dsl-no-wrap" t-esc="formatNumber(row.reg_amount)"/>
+                                                <td class="dsl-text-right dsl-no-wrap" t-esc="formatNumber(row.rent_amount)"/>
+                                                <td class="dsl-text-right dsl-no-wrap" t-esc="formatNumber(row.other_amount)"/>
+                                                <td class="dsl-text-right dsl-no-wrap" style="font-weight: 600;" t-esc="formatNumber(row.total)"/>
+                                            </tr>
+                                        </t>
+
+                                        <!-- Totals Row -->
+                                        <t t-if="filteredLines.length > 0">
+                                            <tr class="dsl-total-row">
+                                                <td t-att-colspan="state.reportMode === 'daily' ? 6 : 2" class="dsl-text-center">
+                                                    <strong>Total</strong>
+                                                </td>
+                                                <td class="dsl-text-right dsl-no-wrap" t-esc="formatNumber(totals.total_reg)"/>
+                                                <td class="dsl-text-right dsl-no-wrap" t-esc="formatNumber(totals.total_rent)"/>
+                                                <td class="dsl-text-right dsl-no-wrap" t-esc="formatNumber(totals.total_other)"/>
+                                                <td class="dsl-text-right dsl-no-wrap" t-esc="formatNumber(totals.grand_total)"/>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Bottom Pager -->
+                            <t t-if="totalPages &gt; 1">
+                                <div class="dsl-pager-container dsl-pager-container-bottom">
+                                    <div class="dsl-pager-info">
+                                        Showing <strong t-esc="startRecord"/> - <strong t-esc="endRecord"/> of <strong t-esc="totalRecords"/> records
+                                    </div>
+                                    <div class="dsl-pager-controls">
+                                        <button type="button" class="dsl-pager-btn" t-att-disabled="state.currentPage &lt;= 1" t-on-click="goToFirstPage" title="First Page">
+                                            <i class="fa fa-angle-double-left"></i>
+                                        </button>
+                                        <button type="button" class="dsl-pager-btn" t-att-disabled="state.currentPage &lt;= 1" t-on-click="goToPrevPage" title="Previous Page">
+                                            <i class="fa fa-chevron-left"></i>
+                                        </button>
+                                        <span class="dsl-pager-page-label">
+                                            Page <strong t-esc="state.currentPage"/> / <strong t-esc="totalPages"/>
+                                        </span>
+                                        <button type="button" class="dsl-pager-btn" t-att-disabled="state.currentPage &gt;= totalPages" t-on-click="goToNextPage" title="Next Page">
+                                            <i class="fa fa-chevron-right"></i>
+                                        </button>
+                                        <button type="button" class="dsl-pager-btn" t-att-disabled="state.currentPage &gt;= totalPages" t-on-click="goToLastPage" title="Last Page">
+                                            <i class="fa fa-angle-double-right"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </t>
+
+                            <!-- Summary Box at Bottom Right -->
+                            <t t-if="filteredLines.length > 0">
+                                <div class="dsl-summary-container">
+                                    <table class="dsl-summary-box">
+                                        <tbody>
+                                            <tr>
+                                                <th>Total Registration Fee</th>
+                                                <td t-esc="formatNumber(totals.total_reg)"/>
+                                            </tr>
+                                            <tr>
+                                                <th>Total Rent Fee</th>
+                                                <td t-esc="formatNumber(totals.total_rent)"/>
+                                            </tr>
+                                            <tr>
+                                                <th>Total Other Fee</th>
+                                                <td t-esc="formatNumber(totals.total_other)"/>
+                                            </tr>
+                                            <tr class="dsl-summary-grand-total">
+                                                <th>Grand Total Collection</th>
+                                                <td t-esc="formatNumber(totals.grand_total)"/>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </t>
+
+                            <!-- Three Signatures Block -->
+                            <div class="dsl-signatures-row">
+                                <div class="dsl-signature-col">
+                                    <div class="dsl-signature-line">PREPARED BY</div>
+                                </div>
+                                <div class="dsl-signature-col">
+                                    <div class="dsl-signature-line">CHECKED BY</div>
+                                </div>
+                                <div class="dsl-signature-col">
+                                    <div class="dsl-signature-line">DIRECTOR / HEAD</div>
+                                </div>
+                            </div>
+                        </t>
+
+                    </div>
+                </t>
+            </div>
+
+        </div>
+    </t>
+</templates>

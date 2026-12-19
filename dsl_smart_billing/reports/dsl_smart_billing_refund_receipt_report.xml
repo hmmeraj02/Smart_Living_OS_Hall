@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Report Action -->
+        <record id="action_report_smart_billing_refund_receipt" model="ir.actions.report">
+            <field name="name">Refund Receipt (A5)</field>
+            <field name="model">dsl.smart.billing.refund</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">dsl_smart_billing.report_smart_billing_refund_receipt</field>
+            <field name="report_file">dsl_smart_billing.report_smart_billing_refund_receipt</field>
+            <field name="print_report_name">'Refund Receipt - %s' % (object.name)</field>
+            <field name="binding_model_id" ref="model_dsl_smart_billing_refund"/>
+            <field name="binding_type">report</field>
+            <field name="paperformat_id" ref="paperformat_smart_billing_a5"/>
+        </record>
+
+        <!-- Report Template -->
+        <template id="report_smart_billing_refund_receipt">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="doc">
+                    <t t-call="web.basic_layout">
+                        <div class="page receipt-doc">
+                            <style>
+                                .receipt-doc { font-family: 'Helvetica Neue', Arial, 'Lohit Bengali', sans-serif; color: #1c2430; font-size: 11px; }
+                                .receipt-doc .letterhead { display: flex; align-items: center; gap: 10px; border-bottom: 2px solid #1c2430; padding-bottom: 8px; margin-bottom: 8px; }
+                                .receipt-doc .crest { flex: 0 0 auto; position: relative; width: 44px; height: 44px; border-radius: 50%; border: 1.4px solid #16233f; overflow: hidden; }
+                                .receipt-doc .crest img { width: 100%; height: 100%; object-fit: cover; }
+                                .receipt-doc .crest span { display: block; width: 100%; height: 44px; line-height: 44px; text-align: center; font-family: Georgia, 'Times New Roman', serif; font-weight: 700; font-size: 16px; color: #16233f; }
+                                .receipt-doc .institution { flex: 1 1 auto; min-width: 0; }
+                                .receipt-doc .institution .name { font-family: Georgia, 'Times New Roman', serif; font-weight: 700; font-size: 18px; color: #16233f; line-height: 1.15; margin: 0; }
+                                .receipt-doc .institution .tagline { font-size: 9px; letter-spacing: 1.4px; text-transform: uppercase; color: #a9822f; font-weight: 700; margin-top: 2px; }
+                                .receipt-doc .doc-tag { flex: 0 0 auto; text-align: right; }
+                                .receipt-doc .doc-tag .label { font-size: 8px; letter-spacing: 1.5px; text-transform: uppercase; color: #b91c1c; font-weight: 700; }
+                                .receipt-doc .doc-tag .value { font-family: Georgia, serif; font-weight: 700; font-size: 13px; color: #16233f; margin-top: 1px; }
+                                .receipt-doc table.status-row { width: 100%; margin-bottom: 8px; font-size: 9.5px; color: #5b6472; }
+                                .receipt-doc table.status-row td { vertical-align: middle; padding: 0; }
+                                .receipt-doc table.status-row td.status-cell { text-align: right; white-space: nowrap; }
+                                .receipt-doc .status-row b { color: #1c2430; }
+                                .receipt-doc .pill { display: inline-block; font-size: 8.5px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #9a3412; background: #ffedd5; border: 1px solid #fdba74; padding: 2px 9px; border-radius: 2px; }
+                                .receipt-doc .particulars { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+                                .receipt-doc .particulars td { width: 50%; padding: 3px 8px 3px 0; vertical-align: top; font-size: 11px; }
+                                .receipt-doc .particulars .k { display: block; font-size: 7.5px; letter-spacing: 1px; text-transform: uppercase; color: #5b6472; margin-bottom: 1px; }
+                                .receipt-doc .meta-bar { width: 100%; border-collapse: collapse; margin-bottom: 10px; border-top: 1px solid #d8d2c4; border-bottom: 1px solid #d8d2c4; padding: 4px 0; }
+                                .receipt-doc .meta-bar td { vertical-align: top; padding: 4px 8px 4px 0; }
+                                .receipt-doc .meta-bar .k { display: block; font-size: 7.5px; letter-spacing: 1px; text-transform: uppercase; color: #5b6472; margin-bottom: 2px; }
+                                .receipt-doc .meta-bar .v { font-size: 10.5px; font-weight: 600; color: #16233f; }
+                                .receipt-doc table.ledger { width: 100%; border-collapse: collapse; font-size: 10.5px; margin-top: 2px; }
+                                .receipt-doc table.ledger thead th { text-align: left; font-size: 8px; letter-spacing: 1px; text-transform: uppercase; color: #5b6472; border-bottom: 1.4px solid #1c2430; padding: 5px 4px; }
+                                .receipt-doc table.ledger th.num, .receipt-doc table.ledger td.num { text-align: right; }
+                                .receipt-doc table.ledger td { padding: 6px 4px; border-bottom: 1px solid #d8d2c4; }
+                                .receipt-doc table.totals { width: 100%; border-collapse: collapse; }
+                                .receipt-doc table.totals td { padding: 4px; font-size: 10.5px; border-bottom: 1px solid #d8d2c4; }
+                                .receipt-doc table.totals tr.grand td { border-top: 1.6px solid #1c2430; border-bottom: none; padding-top: 7px; font-weight: 700; color: #16233f; font-size: 12.5px; }
+                                .receipt-doc table.signatures { width: 100%; margin-top: 34px; border-collapse: collapse; }
+                                .receipt-doc table.signatures td { width: 50%; vertical-align: bottom; }
+                                .receipt-doc .sig-line { display: inline-block; min-width: 140px; border-top: 1px solid #5b6472; padding-top: 3px; }
+                                .receipt-doc .sig-name { font-weight: 600; font-size: 11px; color: #1c2430; }
+                                .receipt-doc .sig-label { font-size: 8px; letter-spacing: 1.2px; text-transform: uppercase; color: #5b6472; margin-top: 1px; }
+                                .receipt-doc .fine-print { margin-top: 12px; padding-top: 6px; border-top: 1px solid #d8d2c4; font-size: 7.5px; color: #5b6472; }
+                            </style>
+
+                            <div class="letterhead">
+                                <div class="crest">
+                                    <img t-if="doc.company_id.logo and not doc.company_id.uses_default_logo" t-att-src="image_data_uri(doc.company_id.logo)"/>
+                                    <span t-else="" t-esc="(doc.company_id.name or '?')[:1].upper()"/>
+                                </div>
+                                <div class="institution">
+                                    <p class="name" t-field="doc.company_id.name"/>
+                                    <div class="tagline" t-if="doc.company_id.hall_receipt_tagline" t-field="doc.company_id.hall_receipt_tagline"/>
+                                </div>
+                                <div class="doc-tag">
+                                    <div class="label">Refund Receipt</div>
+                                    <div class="value" t-field="doc.name"/>
+                                </div>
+                            </div>
+
+                            <table class="status-row">
+                                <tr>
+                                    <td>
+                                        <t t-if="doc.refund_type == 'advance_refund'">
+                                            Payment Ref <b><span t-esc="doc.payment_id.name or doc.name"/></b>
+                                        </t>
+                                        <t t-else="">
+                                            Invoice <b><span t-esc="', '.join(doc.allocation_ids.mapped('invoice_id.name')) or (doc.invoice_ids and ', '.join(doc.invoice_ids.mapped('name'))) or '-'"/></b>
+                                        </t>
+                                        &#183; Method <b t-field="doc.journal_id.name"/>
+                                        &#183; Date <b t-field="doc.refund_date"/>
+                                    </td>
+                                    <td class="status-cell"><span class="pill" t-field="doc.state"/></td>
+                                </tr>
+                            </table>
+
+                            <table class="meta-bar">
+                                <tr>
+                                    <td t-if="doc.refund_date">
+                                        <span class="k">Refund Date</span>
+                                        <span class="v" t-field="doc.refund_date"/>
+                                    </td>
+                                    <td t-if="doc.semester_type_id">
+                                        <span class="k">Semester Type</span>
+                                        <span class="v" t-field="doc.semester_type_id.name"/>
+                                    </td>
+                                    <td t-if="doc.semester_id">
+                                        <span class="k">Semester</span>
+                                        <span class="v" t-field="doc.semester_id.name"/>
+                                    </td>
+                                    <td t-if="doc.semester_year">
+                                        <span class="k">Semester Year</span>
+                                        <span class="v" t-field="doc.semester_year"/>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <table class="particulars">
+                                <tr>
+                                    <td><span class="k">Student Name</span><span t-field="doc.student_id.name"/></td>
+                                    <td><span class="k">Student ID</span><span t-field="doc.student_number"/></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="k">Registration No.</span><span t-field="doc.student_id.student_registration_no"/></td>
+                                    <td><span class="k">Hall</span><span t-field="doc.sl_id.name"/></td>
+                                </tr>
+                            </table>
+
+                            <table class="ledger">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 34%;">Reference / Invoice</th>
+                                        <th>Particulars / Hall</th>
+                                        <th class="num" style="width: 24%;">Refunded Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-if="doc.refund_type == 'advance_refund'">
+                                        <tr>
+                                            <td><span t-esc="doc.payment_id.name or doc.name"/></td>
+                                            <td>
+                                                <span>Advance Payment Refund</span>
+                                                <t t-if="doc.sl_id"> / <span t-field="doc.sl_id.name"/></t>
+                                            </td>
+                                            <td class="num"><span t-field="doc.refund_amount" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td>
+                                        </tr>
+                                    </t>
+                                    <t t-elif="doc.allocation_ids">
+                                        <t t-foreach="doc.allocation_ids" t-as="line">
+                                            <tr>
+                                                <td>
+                                                    <span t-field="line.invoice_id.name"/>
+                                                    <t t-if="line.credit_note_id">
+                                                        (<span t-field="line.credit_note_id.name"/>)
+                                                    </t>
+                                                </td>
+                                                <td>
+                                                    <span>Hall Fee Refund</span>
+                                                    <t t-if="line.sl_id"> / <span t-field="line.sl_id.name"/></t>
+                                                </td>
+                                                <td class="num"><span t-field="line.amount" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td>
+                                            </tr>
+                                        </t>
+                                    </t>
+                                    <t t-else="">
+                                        <tr>
+                                            <td><span t-esc="', '.join(doc.invoice_ids.mapped('name')) or doc.name"/></td>
+                                            <td>Hall Fee Refund<t t-if="doc.sl_id"> / <span t-field="doc.sl_id.name"/></t></td>
+                                            <td class="num"><span t-field="doc.refund_amount" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+
+                            <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+                                <tr>
+                                    <td style="width: 52%; vertical-align: top; padding-right: 15px;">
+                                        <div style="margin-bottom: 5px; font-size: 10px;">
+                                            <strong>Refund Type: </strong>
+                                            <span t-field="doc.refund_type"/>
+                                        </div>
+                                        <div t-if="doc.amount_in_words" style="margin-bottom: 5px; font-size: 10px;">
+                                            <strong>In Words: </strong>
+                                            <span t-esc="doc.amount_in_words"/>
+                                        </div>
+                                        <div t-if="doc.notes" style="margin-top: 6px; font-size: 9.5px; color: #374151; white-space: pre-line;">
+                                            <strong>Reason / Remarks: </strong><span t-field="doc.notes"/>
+                                        </div>
+                                    </td>
+                                    <td style="width: 48%; vertical-align: top;">
+                                        <table class="totals">
+                                            <tr t-if="doc.refund_type == 'invoice_refund'">
+                                                <td>Total Paid on Invoice(s)</td>
+                                                <td class="num"><span t-field="doc.total_paid_amount" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td>
+                                            </tr>
+                                            <tr class="grand">
+                                                <td>Total Refunded</td>
+                                                <td class="num"><span t-field="doc.refund_amount" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <table class="signatures">
+                                <tr>
+                                    <td style="text-align: left;">
+                                        <div class="sig-line">
+                                            <div class="sig-name" t-field="doc.student_id.name"/>
+                                            <div class="sig-label">Student / Receiver Signature</div>
+                                        </div>
+                                    </td>
+                                    <td style="text-align: right;">
+                                        <div class="sig-line">
+                                            <div class="sig-name" t-esc="doc.refunded_by_id.name or doc.create_uid.name"/>
+                                            <div class="sig-label">Refunded By (Accounts)</div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <p class="fine-print">This is a system-generated refund voucher from the Hall Management System. Retain this copy for your records.</p>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </template>
+    </data>
+</odoo>
+

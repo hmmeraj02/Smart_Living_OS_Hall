@@ -1,0 +1,1791 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="hrms_dashboard.HrDashboard">
+        <div class="oh_dashboards">
+            <div class="container-fluid o_hr_dashboard" t-ref="root"
+                 t-on-click="onRootClick" t-on-change="onRootChange" t-on-input="onRootInput" t-on-keydown="onRootKeydown" t-on-submit="onRootSubmit">
+                <t t-if="!state.employee">
+                    <div style="padding: 40px; text-align: center;">
+                        <p style="font-size: 1.1rem; color: #64748b;">Error: Could not find employee linked to user</p>
+                        <p style="font-size: 0.9rem; color: #94a3b8;">Please contact system admin for the setup</p>
+                    </div>
+                </t>
+                <t t-if="state.employee">
+        <div class="hr_dashboard_wrapper">
+            <!-- ===== COLLAPSIBLE SIDEBAR ===== -->
+            <div class="dashboard_sidebar">
+                <div class="sidebar-header">
+                    <h3>Dashboard</h3>
+                    <button class="sidebar_collapse_btn" title="Collapse sidebar">
+                        <span class="fa fa-arrow-left collapse-icon"/>
+                    </button>
+                </div>
+
+                <div class="sidebar-user">
+                    <img class="sidebar-user-avatar" alt=""
+                         t-att-src="'data:image/png;base64,'+state.employee.image_1920"/>
+                    <div class="sidebar-user-info">
+                        <div class="sidebar-user-name"><t t-esc="state.employee.name"/></div>
+                        <div class="sidebar-user-role">
+                            <t t-if="state.employee.job_id"><t t-esc="state.employee.job_id[1]"/></t>
+                            <t t-if="!state.employee.job_id">Employee</t>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sidebar-nav">
+                    <!-- Dashboard -->
+                    <div class="sidebar-nav-item">
+                        <button class="sidebar-nav-btn active" data-section="dashboard">
+                            <span class="nav-icon fa fa-th-large"/>
+                            <span class="nav-label">Dashboard</span>
+                        </button>
+                        <div class="sidebar-hover-tooltip">
+                            <div class="tooltip-title">Dashboard</div>
+                        </div>
+                    </div>
+
+                    <!-- My Profile -->
+                    <div class="sidebar-nav-item">
+                        <button class="sidebar-nav-btn" data-section="my_profile">
+                            <span class="nav-icon fa fa-user-circle-o"/>
+                            <span class="nav-label">My Profile</span>
+                        </button>
+                        <div class="sidebar-hover-tooltip">
+                            <div class="tooltip-title">My Profile</div>
+                        </div>
+                    </div>
+
+                    <!-- Attendance -->
+                    <div class="sidebar-nav-item has-submenu">
+                        <button class="sidebar-nav-btn sidebar-submenu-toggle">
+                            <span class="nav-icon fa fa-clock-o"/>
+                            <span class="nav-label">Attendance</span>
+                            <span class="fa fa-angle-down submenu-indicator"/>
+                        </button>
+                        <div class="sidebar-submenu">
+                            <button class="sidebar-submenu-btn" data-action="my_attendances">My Attendances</button>
+                            <button class="sidebar-submenu-btn" data-action="manual_attendance">Manual Attendance</button>
+                            <t t-if="state.employee.is_manager">
+                                <button class="sidebar-submenu-btn" data-action="manual_attendance_approve">Attendance Approve</button>
+                            </t>
+                            <t t-if="state.employee.can_view_team_attendance">
+                                <button class="sidebar-submenu-btn" data-action="team_attendance">Team Attendance</button>
+                            </t>
+                        </div>
+                        <div class="sidebar-hover-tooltip floating-submenu">
+                            <div class="tooltip-title"><i class="fa fa-thumb-tack"/> Attendance</div>
+                            <button class="sidebar-submenu-btn" data-action="my_attendances">My Attendances</button>
+                            <button class="sidebar-submenu-btn" data-action="manual_attendance">Manual Attendance</button>
+                            <t t-if="state.employee.is_manager">
+                                <button class="sidebar-submenu-btn" data-action="manual_attendance_approve">Attendance Approve</button>
+                            </t>
+                            <t t-if="state.employee.can_view_team_attendance">
+                                <button class="sidebar-submenu-btn" data-action="team_attendance">Team Attendance</button>
+                            </t>
+                        </div>
+                    </div>
+
+                    <!-- Timesheet -->
+                    <div class="sidebar-nav-item">
+                        <button class="sidebar-nav-btn" data-section="timesheet">
+                            <span class="nav-icon fa fa-calendar-check-o"/>
+                            <span class="nav-label">Timesheet</span>
+                        </button>
+                        <div class="sidebar-hover-tooltip">
+                            <div class="tooltip-title">Timesheet</div>
+                        </div>
+                    </div>
+
+                    <!-- Leaves Accordion -->
+                    <div class="sidebar-nav-item has-submenu">
+                        <button class="sidebar-nav-btn sidebar-submenu-toggle">
+                            <span class="nav-icon fa fa-plane"/>
+                            <span class="nav-label">Leaves</span>
+                            <span class="fa fa-angle-down submenu-indicator"/>
+                        </button>
+                        <div class="sidebar-submenu">
+                            <button class="sidebar-submenu-btn" data-action="leave_dashboard">Leave Dashboard</button>
+                            <button class="sidebar-submenu-btn" data-action="my_leaves">Leave Request</button>
+                            <t t-if="state.employee.is_manager">
+                                <button class="sidebar-submenu-btn" data-action="pending_approval">Pending Approval</button>
+                            </t>
+                            <button class="sidebar-submenu-btn" data-action="holidays">Holidays</button>
+                        </div>
+                        <div class="sidebar-hover-tooltip floating-submenu">
+                            <div class="tooltip-title"><i class="fa fa-thumb-tack"/> Leaves</div>
+                            <button class="sidebar-submenu-btn" data-action="leave_dashboard">Leave Dashboard</button>
+                            <button class="sidebar-submenu-btn" data-action="my_leaves">Leave Request</button>
+                            <t t-if="state.employee.is_manager">
+                                <button class="sidebar-submenu-btn" data-action="pending_approval">Pending Approval</button>
+                            </t>
+                            <button class="sidebar-submenu-btn" data-action="holidays">Holidays</button>
+                        </div>
+                    </div>
+
+                    <!-- Payroll -->
+                    <div class="sidebar-nav-item has-submenu">
+                        <button class="sidebar-nav-btn sidebar-submenu-toggle">
+                            <span class="nav-icon fa fa-money"/>
+                            <span class="nav-label">Payroll</span>
+                            <span class="fa fa-angle-down submenu-indicator"/>
+                        </button>
+                        <div class="sidebar-submenu">
+                            <button class="sidebar-submenu-btn" data-action="my_payslips">My Payslips</button>
+                            <t t-if="state.employee.is_manager">
+                                <button class="sidebar-submenu-btn" data-action="payslip_recommendation">Payslip Recommendation</button>
+                            </t>
+                        </div>
+                        <div class="sidebar-hover-tooltip floating-submenu">
+                            <div class="tooltip-title"><i class="fa fa-thumb-tack"/> Payroll</div>
+                            <button class="sidebar-submenu-btn" data-action="my_payslips">My Payslips</button>
+                            <t t-if="state.employee.is_manager">
+                                <button class="sidebar-submenu-btn" data-action="payslip_recommendation">Payslip Recommendation</button>
+                            </t>
+                        </div>
+                    </div>
+
+                    <!-- Requisition -->
+                    <t t-if="state.employee.can_use_requisition">
+                        <div class="sidebar-nav-item has-submenu">
+                            <button class="sidebar-nav-btn sidebar-submenu-toggle">
+                                <span class="nav-icon fa fa-file-text-o"/>
+                                <span class="nav-label">Requisition</span>
+                                <span class="fa fa-angle-down submenu-indicator"/>
+                            </button>
+                            <div class="sidebar-submenu">
+                                <button class="sidebar-submenu-btn" data-action="requisition_request">Requisition Request</button>
+                                <t t-if="state.employee.can_approve_requisition">
+                                    <button class="sidebar-submenu-btn d-flex justify-content-between align-items-center" data-action="requisition_department_approval">
+                                        <span>Department Approval</span>
+                                        <t t-if="state.employee.pending_requisition_count">
+                                            <span class="badge badge-pill" style="background:#f59e0b; color:#fff; font-size:0.72rem; padding:2px 7px; border-radius:10px;"><t t-esc="state.employee.pending_requisition_count"/></span>
+                                        </t>
+                                    </button>
+                                </t>
+                            </div>
+                            <div class="sidebar-hover-tooltip floating-submenu">
+                                <div class="tooltip-title"><i class="fa fa-thumb-tack"/> Requisition</div>
+                                <button class="sidebar-submenu-btn" data-action="requisition_request">Requisition Request</button>
+                                <t t-if="state.employee.can_approve_requisition">
+                                    <button class="sidebar-submenu-btn d-flex justify-content-between align-items-center" data-action="requisition_department_approval">
+                                        <span>Department Approval</span>
+                                        <t t-if="state.employee.pending_requisition_count">
+                                            <span class="badge badge-pill" style="background:#f59e0b; color:#fff; font-size:0.72rem; padding:2px 7px; border-radius:10px;"><t t-esc="state.employee.pending_requisition_count"/></span>
+                                        </t>
+                                    </button>
+                                </t>
+                            </div>
+                        </div>
+                    </t>
+
+                    <!-- Settlement -->
+                    <div class="sidebar-nav-item has-submenu">
+                        <button class="sidebar-nav-btn sidebar-submenu-toggle">
+                            <span class="nav-icon fa fa-handshake-o"/>
+                            <span class="nav-label">Settlement</span>
+                            <span class="fa fa-angle-down submenu-indicator"/>
+                        </button>
+                        <div class="sidebar-submenu">
+                            <button class="sidebar-submenu-btn" data-action="my_resignation">My Resignation</button>
+                            <t t-if="state.employee.is_manager">
+                                <button class="sidebar-submenu-btn" data-action="resignation_approval">Resignation Approval</button>
+                            </t>
+                        </div>
+                        <div class="sidebar-hover-tooltip floating-submenu">
+                            <div class="tooltip-title"><i class="fa fa-thumb-tack"/> Settlement</div>
+                            <button class="sidebar-submenu-btn" data-action="my_resignation">My Resignation</button>
+                            <t t-if="state.employee.is_manager">
+                                <button class="sidebar-submenu-btn" data-action="resignation_approval">Resignation Approval</button>
+                            </t>
+                        </div>
+                    </div>
+
+                    <!-- Self-Learning -->
+                    <div class="sidebar-nav-item has-submenu">
+                        <button class="sidebar-nav-btn sidebar-submenu-toggle">
+                            <span class="nav-icon fa fa-graduation-cap"/>
+                            <span class="nav-label">Self-Learning</span>
+                            <span class="fa fa-angle-down submenu-indicator"/>
+                        </button>
+                        <div class="sidebar-submenu">
+                            <button class="sidebar-submenu-btn" data-action="self_training">Self Training</button>
+                            <button class="sidebar-submenu-btn" data-action="all_training">All Training</button>
+                        </div>
+                        <div class="sidebar-hover-tooltip floating-submenu">
+                            <div class="tooltip-title"><i class="fa fa-thumb-tack"/> Self-Learning</div>
+                            <button class="sidebar-submenu-btn" data-action="self_training">Self Training</button>
+                            <button class="sidebar-submenu-btn" data-action="all_training">All Training</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== MAIN CONTENT ===== -->
+            <div class="dashboard_content">
+                <!-- Dashboard Top Bar (Hamburger + Breadcrumb) -->
+                <div class="ess-top-bar d-flex align-items-center mb-3">
+                    <button class="mobile_hamburger btn btn-sm mr-2" aria-label="Toggle navigation" title="Toggle navigation">
+                        <span class="fa fa-bars"/>
+                    </button>
+                    <div class="ess-breadcrumb m-0 p-0 flex-grow-1">
+                        <span id="current_breadcrumb">Dashboard</span>
+                    </div>
+                </div>
+
+                <!-- Section My Profile (Complete Profile Page) -->
+                <div class="section-my-profile" style="display:none;">
+                    <!-- Hero Profile Card -->
+                    <div class="mp-hero-card">
+                        <div class="mp-hero-left">
+                            <div class="mp-avatar-wrapper" style="position: relative;">
+                                <img class="mp-hero-avatar" alt="" t-att-src="'data:image/png;base64,'+state.employee.image_1920"/>
+                                <div class="mp-avatar-edit-overlay" title="Change Profile Picture">
+                                    <i class="fa fa-camera"></i> Edit
+                                </div>
+                                <input type="file" id="mp_avatar_upload" accept="image/*" style="display:none;"/>
+                            </div>
+                            <t t-if="state.employee.active !== false">
+                                <span class="mp-badge-active"><i class="fa fa-check"/> Active</span>
+                            </t>
+                            <t t-if="state.employee.active === false">
+                                <span class="mp-badge-inactive"><i class="fa fa-times"/> Inactive</span>
+                            </t>
+                        </div>
+                        <div class="mp-hero-right">
+                            <div class="mp-hero-header">
+                                <h1 class="mp-hero-name"><t t-esc="state.employee.name"/></h1>
+                                <div class="mp-hero-pills">
+                                    <t t-if="state.employee.job_id">
+                                        <span class="mp-pill mp-pill-primary"><i class="fa fa-briefcase"/> <t t-esc="state.employee.job_id[1]"/></span>
+                                    </t>
+                                    <t t-if="state.employee.department_id">
+                                        <span class="mp-pill mp-pill-muted"><i class="fa fa-sitemap"/> <t t-esc="state.employee.department_id[1]"/></span>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Info Grid -->
+                    <div class="mp-info-card">
+                        <div class="mp-info-card-header">
+                            <h3><i class="fa fa-address-card-o"/> Employee Information</h3>
+                        </div>
+                        <div class="mp-info-grid">
+                            <div class="mp-info-item">
+                                <i class="fa fa-id-card-o mp-info-icon"/>
+                                <div>
+                                    <span class="mp-info-label">Employee ID</span>
+                                    <span class="mp-info-value">
+                                        <t t-if="state.employee.employee_id"><t t-esc="state.employee.employee_id"/></t>
+                                        <t t-if="!state.employee.employee_id">—</t>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="mp-info-item">
+                                <i class="fa fa-envelope mp-info-icon"/>
+                                <div>
+                                    <span class="mp-info-label">Work Email</span>
+                                    <span class="mp-info-value">
+                                        <t t-if="state.employee.work_email"><t t-esc="state.employee.work_email"/></t>
+                                        <t t-if="!state.employee.work_email">—</t>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="mp-info-item">
+                                <i class="fa fa-phone mp-info-icon"/>
+                                <div>
+                                    <span class="mp-info-label">Work Phone</span>
+                                    <span class="mp-info-value">
+                                        <t t-if="state.employee.work_phone"><t t-esc="state.employee.work_phone"/></t>
+                                        <t t-if="!state.employee.work_phone">—</t>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="mp-info-item">
+                                <i class="fa fa-mobile mp-info-icon"/>
+                                <div>
+                                    <span class="mp-info-label">Mobile</span>
+                                    <span class="mp-info-value">
+                                        <t t-if="state.employee.mobile_phone"><t t-esc="state.employee.mobile_phone"/></t>
+                                        <t t-if="!state.employee.mobile_phone">—</t>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="mp-info-item">
+                                <i class="fa fa-cubes mp-info-icon"/>
+                                <div>
+                                    <span class="mp-info-label">Department</span>
+                                    <span class="mp-info-value">
+                                        <t t-if="state.employee.department_id"><t t-esc="state.employee.department_id[1]"/></t>
+                                        <t t-if="!state.employee.department_id">—</t>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="mp-info-item">
+                                <i class="fa fa-briefcase mp-info-icon"/>
+                                <div>
+                                    <span class="mp-info-label">Job Position</span>
+                                    <span class="mp-info-value">
+                                        <t t-if="state.employee.job_id"><t t-esc="state.employee.job_id[1]"/></t>
+                                        <t t-if="!state.employee.job_id">—</t>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="mp-info-item">
+                                <i class="fa fa-map-marker mp-info-icon"/>
+                                <div>
+                                    <span class="mp-info-label">Work Location</span>
+                                    <span class="mp-info-value">
+                                        <t t-if="state.employee.work_location_id"><t t-esc="state.employee.work_location_id[1]"/></t>
+                                        <t t-if="!state.employee.work_location_id">—</t>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="mp-info-item">
+                                <i class="fa fa-user mp-info-icon"/>
+                                <div>
+                                    <span class="mp-info-label">Supervisor</span>
+                                    <span class="mp-info-value">
+                                        <t t-if="state.employee.parent_id"><t t-esc="state.employee.parent_id[1]"/></t>
+                                        <t t-if="!state.employee.parent_id">—</t>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="mp-info-item">
+                                <i class="fa fa-venus-mars mp-info-icon"/>
+                                <div>
+                                    <span class="mp-info-label">Gender</span>
+                                    <span class="mp-info-value" style="text-transform:capitalize;">
+                                        <t t-if="state.employee.gender"><t t-esc="state.employee.gender"/></t>
+                                        <t t-if="!state.employee.gender">—</t>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="mp-info-item">
+                                <i class="fa fa-birthday-cake mp-info-icon"/>
+                                <div>
+                                    <span class="mp-info-label">Date of Birth</span>
+                                    <span class="mp-info-value">
+                                        <t t-if="state.employee.birthday"><t t-esc="state.employee.birthday"/></t>
+                                        <t t-if="!state.employee.birthday">—</t>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="mp-info-item">
+                                <i class="fa fa-calendar mp-info-icon"/>
+                                <div>
+                                    <span class="mp-info-label">Joining Date</span>
+                                    <span class="mp-info-value">
+                                        <t t-if="state.employee.joining_date"><t t-esc="state.employee.joining_date"/></t>
+                                        <t t-if="!state.employee.joining_date">—</t>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="mp-info-item">
+                                <i class="fa fa-clock-o mp-info-icon"/>
+                                <div>
+                                    <span class="mp-info-label">Service Duration</span>
+                                    <span class="mp-info-value">
+                                        <t t-if="state.employee.experience"><t t-esc="state.employee.experience"/></t>
+                                        <t t-if="!state.employee.experience">—</t>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Personal Details (Combined) -->
+                    <div class="row mt-4">
+                        <div class="col-12 mb-4">
+                            <div class="mp-edit-card">
+                                <div class="mp-edit-card-header">
+                                    <h3><i class="fa fa-id-card-o"/> Personal Details</h3>
+                                    <div>
+                                        <button class="btn btn-sm mp-btn-edit edit-profile-btn" data-section="work_info"><i class="fa fa-pencil"/> Edit</button>
+                                        <button class="btn btn-sm mp-btn-save save-profile-btn d-none" data-section="work_info"><i class="fa fa-check"/> Save</button>
+                                    </div>
+                                </div>
+                                <div class="mp-edit-grid mp-edit-grid-2col" id="form_work_info">
+                                    <div class="form-group">
+                                        <label><i class="fa fa-venus-mars"/> Gender</label>
+                                        <span class="view-mode" style="text-transform:capitalize;"><t t-esc="state.employee.gender || '—'"/></span>
+                                        <select class="form-control edit-mode d-none" name="gender">
+                                            <option value="" t-att-selected="!state.employee.gender ? 'selected' : undefined">-- Select --</option>
+                                            <option value="male" t-att-selected="state.employee.gender == 'male' ? 'selected' : undefined">Male</option>
+                                            <option value="female" t-att-selected="state.employee.gender == 'female' ? 'selected' : undefined">Female</option>
+                                            <option value="other" t-att-selected="state.employee.gender == 'other' ? 'selected' : undefined">Other</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label><i class="fa fa-globe"/> Nationality</label>
+                                        <span class="view-mode"><t t-if="state.employee.country_id"><t t-esc="state.employee.country_id[1]"/></t><t t-else="">—</t></span>
+                                        <select class="form-control edit-mode d-none" name="country_id">
+                                            <option value="">-- Select --</option>
+                                            <t t-if="state.employee.country_list">
+                                                <t t-foreach="state.employee.country_list" t-as="country" t-key="country.id">
+                                                    <option t-att-value="country.id" t-att-selected="state.employee.country_id and state.employee.country_id[0] == country.id ? 'selected' : undefined"><t t-esc="country.name"/></option>
+                                                </t>
+                                            </t>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label><i class="fa fa-heart"/> Marital Status</label>
+                                        <span class="view-mode" style="text-transform:capitalize;"><t t-esc="state.employee.marital || '—'"/></span>
+                                        <select class="form-control edit-mode d-none" name="marital">
+                                            <option value="" t-att-selected="!state.employee.marital ? 'selected' : undefined">-- Select --</option>
+                                            <option value="single" t-att-selected="state.employee.marital == 'single' ? 'selected' : undefined">Single</option>
+                                            <option value="married" t-att-selected="state.employee.marital == 'married' ? 'selected' : undefined">Married</option>
+                                            <option value="cohabitant" t-att-selected="state.employee.marital == 'cohabitant' ? 'selected' : undefined">Legal Cohabitant</option>
+                                            <option value="widower" t-att-selected="state.employee.marital == 'widower' ? 'selected' : undefined">Widower</option>
+                                            <option value="divorced" t-att-selected="state.employee.marital == 'divorced' ? 'selected' : undefined">Divorced</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label><i class="fa fa-birthday-cake"/> Date of Birth</label>
+                                        <span class="view-mode"><t t-esc="state.employee.birthday || '—'"/></span>
+                                        <input type="date" class="form-control edit-mode d-none" name="birthday" t-att-value="state.employee.birthday || ''"/>
+                                    </div>
+                                    <div class="form-group">
+                                        <label><i class="fa fa-mobile"/> Mobile</label>
+                                        <span class="view-mode"><t t-esc="state.employee.mobile_phone || '—'"/></span>
+                                        <input type="text" class="form-control edit-mode d-none" name="mobile_phone" t-att-value="state.employee.mobile_phone || ''"/>
+                                    </div>
+                                    <div class="form-group">
+                                        <label><i class="fa fa-user-circle"/> Emergency Contact</label>
+                                        <span class="view-mode"><t t-esc="state.employee.emergency_contact || '—'"/></span>
+                                        <input type="text" class="form-control edit-mode d-none" name="emergency_contact" t-att-value="state.employee.emergency_contact || ''"/>
+                                    </div>
+                                    <div class="form-group">
+                                        <label><i class="fa fa-briefcase"/> Job Position</label>
+                                        <span class="view-mode"><t t-if="state.employee.job_id"><t t-esc="state.employee.job_id[1]"/></t><t t-else="">—</t></span>
+                                        <select class="form-control edit-mode d-none" name="job_id">
+                                            <option value="">-- Select --</option>
+                                            <t t-if="state.employee.job_list">
+                                                <t t-foreach="state.employee.job_list" t-as="job" t-key="job.id">
+                                                    <option t-att-value="job.id" t-att-selected="state.employee.job_id and state.employee.job_id[0] == job.id ? 'selected' : undefined"><t t-esc="job.name"/></option>
+                                                </t>
+                                            </t>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label><i class="fa fa-map-marker"/> Work Location</label>
+                                        <span class="view-mode"><t t-if="state.employee.work_location_id"><t t-esc="state.employee.work_location_id[1]"/></t><t t-else="">—</t></span>
+                                        <select class="form-control edit-mode d-none" name="work_location_id">
+                                            <option value="">-- Select --</option>
+                                            <t t-if="state.employee.work_location_list">
+                                                <t t-foreach="state.employee.work_location_list" t-as="wl" t-key="wl.id">
+                                                    <option t-att-value="wl.id" t-att-selected="state.employee.work_location_id and state.employee.work_location_id[0] == wl.id ? 'selected' : undefined"><t t-esc="wl.name"/></option>
+                                                </t>
+                                            </t>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Education & Working Details -->
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <div class="mp-edit-card">
+                                <div class="mp-edit-card-header">
+                                    <h3><i class="fa fa-graduation-cap"/> Education</h3>
+                                </div>
+                                <div class="ess-resume-timeline" id="profile_education_timeline">
+                                    <!-- Filled by JS -->
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <div class="mp-edit-card">
+                                <div class="mp-edit-card-header">
+                                    <h3><i class="fa fa-briefcase"/> Working Details</h3>
+                                </div>
+                                <div class="ess-resume-timeline" id="profile_experience_timeline">
+                                    <!-- Filled by JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section Dashboard (Attendance Info) -->
+                <div class="section-dashboard">
+                    <!-- Mini Profile for Dashboard ONLY -->
+                    <div class="ess-mini-profile-card mb-3">
+                        <div class="ess-mini-profile-shell">
+                            <div class="ess-mini-profile-hero">
+                                <div class="ess-mini-avatar-rail">
+                                    <div class="ess-mini-avatar-wrapper">
+                                        <img class="ess-mini-avatar" alt="" t-att-src="'data:image/png;base64,'+state.employee.image_1920"/>
+                                    </div>
+                                    <span t-if="state.employee.active !== false" class="ess-mini-status-pill">Active</span>
+                                    <span t-if="state.employee.active === false" class="ess-mini-status-pill ess-mini-status-pill-inactive">Inactive</span>
+                                </div>
+                                <div class="ess-mini-identity">
+                                    <div class="ess-mini-identity-top">
+                                        <h2 class="ess-mini-name"><t t-esc="state.employee.name"/></h2>
+                                    </div>
+                                    <div class="ess-mini-role-row">
+                                        <span class="ess-mini-role-pill">
+                                            <i class="fa fa-briefcase"/>
+                                            <t t-esc="state.employee.job_id ? state.employee.job_id[1] : 'Employee'"/>
+                                        </span>
+                                        <span class="ess-mini-role-pill ess-mini-role-pill-muted">
+                                            <i class="fa fa-sitemap"/>
+                                            <t t-esc="state.employee.department_id ? state.employee.department_id[1] : '—'"/>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="ess-mini-meta-grid">
+                                <div class="ess-mini-meta-item">
+                                    <span class="ess-mini-meta-label">Employee ID</span>
+                                    <span class="ess-mini-meta-value">
+                                        <span class="ess-meta-icon-box em-id"><i class="fa fa-id-card-o"/></span>
+                                        <span class="ess-meta-text-truncate"><t t-esc="state.employee.employee_id || '—'"/></span>
+                                    </span>
+                                </div>
+                                <div class="ess-mini-meta-item">
+                                    <span class="ess-mini-meta-label">Work Email</span>
+                                    <span class="ess-mini-meta-value ess-mini-break" t-att-title="state.employee.work_email || ''">
+                                        <span class="ess-meta-icon-box em-email"><i class="fa fa-envelope-o"/></span>
+                                        <span class="ess-meta-text-truncate"><t t-esc="state.employee.work_email || '—'"/></span>
+                                    </span>
+                                </div>
+                                <div class="ess-mini-meta-item">
+                                    <span class="ess-mini-meta-label">Work Phone</span>
+                                    <span class="ess-mini-meta-value">
+                                        <span class="ess-meta-icon-box em-phone"><i class="fa fa-phone"/></span>
+                                        <span class="ess-meta-text-truncate"><t t-esc="state.employee.work_phone || '—'"/></span>
+                                    </span>
+                                </div>
+                                <div class="ess-mini-meta-item">
+                                    <span class="ess-mini-meta-label">Mobile Phone</span>
+                                    <span class="ess-mini-meta-value">
+                                        <span class="ess-meta-icon-box em-mobile"><i class="fa fa-mobile"/></span>
+                                        <span class="ess-meta-text-truncate"><t t-esc="state.employee.mobile_phone || '—'"/></span>
+                                    </span>
+                                </div>
+                                <div class="ess-mini-meta-item">
+                                    <span class="ess-mini-meta-label">Work Location</span>
+                                    <span class="ess-mini-meta-value" t-att-title="state.employee.work_location_id ? state.employee.work_location_id[1] : ''">
+                                        <span class="ess-meta-icon-box em-location"><i class="fa fa-building-o"/></span>
+                                        <span class="ess-meta-text-truncate"><t t-esc="state.employee.work_location_id ? state.employee.work_location_id[1] : '—'"/></span>
+                                    </span>
+                                </div>
+                                <div class="ess-mini-meta-item">
+                                    <span class="ess-mini-meta-label">Joining Date</span>
+                                    <span class="ess-mini-meta-value">
+                                        <span class="ess-meta-icon-box em-date"><i class="fa fa-calendar"/></span>
+                                        <span class="ess-meta-text-truncate"><t t-esc="state.employee.joining_date || '—'"/></span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="attendance-dashboard-header mb-3">
+                        <h2 class="ess-section-title" style="background: linear-gradient(135deg, #002A5C 0%, #0d47a1 100%); color:#fff; padding:14px 20px; border-radius:10px; margin:0; font-size: 1.15rem; font-weight: 600; box-shadow: 0 4px 12px rgba(0,42,92,0.12); display: flex; align-items: center;"><i class="fa fa-clock-o mr-2"/> Attendance Information</h2>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <!-- Timer Card -->
+                        <div class="col-lg-4 col-12 mb-3">
+                            <div class="att-timer-card h-100">
+                                <div class="att-timer-header">Attendance</div>
+                                <div class="att-current-date" id="att_current_date">Loading...</div>
+                                <div class="att-circular-progress" id="att_circular_progress">
+                                    <svg viewBox="0 0 100 100">
+                                        <circle class="bg" cx="50" cy="50" r="45"></circle>
+                                        <circle class="progress" cx="50" cy="50" r="45" stroke-dasharray="283" stroke-dashoffset="283"></circle>
+                                    </svg>
+                                    <div class="att-time-display">
+                                        <div class="att-time-label">Total Hours</div>
+                                        <div class="att-time-value" id="att_today_hours">00:00:00</div>
+                                    </div>
+                                </div>
+                                <div class="att-action-box w-100 mt-2">
+                                    <button class="att-btn-toggle att-btn-checkin" id="btn_attendance_toggle" title="Check In / Check Out">
+                                        <i class="fa fa-sign-in mr-2" id="att_btn_icon"/>
+                                        <span id="att_btn_text">Check In</span>
+                                    </button>
+                                </div>
+                                <div class="att-punch-status mt-2" id="att_punch_status">
+                                    <!-- Syncs with hr.attendance -->
+                                </div>
+                                <div class="att-biotime-notice mt-2 text-center" id="att_biotime_notice" style="font-size: 0.76rem; color: #475569; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 6px; padding: 6px 10px; line-height: 1.4;">
+                                    <i class="fa fa-info-circle text-primary mr-1"/>
+                                    <span><strong>Biometric Sync:</strong> Machine punch syncs periodically (every 10–15 mins). If you already punched on the device, no need to check in here.</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Stats Grid -->
+                        <div class="col-lg-8 col-12">
+                            <div class="row">
+                                <div class="col-12 col-sm-6 col-md-6 col-xl-4 mb-3">
+                                    <div class="att-stat-card att-stat-card-week">
+                                        <div class="att-stat-header">
+                                            <span>Total Hours (Week)</span>
+                                            <i class="fa fa-clock-o icon"></i>
+                                        </div>
+                                        <div class="att-stat-value" id="att_week_total">00:00 <small>/ 48:00</small></div>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-sm-6 col-md-6 col-xl-4 mb-3">
+                                    <div class="att-stat-card att-stat-card-month">
+                                        <div class="att-stat-header">
+                                            <span>Total Hours (Month)</span>
+                                            <i class="fa fa-calendar icon"></i>
+                                        </div>
+                                        <div class="att-stat-value" id="att_month_total">00:00 <small>/ 208:00</small></div>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-sm-6 col-md-6 col-xl-4 mb-3">
+                                    <div class="att-stat-card att-stat-card-year">
+                                        <div class="att-stat-header">
+                                            <span>Total Hours (Year)</span>
+                                            <i class="fa fa-home icon"></i>
+                                        </div>
+                                        <div class="att-stat-value" id="att_year_total">00:00 <small>/ 2344:00</small></div>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-sm-6 col-md-6 col-xl-4 mb-3">
+                                    <div class="att-stat-card att-stat-card-avg-week">
+                                        <div class="att-stat-header">
+                                            <span>Average Hour (Week)</span>
+                                            <i class="fa fa-circle-o icon"></i>
+                                        </div>
+                                        <div class="att-stat-value" id="att_week_avg">00:00 <small>/ 08:00</small></div>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-sm-6 col-md-6 col-xl-4 mb-3">
+                                    <div class="att-stat-card att-stat-card-avg-month">
+                                        <div class="att-stat-header">
+                                            <span>Average Hour (Month)</span>
+                                            <i class="fa fa-bar-chart icon"></i>
+                                        </div>
+                                        <div class="att-stat-value" id="att_month_avg">00:00 <small>/ 08:00</small></div>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-sm-6 col-md-6 col-xl-4 mb-3">
+                                    <div class="att-stat-card att-stat-card-avg-year">
+                                        <div class="att-stat-header">
+                                            <span>Average Hour (Year)</span>
+                                            <i class="fa fa-bolt icon"></i>
+                                        </div>
+                                        <div class="att-stat-value" id="att_year_avg">00:00 <small>/ 08:00</small></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Daily Attendance Timeline & Productive Hours Card -->
+                            <div class="att-timeline-card mt-1 mb-3">
+                                <div class="att-timeline-metrics">
+                                    <div class="att-metric-item">
+                                        <div class="att-metric-label-group">
+                                            <span class="att-metric-dot dot-gray"></span>
+                                            <span class="att-metric-label">Total</span>
+                                        </div>
+                                        <span class="att-metric-val" id="att_timeline_total">00:00</span>
+                                    </div>
+                                    <div class="att-metric-item">
+                                        <div class="att-metric-label-group">
+                                            <span class="att-metric-dot dot-green"></span>
+                                            <span class="att-metric-label">Productive</span>
+                                        </div>
+                                        <span class="att-metric-val" id="att_timeline_productive">00:00</span>
+                                    </div>
+                                    <div class="att-metric-item">
+                                        <div class="att-metric-label-group">
+                                            <span class="att-metric-dot dot-blue"></span>
+                                            <span class="att-metric-label">Extra Time</span>
+                                        </div>
+                                        <span class="att-metric-val" id="att_timeline_extratime">00:00</span>
+                                    </div>
+                                </div>
+                                <div class="att-timeline-bar-wrapper">
+                                    <div class="att-timeline-track" id="att_timeline_track" title="07:00 AM - 11:00 PM Timeline">
+                                        <!-- Dynamic segments injected by JS -->
+                                    </div>
+                                    <div class="att-timeline-hours-axis">
+                                        <span class="axis-key">07:00</span>
+                                        <span class="axis-odd">08:00</span>
+                                        <span class="axis-mid">09:00</span>
+                                        <span class="axis-odd">10:00</span>
+                                        <span class="axis-key">11:00</span>
+                                        <span class="axis-odd">12:00</span>
+                                        <span class="axis-mid">01:00</span>
+                                        <span class="axis-odd">02:00</span>
+                                        <span class="axis-key">03:00</span>
+                                        <span class="axis-odd">04:00</span>
+                                        <span class="axis-mid">05:00</span>
+                                        <span class="axis-odd">06:00</span>
+                                        <span class="axis-key">07:00</span>
+                                        <span class="axis-odd">08:00</span>
+                                        <span class="axis-mid">09:00</span>
+                                        <span class="axis-odd">10:00</span>
+                                        <span class="axis-key">11:00</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Row: Tables -->
+                    <div class="row">
+                        <div class="col-12 col-xl-6 mb-4">
+                            <div class="att-table-card">
+                                <div class="att-table-header" style="background: linear-gradient(135deg, #002A5C 0%, #0d47a1 100%); padding: 13px 20px;">
+                                    <h3 style="margin: 0; color: #fff; font-size: 15px; font-weight: 600; display: flex; align-items: center;"><i class="fa fa-history mr-2"/> Attendance (Last 7 days)</h3>
+                                </div>
+                                <div class="table-responsive" style="max-height: 320px; overflow-y: auto; overflow-x: auto;">
+                                    <table class="table att-custom-table">
+                                        <thead>
+                                            <tr>
+                                                <th>DATE</th>
+                                                <th>DAY</th>
+                                                <th>IN</th>
+                                                <th>OUT</th>
+                                                <th>REMARKS</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="att_last_7_days_tbody">
+                                            <!-- Filled by JS -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-xl-6 mb-4">
+                            <div class="att-table-card">
+                                <div class="att-table-header" style="background: linear-gradient(135deg, #002A5C 0%, #0d47a1 100%); padding: 13px 20px;">
+                                    <h3 style="margin: 0; color: #fff; font-size: 15px; font-weight: 600; display: flex; align-items: center;"><i class="fa fa-paper-plane-o mr-2"/> My Requests</h3>
+                                </div>
+                                <div class="table-responsive" style="max-height: 320px; overflow-y: auto; overflow-x: auto;">
+                                    <table class="table att-custom-table">
+                                        <thead>
+                                            <tr>
+                                                <th>TYPE</th>
+                                                <th>DAY</th>
+                                                <th>REASON</th>
+                                                <th>STATUS</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="att_my_requests_tbody">
+                                            <!-- Filled by JS -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section Leaves -->
+                <div class="section-leaves" style="display:none;">
+                    <h3 class="ess-section-title">Leave Balance</h3>
+                    <div class="leave-balance-grid" id="leave_balance_cards">
+                        <!-- Filled by JS -->
+                    </div>
+                    
+                    <div class="leave-history-section">
+                        <div class="leave-history-header" style="display: flex; justify-content: space-between; align-items: center; background: white; padding: 15px 20px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-top: 20px;">
+                            <h3 style="margin: 0; font-size: 1.25rem; font-weight: 600; color: #334155;">Leave History</h3>
+                            <div class="leave-actions">
+                                <button class="btn btn-request-leave" style="background-color: #2e3192; color: white; border-radius: 4px; padding: 8px 16px; font-weight: 500;"><i class="fa fa-plus mr-2"/> Request Leave</button>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table ess-table table-striped table-hover mt-3">
+                                <thead>
+                                    <tr>
+                                        <th>SL</th>
+                                        <th>APPLY DATE</th>
+                                        <th>PERIOD</th>
+                                        <th>DAYS</th>
+                                        <th>TYPE</th>
+                                        <th>REASON</th>
+                                        <th>STATUS</th>
+                                        <th>ACTION</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="leave_history_tbody">
+                                    <!-- Filled by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center p-3" style="background: white; border-top: 1px solid #e2e8f0; border-radius: 0 0 8px 8px;">
+                            <div id="leave_history_pagination_info" style="color: #64748b; font-size: 0.875rem; margin-bottom: 6px;"></div>
+                            <div id="leave_history_pagination" class="d-flex flex-wrap" style="gap: 4px;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Request Leave Modal -->
+                <div class="modal fade" id="requestLeaveModal" tabindex="-1" role="dialog" aria-labelledby="requestLeaveModalLabel" aria-hidden="true" style="z-index: 1050;">
+                    <div class="modal-dialog modal-dialog-centered" role="document" style="max-width: 580px;">
+                        <div class="modal-content" style="border-radius: 12px; border: none; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15); overflow: hidden;">
+                            <div class="modal-header" style="background: #002A5C; color: #fff; padding: 16px 20px;">
+                                <h5 class="modal-title m-0" id="requestLeaveModalLabel" style="color: #fff; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+                                    <i class="fa fa-plane"/> Time Off Request
+                                </h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color: #fff; opacity: 1; background: transparent; border: none; font-size: 1.3rem;">
+                                    <span aria-hidden="true"><i class="fa fa-times"/></span>
+                                </button>
+                            </div>
+                            <div class="modal-body p-4" style="background: #fff;">
+                                <form id="form_request_leave">
+                                    <!-- Time Off Type (Blank by default) -->
+                                    <div class="form-group mb-3">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <label class="font-weight-bold m-0" style="color: #4a5568; font-size: 0.85rem; text-transform: uppercase;">Time Off Type <span class="text-danger">*</span></label>
+                                            <span id="lr_modal_balance_badge" style="display: none; background: #eff6ff; color: #1e40af; font-size: 0.78rem; font-weight: 600; padding: 2px 10px; border-radius: 999px;"></span>
+                                        </div>
+                                        <select class="form-control" id="lr_modal_leave_type" required="required" style="border: 1px solid #cbd5e1; border-radius: 6px; height: 40px;">
+                                            <option value="">-- Select Time Off Type --</option>
+                                        </select>
+                                    </div>
+
+                                    <!-- Duration Mode Selector (Shown when leave type supports half_day / hour) -->
+                                    <div class="form-group mb-3" id="lr_modal_unit_wrap" style="display: none;">
+                                        <label class="font-weight-bold mb-1" style="color: #4a5568; font-size: 0.85rem; text-transform: uppercase;">Leave Duration Mode</label>
+                                        <div class="d-flex flex-wrap" style="gap: 10px;">
+                                            <label class="m-0 px-3 py-2" style="display: flex; align-items: center; border: 1px solid #e2e8f0; border-radius: 6px; cursor: pointer; font-size: 0.88rem; font-weight: 500; color: #334155; gap: 6px;">
+                                                <input type="radio" name="lr_unit_mode" value="day" checked="checked"/> Full Day(s)
+                                            </label>
+                                            <label class="m-0 px-3 py-2" id="lr_modal_opt_half_day" style="display: flex; align-items: center; border: 1px solid #e2e8f0; border-radius: 6px; cursor: pointer; font-size: 0.88rem; font-weight: 500; color: #334155; gap: 6px;">
+                                                <input type="radio" name="lr_unit_mode" value="half_day"/> Half Day
+                                            </label>
+                                            <label class="m-0 px-3 py-2" id="lr_modal_opt_hours" style="display: none; align-items: center; border: 1px solid #e2e8f0; border-radius: 6px; cursor: pointer; font-size: 0.88rem; font-weight: 500; color: #334155; gap: 6px;">
+                                                <input type="radio" name="lr_unit_mode" value="hour"/> Custom Hours
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <!-- Dates Row -->
+                                    <div class="row">
+                                        <div class="col-md-6 form-group mb-3" id="lr_modal_date_from_col">
+                                            <label class="font-weight-bold mb-1" id="lr_modal_date_from_label" style="color: #4a5568; font-size: 0.85rem; text-transform: uppercase;">From Date <span class="text-danger">*</span></label>
+                                            <input type="date" class="form-control" id="lr_modal_date_from" required="required" style="border: 1px solid #cbd5e1; border-radius: 6px; height: 40px;"/>
+                                        </div>
+                                        <div class="col-md-6 form-group mb-3" id="lr_modal_date_to_col">
+                                            <label class="font-weight-bold mb-1" style="color: #4a5568; font-size: 0.85rem; text-transform: uppercase;">To Date <span class="text-danger">*</span></label>
+                                            <input type="date" class="form-control" id="lr_modal_date_to" required="required" style="border: 1px solid #cbd5e1; border-radius: 6px; height: 40px;"/>
+                                        </div>
+                                        <div class="col-md-6 form-group mb-3" id="lr_modal_period_col" style="display: none;">
+                                            <label class="font-weight-bold mb-1" style="color: #4a5568; font-size: 0.85rem; text-transform: uppercase;">Day Period <span class="text-danger">*</span></label>
+                                            <select class="form-control" id="lr_modal_date_period" style="border: 1px solid #cbd5e1; border-radius: 6px; height: 40px;">
+                                                <option value="am">1st Half</option>
+                                                <option value="pm">2nd Half</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <!-- Custom Hours Row (Only for Custom Hours mode) -->
+                                    <div class="row" id="lr_modal_hours_row" style="display: none;">
+                                        <div class="col-md-6 form-group mb-3">
+                                            <label class="font-weight-bold mb-1" style="color: #4a5568; font-size: 0.85rem; text-transform: uppercase;">From Hour <span class="text-danger">*</span></label>
+                                            <select class="form-control" id="lr_modal_hour_from" style="border: 1px solid #cbd5e1; border-radius: 6px; height: 40px;"></select>
+                                        </div>
+                                        <div class="col-md-6 form-group mb-3">
+                                            <label class="font-weight-bold mb-1" style="color: #4a5568; font-size: 0.85rem; text-transform: uppercase;">To Hour <span class="text-danger">*</span></label>
+                                            <select class="form-control" id="lr_modal_hour_to" style="border: 1px solid #cbd5e1; border-radius: 6px; height: 40px;"></select>
+                                        </div>
+                                    </div>
+
+                                    <!-- Requested Duration Summary Card -->
+                                    <div class="mb-3 p-3" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span style="color: #475569; font-size: 0.88rem; font-weight: 600;">
+                                                <i class="fa fa-clock-o mr-1" style="color: #002A5C;"/> Requested Duration
+                                            </span>
+                                            <span id="lr_modal_duration_display" style="color: #002A5C; font-size: 0.95rem; font-weight: 700;">--</span>
+                                        </div>
+                                        <div id="lr_modal_sandwich_toggle_wrap" class="mt-2 pt-2" style="display: none; border-top: 1px dashed #cbd5e1;">
+                                            <label class="d-flex align-items-center m-0" style="cursor: pointer; font-size: 0.85rem; color: #334155; gap: 8px;">
+                                                <input type="checkbox" id="lr_modal_sandwich_rule" checked="checked"/>
+                                                <span>Apply Sandwich Rule</span>
+                                            </label>
+                                        </div>
+                                        <div id="lr_modal_sandwich_alert" class="mt-2 px-2 py-1" style="display: none; background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; color: #b45309; font-size: 0.82rem; font-weight: 600;">
+                                            <i class="fa fa-exclamation-triangle mr-1"/> Sandwich Rule is applied (non-working days included).
+                                        </div>
+                                    </div>
+
+                                    <!-- Description / Reason -->
+                                    <div class="form-group mb-3">
+                                        <label class="font-weight-bold mb-1" style="color: #4a5568; font-size: 0.85rem; text-transform: uppercase;">Description / Reason</label>
+                                        <textarea class="form-control" id="lr_modal_reason" rows="3" placeholder="Add a reason or description for your leave..." style="border: 1px solid #cbd5e1; border-radius: 6px; resize: vertical;"></textarea>
+                                    </div>
+
+                                    <!-- Supporting Document Upload (Shown dynamically when supported / required) -->
+                                    <div class="form-group mb-1" id="lr_modal_attachment_wrap" style="display: none;">
+                                        <label class="font-weight-bold mb-1" style="color: #4a5568; font-size: 0.85rem; text-transform: uppercase;">
+                                            Supporting Document <span id="lr_modal_doc_req_star" class="text-danger" style="display: none;">*</span>
+                                        </label>
+                                        <div class="custom-file-upload-box p-2" style="border: 1px dashed #94a3b8; border-radius: 6px; background: #f8fafc;">
+                                            <input type="file" id="lr_modal_attachments" multiple="multiple" class="form-control-file" style="font-size: 0.85rem;"/>
+                                        </div>
+                                        <div id="lr_modal_attachment_list" class="d-flex flex-wrap mt-2" style="gap: 6px;"></div>
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="modal-footer d-flex flex-column flex-md-row justify-content-md-end" style="background: #f8fafc; border-top: 1px solid #e2e8f0; padding: 14px 20px;">
+                                <button type="button" class="btn btn-light mb-2 mb-md-0 mr-md-2 w-100 w-md-auto px-4" data-dismiss="modal" style="border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 500;">Discard</button>
+                                <button type="button" class="btn text-white w-100 w-md-auto px-4 m-0" id="btn_submit_leave_request" style="background: #002A5C; font-weight: 600; border-radius: 6px;">
+                                    <i class="fa fa-check mr-1"/> Save Request
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section Attendance -->
+                <div class="section-attendance" style="display:none;">
+                    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center mb-4 p-3" style="background: white; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); gap: 12px;">
+                        <h3 style="margin: 0; font-size: 1.25rem; font-weight: 600; color: #334155;">Attendance Tracking</h3>
+                        <div class="d-flex flex-wrap align-items-center attendance-toolbar-inputs" style="gap: 8px;">
+                            <div class="input-group input-group-sm" style="width: auto;">
+                                <div class="input-group-prepend"><span class="input-group-text"><i class="fa fa-calendar"></i></span></div>
+                                <input type="date" id="attendance_filter_from" class="form-control" title="From Date"/>
+                            </div>
+                            <div class="input-group input-group-sm" style="width: auto;">
+                                <div class="input-group-prepend"><span class="input-group-text"><i class="fa fa-calendar"></i></span></div>
+                                <input type="date" id="attendance_filter_to" class="form-control" title="To Date"/>
+                            </div>
+                            <select id="attendance_filter_status" class="form-control form-control-sm" style="width: auto;" title="Status">
+                                <option value="all">All Status</option>
+                                <option value="Present">Present</option>
+                                <option value="Late">Late</option>
+                                <option value="Early">Early</option>
+                                <option value="Absent">Absent</option>
+                                <option value="Weekend">Weekend</option>
+                                <option value="Leave">Leave</option>
+                                <option value="Holiday">Holiday</option>
+                            </select>
+                            <button id="btn_filter_attendance" class="btn btn-sm" style="background-color: #2e3192; color: white; border-radius: 4px; padding: 4px 14px; font-weight: 500;"><i class="fa fa-filter"/> Filter</button>
+                        </div>
+                    </div>
+                    <div class="attendance-history-section dashboard-card" style="box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-radius: 8px; overflow: hidden; padding: 0;">
+                        <div class="table-responsive">
+                            <table class="table table-hover attendance-table m-0" style="background: white; white-space: nowrap;">
+                                <thead style="background-color: #2e3192; color: white;">
+                                    <tr>
+                                        <th style="padding: 10px; font-weight: 500;">SL</th>
+                                        <th style="padding: 10px; font-weight: 500;">DATE</th>
+                                        <th style="padding: 10px; font-weight: 500;">SCHEDULE</th>
+                                        <th style="padding: 10px; font-weight: 500;">IN - OUT</th>
+                                        <th style="padding: 10px; font-weight: 500;">TOTAL HOUR</th>
+                                        <th style="padding: 10px; font-weight: 500;">REMARKS</th>
+                                        <th style="padding: 10px; font-weight: 500;">IN TYPE</th>
+                                        <th style="padding: 10px; font-weight: 500;">OUT TYPE</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="attendance_history_tbody" style="color: #475569;">
+                                    <tr><td colspan="8" class="text-center" style="padding: 20px;">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center" style="padding: 15px 20px; background: white; border-top: 1px solid #e2e8f0;">
+                            <div id="attendance_tracking_pagination_info" style="color: #64748b; font-size: 0.875rem; margin-bottom: 10px;">
+                                Showing 0 to 0 of 0
+                            </div>
+                            <div id="attendance_tracking_pagination_controls" class="d-flex flex-wrap" style="gap: 4px;">
+                                <!-- Pagination buttons injected by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section Team Attendance -->
+                <div class="section-team-attendance" style="display:none;">
+                    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center mb-4 p-3" style="background: white; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); gap: 12px;">
+                        <div>
+                            <h3 style="margin: 0; font-size: 1.25rem; font-weight: 600; color: #334155;">Team Attendance</h3>
+                            <div id="team_attendance_subtitle" style="color: #64748b; font-size: 0.875rem; margin-top: 4px;">Direct reports attendance overview</div>
+                        </div>
+                        <div class="d-flex flex-wrap align-items-center team-attendance-toolbar-inputs" style="gap: 8px;">
+                            <div class="input-group input-group-sm" style="width: auto;">
+                                <div class="input-group-prepend"><span class="input-group-text"><i class="fa fa-calendar"></i></span></div>
+                                <input type="date" id="team_attendance_filter_from" class="form-control" title="From Date"/>
+                            </div>
+                            <div class="input-group input-group-sm" style="width: auto;">
+                                <div class="input-group-prepend"><span class="input-group-text"><i class="fa fa-calendar"></i></span></div>
+                                <input type="date" id="team_attendance_filter_to" class="form-control" title="To Date"/>
+                            </div>
+                            <select id="team_attendance_filter_status" class="form-control form-control-sm" style="width: auto;" title="Status">
+                                <option value="all">All Status</option>
+                                <option value="Present">Present</option>
+                                <option value="Late">Late</option>
+                                <option value="Early">Early</option>
+                                <option value="Absent">Absent</option>
+                                <option value="Weekend">Weekend</option>
+                                <option value="Leave">Leave</option>
+                                <option value="Holiday">Holiday</option>
+                            </select>
+                            <button id="btn_filter_team_attendance" class="btn btn-sm" style="background-color: #2e3192; color: white; border-radius: 4px; padding: 4px 14px; font-weight: 500;"><i class="fa fa-filter"/> Filter</button>
+                        </div>
+                    </div>
+
+                    <div class="row mb-4" id="team_attendance_summary_cards">
+                        <div class="col-6 col-sm-4 col-xl-2 mb-3">
+                            <div style="background:white; border-radius:8px; padding:16px; box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+                                <div style="color:#64748b; font-size:0.8rem; font-weight:600;">TEAM MEMBERS</div>
+                                <div id="team_summary_members" style="font-size:1.5rem; font-weight:700; color:#334155;">0</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-sm-4 col-xl-2 mb-3">
+                            <div style="background:white; border-radius:8px; padding:16px; box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+                                <div style="color:#64748b; font-size:0.8rem; font-weight:600;">PRESENT DAYS</div>
+                                <div id="team_summary_present" style="font-size:1.5rem; font-weight:700; color:#16a34a;">0</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-sm-4 col-xl-2 mb-3">
+                            <div style="background:white; border-radius:8px; padding:16px; box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+                                <div style="color:#64748b; font-size:0.8rem; font-weight:600;">ABSENT DAYS</div>
+                                <div id="team_summary_absent" style="font-size:1.5rem; font-weight:700; color:#dc2626;">0</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-sm-4 col-xl-2 mb-3">
+                            <div style="background:white; border-radius:8px; padding:16px; box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+                                <div style="color:#64748b; font-size:0.8rem; font-weight:600;">LATE DAYS</div>
+                                <div id="team_summary_late" style="font-size:1.5rem; font-weight:700; color:#d97706;">0</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-sm-4 col-xl-2 mb-3">
+                            <div style="background:white; border-radius:8px; padding:16px; box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+                                <div style="color:#64748b; font-size:0.8rem; font-weight:600;">TOTAL HOURS</div>
+                                <div id="team_summary_total_hours" style="font-size:1.5rem; font-weight:700; color:#2e3192;">0</div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-sm-4 col-xl-2 mb-3">
+                            <div style="background:white; border-radius:8px; padding:16px; box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+                                <div style="color:#64748b; font-size:0.8rem; font-weight:600;">AVG HOURS</div>
+                                <div id="team_summary_avg_hours" style="font-size:1.5rem; font-weight:700; color:#0f766e;">0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="team_attendance_list_panel" class="dashboard-card" style="box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-radius: 8px; overflow: hidden; padding: 0;">
+                        <div class="table-responsive">
+                            <table class="table table-hover attendance-table m-0" style="background: white; white-space: nowrap;">
+                                <thead style="background-color: #2e3192; color: white;">
+                                    <tr>
+                                        <th style="padding: 10px; font-weight: 500;">SL</th>
+                                        <th style="padding: 10px; font-weight: 500;">EMPLOYEE</th>
+                                        <th style="padding: 10px; font-weight: 500;">DEPARTMENT</th>
+                                        <th style="padding: 10px; font-weight: 500;">JOB POSITION</th>
+                                        <th style="padding: 10px; font-weight: 500;">CONTACT</th>
+                                        <th style="padding: 10px; font-weight: 500;">PRESENT</th>
+                                        <th style="padding: 10px; font-weight: 500;">AVG HOURS</th>
+                                        <th style="padding: 10px; font-weight: 500;" class="text-center">ACTION</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="team_attendance_employee_tbody" style="color: #475569;">
+                                    <tr><td colspan="8" class="text-center" style="padding: 20px;">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center" style="padding: 15px 20px; background: white; border-top: 1px solid #e2e8f0;">
+                            <div id="team_attendance_employee_pagination_info" style="color: #64748b; font-size: 0.875rem; margin-bottom: 10px;">Showing 0 to 0 of 0</div>
+                            <div id="team_attendance_employee_pagination_controls" class="d-flex flex-wrap" style="gap: 4px;"></div>
+                        </div>
+                    </div>
+
+                    <div id="team_attendance_detail_panel" style="display:none;">
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-3" style="background:white; padding:15px 20px; border-radius:8px; box-shadow:0 1px 3px rgba(0,0,0,0.1);">
+                            <div>
+                                <h3 id="team_detail_employee_name" style="margin:0; font-size:1.15rem; font-weight:700; color:#334155;">Employee Attendance</h3>
+                                <div id="team_detail_employee_meta" style="color:#64748b; font-size:0.875rem; margin-top:4px;"></div>
+                            </div>
+                            <button id="btn_team_attendance_back" class="btn btn-sm mt-3 mt-md-0" style="background:#64748b; color:white; border-radius:4px; padding:5px 12px; font-weight:500;"><i class="fa fa-arrow-left"/> Back to Team</button>
+                        </div>
+                        <div class="row mb-4">
+                            <div class="col-6 col-sm-4 col-lg-3 mb-3"><div style="background:white; border-radius:8px; padding:14px; box-shadow:0 1px 3px rgba(0,0,0,0.1);"><div style="color:#64748b; font-size:0.75rem; font-weight:600;">TOTAL DAYS</div><div id="team_detail_total_days" style="font-size:1.35rem; font-weight:700;">0</div></div></div>
+                            <div class="col-6 col-sm-4 col-lg-3 mb-3"><div style="background:white; border-radius:8px; padding:14px; box-shadow:0 1px 3px rgba(0,0,0,0.1);"><div style="color:#64748b; font-size:0.75rem; font-weight:600;">PRESENT</div><div id="team_detail_present_days" style="font-size:1.35rem; font-weight:700; color:#16a34a;">0</div></div></div>
+                            <div class="col-6 col-sm-4 col-lg-3 mb-3"><div style="background:white; border-radius:8px; padding:14px; box-shadow:0 1px 3px rgba(0,0,0,0.1);"><div style="color:#64748b; font-size:0.75rem; font-weight:600;">ABSENT</div><div id="team_detail_absent_days" style="font-size:1.35rem; font-weight:700; color:#dc2626;">0</div></div></div>
+                            <div class="col-6 col-sm-4 col-lg-3 mb-3"><div style="background:white; border-radius:8px; padding:14px; box-shadow:0 1px 3px rgba(0,0,0,0.1);"><div style="color:#64748b; font-size:0.75rem; font-weight:600;">LATE</div><div id="team_detail_late_days" style="font-size:1.35rem; font-weight:700; color:#d97706;">0</div></div></div>
+                            <div class="col-6 col-sm-4 col-lg-3 mb-3"><div style="background:white; border-radius:8px; padding:14px; box-shadow:0 1px 3px rgba(0,0,0,0.1);"><div style="color:#64748b; font-size:0.75rem; font-weight:600;">EARLY</div><div id="team_detail_early_days" style="font-size:1.35rem; font-weight:700; color:#d97706;">0</div></div></div>
+                            <div class="col-6 col-sm-4 col-lg-3 mb-3"><div style="background:white; border-radius:8px; padding:14px; box-shadow:0 1px 3px rgba(0,0,0,0.1);"><div style="color:#64748b; font-size:0.75rem; font-weight:600;">LEAVE</div><div id="team_detail_leave_days" style="font-size:1.35rem; font-weight:700; color:#2563eb;">0</div></div></div>
+                            <div class="col-6 col-sm-4 col-lg-3 mb-3"><div style="background:white; border-radius:8px; padding:14px; box-shadow:0 1px 3px rgba(0,0,0,0.1);"><div style="color:#64748b; font-size:0.75rem; font-weight:600;">TOTAL HOURS</div><div id="team_detail_total_hours" style="font-size:1.35rem; font-weight:700; color:#2e3192;">0</div></div></div>
+                            <div class="col-6 col-sm-4 col-lg-3 mb-3"><div style="background:white; border-radius:8px; padding:14px; box-shadow:0 1px 3px rgba(0,0,0,0.1);"><div style="color:#64748b; font-size:0.75rem; font-weight:600;">AVG HOURS</div><div id="team_detail_avg_hours" style="font-size:1.35rem; font-weight:700; color:#0f766e;">0</div></div></div>
+                        </div>
+                        <div class="dashboard-card" style="box-shadow:0 1px 3px rgba(0,0,0,0.1); border-radius:8px; overflow:hidden; padding:0;">
+                            <div class="table-responsive">
+                                <table class="table table-hover attendance-table m-0" style="background:white; white-space:nowrap;">
+                                    <thead style="background-color:#2e3192; color:white;">
+                                        <tr>
+                                            <th style="padding:10px; font-weight:500;">SL</th>
+                                            <th style="padding:10px; font-weight:500;">DATE</th>
+                                            <th style="padding:10px; font-weight:500;">SCHEDULE</th>
+                                            <th style="padding:10px; font-weight:500;">IN - OUT</th>
+                                            <th style="padding:10px; font-weight:500;">TOTAL HOUR</th>
+                                            <th style="padding:10px; font-weight:500;">REMARKS</th>
+                                            <th style="padding:10px; font-weight:500;">IN TYPE</th>
+                                            <th style="padding:10px; font-weight:500;">OUT TYPE</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="team_attendance_detail_tbody" style="color:#475569;">
+                                        <tr><td colspan="8" class="text-center" style="padding:20px;">Loading...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center" style="padding:15px 20px; background:white; border-top:1px solid #e2e8f0;">
+                                <div id="team_attendance_detail_pagination_info" style="color:#64748b; font-size:0.875rem; margin-bottom:10px;">Showing 0 to 0 of 0</div>
+                                <div id="team_attendance_detail_pagination_controls" class="d-flex flex-wrap" style="gap:4px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Manual Attendance Section -->
+                <div class="section-manual-attendance" style="display:none;">
+                    <!-- Header with Title and Button -->
+                    <div class="d-flex justify-content-between align-items-center mb-4" style="background: white; padding: 15px 20px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                        <h3 style="margin: 0; font-size: 1.25rem; font-weight: 600; color: #334155;">Manual Attendance</h3>
+                        <button class="btn" style="background-color: #2e3192; color: white; border-radius: 4px; padding: 8px 16px; font-weight: 500;" data-toggle="modal" data-target="#addManualEntryModal">
+                            <i class="fa fa-plus mr-2"/> Add Manual Entry
+                        </button>
+                    </div>
+                    
+                    <!-- History Table Full Width -->
+                    <div class="dashboard-card" style="box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-radius: 8px; overflow: hidden;">
+                        <div class="table-responsive">
+                            <table class="table table-hover attendance-table m-0" style="background: white; white-space: nowrap;">
+                                <thead style="background-color: #2e3192; color: white;">
+                                    <tr>
+                                        <th style="padding: 15px; font-weight: 500;">SL</th>
+                                        <th style="padding: 15px; font-weight: 500;">TYPE</th>
+                                        <th style="padding: 15px; font-weight: 500;">LOCATION</th>
+                                        <th style="padding: 15px; font-weight: 500;">CHECK IN</th>
+                                        <th style="padding: 15px; font-weight: 500;">CHECK OUT</th>
+                                        <th style="padding: 15px; font-weight: 500;">REASON</th>
+                                        <th style="padding: 15px; font-weight: 500;">STATUS</th>
+                                        <th style="padding: 15px; font-weight: 500;">ACTION</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="manual_attendance_history_tbody" style="color: #475569;">
+                                    <tr><td colspan="8" class="text-center" style="padding: 20px;">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center" style="padding: 15px 20px; background: white; border-top: 1px solid #e2e8f0;">
+                            <div id="manual_attendance_pagination_info" style="color: #64748b; font-size: 0.875rem; margin-bottom: 10px;">
+                                Showing 0 to 0 of 0
+                            </div>
+                            <div id="manual_attendance_pagination_controls" class="d-flex flex-wrap" style="gap: 4px;">
+                                <!-- Pagination buttons injected by JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Add Manual Entry Modal -->
+                    <div class="modal fade" id="addManualEntryModal" tabindex="-1" role="dialog" aria-labelledby="addManualEntryModalLabel" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered" role="document">
+                            <div class="modal-content" style="border-radius: 8px; border: none; box-shadow: 0 10px 25px rgba(0,0,0,0.2);">
+                                <div class="modal-header" style="border-bottom: 1px solid #e2e8f0; padding: 20px; background-color: #ffffff; border-radius: 8px 8px 0 0;">
+                                    <h5 class="modal-title" id="addManualEntryModalLabel" style="font-weight: 700; color: #1e293b; font-size: 1.25rem;">Add Manual Attendance</h5>
+                                </div>
+                                <form id="manual_attendance_form">
+                                    <div class="modal-body p-3 p-md-4" style="background-color: #ffffff;">
+                                        
+                                        <div class="row">
+                                            <div class="col-12 col-md-6 form-group" style="margin-bottom: 20px;">
+                                                <label style="font-size: 0.75rem; font-weight: 700; color: #475569; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Type <span style="color:#ef4444;">*</span></label>
+                                                <select class="form-control" name="reg_category" required="1" id="reg_category_select" style="border: 1px solid #cbd5e1; border-radius: 4px; padding: 8px 12px; height: auto; box-shadow: none;">
+                                                    <option value="">Select Type...</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-12 col-md-6 form-group" style="margin-bottom: 20px;">
+                                                <label style="font-size: 0.75rem; font-weight: 700; color: #475569; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Location <span style="color:#ef4444;">*</span></label>
+                                                <select class="form-control" name="location_id" required="1" id="reg_location_select" style="border: 1px solid #cbd5e1; border-radius: 4px; padding: 8px 12px; height: auto; box-shadow: none;">
+                                                    <option value="">Select Location...</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="row">
+                                            <div class="col-12 col-md-6 form-group" style="margin-bottom: 20px;">
+                                                <label style="font-size: 0.75rem; font-weight: 700; color: #475569; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Check In <span style="color:#ef4444;">*</span></label>
+                                                <input type="datetime-local" class="form-control w-100" name="from_date" required="1" style="border: 1px solid #cbd5e1; border-radius: 4px; padding: 8px 12px; height: auto; box-shadow: none;"/>
+                                            </div>
+                                            <div class="col-12 col-md-6 form-group" style="margin-bottom: 20px;">
+                                                <label style="font-size: 0.75rem; font-weight: 700; color: #475569; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Check Out <span style="color:#ef4444;">*</span></label>
+                                                <input type="datetime-local" class="form-control w-100" name="to_date" required="1" style="border: 1px solid #cbd5e1; border-radius: 4px; padding: 8px 12px; height: auto; box-shadow: none;"/>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="form-group mb-0">
+                                            <label style="font-size: 0.75rem; font-weight: 700; color: #475569; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Reason <span style="color:#ef4444;">*</span></label>
+                                            <textarea class="form-control" name="reg_reason" required="1" rows="3" placeholder="Enter reason..." style="border: 1px solid #cbd5e1; border-radius: 4px; padding: 8px 12px; resize: vertical; box-shadow: none;"></textarea>
+                                        </div>
+                                        
+                                    </div>
+                                    <div class="modal-footer d-flex flex-column flex-md-row justify-content-md-end" style="border-top: 1px solid #e2e8f0; padding: 15px 30px; background-color: #ffffff; border-radius: 0 0 8px 8px;">
+                                        <button type="button" class="btn mb-2 mb-md-0 mr-md-2 w-100 w-md-auto" data-dismiss="modal" style="background-color: #64748b; color: white; border-radius: 4px; padding: 8px 24px; font-weight: 600; font-size: 1rem;">Close</button>
+                                        <button type="submit" class="btn w-100 w-md-auto m-0" id="btn_submit_manual_attendance" style="background-color: #2e3192; color: white; border-radius: 4px; padding: 8px 24px; font-weight: 600; font-size: 1rem;">Save</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Manual Attendance Approve Section -->
+                <div class="dashboard-section section-manual-attendance-approve" style="display:none;">
+                    <div class="d-flex justify-content-between align-items-center mb-4" style="background: white; padding: 15px 20px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                        <h3 style="margin: 0; font-size: 1.25rem; font-weight: 600; color: #334155;">Manual Attendance Approvals</h3>
+                    </div>
+                    
+                    <div class="dashboard-card" style="box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-radius: 8px; overflow: hidden;">
+                        <div class="table-responsive">
+                            <table class="table table-hover attendance-table m-0" style="background: white; white-space: nowrap;">
+                                <thead style="background-color: #002A5C; color: white;">
+                                    <tr>
+                                        <th style="padding: 15px; font-weight: 500;">SL</th>
+                                        <th style="padding: 15px; font-weight: 500;">EMPLOYEE</th>
+                                        <th style="padding: 15px; font-weight: 500;">TYPE</th>
+                                        <th style="padding: 15px; font-weight: 500;">LOCATION</th>
+                                        <th style="padding: 15px; font-weight: 500;">CHECK IN</th>
+                                        <th style="padding: 15px; font-weight: 500;">CHECK OUT</th>
+                                        <th style="padding: 15px; font-weight: 500;">REASON</th>
+                                        <th style="padding: 15px; font-weight: 500;" class="text-center">ACTION</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="manual_attendance_approve_tbody" style="color: #475569;">
+                                    <tr><td colspan="8" class="text-center" style="padding: 20px;">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center" style="padding: 15px 20px; background: white; border-top: 1px solid #e2e8f0;">
+                            <div id="manual_attendance_approve_pagination_info" style="color: #64748b; font-size: 0.875rem; margin-bottom: 10px;">
+                                Showing 0 to 0 of 0
+                            </div>
+                            <div id="manual_attendance_approve_pagination_controls" class="d-flex flex-wrap" style="gap: 4px;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- NOTE (v18 migration): removed a second, empty, dead
+                     <div class="section-dashboard"></div> that existed here
+                     in the v13 template - confirmed nothing in the JS ever
+                     targeted it (comment claimed "content injected by JS
+                     based on role" but no such injection existed). The real,
+                     populated Dashboard Home section is above. -->
+                <!-- Holidays Section -->
+                <div class="dashboard-section section-holidays" style="display:none;" id="holidays_section">
+                    <div class="attendance-dashboard-header mb-3">
+                        <h2 class="ess-section-title" style="background:#002A5C; color:#fff; padding:15px; border-radius:8px; margin:0;">Holidays</h2>
+                    </div>
+                    <div id="holidays_list_container" class="mt-4">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+                
+                <!-- My Resignation Section -->
+                <div class="dashboard-section section-my-resignation" style="display:none;" id="my_resignation_section">
+                    <div class="attendance-dashboard-header mb-3 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center" style="background:#002A5C; color:#fff; padding:15px 20px; border-radius:8px; margin:0; gap:10px;">
+                        <h2 class="ess-section-title m-0" style="color:#fff; font-size:1.25rem;">My Resignation Requests</h2>
+                        <button class="btn btn-light btn-sm" id="btn_open_resignation_modal" data-toggle="modal" data-target="#createResignationModal" style="font-weight: 600; padding: 6px 16px; border-radius: 6px;">
+                            <i class="fa fa-plus text-primary mr-1"/> Create New
+                        </button>
+                    </div>
+                    <div class="table-responsive mt-4">
+                        <table class="table table-hover table-striped ess-custom-table" id="my_resignation_table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Reference</th>
+                                    <th>Last Day of Employee</th>
+                                    <th>Reason</th>
+                                    <th>Status</th>
+                                    <th class="text-center">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="my_resignation_table_body">
+                                <!-- Filled by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Create Resignation Modal -->
+                <div class="modal fade" id="createResignationModal" tabindex="-1" role="dialog" aria-labelledby="createResignationModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header" style="background: #002A5C; color: #fff;">
+                                <h5 class="modal-title m-0" id="createResignationModalLabel" style="color: #fff;">Create Resignation Request</h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color: #fff; opacity: 1;">
+                                    <span aria-hidden="true"><i class="fa fa-times"></i></span>
+                                </button>
+                            </div>
+                            <div class="modal-body p-4">
+                                <form id="form_create_resignation">
+                                    <div class="form-group mb-4">
+                                        <label for="resignation_expected_date" class="font-weight-bold" style="color: #4a5568; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px;">Last Day of Employee <span class="text-danger">*</span></label>
+                                        <input type="date" class="form-control form-control-lg" id="resignation_expected_date" required="required" style="border: 1px solid #e2e8f0; border-radius: 6px;"/>
+                                    </div>
+                                    <div class="form-group mb-0">
+                                        <label for="resignation_reason" class="font-weight-bold" style="color: #4a5568; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px;">Reason <span class="text-danger">*</span></label>
+                                        <textarea class="form-control form-control-lg" id="resignation_reason" rows="4" required="required" style="border: 1px solid #e2e8f0; border-radius: 6px; resize: none;"></textarea>
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="modal-footer d-flex flex-column flex-md-row justify-content-md-end" style="background: #f8fafc; border-top: 1px solid #e2e8f0;">
+                                <button type="button" class="btn btn-light mb-2 mb-md-0 mr-md-2 w-100 w-md-auto px-4" data-dismiss="modal" style="border: 1px solid #cbd5e1;">Close</button>
+                                <button type="button" class="btn text-white w-100 w-md-auto px-4 m-0" id="btn_submit_resignation" style="background: #002A5C; font-weight: 500;">Submit</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Timesheet Section -->
+                <div class="dashboard-section section-timesheet" style="display:none;" id="timesheet_section">
+                    <div class="attendance-dashboard-header mb-3 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center" style="background:#002A5C; color:#fff; padding:15px 20px; border-radius:8px; margin:0; gap: 10px;">
+                        <div class="d-flex align-items-center" style="gap: 10px;">
+                            <span class="fa fa-calendar-check-o" style="font-size: 1.4rem; color: #60a5fa;"/>
+                            <h2 class="ess-section-title m-0" style="color:#fff; font-size: 1.3rem;">My Timesheet</h2>
+                        </div>
+                        <button class="btn btn-light btn-sm" id="btn_open_timesheet_modal" data-toggle="modal" data-target="#createTimesheetModal" style="font-weight: 600; padding: 6px 16px; border-radius: 6px;">
+                            <i class="fa fa-plus text-primary mr-1"/> New Timesheet
+                        </button>
+                    </div>
+
+                    <!-- Filter & Search Toolbar -->
+                    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center mb-3 p-3" style="background: #ffffff; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border: 1px solid #e2e8f0; gap: 12px;">
+                        <!-- Filter Pills -->
+                        <div class="btn-group btn-group-sm flex-wrap timesheet-filter-group" role="group" id="timesheet_filter_pills">
+                            <button type="button" class="btn btn-sm timesheet-filter-btn active" data-filter="today" style="font-weight: 500; border: 1px solid #cbd5e1;">Today</button>
+                            <button type="button" class="btn btn-sm timesheet-filter-btn" data-filter="week" style="font-weight: 500; border: 1px solid #cbd5e1;">This Week</button>
+                            <button type="button" class="btn btn-sm timesheet-filter-btn" data-filter="month" style="font-weight: 500; border: 1px solid #cbd5e1;">This Month</button>
+                            <button type="button" class="btn btn-sm timesheet-filter-btn" data-filter="all" style="font-weight: 500; border: 1px solid #cbd5e1;">All Timesheets</button>
+                        </div>
+
+                        <!-- Date Filter & Search Input -->
+                        <div class="d-flex flex-wrap align-items-center timesheet-toolbar-inputs" style="gap: 8px;">
+                            <div class="input-group input-group-sm" style="width: auto;">
+                                <div class="input-group-prepend"><span class="input-group-text"><i class="fa fa-calendar"/></span></div>
+                                <input type="date" id="timesheet_filter_from" class="form-control" title="From Date" style="max-width: 145px;"/>
+                            </div>
+                            <div class="input-group input-group-sm" style="width: auto;">
+                                <div class="input-group-prepend"><span class="input-group-text"><i class="fa fa-calendar"/></span></div>
+                                <input type="date" id="timesheet_filter_to" class="form-control" title="To Date" style="max-width: 145px;"/>
+                            </div>
+                            <div class="input-group input-group-sm" style="width: auto;">
+                                <div class="input-group-prepend"><span class="input-group-text"><i class="fa fa-search"/></span></div>
+                                <input type="text" id="timesheet_search_input" class="form-control" placeholder="Search task, project..." style="min-width: 160px;"/>
+                            </div>
+                            <button id="btn_apply_timesheet_filter" class="btn btn-sm" style="background-color: #002A5C; color: white; border-radius: 4px; padding: 4px 14px; font-weight: 500;">
+                                <i class="fa fa-filter mr-1"/> Filter
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Summary Stat Cards -->
+                    <div class="row mb-3" style="margin-left: -5px; margin-right: -5px;">
+                        <div class="col-md-4 col-sm-6 mb-2" style="padding-left: 5px; padding-right: 5px;">
+                            <div style="background: #fff; border: 1px solid #e2e8f0; border-left: 4px solid #002A5C; border-radius: 8px; padding: 12px 16px; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
+                                <div style="font-size: 0.75rem; color: #64748b; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">Total Planned Hours</div>
+                                <div style="font-size: 1.35rem; font-weight: 700; color: #002A5C; margin-top: 2px;" id="timesheet_stat_planned">00:00</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-sm-6 mb-2" style="padding-left: 5px; padding-right: 5px;">
+                            <div style="background: #fff; border: 1px solid #e2e8f0; border-left: 4px solid #059669; border-radius: 8px; padding: 12px 16px; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
+                                <div style="font-size: 0.75rem; color: #64748b; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">Total Actual Hours</div>
+                                <div style="font-size: 1.35rem; font-weight: 700; color: #059669; margin-top: 2px;" id="timesheet_stat_actual">00:00</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-sm-12 mb-2" style="padding-left: 5px; padding-right: 5px;">
+                            <div style="background: #fff; border: 1px solid #e2e8f0; border-left: 4px solid #3b82f6; border-radius: 8px; padding: 12px 16px; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
+                                <div style="font-size: 0.75rem; color: #64748b; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">Total Records</div>
+                                <div style="font-size: 1.35rem; font-weight: 700; color: #1e293b; margin-top: 2px;" id="timesheet_stat_entries">0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Timesheet Table Card -->
+                    <div class="dashboard-card" style="box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-radius: 8px; overflow: hidden; padding: 0; background: #fff; border: 1px solid #e2e8f0;">
+                        <div class="table-responsive">
+                            <table class="table table-hover m-0" style="background: white; white-space: nowrap;" id="my_timesheet_table">
+                                <thead style="background-color: #002A5C; color: white;">
+                                    <tr>
+                                        <th style="padding: 10px 14px; font-weight: 600;">Date</th>
+                                        <th style="padding: 10px 14px; font-weight: 600;">Employee</th>
+                                        <th style="padding: 10px 14px; font-weight: 600;">Task Type</th>
+                                        <th style="padding: 10px 14px; font-weight: 600;">Project</th>
+                                        <th style="padding: 10px 14px; font-weight: 600;">Task</th>
+                                        <th style="padding: 10px 14px; font-weight: 600;">Description</th>
+                                        <th style="padding: 10px 14px; font-weight: 600; text-align: right;">Planned hour(s)</th>
+                                        <th style="padding: 10px 14px; font-weight: 600; text-align: right;">Actual Hour(s)</th>
+                                        <th style="padding: 10px 14px; font-weight: 600; min-width: 140px;">Achievement</th>
+                                        <th style="padding: 10px 14px; font-weight: 600; text-align: center;">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="my_timesheet_table_body" style="color: #475569;">
+                                    <tr><td colspan="10" class="text-center" style="padding: 24px;">Loading timesheet records...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Pagination Footer -->
+                        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center p-3" style="border-top: 1px solid #e2e8f0; background: #f8fafc; font-size: 0.85rem;">
+                            <div class="text-muted mb-2 mb-sm-0" id="timesheet_pagination_info">
+                                Showing 0 to 0 of 0
+                            </div>
+                            <div class="d-flex flex-wrap" id="timesheet_pagination_controls" style="gap: 4px;">
+                                <!-- Pagination buttons rendered by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Create Timesheet Modal -->
+                <div class="modal fade" id="createTimesheetModal" tabindex="-1" role="dialog" aria-labelledby="createTimesheetModalLabel" aria-hidden="true" style="z-index: 1050;">
+                    <div class="modal-dialog modal-dialog-centered" role="document" style="max-width: 600px;">
+                        <div class="modal-content" style="border-radius: 12px; border: none; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15); overflow: hidden;">
+                            <div class="modal-header" style="background: #002A5C; color: #fff; padding: 16px 20px;">
+                                <h5 class="modal-title m-0" id="createTimesheetModalLabel" style="color: #fff; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+                                    <i class="fa fa-calendar-plus-o"/> Log Timesheet
+                                </h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color: #fff; opacity: 1; background: transparent; border: none; font-size: 1.3rem;">
+                                    <span aria-hidden="true"><i class="fa fa-times"/></span>
+                                </button>
+                            </div>
+                            <div class="modal-body p-4" style="background: #fff;">
+                                <form id="form_create_timesheet">
+                                    <div class="row">
+                                        <div class="col-md-6 form-group mb-3">
+                                            <label class="font-weight-bold" style="color: #4a5568; font-size: 0.85rem; text-transform: uppercase;">Date <span class="text-danger">*</span></label>
+                                            <input type="date" class="form-control" id="ts_modal_date" required="required" style="border: 1px solid #e2e8f0; border-radius: 6px;"/>
+                                        </div>
+                                        <div class="col-md-6 form-group mb-3">
+                                            <label class="font-weight-bold" style="color: #4a5568; font-size: 0.85rem; text-transform: uppercase;">Task Type <span class="text-danger">*</span></label>
+                                            <select class="form-control" id="ts_modal_general_task" style="border: 1px solid #e2e8f0; border-radius: 6px;">
+                                                <option value="project">Project</option>
+                                                <option value="general">General</option>
+                                                <option value="valueaddition">Value Addition</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-12 form-group mb-3" id="ts_modal_project_wrap">
+                                            <label class="font-weight-bold" style="color: #4a5568; font-size: 0.85rem; text-transform: uppercase;">Project <span class="text-danger">*</span></label>
+                                            <select class="form-control" id="ts_modal_project_id" style="border: 1px solid #e2e8f0; border-radius: 6px;">
+                                                <option value="">Select Project...</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6 form-group mb-3" id="ts_modal_task_wrap">
+                                            <label class="font-weight-bold" style="color: #4a5568; font-size: 0.85rem; text-transform: uppercase;">Task</label>
+                                            <div class="ts-custom-combobox" id="ts_modal_task_combobox">
+                                                <input type="text"
+                                                       class="form-control ts-searchable-input"
+                                                       id="ts_modal_task_input"
+                                                       placeholder="Select or search task..."
+                                                       autocomplete="off"
+                                                       style="border: 1px solid #e2e8f0; border-radius: 6px; padding-right: 32px;"/>
+                                                <input type="hidden" id="ts_modal_task_id" value=""/>
+                                                <span class="ts-combobox-arrow">
+                                                    <i class="fa fa-chevron-down"/>
+                                                </span>
+                                                <div class="ts-searchable-dropdown" id="ts_modal_task_dropdown"></div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6 form-group mb-3" id="ts_modal_subtask_wrap">
+                                            <label class="font-weight-bold" style="color: #4a5568; font-size: 0.85rem; text-transform: uppercase;">Sub Task</label>
+                                            <div class="ts-custom-combobox" id="ts_modal_subtask_combobox">
+                                                <input type="text"
+                                                       class="form-control ts-searchable-input"
+                                                       id="ts_modal_subtask_input"
+                                                       placeholder="Select or search sub task..."
+                                                       autocomplete="off"
+                                                       style="border: 1px solid #e2e8f0; border-radius: 6px; padding-right: 32px;"/>
+                                                <input type="hidden" id="ts_modal_subtask_id" value=""/>
+                                                <span class="ts-combobox-arrow">
+                                                    <i class="fa fa-chevron-down"/>
+                                                </span>
+                                                <div class="ts-searchable-dropdown" id="ts_modal_subtask_dropdown"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="form-group mb-3">
+                                        <label class="font-weight-bold" style="color: #4a5568; font-size: 0.85rem; text-transform: uppercase;">Description <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" id="ts_modal_name" placeholder="Work summary or description" required="required" style="border: 1px solid #e2e8f0; border-radius: 6px;"/>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6 form-group mb-3">
+                                            <label class="font-weight-bold" style="color: #4a5568; font-size: 0.85rem; text-transform: uppercase;">Planned Hour(s)</label>
+                                            <input type="number" step="0.25" min="0" class="form-control" id="ts_modal_planned_hour" placeholder="0.0" style="border: 1px solid #e2e8f0; border-radius: 6px;"/>
+                                        </div>
+                                        <div class="col-md-6 form-group mb-3">
+                                            <label class="font-weight-bold" style="color: #4a5568; font-size: 0.85rem; text-transform: uppercase;">Actual Hour(s) <span class="text-danger">*</span></label>
+                                            <input type="number" step="0.25" min="0.01" class="form-control" id="ts_modal_unit_amount" placeholder="0.0" required="required" style="border: 1px solid #e2e8f0; border-radius: 6px;"/>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="modal-footer d-flex flex-column flex-md-row justify-content-md-end" style="background: #f8fafc; border-top: 1px solid #e2e8f0;">
+                                <button type="button" class="btn btn-light mb-2 mb-md-0 mr-md-2 w-100 w-md-auto px-4" data-dismiss="modal" style="border: 1px solid #cbd5e1; border-radius: 6px;">Cancel</button>
+                                <button type="button" class="btn text-white w-100 w-md-auto px-4 m-0" id="btn_submit_timesheet" style="background: #002A5C; font-weight: 500; border-radius: 6px;">Save Timesheet</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Pending Leave Approvals Section -->
+                <div class="dashboard-section section-pending-leaves" style="display:none;" id="pending_leaves_section">
+                    <div class="attendance-dashboard-header mb-3 d-flex justify-content-between align-items-center" style="background:#002A5C; color:#fff; padding:15px 20px; border-radius:8px; margin:0;">
+                        <h2 class="ess-section-title m-0" style="color:#fff; font-size: 1.25rem;"><i class="fa fa-plane mr-2"/> Leaves Pending Approval</h2>
+                    </div>
+                    <div class="table-responsive mt-3" style="background: #fff; border-radius: 8px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.06);">
+                        <table class="table table-hover m-0" style="white-space: nowrap;">
+                            <thead style="background-color: #002A5C; color: white;">
+                                <tr>
+                                    <th style="padding: 12px 14px;">#</th>
+                                    <th style="padding: 12px 14px;">Employee</th>
+                                    <th style="padding: 12px 14px;">Leave Type</th>
+                                    <th style="padding: 12px 14px;">Period</th>
+                                    <th style="padding: 12px 14px;">Duration</th>
+                                    <th style="padding: 12px 14px;">Reason</th>
+                                    <th style="padding: 12px 14px;">Status</th>
+                                    <th style="padding: 12px 14px; text-align: center;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pending_leaves_tbody" style="color: #475569;">
+                                <tr><td colspan="8" class="text-center p-4">Loading pending approvals...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- My Payslips Section -->
+                <div class="dashboard-section section-my-payslips" style="display:none;" id="my_payslips_section">
+                    <div class="attendance-dashboard-header mb-3 d-flex justify-content-between align-items-center" style="background:#002A5C; color:#fff; padding:15px 20px; border-radius:8px; margin:0;">
+                        <h2 class="ess-section-title m-0" style="color:#fff; font-size: 1.25rem;"><i class="fa fa-money mr-2"/> My Payslips</h2>
+                    </div>
+                    <div class="table-responsive mt-3" style="background: #fff; border-radius: 8px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.06);">
+                        <table class="table table-hover m-0" style="white-space: nowrap;">
+                            <thead style="background-color: #002A5C; color: white;">
+                                <tr>
+                                    <th style="padding: 12px 14px;">#</th>
+                                    <th style="padding: 12px 14px;">Reference</th>
+                                    <th style="padding: 12px 14px;">Payslip Batch</th>
+                                    <th style="padding: 12px 14px;">Period</th>
+                                    <th style="padding: 12px 14px;">Status</th>
+                                    <th style="padding: 12px 14px; text-align: center;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="my_payslips_tbody" style="color: #475569;">
+                                <tr><td colspan="6" class="text-center p-4">Loading payslips...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Payslip Recommendation Section -->
+                <div class="dashboard-section section-payslip-recommendation" style="display:none;" id="payslip_recommendation_section">
+                    <div class="attendance-dashboard-header mb-3 d-flex justify-content-between align-items-center" style="background:#002A5C; color:#fff; padding:15px 20px; border-radius:8px; margin:0;">
+                        <h2 class="ess-section-title m-0" style="color:#fff; font-size: 1.25rem;"><i class="fa fa-check-square-o mr-2"/> Payslip Recommendation</h2>
+                    </div>
+                    <div class="table-responsive mt-3" style="background: #fff; border-radius: 8px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.06);">
+                        <table class="table table-hover m-0" style="white-space: nowrap;">
+                            <thead style="background-color: #002A5C; color: white;">
+                                <tr>
+                                    <th style="padding: 12px 14px;">#</th>
+                                    <th style="padding: 12px 14px;">Employee</th>
+                                    <th style="padding: 12px 14px;">Payslip Batch</th>
+                                    <th style="padding: 12px 14px;">Period</th>
+                                    <th style="padding: 12px 14px;">Status</th>
+                                    <th style="padding: 12px 14px; text-align: center;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="payslip_recommendation_tbody" style="color: #475569;">
+                                <tr><td colspan="6" class="text-center p-4">Loading recommendations...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Resignation Approval Section -->
+                <div class="dashboard-section section-resignation-approval" style="display:none;" id="resignation_approval_section">
+                    <div class="attendance-dashboard-header mb-3 d-flex justify-content-between align-items-center" style="background:#002A5C; color:#fff; padding:15px 20px; border-radius:8px; margin:0;">
+                        <h2 class="ess-section-title m-0" style="color:#fff; font-size: 1.25rem;"><i class="fa fa-handshake-o mr-2"/> Resignation Approval</h2>
+                    </div>
+                    <div class="table-responsive mt-3" style="background: #fff; border-radius: 8px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.06);">
+                        <table class="table table-hover m-0" style="white-space: nowrap;">
+                            <thead style="background-color: #002A5C; color: white;">
+                                <tr>
+                                    <th style="padding: 12px 14px;">#</th>
+                                    <th style="padding: 12px 14px;">Employee</th>
+                                    <th style="padding: 12px 14px;">Reference</th>
+                                    <th style="padding: 12px 14px;">Last Day</th>
+                                    <th style="padding: 12px 14px;">Reason</th>
+                                    <th style="padding: 12px 14px;">Status</th>
+                                    <th style="padding: 12px 14px; text-align: center;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="resignation_approval_tbody" style="color: #475569;">
+                                <tr><td colspan="7" class="text-center p-4">Loading resignation requests...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Requisition Request Section -->
+                <div class="dashboard-section section-requisition-request" style="display:none;" id="requisition_request_section">
+                    <div class="attendance-dashboard-header mb-3 d-flex justify-content-between align-items-center" style="background:#002A5C; color:#fff; padding:15px 20px; border-radius:8px; margin:0;">
+                        <h2 class="ess-section-title m-0" style="color:#fff; font-size: 1.25rem;"><i class="fa fa-file-text-o mr-2"/> My Requisitions</h2>
+                        <button class="btn btn-sm btn-primary btn-create-requisition" style="background:#00A09D; border-color:#00A09D; font-weight:600; padding:6px 14px; border-radius:6px; box-shadow:0 2px 4px rgba(0,0,0,0.15);">
+                            <i class="fa fa-plus mr-1"/> Create Requisition
+                        </button>
+                    </div>
+                    <div class="table-responsive mt-3" style="background: #fff; border-radius: 8px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.06);">
+                        <table class="table table-hover m-0" style="white-space: nowrap;">
+                            <thead style="background-color: #002A5C; color: white;">
+                                <tr>
+                                    <th style="padding: 12px 14px;">#</th>
+                                    <th style="padding: 12px 14px;">Reference</th>
+                                    <th style="padding: 12px 14px;">Requisition Date</th>
+                                    <th style="padding: 12px 14px;">Location</th>
+                                    <th style="padding: 12px 14px; text-align: center;">Total Items</th>
+                                    <th style="padding: 12px 14px; text-align: center;">Qty Requested</th>
+                                    <th style="padding: 12px 14px; text-align: center;">Qty Received</th>
+                                    <th style="padding: 12px 14px;">Status</th>
+                                    <th style="padding: 12px 14px; text-align: center;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="my_requisitions_tbody" style="color: #475569;">
+                                <tr><td colspan="9" class="text-center p-4">Loading requisitions...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Requisition Department Approval Section -->
+                <div class="dashboard-section section-requisition-approval" style="display:none;" id="requisition_approval_section">
+                    <div class="attendance-dashboard-header mb-3 d-flex justify-content-between align-items-center" style="background:#002A5C; color:#fff; padding:15px 20px; border-radius:8px; margin:0;">
+                        <h2 class="ess-section-title m-0" style="color:#fff; font-size: 1.25rem;"><i class="fa fa-check-square-o mr-2"/> Requisition Department Approval</h2>
+                    </div>
+                    <div class="table-responsive mt-3" style="background: #fff; border-radius: 8px; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.06);">
+                        <table class="table table-hover m-0" style="white-space: nowrap;">
+                            <thead style="background-color: #002A5C; color: white;">
+                                <tr>
+                                    <th style="padding: 12px 14px;">#</th>
+                                    <th style="padding: 12px 14px;">Employee</th>
+                                    <th style="padding: 12px 14px;">Department</th>
+                                    <th style="padding: 12px 14px;">Reference</th>
+                                    <th style="padding: 12px 14px;">Requisition Date</th>
+                                    <th style="padding: 12px 14px;">Location</th>
+                                    <th style="padding: 12px 14px; text-align: center;">Total Items</th>
+                                    <th style="padding: 12px 14px; text-align: center;">Qty Requested</th>
+                                    <th style="padding: 12px 14px;">Status</th>
+                                    <th style="padding: 12px 14px; text-align: center;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="department_requisitions_tbody" style="color: #475569;">
+                                <tr><td colspan="10" class="text-center p-4">Loading pending approvals...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Self Learning Section (Course Catalog) -->
+                <div class="dashboard-section section-self-learning" style="display:none;" id="self_learning_section">
+                    <!-- Top Welcome Banner -->
+                    <div class="welcome-banner mb-3 p-3" style="background:#fff; border:1px solid #e2e8f0; border-radius:10px; box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+                        <h3 style="font-weight:700; color:#1e293b; margin:0; font-size:1.4rem;">Hello, <t t-esc="state.employee.name"/>!</h3>
+                        <p style="color:#64748b; margin:4px 0 0 0; font-size:0.92rem;">Hope you're having a productive day :)</p>
+                    </div>
+
+                    <!-- Header & Filter Bar -->
+                    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center mb-3 pb-2" style="border-bottom:1px solid #e2e8f0; gap:12px;">
+                        <h2 class="m-0 font-weight-bold" id="self_learning_heading" style="color:#0f172a; font-size:1.35rem; display:flex; align-items:center; gap:8px;">
+                            <i class="fa fa-graduation-cap text-primary"/> My Tutorials
+                        </h2>
+                        <div class="d-flex align-items-center" style="gap:10px;">
+                            <select class="form-control form-control-sm" id="self_learning_category_filter" style="min-width:180px; height:34px; border-radius:6px; border:1px solid #cbd5e1; font-weight:500; color:#334155;">
+                                <option value="all">All Categories</option>
+                            </select>
+                            <button class="btn btn-sm btn-outline-secondary" id="btn_refresh_self_learning" title="Refresh Tutorials" style="height:34px; width:36px; padding:0; display:flex; align-items:center; justify-content:center; border-radius:6px; border:1px solid #cbd5e1; background:#fff;">
+                                <i class="fa fa-refresh"/>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Courses Grid Container -->
+                    <div class="self-learning-grid" id="self_learning_grid">
+                        <div class="text-center py-5 text-muted w-100" style="grid-column:1/-1;">
+                            <i class="fa fa-spinner fa-spin fa-2x mb-2 text-primary d-block"></i>
+                            Loading tutorials...
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Course Detail & Lesson Player View -->
+                <div class="dashboard-section section-course-detail" style="display:none;" id="course_detail_section">
+                    <!-- Top Welcome Banner -->
+                    <div class="welcome-banner mb-3 p-3" style="background:#fff; border:1px solid #e2e8f0; border-radius:10px; box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+                        <h3 style="font-weight:700; color:#1e293b; margin:0; font-size:1.4rem;">Hello, <t t-esc="state.employee.name"/>!</h3>
+                        <p style="color:#64748b; margin:4px 0 0 0; font-size:0.92rem;">Hope you're having a productive day :)</p>
+                    </div>
+
+                    <!-- Course Navigation Header Bar -->
+                    <div class="d-flex align-items-center mb-3 p-2 px-3" style="background:#fff; border:1px solid #e2e8f0; border-radius:8px; gap:14px; box-shadow:0 1px 2px rgba(0,0,0,0.03);">
+                        <button class="btn btn-sm btn-outline-secondary btn-back-to-courses" style="font-weight:600; border-radius:6px; display:flex; align-items:center; gap:6px; border:1px solid #cbd5e1; padding:6px 14px; background:#fff;">
+                            <i class="fa fa-arrow-left"></i> Back to Courses
+                        </button>
+                        <h4 class="m-0 font-weight-bold" id="course_detail_title" style="color:#1e293b; font-size:1.15rem;">
+                            Course Name
+                        </h4>
+                    </div>
+
+                    <!-- 2-Column Split: Lessons List vs Player -->
+                    <div class="row" style="margin-left:-8px; margin-right:-8px;">
+                        <!-- Left Column: Lessons List -->
+                        <div class="col-lg-4 col-md-5 mb-3" style="padding-left:8px; padding-right:8px;">
+                            <div class="card border-0" style="border-radius:10px; border:1px solid #e2e8f0; box-shadow:0 1px 3px rgba(0,0,0,0.05); overflow:hidden; background:#fff;">
+                                <div class="card-header py-3 px-3 d-flex align-items-center" style="background:#fff; border-bottom:1px solid #e2e8f0;">
+                                    <h5 class="m-0 font-weight-bold" style="color:#1e293b; font-size:0.98rem; display:flex; align-items:center; gap:8px;">
+                                        <i class="fa fa-list text-primary"></i> Lessons List
+                                    </h5>
+                                </div>
+                                <div class="card-body p-0" id="course_lessons_container" style="max-height:620px; overflow-y:auto;">
+                                    <!-- Dynamic sections & lessons inserted here -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Lesson Player & Content -->
+                        <div class="col-lg-8 col-md-7 mb-3" style="padding-left:8px; padding-right:8px;">
+                            <div class="card border-0" style="border-radius:10px; border:1px solid #e2e8f0; box-shadow:0 1px 3px rgba(0,0,0,0.05); overflow:hidden; background:#fff;">
+                                <div class="card-header py-3 px-3 d-flex justify-content-between align-items-center" style="background:#fff; border-bottom:1px solid #e2e8f0;">
+                                    <h5 class="m-0 font-weight-bold" id="current_lesson_title" style="color:#1e293b; font-size:1.05rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:70%;">
+                                        Lesson Title
+                                    </h5>
+                                    <button class="btn btn-sm btn-outline-primary btn-mark-completed" id="btn_mark_completed" style="border-radius:6px; font-weight:600; display:flex; align-items:center; gap:6px; padding:5px 14px; background:#fff;">
+                                        <i class="fa fa-circle-o"></i> Mark Completed
+                                    </button>
+                                </div>
+                                <div class="card-body p-3" id="lesson_content_container" style="min-height:480px; display:flex; flex-direction:column; justify-content:center; align-items:center; background:#f8fafc;">
+                                    <!-- Embedded video or document rendered here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Custom View Container -->
+                <div class="section-custom-view" style="display:none;">
+                    <div class="custom-view-container"></div>
+                </div>
+            </div>
+        </div>
+                </t>
+            </div>
+        </div>
+    </t>
+
+</templates>

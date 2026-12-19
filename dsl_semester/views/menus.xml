@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Top-level menu -->
+    <menuitem
+        id="menu_dsl_semester_root"
+        name="Semester"
+        sequence="15"
+        web_icon="dsl_semester,static/description/icon.png"
+    />
+
+    <!-- Configuration sub-menu -->
+    <menuitem
+        id="menu_dsl_semester_config"
+        name="Configuration"
+        parent="menu_dsl_semester_root"
+        sequence="50"
+    />
+
+    <!-- Semester Types under Configuration -->
+    <menuitem
+        id="menu_dsl_semester_type"
+        name="Semester Types"
+        parent="menu_dsl_semester_config"
+        action="action_dsl_semester_type"
+        sequence="10"
+    />
+
+    <!-- Semesters sub-menu -->
+    <menuitem
+        id="menu_dsl_semester_semesters"
+        name="Semesters"
+        parent="menu_dsl_semester_root"
+        sequence="10"
+    />
+
+    <!-- All Semesters list -->
+    <menuitem
+        id="menu_dsl_semester_list"
+        name="All Semesters"
+        parent="menu_dsl_semester_semesters"
+        action="action_dsl_semester"
+        sequence="10"
+    />
+
+</odoo>

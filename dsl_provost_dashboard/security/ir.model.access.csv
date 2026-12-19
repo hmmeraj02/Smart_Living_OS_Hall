@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_dsl_provost_dashboard_user,dsl.provost.dashboard.user,model_dsl_provost_dashboard,base.group_user,1,1,1,1
+access_dsl_provost_dashboard_provost,dsl.provost.dashboard.provost,model_dsl_provost_dashboard,dsl_hall_core.group_hall_provost,1,1,1,1
+access_dsl_provost_dashboard_admin,dsl.provost.dashboard.admin,model_dsl_provost_dashboard,dsl_hall_core.group_hall_admin,1,1,1,1

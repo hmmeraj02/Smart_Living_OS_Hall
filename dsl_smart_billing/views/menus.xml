@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="menu_dsl_smart_billing_root" model="ir.ui.menu">
+        <field name="name">Smart Billing</field>
+        <field name="sequence">25</field>
+        <field name="web_icon">dsl_smart_billing,static/description/icon.png</field>
+        <field name="groups_id" eval="[(6, 0, [ref('dsl_smart_billing.group_billing_admin'), ref('dsl_smart_billing.group_billing_officer'), ref('dsl_hall_core.group_accounts_officer')])]"/>
+    </record>
+
+    <record id="menu_dsl_smart_billing_dashboard_root" model="ir.ui.menu">
+        <field name="name">Dashboard</field>
+        <field name="parent_id" ref="menu_dsl_smart_billing_root"/>
+        <field name="action" ref="action_dsl_smart_billing_fee_dashboard_client"/>
+        <field name="sequence">1</field>
+    </record>
+
+    <record id="menu_dsl_smart_billing_operations" model="ir.ui.menu">
+        <field name="name">Operations</field>
+        <field name="parent_id" ref="menu_dsl_smart_billing_root"/>
+        <field name="sequence">10</field>
+    </record>
+
+    <record id="menu_dsl_smart_billing_reports" model="ir.ui.menu">
+        <field name="name">Reports</field>
+        <field name="parent_id" ref="menu_dsl_smart_billing_root"/>
+        <field name="sequence">50</field>
+    </record>
+
+    <record id="menu_dsl_smart_billing_collection" model="ir.ui.menu">
+        <field name="name">Payment Collections</field>
+        <field name="parent_id" ref="menu_dsl_smart_billing_operations"/>
+        <field name="action" ref="action_dsl_smart_billing_collection"/>
+        <field name="sequence">10</field>
+    </record>
+
+    <record id="menu_dsl_smart_billing_refund" model="ir.ui.menu">
+        <field name="name">Payment Refunds</field>
+        <field name="parent_id" ref="menu_dsl_smart_billing_operations"/>
+        <field name="action" ref="action_dsl_smart_billing_refund"/>
+        <field name="sequence">15</field>
+        <field name="groups_id" eval="[(6, 0, [ref('dsl_smart_billing.group_billing_admin'), ref('dsl_smart_billing.group_billing_officer'), ref('dsl_hall_core.group_accounts_officer')])]"/>
+    </record>
+
+    <record id="menu_dsl_smart_billing_fee" model="ir.ui.menu">
+        <field name="name">Fee Records</field>
+        <field name="parent_id" ref="menu_dsl_smart_billing_operations"/>
+        <field name="action" ref="action_dsl_smart_billing_fee"/>
+        <field name="sequence">20</field>
+        <field name="groups_id" eval="[(6, 0, [ref('dsl_smart_billing.group_billing_admin'), ref('dsl_smart_billing.group_billing_officer'), ref('dsl_hall_core.group_accounts_officer')])]"/>
+    </record>
+
+    <record id="menu_dsl_smart_billing_fee_generate" model="ir.ui.menu">
+        <field name="name">Generate Fees</field>
+        <field name="parent_id" ref="menu_dsl_smart_billing_operations"/>
+        <field name="action" ref="action_dsl_smart_billing_fee_generate_wizard"/>
+        <field name="sequence">30</field>
+        <field name="groups_id" eval="[(6, 0, [ref('dsl_smart_billing.group_billing_admin')])]"/>
+    </record>
+
+    <record id="menu_dsl_smart_billing_student_ledger" model="ir.ui.menu">
+        <field name="name">Student Ledger</field>
+        <field name="parent_id" ref="menu_dsl_smart_billing_operations"/>
+        <field name="action" ref="dsl_hall_core.action_dsl_student_ledger"/>
+        <field name="sequence">40</field>
+    </record>
+
+    <record id="menu_dsl_smart_billing_config" model="ir.ui.menu">
+        <field name="name">Configuration</field>
+        <field name="parent_id" ref="menu_dsl_smart_billing_root"/>
+        <field name="sequence">100</field>
+        <field name="groups_id" eval="[(6, 0, [ref('dsl_smart_billing.group_billing_admin')])]"/>
+    </record>
+
+    <record id="menu_dsl_smart_billing_fee_structure" model="ir.ui.menu">
+        <field name="name">Fee Structures</field>
+        <field name="parent_id" ref="menu_dsl_smart_billing_config"/>
+        <field name="action" ref="action_dsl_hall_fee_structure"/>
+        <field name="sequence">10</field>
+    </record>
+
+
+    <record id="menu_dsl_smart_billing_report_wizard" model="ir.ui.menu">
+        <field name="name">Billing Reports</field>
+        <field name="parent_id" ref="menu_dsl_smart_billing_reports"/>
+        <field name="action" ref="action_dsl_smart_billing_report_wizard"/>
+        <field name="sequence">10</field>
+    </record>
+</odoo>

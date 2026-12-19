@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <!-- Form View -->
+        <record id="hall_payment_information_wizard_form_view" model="ir.ui.view">
+            <field name="name">hall.payment.information.wizard.form.view</field>
+            <field name="model">hall.payment.information.wizard</field>
+            <field name="priority" eval="7"/>
+            <field name="arch" type="xml">
+                <form string="Hall Payment Information Wizard Form">
+                    <field name="is_search" invisible="1" context="{'is_search': is_search}"/>
+                    <div invisible="is_search != True" style="margin-bottom: 20px;">
+                        <label for="student_id" string="Student ID: "/>
+                        <field name="search_student_id"/>
+                        <!-- <button type="object"
+                            class="oe_highlight"
+                            string="Search"
+                            icons="fa fa-search"
+                            name="get_payment_information"/> -->
+                    </div>
+                    <h2>
+                        <label for="student_id" string="Student: "/>
+                        <field name="name" readonly="True" context="{'name': name}"/>
+                    </h2>
+                    <h4>
+                        <label for="student_id" string="ID: "/>
+                        <field name="student_id" readonly="True" context="{'student_id': student_id}"/>
+                    </h4>
+                    <group col="4">
+                        <field name="payable_amount" readonly="True" context="{'payable_amount': payable_amount}"/>
+                        <field name="paid_amount" readonly="True" context="{'paid_amount': paid_amount}"/>
+                        <field name="due_amount" readonly="True" context="{'due_amount': due_amount}"/>
+                    </group>
+                    <group groups="dsl_hall_core.group_hall_admin,dsl_hall_core.group_accounts_officer">
+                        <field name="hall_payment_information_line_ids" nolabel="1">
+                            <list class="tree_no_open" create="false" edit="false" delete="false">
+                                <field name="currency_id" invisible="1"/>
+                                <field name="student_id" invisible="1"/>
+                                <field name="date" widget="date"/>
+                                <field name="payment_mode"/>
+                                <field name="payment_head"/>
+                                <field name="debit" sum="Total Debit" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                <field name="credit" sum="Total Credit" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            </list>
+                        </field>
+                    </group>
+                    <footer></footer>
+                </form>
+            </field>
+        </record>
+
+
+        <!-- Actions -->
+        <record id="action_hall_payment_information_wizard_view" model="ir.actions.act_window">
+            <field name="name">Hall Payment Information Wizard</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">hall.payment.information.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+            <field name="context">{'default_is_search': True}</field>
+        </record>
+
+    </data>
+</odoo>

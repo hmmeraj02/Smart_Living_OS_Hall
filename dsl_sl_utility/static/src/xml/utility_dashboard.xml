@@ -1,0 +1,1068 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="dsl_sl_utility.UtilityDashboard" owl="1">
+        <div class="o_action dsl-utility-dashboard p-3 p-md-4">
+            
+            <!-- ══════════════════════════════════════════════════════════
+                 1. Top Header & Interactive Filter Bar
+                 ══════════════════════════════════════════════════════════ -->
+            <div class="dsl-header-card mb-4 dsl-fade-in">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                    <div>
+                        <div class="dsl-title-badge mb-1">
+                            <i class="fa fa-bolt"></i> Energy &amp; Cost Intelligence
+                        </div>
+                        <h3 class="fw-bold mb-0 text-dark">
+                            Smart Utility Dashboard
+                        </h3>
+                        <p class="text-muted small mb-0">
+                            Monitor building electricity &amp; utility bills, level-wise costs, and employee salary saving bonuses (20% saving = 5% bonus).
+                        </p>
+                    </div>
+
+                    <!-- Filter Controls -->
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <!-- Building Filter -->
+                        <div class="d-flex align-items-center">
+                            <i class="fa fa-building-o me-1 text-muted"></i>
+                            <t t-if="state.isAccountant">
+                                <select class="form-select dsl-filter-select"
+                                        t-model="state.selectedBuilding"
+                                        t-on-change="onFilterChange">
+                                    <option value="all">All Buildings</option>
+                                    <t t-foreach="state.buildings" t-as="b" t-key="b.id">
+                                        <option t-att-value="b.id"><t t-esc="b.name"/></option>
+                                    </t>
+                                </select>
+                            </t>
+                            <t t-else="">
+                                <!-- Hall Manager: Locked & Fixed to Assigned Hall ONLY -->
+                                <select class="form-select dsl-filter-select"
+                                        disabled="disabled"
+                                        style="background-color: #f1f5f9; cursor: not-allowed; opacity: 0.95; font-weight: 700; color: #1e293b; min-width: 140px;"
+                                        title="Building selection locked to your assigned hall">
+                                    <t t-if="state.buildings.length &gt; 0">
+                                        <option selected="selected"><t t-esc="state.buildings[0].name"/></option>
+                                    </t>
+                                    <t t-else="">
+                                        <option selected="selected">No Assigned Hall</option>
+                                    </t>
+                                </select>
+                                <span class="badge bg-light text-dark border ms-1 px-2 py-1" style="font-size: 0.72rem; font-weight: 600; white-space: nowrap;" title="Assigned Hall Only">
+                                    <i class="fa fa-lock text-muted me-1"></i> My Hall
+                                </span>
+                            </t>
+                        </div>
+
+                        <!-- Year Filter -->
+                        <div class="d-flex align-items-center">
+                            <i class="fa fa-calendar me-1 text-muted"></i>
+                            <select class="form-select dsl-filter-select"
+                                    t-model="state.selectedYear"
+                                    t-on-change="onFilterChange">
+                                <option value="all">All Years</option>
+                                <t t-foreach="state.availableYears" t-as="yr" t-key="yr">
+                                    <option t-att-value="yr"><t t-esc="yr"/></option>
+                                </t>
+                            </select>
+                        </div>
+
+                        <!-- Refresh Button -->
+                        <button class="btn btn-dsl-outline"
+                                title="Refresh Data"
+                                t-on-click="onRefresh">
+                            <i class="fa fa-refresh" t-att-class="{'fa-spin': state.isLoading}"></i>
+                        </button>
+
+                        <!-- Action: Create Bill (Accountant only) -->
+                        <t t-if="state.isAccountant">
+                            <button class="btn btn-dsl-primary"
+                                    t-on-click="onCreateBill">
+                                <i class="fa fa-plus me-1"></i> Record Monthly Bill
+                            </button>
+                        </t>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ══════════════════════════════════════════════════════════
+                 No Assigned Hall Notice (For Hall Managers without halls)
+                 ══════════════════════════════════════════════════════════ -->
+            <t t-if="!state.isAccountant &amp;&amp; state.buildings.length === 0">
+                <div class="alert alert-info d-flex align-items-center mb-4 dsl-fade-in p-3 rounded-3 border bg-white shadow-sm" role="alert">
+                    <div class="rounded-circle bg-info bg-opacity-10 text-info p-3 d-flex align-items-center justify-content-center me-3" style="width: 44px; height: 44px;">
+                        <i class="fa fa-building-o fa-lg"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold text-dark mb-1">No Hall Assigned</h6>
+                        <p class="text-muted small mb-0">
+                            You are logged in as a Hall Manager, but no hall has been assigned to your account yet. Please contact the Utility Accountant or System Administrator.
+                        </p>
+                    </div>
+                </div>
+            </t>
+
+            <!-- ══════════════════════════════════════════════════════════
+                 Pending Hall Feedback Alert Banner / Section
+                 ══════════════════════════════════════════════════════════ -->
+            <t t-if="state.pendingFeedbackBills &amp;&amp; state.pendingFeedbackBills.length &gt; 0">
+                <div class="dsl-feedback-card mb-4 dsl-fade-in p-3 p-md-4 rounded-3 border shadow-sm">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="dsl-feedback-bell-icon">
+                                <i class="fa fa-bell-o"></i>
+                            </div>
+                            <div>
+                                <h5 class="dsl-feedback-header-title mb-0">
+                                    Action Required: <t t-esc="state.pendingFeedbackBills.length"/> Monthly Bill(s) Awaiting Hall Feedback
+                                </h5>
+                                <p class="dsl-feedback-header-desc mb-0">
+                                    Official bills recorded. Click on any card to inspect bill copies, compare month-over-month costs, and submit your Reason &amp; Action Plan.
+                                </p>
+                            </div>
+                        </div>
+                        <span class="dsl-badge-stage-feedback">
+                            <i class="fa fa-hourglass-half me-1"></i> Stage: Hall Feedback
+                        </span>
+                    </div>
+
+                    <div class="row g-3">
+                        <t t-foreach="state.pendingFeedbackBills" t-as="fb" t-key="fb.id">
+                            <div class="col-12 col-md-6 col-xl-4">
+                                <div class="dsl-feedback-interactive-card p-3 rounded-3 shadow-sm h-100 d-flex flex-column justify-content-between position-relative"
+                                     t-on-click="() => this.openFeedbackModal(fb)"
+                                     title="Click to inspect bill copy, view previous month comparison, and submit feedback">
+                                    <div>
+                                        <div class="d-flex justify-content-between align-items-start mb-2">
+                                            <span class="dsl-feedback-bill-name"><t t-esc="fb.name"/></span>
+                                            <span class="dsl-badge-period"><t t-esc="fb.period"/></span>
+                                        </div>
+                                        <div class="dsl-feedback-building-name mb-2">
+                                            <i class="fa fa-building-o text-muted me-1"></i> <t t-esc="fb.building_name"/>
+                                        </div>
+
+                                        <!-- Month-over-Month Comparison Strip -->
+                                        <div class="d-flex justify-content-between align-items-center small dsl-feedback-strip my-2">
+                                            <div>
+                                                <span class="text-muted small">Bill: </span>
+                                                <strong class="dsl-feedback-amount-val">৳ <t t-esc="formatNumber(fb.bill_amount)"/></strong>
+                                            </div>
+                                            <div>
+                                                <span class="text-muted small">Prev: </span>
+                                                <span class="dsl-feedback-prev-val">৳ <t t-esc="formatNumber(fb.previous_bill_amount)"/></span>
+                                            </div>
+                                            <div>
+                                                <t t-if="fb.is_saving">
+                                                    <span class="dsl-badge-saving-pill">
+                                                        <i class="fa fa-arrow-down me-1"></i> <t t-esc="Math.abs(fb.saving_percentage)"/>%
+                                                    </span>
+                                                </t>
+                                                <t t-else="">
+                                                    <span class="dsl-badge-increase-pill">
+                                                        <i class="fa fa-arrow-up me-1"></i> +<t t-esc="fb.saving_percentage"/>%
+                                                    </span>
+                                                </t>
+                                            </div>
+                                        </div>
+
+                                        <!-- Responsible & Status Chips -->
+                                        <div class="small text-muted mb-3 d-flex flex-wrap align-items-center justify-content-between gap-1">
+                                            <div>
+                                                <i class="fa fa-user-circle me-1 text-muted"></i> Resp: <strong style="color: #1e293b;"><t t-esc="fb.hall_responsible_name"/></strong>
+                                            </div>
+                                            <div class="d-flex align-items-center gap-1">
+                                                <t t-if="fb.has_attachment">
+                                                    <span class="dsl-badge-attachment-chip" title="Scanned bill copy attached">
+                                                        <i class="fa fa-paperclip me-1"></i> Bill Copy
+                                                    </span>
+                                                </t>
+                                                <t t-if="fb.feedback_status == 'submitted'">
+                                                    <span class="dsl-badge-submitted-chip">
+                                                        <i class="fa fa-check me-1"></i> Submitted
+                                                    </span>
+                                                </t>
+                                                <t t-else="">
+                                                    <span class="dsl-badge-pending-chip">
+                                                        <i class="fa fa-clock-o me-1"></i> Pending
+                                                    </span>
+                                                </t>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Action Button (Trendy Light & High-Contrast) -->
+                                    <t t-if="fb.feedback_status == 'submitted'">
+                                        <button class="btn btn-dsl-action-reviewed w-100 d-flex align-items-center justify-content-center gap-2">
+                                            <i class="fa fa-check-circle"></i> Review Submitted Feedback
+                                        </button>
+                                    </t>
+                                    <t t-else="">
+                                        <button class="btn btn-dsl-action-light w-100 d-flex align-items-center justify-content-center gap-2">
+                                            <i class="fa fa-pencil-square-o"></i> Inspect Bill &amp; Input Action Plan
+                                        </button>
+                                    </t>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+            </t>
+
+            <!-- ══════════════════════════════════════════════════════════
+                 Interactive Hall Feedback & Action Plan Modal
+                 ══════════════════════════════════════════════════════════ -->
+            <t t-if="state.showFeedbackModal &amp;&amp; state.activeFeedbackBill">
+                <div class="dsl-modal-backdrop" t-on-click="closeFeedbackModal"></div>
+                <div class="dsl-modal-dialog-wrapper" role="dialog" aria-modal="true">
+                    <div class="dsl-feedback-modal-content">
+                        <!-- Modal Header -->
+                        <div class="dsl-modal-header">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="dsl-modal-header-icon">
+                                    <i class="fa fa-building-o"></i>
+                                </div>
+                                <div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <h4 class="fw-bold mb-0 text-dark">
+                                            <t t-esc="state.activeFeedbackBill.building_name"/>
+                                        </h4>
+                                        <span class="dsl-modal-badge-period">
+                                            <i class="fa fa-calendar-o me-1 text-muted"></i>
+                                            <t t-esc="state.activeFeedbackBill.period"/>
+                                        </span>
+                                    </div>
+                                    <div class="text-muted small mt-1">
+                                        <span>Ref: <strong><t t-esc="state.activeFeedbackBill.name"/></strong></span>
+                                        <span class="mx-1">&amp;bull;</span>
+                                        <span>Responsible: <strong><t t-esc="state.activeFeedbackBill.hall_responsible_name"/></strong></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <t t-if="state.activeFeedbackBill.feedback_status == 'submitted'">
+                                    <span class="dsl-modal-badge-submitted">
+                                        <i class="fa fa-check-circle me-1"></i> Feedback Submitted
+                                    </span>
+                                </t>
+                                <t t-else="">
+                                    <span class="dsl-modal-badge-awaiting">
+                                        <i class="fa fa-clock-o me-1"></i> Awaiting Feedback
+                                    </span>
+                                </t>
+                                <button class="btn-close-modal" title="Close Modal" t-on-click="closeFeedbackModal">
+                                    <i class="fa fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Modal Body: Split Layout -->
+                        <div class="dsl-modal-body">
+                            <div class="row g-4">
+                                <!-- Left Column: Bill & Previous Month Comparison + Bill Copy -->
+                                <div class="col-12 col-lg-6">
+                                    <h6 class="fw-bold text-uppercase text-muted small mb-3">
+                                        <i class="fa fa-balance-scale me-1 text-primary"></i> 1. Bill &amp; Previous Month Comparison
+                                    </h6>
+
+                                    <!-- Comparative Metrics Cards -->
+                                    <div class="row g-2 mb-3">
+                                         <!-- Current Month -->
+                                         <div class="col-6">
+                                             <div class="dsl-stat-box current-bill">
+                                                 <div class="dsl-stat-label">
+                                                     <i class="fa fa-calendar-check-o" style="color: #4f46e5;"></i> This Month Bill
+                                                 </div>
+                                                 <div class="dsl-stat-value" style="color: #4338ca !important; font-weight: 800;">
+                                                     ৳ <t t-esc="formatNumber(state.activeFeedbackBill.bill_amount)"/>
+                                                 </div>
+                                                 <small class="text-muted fw-semibold"><t t-esc="state.activeFeedbackBill.period"/></small>
+                                             </div>
+                                         </div>
+                                         <!-- Previous Month -->
+                                         <div class="col-6">
+                                             <div class="dsl-stat-box prev-bill">
+                                                 <div class="dsl-stat-label">
+                                                     <i class="fa fa-history text-info"></i> Previous Month
+                                                 </div>
+                                                 <div class="dsl-stat-value" style="color: #0369a1 !important; font-weight: 800;">
+                                                     ৳ <t t-esc="formatNumber(state.activeFeedbackBill.previous_bill_amount)"/>
+                                                 </div>
+                                                 <small class="text-muted fw-semibold">Benchmark Reference</small>
+                                             </div>
+                                         </div>
+                                     </div>
+
+                                     <!-- Savings / Surge Banner (Trendy Light & High-Contrast) -->
+                                     <div class="p-3 mb-3 rounded border d-flex align-items-center justify-content-between"
+                                          t-att-style="state.activeFeedbackBill.is_saving ? 'background-color: #ecfdf5 !important; border: 1px solid #a7f3d0 !important; color: #065f46 !important;' : 'background-color: #fef2f2 !important; border: 1px solid #fecaca !important; color: #991b1b !important;'">
+                                         <div class="d-flex align-items-center gap-2">
+                                             <i t-att-class="state.activeFeedbackBill.is_saving ? 'fa fa-arrow-down fa-lg' : 'fa fa-arrow-up fa-lg'"></i>
+                                             <div>
+                                                 <div class="fw-bold">
+                                                     <t t-if="state.activeFeedbackBill.is_saving">
+                                                         Saved ৳ <t t-esc="formatNumber(state.activeFeedbackBill.saving_amount)"/> (<t t-esc="Math.abs(state.activeFeedbackBill.saving_percentage)"/>%)
+                                                     </t>
+                                                     <t t-else="">
+                                                         Surge +৳ <t t-esc="formatNumber(Math.abs(state.activeFeedbackBill.saving_amount))"/> (+<t t-esc="Math.abs(state.activeFeedbackBill.saving_percentage)"/>%)
+                                                     </t>
+                                                 </div>
+                                                 <small style="color: inherit; opacity: 0.85; font-size: 0.78rem;">Month-over-month variance</small>
+                                             </div>
+                                         </div>
+                                         <t t-if="state.activeFeedbackBill.is_bonus_eligible">
+                                             <span class="badge" style="background-color: #10b981 !important; color: #ffffff !important; font-weight: 700; padding: 0.35rem 0.65rem; border-radius: 6px;">
+                                                 <i class="fa fa-trophy me-1"></i> +<t t-esc="state.activeFeedbackBill.bonus_percentage"/>% Bonus (৳ <t t-esc="formatNumber(state.activeFeedbackBill.bonus_amount)"/>)
+                                             </span>
+                                         </t>
+                                     </div>
+
+                                    <!-- Official Bill Copy Preview Section -->
+                                    <div>
+                                        <div class="d-flex align-items-center justify-content-between mb-2">
+                                            <span class="fw-bold text-dark small">
+                                                <i class="fa fa-paperclip me-1 text-info"></i> Official Bill Copy Attachment
+                                            </span>
+                                            <t t-if="state.activeFeedbackBill.has_attachment">
+                                                <a t-att-href="'/web/content?model=dsl.sl.utility.bill&amp;id=' + state.activeFeedbackBill.id + '&amp;field=bill_attachment&amp;filename=' + state.activeFeedbackBill.bill_filename + '&amp;download=true'"
+                                                   class="btn btn-link btn-sm p-0 text-decoration-none">
+                                                    <i class="fa fa-download me-1"></i> Download File
+                                                </a>
+                                            </t>
+                                        </div>
+
+                                        <t t-if="state.activeFeedbackBill.has_attachment">
+                                            <t t-if="isPdfFile(state.activeFeedbackBill.bill_filename)">
+                                                <div class="p-4 text-center rounded border bg-light">
+                                                    <i class="fa fa-file-pdf-o text-danger fa-4x mb-2"></i>
+                                                    <div class="fw-bold text-dark mb-1"><t t-esc="state.activeFeedbackBill.bill_filename"/></div>
+                                                    <p class="text-muted small mb-3">PDF Document Attached</p>
+                                                    <a t-att-href="'/web/content?model=dsl.sl.utility.bill&amp;id=' + state.activeFeedbackBill.id + '&amp;field=bill_attachment&amp;filename=' + state.activeFeedbackBill.bill_filename"
+                                                       target="_blank"
+                                                       class="btn btn-outline-danger btn-sm">
+                                                        <i class="fa fa-external-link me-1"></i> View Scanned Bill PDF
+                                                    </a>
+                                                </div>
+                                            </t>
+                                            <t t-else="">
+                                                <div class="text-center p-2 rounded border bg-light">
+                                                    <img t-att-src="'/web/image?model=dsl.sl.utility.bill&amp;id=' + state.activeFeedbackBill.id + '&amp;field=bill_attachment'"
+                                                         alt="Bill Copy Attachment"
+                                                         class="img-fluid rounded dsl-bill-modal-img"/>
+                                                    <div class="mt-2 d-flex justify-content-center gap-2">
+                                                        <a t-att-href="'/web/image?model=dsl.sl.utility.bill&amp;id=' + state.activeFeedbackBill.id + '&amp;field=bill_attachment'"
+                                                           target="_blank"
+                                                           class="btn btn-sm btn-outline-primary">
+                                                            <i class="fa fa-search-plus me-1"></i> Open Full Image
+                                                        </a>
+                                                        <a t-att-href="'/web/content?model=dsl.sl.utility.bill&amp;id=' + state.activeFeedbackBill.id + '&amp;field=bill_attachment&amp;filename=' + state.activeFeedbackBill.bill_filename + '&amp;download=true'"
+                                                           class="btn btn-sm btn-outline-secondary">
+                                                            <i class="fa fa-download me-1"></i> Download
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            </t>
+                                        </t>
+                                        <t t-else="">
+                                            <div class="p-4 text-center rounded border bg-light text-muted">
+                                                <i class="fa fa-file-image-o fa-3x mb-2 opacity-50"></i>
+                                                <p class="mb-1 fw-semibold">No Bill Copy Uploaded</p>
+                                                <small class="text-muted">Accountant has not attached a scanned copy for this bill.</small>
+                                            </div>
+                                        </t>
+                                    </div>
+                                </div>
+
+                                <!-- Right Column: Reason & Action Plan Fields -->
+                                <div class="col-12 col-lg-6">
+                                    <h6 class="fw-bold text-uppercase text-muted small mb-3">
+                                        <i class="fa fa-pencil-square-o me-1 text-primary"></i> 2. Hall Manager Reason &amp; Action Plan
+                                    </h6>
+
+                                    <div class="alert alert-info py-2 px-3 mb-3 small d-flex align-items-center gap-2"
+                                         style="background-color: #f0f9ff !important; border: 1px solid #bae6fd !important; color: #0369a1 !important; font-weight: 500;">
+                                        <i class="fa fa-info-circle fa-lg" style="color: #0284c7;"></i>
+                                        <div>
+                                            Please review the electricity/utility consumption trends and provide your operational justification and next month's reduction plan.
+                                        </div>
+                                    </div>
+
+                                    <!-- Error message if any -->
+                                    <t t-if="state.feedbackModalError">
+                                        <div class="alert alert-danger py-2 px-3 mb-3 small">
+                                            <i class="fa fa-exclamation-circle me-1"></i> <t t-esc="state.feedbackModalError"/>
+                                        </div>
+                                    </t>
+
+                                    <!-- Field 1: Reason / Observations -->
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold text-dark d-flex justify-content-between align-items-center">
+                                            <span>
+                                                <i class="fa fa-lightbulb-o text-primary me-1"></i> 1. Reason / Consumption Factors
+                                                <span class="text-danger">*</span>
+                                            </span>
+                                            <span class="badge bg-light text-muted border">Observations</span>
+                                        </label>
+                                        <textarea class="form-control dsl-feedback-textarea"
+                                                  rows="4"
+                                                  placeholder="Detail what caused this month's bill (e.g., student exam study hours, weather/temperature, AC usage, kitchen equipment, water pump load)..."
+                                                  t-model="state.feedbackModalReason"
+                                                  t-att-readonly="state.activeFeedbackBill.feedback_status == 'submitted'"></textarea>
+                                        <small class="text-muted">Explain key factors contributing to electricity and utility usage.</small>
+                                    </div>
+
+                                    <!-- Field 2: Action Plan -->
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold text-dark d-flex justify-content-between align-items-center">
+                                            <span>
+                                                <i class="fa fa-tasks text-primary me-1"></i> 2. Energy Conservation Action Plan
+                                                <span class="text-danger">*</span>
+                                            </span>
+                                            <span class="badge bg-light text-muted border">Action Plan</span>
+                                        </label>
+                                        <textarea class="form-control dsl-feedback-textarea"
+                                                  rows="4"
+                                                  placeholder="Specify concrete steps for next month (e.g., strict 11 PM common area switch-off, AC set to 25°C, floor monitor inspections, water valve repairs)..."
+                                                  t-model="state.feedbackModalActionPlan"
+                                                  t-att-readonly="state.activeFeedbackBill.feedback_status == 'submitted'"></textarea>
+                                        <small class="text-muted">Targeted reduction measures that hall staff will enforce next month.</small>
+                                    </div>
+
+                                    <!-- Audit Info if already submitted -->
+                                    <t t-if="state.activeFeedbackBill.feedback_status == 'submitted'">
+                                        <div class="p-3 bg-light rounded border small">
+                                            <div class="fw-bold text-success mb-1">
+                                                <i class="fa fa-check-circle me-1"></i> Feedback Submitted
+                                            </div>
+                                            <div class="text-muted">
+                                                <span>Submitted by: <strong><t t-esc="state.activeFeedbackBill.feedback_user_name"/></strong></span><br/>
+                                                <span>Date: <strong><t t-esc="state.activeFeedbackBill.feedback_date"/></strong></span>
+                                            </div>
+                                        </div>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Modal Footer -->
+                        <div class="dsl-modal-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <div>
+                                <t t-if="state.isAccountant">
+                                    <button class="btn btn-outline-secondary btn-sm"
+                                            t-on-click="() => this.openBillRecord(state.activeFeedbackBill.id)">
+                                        <i class="fa fa-external-link me-1"></i> Open Full Bill Record
+                                    </button>
+                                </t>
+                            </div>
+
+                            <div class="d-flex align-items-center gap-2 ms-auto">
+                                <button class="btn btn-light border" t-on-click="closeFeedbackModal">
+                                    Close
+                                </button>
+
+                                <!-- Submit Feedback Button (active if pending) -->
+                                <t t-if="state.activeFeedbackBill.feedback_status != 'submitted'">
+                                    <button class="btn btn-dsl-primary fw-bold"
+                                            t-on-click="submitFeedbackFromModal"
+                                            t-att-disabled="state.isSubmittingFeedback">
+                                        <i class="fa fa-paper-plane me-1"></i>
+                                        <t t-if="state.isSubmittingFeedback">Submitting...</t>
+                                        <t t-else="">Submit Hall Feedback</t>
+                                    </button>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </t>
+
+            <!-- ══════════════════════════════════════════════════════════
+                 2. Executive KPI Cards Row
+                 ══════════════════════════════════════════════════════════ -->
+            <div class="row g-3 mb-4 dsl-fade-in">
+                <!-- KPI 1: Total Spend -->
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="dsl-kpi-card kpi-indigo" t-on-click="openAllBills" title="Click to view all bills">
+                        <div class="d-flex align-items-start justify-content-between">
+                            <div>
+                                <div class="dsl-kpi-title">Total Utility Spend</div>
+                                <div class="dsl-kpi-value">
+                                    ৳ <t t-esc="formatNumber(state.kpi.total_spend)"/>
+                                </div>
+                                <div class="dsl-kpi-subtitle">
+                                    <div>Monthly Avg: <strong>৳ <t t-esc="formatNumber(state.kpi.monthly_avg)"/></strong></div>
+                                    <t t-if="state.kpi.paid_spend &gt; 0">
+                                        <div class="mt-1">
+                                            <span class="badge bg-success bg-opacity-10 text-success border border-success px-2 py-1" style="font-size: 0.75rem;">
+                                                <i class="fa fa-check-circle me-1"></i> Paid to Vendor: ৳ <t t-esc="formatNumber(state.kpi.paid_spend)"/>
+                                            </span>
+                                        </div>
+                                    </t>
+                                </div>
+                            </div>
+                            <div class="dsl-kpi-icon">
+                                <i class="fa fa-credit-card"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KPI 2: Latest Month Bill & Trend -->
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="dsl-kpi-card kpi-emerald" t-on-click="openLatestBill" title="Click to view latest bill">
+                        <div class="d-flex align-items-start justify-content-between">
+                            <div>
+                                <div class="dsl-kpi-title">Latest Month Bill</div>
+                                <div class="dsl-kpi-value">
+                                    <t t-if="state.kpi.latest_bill">
+                                        ৳ <t t-esc="formatNumber(state.kpi.latest_bill.bill_amount)"/>
+                                    </t>
+                                    <t t-else="">
+                                        ৳ 0.00
+                                    </t>
+                                </div>
+                                <div class="mt-2">
+                                    <t t-if="state.kpi.latest_bill">
+                                        <t t-if="state.kpi.latest_bill.is_saving">
+                                            <span class="dsl-badge-trend-good">
+                                                <i class="fa fa-arrow-down"></i> <t t-esc="Math.abs(state.kpi.latest_bill.change_pct)"/>% vs prev
+                                            </span>
+                                        </t>
+                                        <t t-else="">
+                                            <span class="dsl-badge-trend-warn">
+                                                <i class="fa fa-arrow-up"></i> +<t t-esc="state.kpi.latest_bill.change_pct"/>% vs prev
+                                            </span>
+                                        </t>
+                                        <span class="text-muted small ms-1"><t t-esc="state.kpi.latest_bill.month_name"/></span>
+                                    </t>
+                                    <t t-else="">
+                                        <span class="text-muted small">No bill recorded yet</span>
+                                    </t>
+                                </div>
+                            </div>
+                            <div class="dsl-kpi-icon">
+                                <i class="fa fa-line-chart"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KPI 3: Total Savings Achieved -->
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="dsl-kpi-card kpi-amber" t-on-click="openAllBills" title="Click to view all bills">
+                        <div class="d-flex align-items-start justify-content-between">
+                            <div>
+                                <div class="dsl-kpi-title">Total Cost Savings</div>
+                                <div class="dsl-kpi-value">
+                                    ৳ <t t-esc="formatNumber(state.kpi.total_savings)"/>
+                                </div>
+                                <div class="dsl-kpi-subtitle">
+                                    Avg Savings: <strong class="text-success"><t t-esc="state.kpi.avg_saving_pct"/>%</strong> vs benchmark
+                                </div>
+                            </div>
+                            <div class="dsl-kpi-icon">
+                                <i class="fa fa-leaf"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KPI 4: Salary Bonus Qualified -->
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="dsl-kpi-card kpi-violet" t-on-click="openBonusBills" title="Click to view bonus qualified bills">
+                        <div class="d-flex align-items-start justify-content-between">
+                            <div>
+                                <div class="dsl-kpi-title">Bonus Qualified Months</div>
+                                <div class="dsl-kpi-value">
+                                    <t t-esc="state.kpi.bonus_qualified_count"/> <span class="fs-6 fw-normal text-muted">/ <t t-esc="state.kpi.bill_count"/> bills</span>
+                                </div>
+                                <div class="mt-2">
+                                    <span class="dsl-badge-bonus">
+                                        <i class="fa fa-gift"></i> Total Bonus: ৳ <t t-esc="formatNumber(state.kpi.total_bonus_benefit)"/>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="dsl-kpi-icon">
+                                <i class="fa fa-trophy"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ══════════════════════════════════════════════════════════
+                 3. SMART MONTH-TO-MONTH BILL COMPARISON ENGINE
+                 ══════════════════════════════════════════════════════════ -->
+            <div class="dsl-comparator-card dsl-fade-in">
+                <div class="dsl-comparator-header">
+                    <div>
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <span class="dsl-comparator-badge">
+                                <i class="fa fa-exchange"></i> Smart Month Comparator
+                            </span>
+                            <h5 class="fw-bold mb-0 text-dark">Side-by-Side Monthly Bill Analysis</h5>
+                        </div>
+                        <p class="text-muted small mb-0">
+                            Select any two months to compare utility spend, percentage variance, 20% bonus threshold, and level-by-level floor breakdown.
+                        </p>
+                    </div>
+
+                    <!-- Comparison Selector Controls -->
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <!-- Select Month A -->
+                        <div class="d-flex flex-column">
+                            <span class="small fw-bold text-primary mb-1">Base Month (A):</span>
+                            <select class="form-select dsl-filter-select"
+                                    style="min-width: 240px;"
+                                    t-model="state.compareBillA"
+                                    t-on-change="onComparisonChange">
+                                <t t-foreach="state.comparisonOptions" t-as="opt" t-key="opt.id">
+                                    <option t-att-value="opt.id"><t t-esc="opt.display_name"/></option>
+                                </t>
+                            </select>
+                        </div>
+
+                        <!-- VS Divider -->
+                        <div class="d-flex align-items-end pb-1">
+                            <div class="dsl-compare-vs-badge">VS</div>
+                        </div>
+
+                        <!-- Select Month B -->
+                        <div class="d-flex flex-column">
+                            <span class="small fw-bold text-secondary mb-1">Comparison Month (B):</span>
+                            <select class="form-select dsl-filter-select"
+                                    style="min-width: 240px;"
+                                    t-model="state.compareBillB"
+                                    t-on-change="onComparisonChange">
+                                <t t-foreach="state.comparisonOptions" t-as="opt" t-key="opt.id">
+                                    <option t-att-value="opt.id"><t t-esc="opt.display_name"/></option>
+                                </t>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Comparison Body -->
+                <t t-if="state.comparison">
+                    <div class="row g-3 align-items-stretch">
+                        <!-- Box Month A -->
+                        <div class="col-12 col-md-5">
+                            <div class="dsl-compare-box active-a h-100">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <span class="badge bg-primary px-2 py-1">Month A (Selected)</span>
+                                    <span class="text-muted small"><t t-esc="state.comparison.bill_a.bill_date"/></span>
+                                </div>
+                                <h4 class="fw-bold text-primary mb-1">
+                                    <t t-esc="state.comparison.bill_a.period"/>
+                                </h4>
+                                <div class="small text-muted mb-3">
+                                    <i class="fa fa-building"></i> <t t-esc="state.comparison.bill_a.building_name"/>
+                                    <span class="mx-1">•</span>
+                                    <i class="fa fa-user"></i> <t t-esc="state.comparison.bill_a.responsible_name"/>
+                                </div>
+
+                                <div class="p-3 bg-white rounded-3 border mb-2">
+                                    <div class="text-muted small">Total Bill Amount</div>
+                                    <div class="fs-3 fw-bold text-dark">
+                                        ৳ <t t-esc="formatNumber(state.comparison.bill_a.bill_amount)"/>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex justify-content-between align-items-center small">
+                                    <span class="text-muted">Incentive Status:</span>
+                                    <t t-if="state.comparison.bill_a.is_bonus_eligible">
+                                        <span class="badge bg-success"><i class="fa fa-trophy"></i> 5% Bonus (৳ <t t-esc="formatNumber(state.comparison.bill_a.bonus_amount)"/>)</span>
+                                    </t>
+                                    <t t-else="">
+                                        <span class="badge bg-light text-dark border">Standard Consumption</span>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Variance Summary Center / Banner -->
+                        <div class="col-12 col-md-2 d-flex flex-column align-items-center justify-content-center text-center p-3">
+                            <div class="text-muted small fw-bold text-uppercase mb-1">Variance</div>
+                            <div class="fs-2 fw-bold" t-att-class="state.comparison.is_saving ? 'text-success' : 'text-danger'">
+                                <t t-if="state.comparison.is_saving">
+                                    -<t t-esc="formatNumber(Math.abs(state.comparison.diff_amount))"/>
+                                </t>
+                                <t t-else="">
+                                    +<t t-esc="formatNumber(state.comparison.diff_amount)"/>
+                                </t>
+                            </div>
+                            <div class="badge rounded-pill px-3 py-2 mt-1"
+                                 t-att-class="state.comparison.is_saving ? 'bg-success' : 'bg-danger'">
+                                <t t-if="state.comparison.is_saving">
+                                    <i class="fa fa-arrow-down"></i> <t t-esc="Math.abs(state.comparison.pct_change)"/>% Saved
+                                </t>
+                                <t t-else="">
+                                    <i class="fa fa-arrow-up"></i> +<t t-esc="state.comparison.pct_change"/>% Spike
+                                </t>
+                            </div>
+                        </div>
+
+                        <!-- Box Month B -->
+                        <div class="col-12 col-md-5">
+                            <div class="dsl-compare-box active-b h-100">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <span class="badge bg-secondary px-2 py-1">Month B (Benchmark)</span>
+                                    <span class="text-muted small"><t t-esc="state.comparison.bill_b.bill_date"/></span>
+                                </div>
+                                <h4 class="fw-bold text-secondary mb-1">
+                                    <t t-esc="state.comparison.bill_b.period"/>
+                                </h4>
+                                <div class="small text-muted mb-3">
+                                    <i class="fa fa-building"></i> <t t-esc="state.comparison.bill_b.building_name"/>
+                                    <span class="mx-1">•</span>
+                                    <i class="fa fa-user"></i> <t t-esc="state.comparison.bill_b.responsible_name"/>
+                                </div>
+
+                                <div class="p-3 bg-white rounded-3 border mb-2">
+                                    <div class="text-muted small">Total Bill Amount</div>
+                                    <div class="fs-3 fw-bold text-dark">
+                                        ৳ <t t-esc="formatNumber(state.comparison.bill_b.bill_amount)"/>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex justify-content-between align-items-center small">
+                                    <span class="text-muted">Incentive Status:</span>
+                                    <t t-if="state.comparison.bill_b.is_bonus_eligible">
+                                        <span class="badge bg-success"><i class="fa fa-trophy"></i> 5% Bonus (৳ <t t-esc="formatNumber(state.comparison.bill_b.bonus_amount)"/>)</span>
+                                    </t>
+                                    <t t-else="">
+                                        <span class="badge bg-light text-dark border">Standard Consumption</span>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Incentive Status Banner for Comparison -->
+                    <div class="dsl-variance-banner mt-3"
+                         t-att-class="state.comparison.is_saving ? 'saving' : 'increased'">
+                        <div class="d-flex align-items-center gap-3">
+                            <i class="fa fa-2x" t-att-class="state.comparison.qualifies_bonus ? 'fa-gift text-success' : (state.comparison.is_saving ? 'fa-check-circle text-success' : 'fa-exclamation-triangle text-danger')"></i>
+                            <div>
+                                <h6 class="fw-bold mb-1">
+                                    <t t-if="state.comparison.qualifies_bonus">
+                                        🎉 Exceptional Energy Saving! (<t t-esc="state.comparison.saving_vs_b_pct"/>% reduction)
+                                    </t>
+                                    <t t-elif="state.comparison.is_saving">
+                                        👍 Utility Saving Achieved (<t t-esc="state.comparison.saving_vs_b_pct"/>% lower than Month B)
+                                    </t>
+                                    <t t-else="">
+                                        ⚠️ Consumption Alert: Utility bill increased by <t t-esc="state.comparison.pct_change"/>%
+                                    </t>
+                                </h6>
+                                <p class="small mb-0 opacity-75">
+                                    <t t-if="state.comparison.qualifies_bonus">
+                                        Month A saved <strong>20% or more</strong> compared to Month B! The team qualifies for a <strong>5% Salary Bonus (৳ <t t-esc="formatNumber(state.comparison.bonus_benefit_amount)"/>)</strong> calculated against base amount ৳ <t t-esc="formatNumber(state.comparison.base_amount)"/>.
+                                    </t>
+                                    <t t-elif="state.comparison.is_saving">
+                                        Month A successfully reduced consumption by ৳ <t t-esc="formatNumber(Math.abs(state.comparison.diff_amount))"/>. Target 20% saving for 5% salary bonus.
+                                    </t>
+                                    <t t-else="">
+                                        Month A cost ৳ <t t-esc="formatNumber(state.comparison.diff_amount)"/> more than Month B. Review floor equipment and energy usage.
+                                    </t>
+                                </p>
+                            </div>
+                        </div>
+                        <div>
+                            <button class="btn btn-sm btn-outline-dark"
+                                    t-on-click="toggleLevelDetails">
+                                <i class="fa fa-list me-1"></i>
+                                <t t-if="state.showLevelDetails">Hide Floor Breakdown</t>
+                                <t t-else="">View Floor Breakdown (<t t-esc="state.comparison.level_rows.length"/> Levels)</t>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Level-by-Level Comparison Table (Collapsible / Expandable) -->
+                    <t t-if="state.showLevelDetails">
+                        <div class="mt-3 dsl-table-responsive dsl-fade-in">
+                            <table class="table dsl-table">
+                                <thead>
+                                    <tr>
+                                        <th>Level / Floor</th>
+                                        <th>Month A Cost (৳)</th>
+                                        <th>Month B Cost (৳)</th>
+                                        <th>Difference (৳)</th>
+                                        <th>Variance (%)</th>
+                                        <th>Level Responsible</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="state.comparison.level_rows" t-as="row" t-key="row.level_name">
+                                        <tr>
+                                            <td class="fw-bold text-dark">
+                                                <i class="fa fa-layer-group text-primary me-2"></i>
+                                                <t t-esc="row.level_name"/>
+                                            </td>
+                                            <td class="fw-semibold">
+                                                ৳ <t t-esc="formatNumber(row.amount_a)"/>
+                                            </td>
+                                            <td class="text-muted">
+                                                ৳ <t t-esc="formatNumber(row.amount_b)"/>
+                                            </td>
+                                            <td>
+                                                <t t-if="row.is_saving">
+                                                    <span class="text-success fw-bold">
+                                                        -৳ <t t-esc="formatNumber(Math.abs(row.diff_amount))"/>
+                                                    </span>
+                                                </t>
+                                                <t t-else="">
+                                                    <span class="text-danger fw-bold">
+                                                        +৳ <t t-esc="formatNumber(row.diff_amount)"/>
+                                                    </span>
+                                                </t>
+                                            </td>
+                                            <td>
+                                                <t t-if="row.is_saving">
+                                                    <span class="badge bg-success">
+                                                        <i class="fa fa-arrow-down"></i> <t t-esc="Math.abs(row.diff_pct)"/>%
+                                                    </span>
+                                                </t>
+                                                <t t-else="">
+                                                    <span class="badge bg-danger">
+                                                        <i class="fa fa-arrow-up"></i> +<t t-esc="row.diff_pct"/>%
+                                                    </span>
+                                                </t>
+                                            </td>
+                                            <td class="small text-muted">
+                                                <t t-esc="row.responsibles"/>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </t>
+                </t>
+                <t t-else="">
+                    <div class="text-center p-4 text-muted">
+                        <i class="fa fa-info-circle fa-2x mb-2"></i>
+                        <p>At least two monthly bills are needed to display comparison analysis.</p>
+                    </div>
+                </t>
+            </div>
+
+            <!-- ══════════════════════════════════════════════════════════
+                 4. Data Visualization Grid (Chart.js)
+                 ══════════════════════════════════════════════════════════ -->
+            <div class="row g-3 mb-4 dsl-fade-in">
+                <!-- Left: Monthly Spending & Savings Trend -->
+                <div class="col-12 col-xl-8">
+                    <div class="dsl-chart-card">
+                        <div class="dsl-chart-header">
+                            <h5 class="dsl-chart-title">
+                                <i class="fa fa-bar-chart text-primary"></i> Monthly Spend &amp; Savings Trend (<t t-esc="state.selectedYear"/>)
+                            </h5>
+                            <span class="badge bg-light text-dark border">
+                                <i class="fa fa-info-circle me-1"></i> Bill vs Previous vs Savings
+                            </span>
+                        </div>
+                        <div class="dsl-chart-canvas-wrapper">
+                            <canvas t-ref="trendChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Distribution & Incentive Breakdown -->
+                <div class="col-12 col-xl-4">
+                    <div class="row g-3 h-100">
+                        <!-- Building Breakdown Chart -->
+                        <div class="col-12">
+                            <div class="dsl-chart-card">
+                                <div class="dsl-chart-header">
+                                    <h5 class="dsl-chart-title">
+                                        <i class="fa fa-pie-chart text-info"></i> Building Cost Share
+                                    </h5>
+                                </div>
+                                <div class="dsl-chart-canvas-sm">
+                                    <canvas t-ref="buildingChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bonus Qualification Distribution Chart -->
+                        <div class="col-12">
+                            <div class="dsl-chart-card">
+                                <div class="dsl-chart-header">
+                                    <h5 class="dsl-chart-title">
+                                        <i class="fa fa-trophy text-warning"></i> Incentive Status Share
+                                    </h5>
+                                </div>
+                                <div class="dsl-chart-canvas-sm">
+                                    <canvas t-ref="bonusChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ══════════════════════════════════════════════════════════
+                 5. Tables: Recent Monthly Bills & Champions Leaderboard
+                 ══════════════════════════════════════════════════════════ -->
+            <div class="row g-3 dsl-fade-in">
+                <!-- Left: Recent Monthly Bills -->
+                <div class="col-12 col-xl-8">
+                    <div class="dsl-chart-card">
+                        <div class="dsl-chart-header">
+                            <h5 class="dsl-chart-title">
+                                <i class="fa fa-file-text-o text-primary"></i> Recent Monthly Bills
+                            </h5>
+                            <button class="btn btn-sm btn-dsl-outline" t-on-click="openAllBills">
+                                View All <i class="fa fa-chevron-right ms-1"></i>
+                            </button>
+                        </div>
+
+                        <div class="dsl-table-responsive">
+                            <table class="table dsl-table">
+                                <thead>
+                                    <tr>
+                                        <th>Ref / Building</th>
+                                        <th>Period</th>
+                                        <th>Bill Amount</th>
+                                        <th>Previous Bill</th>
+                                        <th>Saving</th>
+                                        <th>Bonus Status</th>
+                                        <th>Bonus Benefit</th>
+                                        <th>Vendor Bill</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-if="state.recentBills.length">
+                                        <t t-foreach="state.recentBills" t-as="b" t-key="b.id">
+                                             <tr>
+                                                <td>
+                                                    <span class="fw-bold text-primary cursor-pointer"
+                                                          t-on-click="() => this.openBillRecord(b.id)">
+                                                        <t t-esc="b.name"/>
+                                                    </span>
+                                                    <div class="small text-muted"><t t-esc="b.building_name"/></div>
+                                                </td>
+                                                <td class="fw-semibold"><t t-esc="b.period"/></td>
+                                                <td class="fw-bold">৳ <t t-esc="formatNumber(b.bill_amount)"/></td>
+                                                <td class="text-muted">৳ <t t-esc="formatNumber(b.previous_bill_amount)"/></td>
+                                                <td>
+                                                    <t t-if="b.saving_percentage &gt; 0">
+                                                        <span class="badge bg-success">
+                                                            <i class="fa fa-arrow-down"></i> <t t-esc="b.saving_percentage"/>%
+                                                        </span>
+                                                    </t>
+                                                    <t t-else="">
+                                                        <span class="badge bg-secondary">0%</span>
+                                                    </t>
+                                                </td>
+                                                <td>
+                                                    <t t-if="b.is_bonus_eligible">
+                                                        <span class="badge bg-success">
+                                                            <i class="fa fa-star"></i> 5% Bonus
+                                                        </span>
+                                                    </t>
+                                                    <t t-elif="b.bonus_status === 'standard'">
+                                                        <span class="badge bg-light text-dark border">Standard</span>
+                                                    </t>
+                                                    <t t-else="">
+                                                        <span class="badge bg-danger">Increased</span>
+                                                    </t>
+                                                </td>
+                                                <td>
+                                                    <t t-if="b.is_bonus_eligible and b.bonus_amount &gt; 0">
+                                                        <span class="text-success fw-bold">৳ <t t-esc="formatNumber(b.bonus_amount)"/></span>
+                                                    </t>
+                                                    <t t-else="">
+                                                        <span class="text-muted">-</span>
+                                                    </t>
+                                                </td>
+                                                <td>
+                                                    <t t-if="b.has_vendor_bill">
+                                                        <t t-if="b.vendor_bill_payment_state === 'paid'">
+                                                            <span class="badge bg-success">Paid</span>
+                                                        </t>
+                                                        <t t-elif="b.vendor_bill_payment_state === 'in_payment'">
+                                                            <span class="badge bg-info">In Payment</span>
+                                                        </t>
+                                                        <t t-else="">
+                                                            <span class="badge bg-warning text-dark">Not Paid</span>
+                                                        </t>
+                                                    </t>
+                                                    <t t-else="">
+                                                        <span class="badge bg-light text-muted border">No Bill</span>
+                                                    </t>
+                                                </td>
+                                                <td>
+                                                    <button class="btn btn-sm btn-outline-primary"
+                                                            title="Open Bill"
+                                                            t-on-click="() => this.openBillRecord(b.id)">
+                                                        <i class="fa fa-external-link"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </t>
+                                    <t t-else="">
+                                        <tr>
+                                            <td colspan="9" class="text-center p-4 text-muted">
+                                                No monthly bills recorded yet.
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Savings Champions Leaderboard -->
+                <div class="col-12 col-xl-4">
+                    <div class="dsl-chart-card">
+                        <div class="dsl-chart-header">
+                            <h5 class="dsl-chart-title">
+                                <i class="fa fa-trophy text-warning"></i> Saving Champions
+                            </h5>
+                            <span class="badge bg-light text-dark border">Top Hall Officers</span>
+                        </div>
+
+                        <div class="mt-2">
+                            <t t-if="state.champions.length">
+                                <t t-foreach="state.champions" t-as="champ" t-key="champ.id">
+                                    <div class="dsl-champion-item">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="dsl-rank-badge"
+                                                 t-att-class="champ_index === 0 ? 'dsl-rank-1' : (champ_index === 1 ? 'dsl-rank-2' : (champ_index === 2 ? 'dsl-rank-3' : 'dsl-rank-other'))">
+                                                <t t-esc="champ_index + 1"/>
+                                            </div>
+                                            <div>
+                                                <div class="fw-bold text-dark"><t t-esc="champ.name"/></div>
+                                                <div class="small text-muted"><t t-esc="champ.buildings"/></div>
+                                            </div>
+                                        </div>
+                                        <div class="text-end">
+                                            <div class="fw-bold text-success">
+                                                ৳ <t t-esc="formatNumber(champ.total_savings)"/>
+                                            </div>
+                                            <div class="small text-muted">
+                                                <i class="fa fa-star text-warning"></i> <t t-esc="champ.bonus_count"/> Bonuses
+                                            </div>
+                                        </div>
+                                    </div>
+                                </t>
+                            </t>
+                            <t t-else="">
+                                <div class="text-center p-4 text-muted small">
+                                    <i class="fa fa-info-circle mb-1"></i><br/>
+                                    Assign Hall Responsibles on bills to see performance ranking.
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </t>
+</templates>
+

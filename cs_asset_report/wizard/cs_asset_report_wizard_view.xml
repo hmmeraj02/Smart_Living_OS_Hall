@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- ══════════════════════════════════════════════════════════════
+             Wizard Form View
+        ══════════════════════════════════════════════════════════════════ -->
+        <record id="view_cs_asset_report_wizard_form" model="ir.ui.view">
+            <field name="name">cs.asset.report.wizard.form</field>
+            <field name="model">cs.asset.report.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Fixed Assets Schedule Report">
+                    <div class="alert alert-info" role="alert">
+                        <strong>Fixed Assets Schedule</strong> —
+                        Select the period and generate the report as
+                        <em>PDF</em>, <em>Excel (XLS)</em>, or <em>Preview</em>.
+                    </div>
+
+                    <group string="Report Period">
+                        <group>
+                            <field name="date_from" string="From Date"/>
+                            <field name="company_id"/>
+                        </group>
+                        <group>
+                            <field name="date_to"   string="To Date"/>
+                        </group>
+                    </group>
+
+                    <footer>
+                        <!-- Preview (HTML in browser) -->
+                        <button name="action_preview"
+                                string="Preview"
+                                type="object"
+                                class="btn-secondary"
+                                icon="fa-eye"/>
+
+                        <!-- PDF -->
+                        <button name="action_print_pdf"
+                                string="Print PDF"
+                                type="object"
+                                class="btn-primary"
+                                icon="fa-print"/>
+
+                        <!-- XLS -->
+                        <button name="action_export_xls"
+                                string="Export XLS"
+                                type="object"
+                                class="btn-success"
+                                icon="fa-file-excel-o"/>
+
+                        <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <!-- ══════════════════════════════════════════════════════════════
+             Wizard Action
+        ══════════════════════════════════════════════════════════════════ -->
+        <record id="action_cs_asset_report_wizard" model="ir.actions.act_window">
+            <field name="name">Fixed Assets Schedule Report</field>
+            <field name="res_model">cs.asset.report.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+
+    </data>
+</odoo>

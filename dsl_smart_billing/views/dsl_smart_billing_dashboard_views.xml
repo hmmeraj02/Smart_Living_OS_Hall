@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Graph Views for Dashboard -->
+    <record id="view_dsl_smart_billing_fee_graph" model="ir.ui.view">
+        <field name="name">dsl.smart.billing.fee.graph</field>
+        <field name="model">dsl.smart.billing.fee</field>
+        <field name="arch" type="xml">
+            <graph string="Fee Analysis" type="bar">
+                <field name="sl_id"/>
+                <field name="total_amount" type="measure"/>
+                <field name="amount_paid" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    
+    <record id="view_dsl_smart_billing_fee_pivot" model="ir.ui.view">
+        <field name="name">dsl.smart.billing.fee.pivot</field>
+        <field name="model">dsl.smart.billing.fee</field>
+        <field name="arch" type="xml">
+            <pivot string="Fee Pivot">
+                <field name="sl_id" type="row"/>
+                <field name="semester_id" type="row"/>
+                <field name="state" type="col"/>
+                <field name="total_amount" type="measure"/>
+                <field name="amount_paid" type="measure"/>
+                <field name="amount_due" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- Dashboard Client Action -->
+    <record id="action_dsl_smart_billing_fee_dashboard_client" model="ir.actions.client">
+        <field name="name">Smart Billing Dashboard</field>
+        <field name="tag">dsl_smart_billing.dashboard</field>
+    </record>
+
+</odoo>

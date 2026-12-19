@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+	<record id="support_ticket_type_2_form_view" model="ir.ui.view">
+		<field name="name">support.ticket.type.2.form.view</field>
+		<field name="model">support.ticket.type.2</field>
+		<field name="arch" type="xml">
+			<form>
+				<sheet string="Ticket Type 2">
+					<group>
+						<group>
+							<field name="name" />
+						</group>
+					</group>
+				</sheet>
+			</form>
+		</field>
+	</record>
+
+	<record id="support_ticket_type_2_tree_view" model="ir.ui.view">
+		<field name="name">support.ticket.type.2.list.view</field>
+		<field name="model">support.ticket.type.2</field>
+		<field name="arch" type="xml">
+			<list string="Ticket Type 2">
+				<field name="name" />
+			</list>
+		</field>
+	</record>
+
+	<record id="action_support_ticket_type_2" model="ir.actions.act_window">
+		<field name="name">Helpdesk Ticket Type 2</field>
+		<field name="type">ir.actions.act_window</field>
+		<field name="res_model">support.ticket.type.2</field>
+		<field name="view_mode">list,form</field>
+	</record>	
+</odoo>

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ══ Create PO Wizard Form ════════════════════════════════════ -->
+    <record id="view_dining_create_po_wizard_form" model="ir.ui.view">
+        <field name="name">dsl.sl.dining.create.po.wizard.form</field>
+        <field name="model">dsl.sl.dining.create.po.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Create Purchase Order">
+                <sheet>
+                    <div class="oe_title">
+                        <h2>Create Purchase Order</h2>
+                    </div>
+
+                    <group>
+                        <group string="Order Details">
+                            <field name="order_id" readonly="1"/>
+                            <field name="allowed_vendor_ids" invisible="1"/>
+                            <field name="vendor_id"
+                                   domain="[('id', 'in', allowed_vendor_ids)]"
+                                   options="{'no_create': True, 'no_open': True}"
+                                   required="1"/>
+                        </group>
+                    </group>
+
+                    <!-- Editable raw-material lines -->
+                    <field name="line_ids">
+                        <list editable="bottom"
+                              string="Raw Materials">
+                            <field name="product_id"
+                                   options="{'no_create': True}"
+                                   required="1"/>
+                            <field name="uom_id"/>
+                            <field name="quantity"/>
+                            <field name="cost_price" string="Cost Price"/>
+                            <field name="sub_total" readonly="1" string="Sub Total"/>
+                        </list>
+                    </field>
+
+                    <p class="text-muted mt-2">
+                        <i class="fa fa-info-circle"/> You can add or remove lines freely.
+                        Added lines will also be saved to the Dining Order's raw material costing.
+                        Removed lines will <b>not</b> be deleted from the Dining Order.
+                    </p>
+                </sheet>
+                <footer>
+                    <button name="action_create_po"
+                            string="Create Purchase Order"
+                            type="object"
+                            class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- ══ Wizard Action ════════════════════════════════════════════ -->
+    <record id="action_dining_create_po_wizard" model="ir.actions.act_window">
+        <field name="name">Create Purchase Order</field>
+        <field name="res_model">dsl.sl.dining.create.po.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

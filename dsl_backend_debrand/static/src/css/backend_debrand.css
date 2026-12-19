@@ -1,0 +1,9 @@
+/* Hide the core "About" / edition-info block on the General Settings page.
+ * Multiple selectors are listed because the exact markup for this block has
+ * changed across Odoo versions; any selector that doesn't match simply has
+ * no effect, so this is safe to keep even if Odoo restructures it again. */
+#about,
+div[name="about_setting_container"],
+div[id="about_setting_container"] {
+    display: none !important;
+}

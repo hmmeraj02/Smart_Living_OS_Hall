@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="report_fixed_asset_under_custody" model="ir.actions.report">
+            <field name="name">Fixed Asset Under Custody Report</field>
+            <field name="model">fixed.asset.under.custody.report</field>
+            <field name="report_type">qweb-html</field>
+            <field name="report_name">dsl_fixed_asset_management.fixed_asset_under_custody_report_template</field>
+            <field name="report_file">dsl_fixed_asset_management.fixed_asset_under_custody_report_template</field>
+            <field name="print_report_name">'Fixed Asset Under Custody'</field>
+        </record>
+
+        <template id="fixed_asset_under_custody_report_template">
+            <t t-call="web.html_container">
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-size: 10px;">
+                        
+                        <!-- <div class="oe_structure"/> -->
+
+                        <!-- Report Title -->
+                        <div class="row">
+                            <div class="col-md-12 text-center" style="margin-bottom: 30px;">
+                                <h2 class="text-center">Fixed Asset Under Custody</h2>
+                                <h6 t-if="docs[0].emp_search" class="text-center">Employee : <span t-esc="docs[0].staff_name" /></h6>
+                                <h6 t-if="docs[0].location_search" class="text-center">Location : <span t-esc="docs[0].asset_id.location_id.name" /></h6>
+                                <h6 t-if="docs[0].sub_location_search" class="text-center">Sub-Location : <span t-esc="docs[0].asset_id.sub_location_id.name" /></h6>
+                            </div>
+                        </div>
+
+                        <!-- Report Content -->
+                        <table class="table table-condensed">
+                            <thead>
+                                <tr>
+                                    <th>SL.</th>
+                                    <th>Issue Date</th>
+                                    <th>Asset Code</th>
+                                    <th>Asset Name</th>
+                                    <th t-if="docs[0].emp_search == False" >Employee</th>
+                                    <th t-if="docs[0].location_search == False">Location</th>
+                                    <th t-if="docs[0].sub_location_search == False">Sub-Location</th>
+                                    <th>Manufacturer</th>
+                                    <th>Vendor</th>
+                                    <th>Purchase</th>
+                                    <th>Challan Number</th>
+                                    <th>Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-set="serial" t-value="0"/>
+                                <tr t-foreach="docs" t-as="line">
+                                    <td>
+                                        <t t-set="serial" t-value="serial+1"/>
+                                        <t t-esc="serial"/>
+                                    </td>
+                                    <td>
+                                        <span t-field="line.asset_id.date_of_issue" />
+                                    </td>
+                                    <td>
+                                        <span t-field="line.asset_code" />
+                                    </td>
+                                    <td>
+                                        <span t-field="line.asset_id" />
+                                    </td>
+                                    <td t-if="docs[0].emp_search == False" >
+                                        <span t-field="line.asset_id.employee_id.name" />
+                                    </td>
+                                    <td t-if="docs[0].location_search == False">
+                                        <span t-field="line.asset_id.location_id.name" />
+                                    </td>
+                                    <td t-if="docs[0].sub_location_search == False">
+                                        <span t-field="line.asset_id.sub_location_id.name" />
+                                    </td>
+                                    <td>
+                                        <span t-field="line.asset_id.manufacturer" />
+                                    </td>
+                                    <td>
+                                        <span t-field="line.asset_id.partner_id.name" />
+                                    </td>
+                                    <td>
+                                        <span t-field="line.asset_id.purchase_order_number" />
+                                    </td>
+                                    <td>
+                                        <span t-field="line.asset_id.challan_number" />
+                                    </td>
+                                    <td>
+                                        <span t-field="line.remarks" />
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- Information Section -->
+                        <div class="row" style="margin-top: 100px !important; margin-bottom: 30px !important;">
+                            <div class="col-12">
+                                <div class="col-3 text-center" style="border-top: 1px solid #000;">
+                                    Signature of Staff/ Custodian
+                                </div>
+                                <div class="col-9"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- <div class="oe_structure"/> -->
+
+                    </div>
+                </t>
+            </t>
+        </template>
+        
+    </data>
+</odoo>
+

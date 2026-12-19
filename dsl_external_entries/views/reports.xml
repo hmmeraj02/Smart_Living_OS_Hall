@@ -1,0 +1,502 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="report_internal_transfer_report" model="ir.actions.report">
+            <field name="name">Internal Transfer Voucher</field>
+            <field name="model">internal.transfer</field>
+            <field name="report_type">qweb-html</field>
+            <field name="report_name">dsl_external_entries.internal_transfer_report_document</field>
+            <field name="report_file">dsl_external_entries.internal_transfer_report_document</field>
+            <field name="binding_model_id" ref="model_internal_transfer"/>
+            <field name="binding_type">report</field>
+        </record>
+
+        <template id="internal_transfer_report_document">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="docs">
+                    <t t-call="web.external_layout">
+                        <div class="page">
+                            <div class="row">
+                                <div class="col-12 text-center" style="padding-bottom:20px;">
+                                    <h2>Internal Transfer Voucher</h2>
+                                </div>
+                            </div>
+                            <table class="table table-sm">
+                                <col width="80%"/>
+                                <col width="15%"/>
+                                <tr>
+                                    <td align='left'>
+                                        <strong>
+                                            <span class="fw-bold">Created By:</span>
+                                        </strong>
+                                        <t t-esc="docs.create_uid.name"/>
+                                    </td>
+                                    <td align='left'>
+                                        <strong>
+                                            <span class="fw-bold">Date:</span>
+                                        </strong>
+                                        <t t-esc="docs.entry_date"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td align='left'>
+                                        <strong>
+                                            <span class="fw-bold">Serial No.:</span>
+                                        </strong>
+                                        <t t-esc="docs.name"/>
+                                    </td>
+                                    <td align='left'>
+                                        <strong>
+                                            <span class="fw-bold">Memo:</span>
+                                        </strong>
+                                        <t t-esc="docs.memo"/>
+                                    </td>
+                                </tr>
+                            </table>
+                            <br/>
+                            <br/>
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr class="table-secondary">
+                                        <th>Account</th>
+                                        <th>Debit</th>
+                                        <th>Credit</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <span t-esc="docs.payment_journal.default_account_id.code"/>
+                                            <span t-esc="docs.payment_journal.default_account_id.name"/>
+                                        </td>
+                                        <td>
+                                            <span t-field="docs.amount" />
+                                        </td>
+                                        <td>
+                                            <span>-</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <span t-esc="docs.expense_journal.default_account_id.code"/>
+                                            <span t-esc="docs.expense_journal.default_account_id.name"/>
+                                        </td>
+                                        <td>
+                                            <span>-</span>
+                                        </td>
+                                        <td>
+                                            <span t-field="docs.amount"/>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <div>
+                                <strong>
+                                    <span class="fw-bold">Total Transfer:</span>
+                                </strong>
+                                <span t-field="docs.amount" />
+                            </div>
+                            <div>
+                                <strong>
+                                    <span class="fw-bold">In Words:</span>
+                                </strong>
+                                <t t-esc='docs.amount_to_text(docs.amount,"BDT")'/>
+                            </div>
+                            <div class="oe_structure"/>
+                            <t t-if='docs.cheque'>
+                                <tr>
+                                    <td align='left'>
+                                        <strong>
+                                            <span class="fw-bold">Cheque No.:</span>
+                                        </strong>
+                                        <t t-esc="docs.cheque"/>
+                                    </td>
+                                    <br/>
+                                    <td align='left'>
+                                        <strong>
+                                            <span class="fw-bold">Cheque Date:</span>
+                                        </strong>
+                                        <t t-esc="docs.cheque_date"/>
+                                    </td>
+                                    <td align='left'>
+                                        <br/>
+                                    </td>
+                                </tr>
+                            </t>
+                            <br/>
+                            <br/>
+                            <br/>
+                            <div class="col-12">
+                                <strong>
+                                    <span class="fw-bold">Received By: ..................................................................</span>
+                                </strong>
+                                <br/>
+                                <br/>
+                                <br/>
+                                <br/>
+                                <br/>
+                                <table class="table table-bordered">
+                                    <tr>
+                                        <td align='center' style="border-color: white;">__________________________________</td>
+                                        <td align='center' style="border-color: white;">__________________________________</td>
+                                        <td align='center' style="border-color: white;">__________________________________</td>
+                                    </tr>
+                                    <tr>
+                                        <td align='center' style="border-color: white;">Prepared By</td>
+                                        <td align='center' style="border-color: white;">Checked By</td>
+                                        <td align='center' style="border-color: white;">Manager (Accounts)</td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </template>
+
+        <record id="report_external_income_report" model="ir.actions.report">
+            <field name="name">Income Voucher</field>
+            <field name="model">income.entries</field>
+            <field name="report_type">qweb-html</field>
+            <field name="report_name">dsl_external_entries.external_income_report_document</field>
+            <field name="report_file">dsl_external_entries.external_income_report_document</field>
+            <field name="binding_model_id" ref="model_income_entries"/>
+            <field name="binding_type">report</field>
+        </record>
+
+        <template id="external_income_report_document">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="docs">
+                    <t t-call="web.external_layout">
+                        <div class="page">
+                            <div class="row">
+                                <div class="col-12 text-center" style="padding-bottom:20px;">
+                                    <h2>Income Voucher</h2>
+                                </div>
+                            </div>
+                            <table class="table table-sm">
+                                <col width="80%"/>
+                                <col width="15%"/>
+                                <tr>
+                                    <td align='left'>
+                                        <strong>
+                                            <span class="fw-bold">Created By:</span>
+                                        </strong>
+                                        <t t-esc="docs.create_uid.name"/>
+                                    </td>
+                                    <td align='left'>
+                                        <strong>
+                                            <span class="fw-bold">Date:</span>
+                                        </strong>
+                                        <t t-esc="docs.entry_date"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td align='left'>
+                                        <strong>
+                                            <span class="fw-bold">Serial No.:</span>
+                                        </strong>
+                                        <t t-esc="docs.name"/>
+                                    </td>
+                                    <td align='left'>
+                                        <strong>
+                                            <span class="fw-bold">Memo:</span>
+                                        </strong>
+                                        <t t-esc="docs.memo"/>
+                                    </td>
+                                </tr>
+                            </table>
+                            <br/>
+                            <br/>
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr class="table-secondary">
+                                        <th>Account</th>
+                                        <th>Debit</th>
+                                        <th>Credit</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <span t-esc="docs.payment_journal.default_account_id.code"/>
+                                            <span t-esc="docs.payment_journal.default_account_id.name"/>
+                                        </td>
+                                        <td>
+                                            <span t-field="docs.amount" />
+                                        </td>
+                                        <td>
+                                            <span>-</span>
+                                        </td>
+                                    </tr>
+                                    <t t-if="docs.add_multiple">
+                                        <t t-foreach="docs.income_line_ids" t-as="line">
+                                            <tr>
+                                                <td>
+                                                    <span t-esc="line.account_id.code"/>
+                                                    <span t-esc="line.account_id.name"/>
+                                                </td>
+                                                <td>
+                                                    <span>-</span>
+                                                </td>
+                                                <td>
+                                                    <span t-field="line.amount"/>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </t>
+                                    <t t-else="">
+                                        <tr>
+                                            <td>
+                                                <span t-esc="docs.income_account.code"/>
+                                                <span t-esc="docs.income_account.name"/>
+                                            </td>
+                                            <td>
+                                                <span>-</span>
+                                            </td>
+                                            <td>
+                                                <span t-field="docs.amount"/>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                            <div>
+                                <strong>
+                                    <span class="fw-bold">Total Transfer:</span>
+                                </strong>
+                                <span t-field="docs.amount" />
+                            </div>
+                            <div>
+                                <strong>
+                                    <span class="fw-bold">In Words:</span>
+                                </strong>
+                                <t t-esc='docs.amount_to_text(docs.amount,"BDT")'/>
+                            </div>
+                            <div class="oe_structure"/>
+                            <t t-if='docs.cheque'>
+                                <tr>
+                                    <td align='left'>
+                                        <strong>
+                                            <span class="fw-bold">Cheque No.:</span>
+                                        </strong>
+                                        <t t-esc="docs.cheque"/>
+                                    </td>
+                                    <br/>
+                                    <td align='left'>
+                                        <strong>
+                                            <span class="fw-bold">Cheque Date:</span>
+                                        </strong>
+                                        <t t-esc="docs.cheque_date"/>
+                                    </td>
+                                    <td align='left'>
+                                        <br/>
+                                    </td>
+                                </tr>
+                            </t>
+                            <br/>
+                            <br/>
+                            <br/>
+                            <div class="col-12">
+                                <strong>
+                                    <span class="fw-bold">Received By: ..................................................................</span>
+                                </strong>
+                                <br/>
+                                <br/>
+                                <br/>
+                                <br/>
+                                <br/>
+                                <table class="table table-bordered">
+                                    <tr>
+                                        <td align='center' style="border-color: white;">__________________________________</td>
+                                        <td align='center' style="border-color: white;">__________________________________</td>
+                                        <td align='center' style="border-color: white;">__________________________________</td>
+                                    </tr>
+                                    <tr>
+                                        <td align='center' style="border-color: white;">Prepared By</td>
+                                        <td align='center' style="border-color: white;">Checked By</td>
+                                        <td align='center' style="border-color: white;">Manager (Accounts)</td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </template>
+
+        <record id="report_external_expense_report" model="ir.actions.report">
+            <field name="name">Expense Voucher</field>
+            <field name="model">expense.entries</field>
+            <field name="report_type">qweb-html</field>
+            <field name="report_name">dsl_external_entries.external_expense_report_document</field>
+            <field name="report_file">dsl_external_entries.external_expense_report_document</field>
+            <field name="binding_model_id" ref="model_expense_entries"/>
+            <field name="binding_type">report</field>
+        </record>
+
+        <template id="external_expense_report_document">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="docs">
+                    <t t-call="web.external_layout">
+                        <div class="page">
+                            <div class="row">
+                                <div class="col-12 text-center" style="padding-bottom:20px;">
+                                    <h2>
+                                        <t t-if="docs.payment_journal.type == 'cash'">Cash</t>
+                                        <t t-if="docs.payment_journal.type == 'bank'">Bank</t> Payment Voucher
+                                    </h2>
+                                </div>
+                            </div>
+                            <table class="table table-sm">
+                                <col width="80%"/>
+                                <col width="15%"/>
+                                <tr>
+                                    <td align='left'>
+                                        <strong>
+                                            <span class="fw-bold">Created By:</span>
+                                        </strong>
+                                        <t t-esc="docs.create_uid.name"/>
+                                    </td>
+                                    <td align='left'>
+                                        <strong>
+                                            <span class="fw-bold">Date:</span>
+                                        </strong>
+                                        <t t-esc="docs.entry_date"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td align='left'>
+                                        <strong>
+                                            <span class="fw-bold">Serial No.:</span>
+                                        </strong>
+                                        <t t-esc="docs.name"/>
+                                    </td>
+                                    <td align='left'>
+                                        <strong>
+                                            <span class="fw-bold">Memo:</span>
+                                        </strong>
+                                        <t t-esc="docs.memo"/>
+                                    </td>
+                                </tr>
+                            </table>
+                            <br/>
+                            <br/>
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr class="table-secondary">
+                                        <th>Account</th>
+                                        <th>Debit</th>
+                                        <th>Credit</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <span t-esc="docs.payment_journal.default_account_id.code"/>
+                                            <span t-esc="docs.payment_journal.default_account_id.name"/>
+                                        </td>
+                                        <td>
+                                            <span t-field="docs.amount" />
+                                        </td>
+                                        <td>
+                                            <span>-</span>
+                                        </td>
+                                    </tr>
+                                    <t t-if="docs.add_multiple">
+                                        <t t-foreach="docs.expense_line_ids" t-as="line">
+                                            <tr>
+                                                <td>
+                                                    <span t-esc="line.account_id.code"/>
+                                                    <span t-esc="line.account_id.name"/>
+                                                </td>
+                                                <td>
+                                                    <span t-field="line.cost"/>
+                                                </td>
+                                                <td>
+                                                    <span>-</span>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </t>
+                                    <t t-else="">
+                                        <tr>
+                                            <td>
+                                                <span t-esc="docs.expense_account.code"/>
+                                                <span t-esc="docs.expense_account.name"/>
+                                            </td>
+                                            <td>
+                                                <span t-field="docs.amount"/>
+                                            </td>
+                                            <td>
+                                                <span>-</span>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                            <div>
+                                <strong>
+                                    <span class="fw-bold">Total Transfer:</span>
+                                </strong>
+                                <span t-field="docs.amount" />
+                            </div>
+                            <div>
+                                <strong>
+                                    <span class="fw-bold">In Words:</span>
+                                </strong>
+                                <t t-esc='docs.amount_to_text(docs.amount,"BDT")'/>
+                            </div>
+                            <div class="oe_structure"/>
+                            <t t-if='docs.cheque'>
+                                <tr>
+                                    <td align='left'>
+                                        <strong>
+                                            <span class="fw-bold">Cheque No.:</span>
+                                        </strong>
+                                        <t t-esc="docs.cheque"/>
+                                    </td>
+                                    <br/>
+                                    <td align='left'>
+                                        <strong>
+                                            <span class="fw-bold">Cheque Date:</span>
+                                        </strong>
+                                        <t t-esc="docs.cheque_date"/>
+                                    </td>
+                                    <td align='left'>
+                                        <br/>
+                                    </td>
+                                </tr>
+                            </t>
+                            <br/>
+                            <br/>
+                            <br/>
+                            <div class="col-12">
+                                <strong>
+                                    <span class="fw-bold">Received By: ..................................................................</span>
+                                </strong>
+                                <br/>
+                                <br/>
+                                <br/>
+                                <br/>
+                                <br/>
+                                <table class="table table-bordered">
+                                    <tr>
+                                        <td align='center' style="border-color: white;">__________________________________</td>
+                                        <td align='center' style="border-color: white;">__________________________________</td>
+                                        <td align='center' style="border-color: white;">__________________________________</td>
+                                    </tr>
+                                    <tr>
+                                        <td align='center' style="border-color: white;">Prepared By</td>
+                                        <td align='center' style="border-color: white;">Checked By</td>
+                                        <td align='center' style="border-color: white;">Manager (Accounts)</td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </template>
+    </data>
+</odoo>

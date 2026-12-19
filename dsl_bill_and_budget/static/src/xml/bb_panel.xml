@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="dsl_bill_and_budget.BbPanel">
+        <div class="bbp" t-att-class="{'bbp-standalone': !props.embedded}">
+
+            <!-- Header -->
+            <div class="bbp-head">
+                <div class="bbp-title">
+                    <button type="button" class="bbp-back" t-if="state.view !== 'home'" t-on-click="goHome" title="Back"><i class="fa fa-arrow-left"/></button>
+                    <div class="bbp-icon" t-else=""><i class="fa fa-file-text-o"/></div>
+                    <div>
+                        <h2 t-if="state.view === 'home'">Bills &amp; Budget</h2>
+                        <h2 t-else="" t-esc="currentKind.label"/>
+                        <div class="bbp-sub" t-if="state.view === 'home'">Approve, track and pay budgets, advances and bills in one place.</div>
+                        <div class="bbp-sub" t-else="" t-esc="currentKind.desc"/>
+                    </div>
+                </div>
+                <div class="bbp-actions">
+                    <button type="button" class="bbp-btn" t-on-click="() => this.load()" title="Refresh"><i class="fa fa-refresh" t-att-class="{'fa-spin': state.loading}"/></button>
+                    <div class="bbp-new">
+                        <button type="button" class="bbp-btn bbp-primary" t-on-click.stop="() => state.newOpen = !state.newOpen"><i class="fa fa-plus"/> New</button>
+                        <div class="bbp-menu" t-if="state.newOpen">
+                            <button type="button" t-on-click="() => this.newRecord('job.summary')"><i class="fa fa-pie-chart"/> Budget</button>
+                            <button type="button" t-on-click="() => this.newRecord('cost.advance')"><i class="fa fa-money"/> Advance request</button>
+                            <button type="button" t-on-click="() => this.newRecord('bill.adjustment')"><i class="fa fa-file-text-o"/> Bill / adjustment</button>
+                            <button type="button" t-on-click="() => this.newRecord('job.center')"><i class="fa fa-bullseye"/> Cost center</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="bbp-filters">
+                <select class="bbp-input" t-on-change="onPeriod">
+                    <option value="all" t-att-selected="state.period === 'all'">All time</option>
+                    <option value="year" t-att-selected="state.period === 'year'">This year</option>
+                    <option value="month" t-att-selected="state.period === 'month'">This month</option>
+                </select>
+                <select class="bbp-input" t-on-change="onHall">
+                    <option value="">All halls</option>
+                    <t t-foreach="state.options.halls" t-as="h" t-key="h.id">
+                        <option t-att-value="h.id" t-att-selected="state.hall_ids.includes(h.id)" t-esc="h.name"/>
+                    </t>
+                </select>
+                <div class="bbp-searchbox">
+                    <i class="fa fa-search"/>
+                    <input type="search" class="bbp-input bbp-search" placeholder="Search name, cost center, vendor…" t-att-value="state.search" t-on-input="onSearch"/>
+                </div>
+                <div class="bbp-statusbar" t-if="state.view !== 'home' and state.kind !== 'centers'">
+                    <div class="bbp-pills" role="group" aria-label="Status">
+                        <button type="button" t-foreach="states" t-as="s" t-key="s.key"
+                                t-att-class="'bbp-pill' + (state.stateFilter === s.key ? ' active' : '')"
+                                t-on-click="() => this.setState(s.key)" t-esc="s.label"/>
+                    </div>
+                    <button type="button" t-att-class="'bbp-pill bbp-pill-mine' + (state.mine ? ' active' : '')" t-on-click="toggleMine">
+                        <i class="fa fa-user-o"/> Assigned to me
+                    </button>
+                </div>
+            </div>
+
+            <div class="bbp-alert" t-if="state.error"><i class="fa fa-exclamation-triangle"/> <t t-esc="state.error"/></div>
+            <div class="bbp-progress" t-if="state.loading"><div/></div>
+
+            <!-- ═══ HOME ═══ -->
+            <div t-if="state.view === 'home'" class="bbp-body">
+                <t t-if="state.home">
+                    <t t-set="q" t-value="state.home.queues"/>
+
+                    <div class="bbp-section mb-3">
+                        <div class="bbp-section-title"><i class="fa fa-th-large"/> Browse</div>
+                        <div class="bbp-cards">
+                            <t t-foreach="kinds" t-as="k" t-key="k.key">
+                                <button type="button" t-attf-class="bbp-card bbp-tone-{{k.tone}}" t-on-click="() => this.openKind(k.key)">
+                                    <span class="bbp-card-icon"><i t-attf-class="fa {{k.icon}}"/></span>
+                                    <span class="bbp-card-body">
+                                        <span class="bbp-card-title" t-esc="k.label"/>
+                                        <span class="bbp-card-desc" t-esc="k.desc"/>
+                                        <t t-if="k.key !== 'centers'">
+                                            <span class="bbp-chips">
+                                                <span class="bbp-chip bbp-s-draft" t-if="typeStat(k.key, 'draft').count"><b t-esc="typeStat(k.key, 'draft').count"/> draft</span>
+                                                <span class="bbp-chip bbp-s-forwarded" t-if="typeStat(k.key, 'forwarded').count"><b t-esc="typeStat(k.key, 'forwarded').count"/> forwarded</span>
+                                                <span class="bbp-chip bbp-s-approved" t-if="typeStat(k.key, 'approved').count"><b t-esc="typeStat(k.key, 'approved').count"/> approved</span>
+                                                <span class="bbp-chip bbp-s-paid" t-if="typeStat(k.key, 'paid').count"><b t-esc="typeStat(k.key, 'paid').count"/> paid</span>
+                                                <span class="bbp-muted" t-if="!state.home.types[k.key].total">No records yet</span>
+                                            </span>
+                                        </t>
+                                        <t t-else="">
+                                            <span class="bbp-chips"><span class="bbp-chip bbp-s-approved"><b t-esc="state.home.vs.length"/> cost centers</span></span>
+                                        </t>
+                                    </span>
+                                    <i class="fa fa-angle-right bbp-go"/>
+                                </button>
+                            </t>
+                        </div>
+                    </div>
+
+                    <div class="bbp-section" t-if="attentionCount">
+                        <div class="bbp-section-title"><i class="fa fa-bell"/> Needs your attention <span class="bbp-count" t-esc="attentionCount"/></div>
+
+                        <t t-foreach="[['waiting', 'Waiting for your approval', 'bbp-t-danger'], ['ready', 'Approved – ready for the accounting bill', 'bbp-t-success'], ['drafts', 'Your drafts', 'bbp-t-muted']]" t-as="grp" t-key="grp[0]">
+                            <div t-if="q[grp[0]].length" class="bbp-queue">
+                                <div class="bbp-queue-head" t-att-class="grp[2]"><span t-esc="grp[1]"/><span class="bbp-count" t-esc="q[grp[0]].length"/></div>
+                                <div t-foreach="q[grp[0]]" t-as="item" t-key="item.kind + item.id" class="bbp-item" t-on-click="() => this.openRecord(item.model, item.id)">
+                                    <span class="bbp-kind" t-esc="item.kind === 'budgets' ? 'Budget' : item.kind === 'advances' ? 'Advance' : 'Bill'"/>
+                                    <span class="bbp-item-main">
+                                        <strong t-esc="item.name"/>
+                                        <small t-esc="[item.center, item.hall].filter((x) => x).join(' · ')"/>
+                                    </span>
+                                    <span class="bbp-amount" t-esc="money(item.amount)"/>
+                                    <span class="bbp-item-actions" t-on-click.stop="() => {}">
+                                        <button type="button" class="bbp-btn bbp-sm bbp-primary" t-if="grp[0] === 'waiting'" t-on-click="() => this.openRecord(item.model, item.id)">Review</button>
+                                        <button type="button" class="bbp-btn bbp-sm" t-if="grp[0] === 'waiting'" t-on-click="() => this.rejectItem(item)">Reject</button>
+                                        <button type="button" class="bbp-btn bbp-sm bbp-primary" t-if="grp[0] === 'ready'" t-on-click="() => this.createBill(item)">Create bill</button>
+                                        <button type="button" class="bbp-btn bbp-sm" t-if="grp[0] === 'drafts'" t-on-click="() => this.openRecord(item.model, item.id)">Continue</button>
+                                    </span>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                    <div class="bbp-clear" t-else=""><i class="fa fa-check-circle"/> You're all caught up – nothing is waiting for you.</div>
+
+                </t>
+                <div class="bbp-empty" t-elif="!state.loading">No data.</div>
+            </div>
+
+            <!-- ═══ LIST ═══ -->
+            <div t-else="" class="bbp-body">
+                <div class="bbp-card-flat">
+                    <!-- cost centers: budget vs actual -->
+                    <div class="bbp-table-wrap" t-if="state.kind === 'centers'">
+                        <table class="bbp-table">
+                            <thead><tr>
+                                <th class="bbp-sticky">Cost center</th><th class="bbp-hide-xs">Hall</th>
+                                <th class="bbp-num">Approved budget</th><th class="bbp-num">Advances</th><th class="bbp-num">Bills</th>
+                                <th class="bbp-num">Balance</th><th>Used</th>
+                            </tr></thead>
+                            <tbody>
+                                <tr t-if="!state.list.rows.length"><td colspan="7" class="bbp-empty">No cost centers.</td></tr>
+                                <tr t-foreach="state.list.rows" t-as="r" t-key="r.id" class="bbp-row" t-on-click="() => this.openRecord('job.center', r.id)">
+                                    <td class="bbp-sticky"><strong t-esc="r.name"/></td>
+                                    <td class="bbp-hide-xs" t-esc="r.hall"/>
+                                    <td class="bbp-num" t-esc="fmt(r.budget)"/>
+                                    <td class="bbp-num" t-esc="fmt(r.advance)"/>
+                                    <td class="bbp-num" t-esc="fmt(r.bills)"/>
+                                    <td class="bbp-num" t-att-class="{'bbp-neg': r.balance &lt; 0}" t-esc="fmt(r.balance)"/>
+                                    <td class="bbp-used">
+                                        <div class="bbp-bar" t-if="r.used_pct !== null"><div t-att-class="pctClass(r.used_pct)" t-att-style="'width:' + Math.min(r.used_pct, 100) + '%'"/></div>
+                                        <small t-if="r.used_pct !== null" t-esc="r.used_pct + '%'"/>
+                                        <small class="bbp-muted" t-else="">no budget</small>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- documents -->
+                    <div class="bbp-table-wrap" t-else="">
+                        <table class="bbp-table">
+                            <thead><tr>
+                                <th class="bbp-sticky">Name</th><th>Cost center</th><th class="bbp-hide-xs">Hall</th>
+                                <th class="bbp-hide-xs" t-if="state.kind !== 'budgets'">Vendor</th>
+                                <th class="bbp-num">Proposed</th><th class="bbp-num">Approved</th><th>Status</th>
+                                <th class="bbp-hide-xs">Assigned to</th><th class="bbp-hide-xs">Date</th>
+                            </tr></thead>
+                            <tbody>
+                                <tr t-if="!state.list.rows.length and !state.loading"><td colspan="9" class="bbp-empty">Nothing found for these filters.</td></tr>
+                                <tr t-foreach="state.list.rows" t-as="r" t-key="r.id" class="bbp-row" t-on-click="() => this.openRecord(r.model, r.id)">
+                                    <td class="bbp-sticky"><strong t-esc="r.name"/><span class="bbp-me" t-if="r.waiting_me">waiting for you</span></td>
+                                    <td t-esc="r.center"/>
+                                    <td class="bbp-hide-xs" t-esc="r.hall"/>
+                                    <td class="bbp-hide-xs" t-if="state.kind !== 'budgets'" t-esc="r.vendor"/>
+                                    <td class="bbp-num" t-esc="fmt(r.proposed)"/>
+                                    <td class="bbp-num" t-esc="fmt(r.approved)"/>
+                                    <td><span t-attf-class="bbp-chip bbp-s-{{r.state}}" t-esc="stateLabel(r.state)"/></td>
+                                    <td class="bbp-hide-xs" t-esc="r.assignee"/>
+                                    <td class="bbp-hide-xs bbp-nowrap" t-esc="r.date"/>
+                                </tr>
+                            </tbody>
+                            <tfoot t-if="state.list.rows.length and state.list.sums">
+                                <tr><td class="bbp-sticky">Total (<t t-esc="state.list.total"/>)</td>
+                                    <td/><td class="bbp-hide-xs"/><td class="bbp-hide-xs" t-if="state.kind !== 'budgets'"/>
+                                    <td class="bbp-num" t-esc="fmt(state.list.sums.proposed)"/>
+                                    <td class="bbp-num" t-esc="fmt(state.list.sums.approved)"/>
+                                    <td/><td class="bbp-hide-xs"/><td class="bbp-hide-xs"/></tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    <div class="bbp-more" t-if="state.list.rows.length &lt; state.list.total">
+                        <span class="bbp-muted">Showing <t t-esc="state.list.rows.length"/> of <t t-esc="state.list.total"/></span>
+                        <button type="button" class="bbp-btn" t-on-click="loadMore">Load more</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+
+</templates>

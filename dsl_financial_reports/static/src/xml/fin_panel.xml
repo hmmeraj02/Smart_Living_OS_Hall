@@ -1,0 +1,433 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="dsl_financial_reports.SearchSelect">
+        <div class="fr-ss" t-ref="root">
+            <button type="button" class="fr-input fr-select-btn" t-on-click="toggle">
+                <span t-esc="label"/>
+                <i class="fa fa-caret-down fr-caret"/>
+            </button>
+            <div class="fr-ss-menu" t-if="state.open">
+                <div class="fr-ss-search">
+                    <i class="fa fa-search"/>
+                    <input type="search" class="fr-input" t-att-placeholder="props.placeholder or 'Search…'"
+                           t-model="state.query" t-on-input="() => state.hi = 0" t-on-keydown="onKey"/>
+                </div>
+                <div class="fr-ss-list">
+                    <button type="button" t-att-class="'fr-ss-item' + (isSel('') ? ' active' : '')" t-on-click="() => this.pick('')">
+                        <t t-esc="props.allLabel or 'All'"/>
+                    </button>
+                    <t t-foreach="filtered" t-as="o" t-key="o.id">
+                        <button type="button" t-att-class="'fr-ss-item' + (isSel(o.id) ? ' active' : '') + (o_index === state.hi and state.query ? ' hi' : '')"
+                                t-on-click="() => this.pick(o.id)" t-esc="o.name"/>
+                    </t>
+                    <div class="fr-muted fr-pad" t-if="!filtered.length">No match.</div>
+                </div>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="dsl_financial_reports.FinPanel">
+        <div class="fr-panel" t-att-class="{'fr-standalone': !props.embedded, 'fr-embedded': props.embedded}">
+
+            <!-- ───────────── Header ───────────── -->
+            <div class="fr-head">
+                <div class="fr-head-title">
+                    <button type="button" class="fr-back" t-if="state.report !== 'home'" t-on-click="goHome" title="Back to all reports">
+                        <i class="fa fa-arrow-left"/>
+                    </button>
+                    <div class="fr-head-icon" t-else=""><i class="fa fa-bar-chart"/></div>
+                    <div>
+                        <h2 t-if="state.report === 'home'">Financial Statements &amp; Aging</h2>
+                        <h2 t-else="" t-esc="currentReport.label"/>
+                        <div class="fr-head-sub" t-if="state.report === 'home'">Pick a report. Everything is hall-wise and live from the ledger.</div>
+                        <div class="fr-head-sub" t-else="" t-esc="currentReport.desc"/>
+                    </div>
+                </div>
+                <div class="fr-head-actions">
+                    <button type="button" class="fr-btn fr-mobile-only" t-on-click="() => state.filtersOpen = !state.filtersOpen">
+                        <i class="fa fa-sliders"/> Filters
+                        <span class="fr-pill" t-if="state.hall_ids.length" t-esc="state.hall_ids.length"/>
+                    </button>
+                    <button type="button" class="fr-btn" t-on-click="() => this.load()" title="Refresh">
+                        <i class="fa fa-refresh" t-att-class="{'fa-spin': state.loading}"/>
+                    </button>
+                    <div class="fr-export" t-if="state.report !== 'home'">
+                        <button type="button" class="fr-btn fr-btn-primary" t-on-click.stop="() => state.exportOpen = !state.exportOpen">
+                            <i class="fa fa-download"/> <span class="fr-hide-xs">Export</span>
+                        </button>
+                        <div class="fr-menu" t-if="state.exportOpen">
+                            <button type="button" t-on-click="() => this.exportAs('pdf')"><i class="fa fa-file-pdf-o"/> PDF</button>
+                            <button type="button" t-on-click="() => this.exportAs('xlsx')"><i class="fa fa-file-excel-o"/> Excel (XLSX)</button>
+                        </div>
+                    </div>
+                    <button type="button" class="fr-btn fr-hide-xs" t-if="state.options.can_configure and state.report === 'home'" t-on-click="openLayerConfig" title="Configure reporting layers">
+                        <i class="fa fa-cog"/> Layers
+                    </button>
+                </div>
+            </div>
+
+            <!-- ───────────── Filters ───────────── -->
+            <div class="fr-filters" t-att-class="{'open': state.filtersOpen}">
+                <div class="fr-sheet-head fr-mobile-only">
+                    <strong>Filters</strong>
+                    <button type="button" class="fr-icon-btn" t-on-click="() => state.filtersOpen = false"><i class="fa fa-times"/></button>
+                </div>
+
+                <div class="fr-field">
+                    <label>Period</label>
+                    <select class="fr-input" t-on-change="onPreset">
+                        <t t-foreach="presets" t-as="p" t-key="p.key">
+                            <option t-att-value="p.key" t-att-selected="state.preset === p.key" t-esc="p.label"/>
+                        </t>
+                    </select>
+                </div>
+                <div class="fr-field fr-dates">
+                    <label t-esc="state.report === 'bs' || state.report === 'aged' ? 'As of' : 'From – To'"/>
+                    <div class="fr-date-pair">
+                        <input type="date" class="fr-input" t-if="state.report !== 'bs' and state.report !== 'aged'"
+                               t-model="state.date_from" t-on-change="onDateChange"/>
+                        <input type="date" class="fr-input" t-model="state.date_to" t-on-change="onDateChange"/>
+                    </div>
+                </div>
+                <div class="fr-field" t-if="['pl','bs','cf'].includes(state.report)">
+                    <label>Compare with</label>
+                    <select class="fr-input" t-on-change="onCompare">
+                        <option value="none" t-att-selected="state.compare === 'none'">No comparison</option>
+                        <option value="prev_period" t-att-selected="state.compare === 'prev_period'">Previous period</option>
+                        <option value="prev_year" t-att-selected="state.compare === 'prev_year'">Same period last year</option>
+                    </select>
+                </div>
+
+                <div class="fr-field fr-hall" t-ref="hallBox">
+                    <label>Hall</label>
+                    <button type="button" class="fr-input fr-select-btn" t-on-click="toggleHallMenu">
+                        <i class="fa fa-building-o"/> <span t-esc="hallLabel"/>
+                        <span class="fr-pill fr-pill-soft" t-if="state.hall_ids.length and state.include_unassigned">+ unassigned</span>
+                        <i class="fa fa-caret-down fr-caret"/>
+                    </button>
+                    <div class="fr-hall-menu" t-if="state.hallMenuOpen" t-on-click.stop="() => {}">
+                        <input type="search" class="fr-input" placeholder="Search halls…" t-model="state.hallSearch"/>
+                        <div class="fr-hall-actions">
+                            <button type="button" class="fr-link" t-on-click="selectAllHalls">All halls</button>
+                            <label class="fr-check">
+                                <input type="checkbox" t-att-checked="state.include_unassigned"
+                                       t-on-change="() => state.include_unassigned = !state.include_unassigned"/>
+                                Include unassigned (common / head office)
+                            </label>
+                        </div>
+                        <div class="fr-hall-list">
+                            <t t-foreach="filteredHalls" t-as="h" t-key="h.id">
+                                <label class="fr-check">
+                                    <input type="checkbox" t-att-checked="state.hall_ids.includes(h.id)" t-on-change="() => this.toggleHall(h.id)"/>
+                                    <span t-esc="h.name"/>
+                                    <span class="fr-muted" t-if="!h.active"> (archived)</span>
+                                </label>
+                            </t>
+                            <div class="fr-muted fr-pad" t-if="!filteredHalls.length">No hall matches.</div>
+                        </div>
+                        <button type="button" class="fr-btn fr-btn-primary fr-block" t-on-click="applyHalls">Apply</button>
+                    </div>
+                </div>
+
+                <div class="fr-field fr-more-btn fr-hide-xs">
+                    <label>&#160;</label>
+                    <button type="button" class="fr-btn" t-on-click="() => state.moreOpen = !state.moreOpen">
+                        <i class="fa fa-sliders"/> More <i class="fa" t-att-class="state.moreOpen ? 'fa-caret-up' : 'fa-caret-down'"/>
+                    </button>
+                </div>
+                <div class="fr-field fr-toggles" t-att-class="{'fr-toggles-open': state.moreOpen}">
+                    <label class="fr-switch" title="Untick to include draft entries">
+                        <input type="checkbox" t-att-checked="state.posted_only" t-on-change="() => this.toggleOption('posted_only')"/>
+                        <span>Posted only</span>
+                    </label>
+                    <label class="fr-switch" t-if="!['aged', 'bs', 'gl', 'payment_register', 'cash_book', 'gl_group'].includes(state.report)" title="Opening-balance journals are shown as balances brought forward instead of period activity">
+                        <input type="checkbox" t-att-checked="state.opening_bf" t-on-change="() => this.toggleOption('opening_bf')"/>
+                        <span>Opening as b/f</span>
+                    </label>
+                    <label class="fr-switch" t-if="!['aged'].includes(state.report) and state.report !== 'home'">
+                        <input type="checkbox" t-att-checked="state.show_zero" t-on-change="() => this.toggleOption('show_zero')"/>
+                        <span>Show zero rows</span>
+                    </label>
+                </div>
+                <button type="button" class="fr-btn fr-btn-primary fr-block fr-mobile-only" t-on-click="() => { state.filtersOpen = false; this.load(); }">
+                    Show results
+                </button>
+            </div>
+            <div class="fr-backdrop fr-mobile-only" t-if="state.filtersOpen" t-on-click="() => state.filtersOpen = false"/>
+
+            <!-- ───────────── Status ───────────── -->
+            <div class="fr-alert fr-alert-danger" t-if="state.error"><i class="fa fa-exclamation-triangle"/> <span t-esc="state.error"/></div>
+            <div class="fr-progress" t-if="state.loading"><div/></div>
+
+            <div t-if="state.report === 'home'" class="fr-body">
+                <div class="fr-cards">
+                    <t t-foreach="reports" t-as="card" t-key="card.key">
+                        <button type="button" t-attf-class="fr-rcard fr-tone-{{card.tone}}" t-on-click="() => this.openCard(card.key)">
+                            <span class="fr-rcard-icon"><i t-attf-class="fa {{card.icon}}"/></span>
+                            <span class="fr-rcard-body">
+                                <span class="fr-rcard-title" t-esc="card.label"/>
+                                <span class="fr-rcard-desc" t-esc="card.desc"/>
+                                <span class="fr-rcard-value" t-if="card.value and state.overview">
+                                    <small t-esc="card.caption"/> <strong t-esc="cardValue(card)"/>
+                                </span>
+                                <span class="fr-rcard-value" t-elif="card.key === 'tb' and state.overview">
+                                    <strong t-att-class="state.overview.balanced ? 'fr-ok' : 'fr-bad'"><t t-if="state.overview.balanced">✓ Books are balanced</t><t t-else="">⚠ Check totals</t></strong>
+                                </span>
+                            </span>
+                            <i class="fa fa-angle-right fr-rcard-go"/>
+                        </button>
+                    </t>
+                </div>
+                <div class="fr-note fr-muted fr-small">
+                    <i class="fa fa-info-circle"/> Figures follow the period and hall selected above. Entries without a hall count as common / head-office.
+                </div>
+            </div>
+
+            <div t-elif="state.report === 'aged'" class="fr-body">
+                <div class="fr-seg">
+                    <button type="button" t-att-class="{'active': state.agedKind === 'receivable'}" t-on-click="() => this.setAgedKind('receivable')">Receivables (students / customers)</button>
+                    <button type="button" t-att-class="{'active': state.agedKind === 'payable'}" t-on-click="() => this.setAgedKind('payable')">Payables (vendors)</button>
+                </div>
+                <t t-if="state.aged">
+                    <div class="fr-kpis fr-kpis-aging">
+                        <t t-foreach="state.aged.columns" t-as="c" t-key="c_index">
+                            <div class="fr-kpi" t-att-class="['fr-kpi-success','fr-kpi-accent','fr-kpi-warning','fr-kpi-danger','fr-kpi-purple','fr-kpi-dark'][c_index]">
+                                <div class="fr-kpi-label"><t t-esc="c"/><t t-if="c_index &gt; 0 and c_index &lt; 5"> days</t></div>
+                                <div class="fr-kpi-value" t-esc="money(state.aged.totals[c_index])"/>
+                                <div class="fr-kpi-meta" t-if="c_index &lt; 5 and state.aged.totals[5]">
+                                    <span class="fr-muted"><t t-esc="(state.aged.totals[c_index] / state.aged.totals[5] * 100).toFixed(0)"/>% of total</span>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                    <div class="fr-card fr-card-flush">
+                        <div class="fr-table-wrap">
+                            <table class="fr-table">
+                                <thead>
+                                    <tr>
+                                        <th class="fr-sticky-col">Partner</th>
+                                        <t t-foreach="state.aged.columns" t-as="c" t-key="c_index"><th class="fr-num"><t t-esc="c"/></th></t>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-if="!state.aged.rows.length"><td colspan="7" class="fr-empty">Nothing outstanding 🎉</td></tr>
+                                    <tr t-foreach="state.aged.rows" t-as="row" t-key="row.partner_id or row_index" class="fr-row fr-account" t-on-click="() => this.openPartner(row)">
+                                        <td class="fr-name fr-sticky-col"><span t-esc="row.name"/> <span class="fr-muted fr-small" t-if="row.oldest">· oldest due <t t-esc="row.oldest"/></span></td>
+                                        <td t-foreach="row.values" t-as="v" t-key="v_index" class="fr-num" t-att-class="{'fr-strong': v_index === 5}" t-esc="fmt(v)"/>
+                                    </tr>
+                                </tbody>
+                                <tfoot t-if="state.aged.rows.length">
+                                    <tr class="fr-row fr-total">
+                                        <td class="fr-name fr-sticky-col">Total (<t t-esc="state.aged.count"/> partners)</td>
+                                        <td t-foreach="state.aged.totals" t-as="v" t-key="v_index" class="fr-num" t-esc="fmt(v)"/>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </t>
+            </div>
+
+            <div t-elif="isOperational" class="fr-body fr-operational" t-att-class="{'fr-register': state.report === 'payment_register'}">
+                <div class="fr-op-filters">
+                    <div class="fr-op-field" t-if="state.report === 'cash_book'"><span class="fr-op-cap">Book</span>
+                        <select class="fr-input" name="book_type" t-on-change="onOperationalFilter">
+                            <option value="day" t-att-selected="state.book_type === 'day'">Day Book — Cash &amp; Bank</option>
+                            <option value="cash" t-att-selected="state.book_type === 'cash'">Cash Book</option>
+                            <option value="bank" t-att-selected="state.book_type === 'bank'">Bank Book</option>
+                        </select>
+                    </div>
+                    <div class="fr-op-field" t-if="state.report !== 'gl_group'"><span class="fr-op-cap">Journal account</span>
+                        <SearchSelect options="operationalJournals" value="state.journal_id" allLabel="'All matching accounts'" placeholder="'Search journal…'" onSelect="(v) => this.onOperationalPick('journal_id', v)"/>
+                    </div>
+                    <div class="fr-op-field"><span class="fr-op-cap">Account</span>
+                        <SearchSelect options="operationalAccounts" value="state.account_id" allLabel="'All accounts'" placeholder="'Search account name or code…'" onSelect="(v) => this.onOperationalPick('account_id', v)"/>
+                    </div>
+                    <t t-if="state.report === 'gl_group'">
+                        <div class="fr-op-field"><span class="fr-op-cap">Group by</span>
+                            <select class="fr-input" name="group_by" t-on-change="onOperationalFilter">
+                                <option value="layer" t-att-selected="state.group_by === 'layer'">Reporting layer</option>
+                                <option value="group" t-att-selected="state.group_by === 'group'">Account group</option>
+                                <option value="category" t-att-selected="state.group_by === 'category'">Account category</option>
+                                <option value="account" t-att-selected="state.group_by === 'account'">Account only</option>
+                            </select>
+                        </div>
+                        <div class="fr-op-field" t-if="state.group_by === 'group'"><span class="fr-op-cap">Account group</span>
+                            <SearchSelect options="state.options.account_groups" value="state.group_id" allLabel="'All groups'" placeholder="'Search group…'" onSelect="(v) => this.onOperationalPick('group_id', v)"/>
+                        </div>
+                        <div class="fr-op-field" t-if="state.group_by === 'category'"><span class="fr-op-cap">Category</span>
+                            <SearchSelect options="state.options.account_categories" value="state.category" allLabel="'All categories'" placeholder="'Search category…'" onSelect="(v) => this.onOperationalPick('category', v)"/>
+                        </div>
+                        <div class="fr-op-field"><span class="fr-op-cap">View</span>
+                            <select class="fr-input" name="detail" t-on-change="onOperationalFilter">
+                                <option value="detail" t-att-selected="state.detail === 'detail'">Transaction detail</option>
+                                <option value="summary" t-att-selected="state.detail === 'summary'">Account summary</option>
+                            </select>
+                        </div>
+                    </t>
+                </div>
+                <t t-if="state.data">
+                    <div class="fr-op-summary">
+                        <div><small>Opening balance</small><strong t-esc="fmt(state.data.summary.opening)"/><small>Through <t t-esc="state.data.opening_date"/></small></div>
+                        <div><small t-esc="state.report === 'payment_register' ? 'Received' : 'Period debit'"/><strong t-esc="fmt(state.report === 'payment_register' ? state.data.summary.received : state.data.summary.debit)"/></div>
+                        <div><small t-esc="state.report === 'payment_register' ? 'Paid' : 'Period credit'"/><strong t-esc="fmt(state.report === 'payment_register' ? state.data.summary.paid : state.data.summary.credit)"/></div>
+                        <div><small>Closing balance</small><strong t-esc="fmt(state.data.summary.closing)"/></div>
+                    </div>
+                    <div class="fr-card fr-card-flush">
+                        <div class="fr-card-head fr-stmt-head">
+                            <div><h3 t-esc="state.data.title"/><div class="fr-muted fr-small"><t t-esc="state.data.company"/> · <t t-esc="state.data.subtitle"/> · <t t-esc="state.data.halls_text"/></div></div>
+                            <input class="fr-input" type="search" placeholder="Search displayed rows…" t-model="state.search" t-on-input="() => state.opPage = 0"/>
+                        </div>
+                        <div class="fr-table-wrap">
+                            <table class="fr-table fr-op-table">
+                                <thead><tr><th t-foreach="state.data.headers" t-as="h" t-key="h_index" t-att-class="h_index >= state.data.num_start ? 'fr-num' : ''" t-esc="h"/></tr></thead>
+                                <tbody>
+                                    <tr t-if="!operationalPageRows.length"><td t-att-colspan="state.data.headers.length" class="fr-empty">No rows match these filters.</td></tr>
+                                    <tr t-foreach="operationalPageRows" t-as="row" t-key="row.key" t-att-class="'fr-op-' + row.cls + (row.move_id ? ' fr-op-clickable' : '')" t-on-click="() => this.openOperationalMove(row)">
+                                        <td t-foreach="row.cells" t-as="cell" t-key="cell_index" t-att-class="cell_index >= state.data.num_start ? 'fr-num' : ''" t-att-style="cell_index === state.data.num_start - 1 ? 'padding-left:' + (12 + row.lvl * 16) + 'px' : ''">
+                                            <t t-if="cell_index >= state.data.num_start" t-esc="fmt(cell)"/><t t-else="" t-esc="cell"/>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="fr-op-pagination">
+                            <span t-esc="operationalRows.length + ' rows · Totals and exports include the full report'"/>
+                            <button class="fr-btn" t-att-disabled="state.opPage === 0" t-on-click="() => state.opPage--">Previous</button>
+                            <span t-esc="state.opPage + 1"/>
+                            <button class="fr-btn" t-att-disabled="(state.opPage + 1) * 100 >= operationalRows.length" t-on-click="() => state.opPage++">Next</button>
+                        </div>
+                    </div>
+                    <div class="fr-note fr-muted fr-small" t-esc="state.data.note"/>
+                    <div class="fr-alert fr-alert-danger" t-if="state.data.balanced === false">Cash movements do not reconcile. Review the selected entries.</div>
+                </t>
+            </div>
+
+            <div t-else="" class="fr-body">
+                <t t-if="state.data">
+                    <div class="fr-card fr-card-flush">
+                        <div class="fr-card-head fr-stmt-head">
+                            <div>
+                                <h3 t-esc="state.data.title"/>
+                                <div class="fr-muted fr-small">
+                                    <t t-esc="state.data.company"/> · <t t-esc="state.data.subtitle"/> · <t t-esc="state.data.halls_text"/>
+                                </div>
+                            </div>
+                            <div class="fr-tools">
+                                <span class="fr-chip" t-if="state.data.balanced !== undefined"
+                                      t-att-class="state.data.balanced ? 'fr-chip-good' : 'fr-chip-bad'">
+                                    <t t-if="state.data.balanced">✓ Reconciled</t><t t-else="">⚠ Check totals</t>
+                                </span>
+                                <div class="fr-depth" t-if="['pl','bs','cf','tb','gl'].includes(state.report)">
+                                    <span class="fr-muted fr-small fr-hide-xs">Levels</span>
+                                    <button type="button" t-att-class="{'active': state.depth === 1}" t-on-click="() => this.setDepth(1)" title="Top level only">1</button>
+                                    <button type="button" t-att-class="{'active': state.depth === 2}" t-on-click="() => this.setDepth(2)" title="Two levels">2</button>
+                                    <button type="button" t-att-class="{'active': state.depth === 3}" t-on-click="() => this.setDepth(3)" title="Three levels">3</button>
+                                    <button type="button" t-att-class="{'active': state.depth === 4}" t-on-click="() => this.setDepth(4)" title="4 levels">4</button>
+                                    <button type="button" t-att-class="{'active': state.depth === 5}" t-on-click="() => this.setDepth(5)" title="5 levels">5</button>
+                                    <button type="button" t-att-class="{'active': state.depth === 6}" t-on-click="() => this.setDepth(6)" title="6 levels">6</button>
+                                    <button type="button" t-att-class="{'active': state.depth === 99}" t-on-click="() => this.setDepth(99)" title="Down to accounts">Accounts</button>
+                                </div>
+                                <input type="search" class="fr-input fr-search" placeholder="Search account or code…" t-model="state.search"/>
+                            </div>
+                        </div>
+                        <div class="fr-table-wrap">
+                            <table class="fr-table">
+                                <thead>
+                                    <tr>
+                                        <th class="fr-sticky-col">Description</th>
+                                        <t t-foreach="state.data.columns" t-as="col" t-key="col.key">
+                                            <th class="fr-num" t-esc="col.label"/>
+                                        </t>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-if="!visibleRows.length"><td t-att-colspan="state.data.columns.length + 1" class="fr-empty">No movements for the selected filters.</td></tr>
+                                    <t t-foreach="visibleRows" t-as="row" t-key="row.key">
+                                        <tr t-att-class="rowClass(row)"
+                                            t-on-click="() => row.has_children ? this.toggleRow(row) : (row.account_id ? this.openLedger(row) : null)">
+                                            <td class="fr-name fr-sticky-col" t-att-style="'padding-left:' + (10 + row.lvl * 18) + 'px'">
+                                                <i t-if="row.has_children" class="fa fr-chev" t-att-class="isOpen(row) ? 'fa-chevron-down' : 'fa-chevron-right'"/>
+                                                <i t-else="" class="fr-chev-gap"/>
+                                                <span class="fr-code" t-if="row.code" t-esc="row.code"/>
+                                                <span class="fr-label" t-esc="row.name"/>
+                                                <i t-if="row.account_id" class="fa fa-search-plus fr-drill" title="Open ledger"/>
+                                            </td>
+                                            <t t-foreach="state.data.columns" t-as="col" t-key="col.key">
+                                                <td t-att-class="cellClass(row.values[col_index], col, row)" t-esc="fmt(row.values[col_index], col)"/>
+                                            </t>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="fr-note fr-muted fr-small">
+                        <i class="fa fa-info-circle"/>
+                        Tip: click a layer to expand it, click an account to open its ledger. Entries without a hall are treated as common / head-office items.
+                        <t t-if="state.report === 'cf'">Cash flow uses the indirect method and always reconciles to the cash and bank accounts.</t>
+                    </div>
+                </t>
+                <div class="fr-empty" t-elif="!state.loading">No data.</div>
+            </div>
+
+            <!-- ───────────── Ledger drawer ───────────── -->
+            <t t-if="state.ledger">
+                <div class="fr-backdrop fr-backdrop-on" t-on-click="closeLedger"/>
+                <aside class="fr-drawer">
+                    <div class="fr-drawer-head">
+                        <div>
+                            <div class="fr-muted fr-small">Account ledger</div>
+                            <h3><span class="fr-code" t-esc="state.ledger.account.code"/> <t t-esc="state.ledger.account.name"/></h3>
+                            <div class="fr-muted fr-small" t-esc="state.ledger.period"/>
+                        </div>
+                        <button type="button" class="fr-icon-btn" t-on-click="closeLedger"><i class="fa fa-times"/></button>
+                    </div>
+                    <div class="fr-drawer-sum" t-if="state.ledger.lines">
+                        <div><span>Opening</span><strong t-esc="fmtBal(state.ledger.opening)"/></div>
+                        <div><span>Debit</span><strong t-esc="fmt(state.ledger.total_debit)"/></div>
+                        <div><span>Credit</span><strong t-esc="fmt(state.ledger.total_credit)"/></div>
+                        <div><span>Closing</span><strong t-esc="fmtBal(state.ledger.closing)"/></div>
+                    </div>
+                    <div class="fr-drawer-body">
+                        <div class="fr-table-wrap">
+                            <table class="fr-table fr-table-sm">
+                                <thead>
+                                    <tr><th>Date</th><th>Entry</th><th>Details</th><th class="fr-num fr-hide-xs">Debit</th><th class="fr-num fr-hide-xs">Credit</th><th class="fr-num fr-hide-xs">Balance</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="state.ledger.lines" t-as="ln" t-key="ln.id" class="fr-row fr-account" t-on-click="() => this.openMove(ln)">
+                                        <td class="fr-nowrap" t-esc="ln.date"/>
+                                        <td class="fr-nowrap"><a href="#" t-on-click.prevent="() => this.openMove(ln)" t-esc="ln.move_name"/><div class="fr-muted fr-small" t-esc="ln.journal"/></td>
+                                        <td>
+                                            <span t-esc="ln.partner or ln.label"/>
+                                            <div class="fr-muted fr-small"><t t-if="ln.partner and ln.label" t-esc="ln.label"/><t t-if="ln.hall"> · <t t-esc="ln.hall"/></t></div>
+                                            <div class="fr-mobile-amounts">
+                                                <span t-if="ln.debit">Dr <b t-esc="fmt(ln.debit)"/></span>
+                                                <span t-if="ln.credit">Cr <b t-esc="fmt(ln.credit)"/></span>
+                                                <span>Bal <b t-esc="fmtBal(ln.running)"/></span>
+                                            </div>
+                                        </td>
+                                        <td class="fr-num fr-hide-xs" t-esc="fmt(ln.debit)"/>
+                                        <td class="fr-num fr-hide-xs" t-esc="fmt(ln.credit)"/>
+                                        <td class="fr-num fr-strong fr-hide-xs" t-esc="fmtBal(ln.running)"/>
+                                    </tr>
+                                    <tr t-if="!state.ledger.lines.length and !state.ledgerLoading"><td colspan="6" class="fr-empty">No entries in this period.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="fr-drawer-foot" t-if="state.ledger.lines">
+                            <span class="fr-muted fr-small">Showing <t t-esc="state.ledger.lines.length"/> of <t t-esc="state.ledger.count"/> entries</span>
+                            <button type="button" class="fr-btn" t-if="state.ledger.lines.length &lt; state.ledger.count" t-on-click="ledgerMore" t-att-disabled="state.ledgerLoading">
+                                Load more
+                            </button>
+                        </div>
+                        <div class="fr-progress" t-if="state.ledgerLoading"><div/></div>
+                    </div>
+                </aside>
+            </t>
+        </div>
+    </t>
+
+</templates>

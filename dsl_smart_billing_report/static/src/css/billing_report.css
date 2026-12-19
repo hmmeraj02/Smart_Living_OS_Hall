@@ -1,0 +1,900 @@
+/* ==========================================================================
+   DSL Smart Billing Report - Modern Interactive View
+   ========================================================================== */
+
+.dsl-billing-report-wrapper {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    width: 100%;
+    background-color: #f1f5f9;
+    color: #0f172a;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    overflow-y: auto !important;
+    overflow-x: hidden;
+}
+
+/* Main View Vertical Scroller */
+.dsl-billing-report-wrapper::-webkit-scrollbar {
+    width: 10px;
+}
+
+.dsl-billing-report-wrapper::-webkit-scrollbar-track {
+    background: #e2e8f0;
+}
+
+.dsl-billing-report-wrapper::-webkit-scrollbar-thumb {
+    background: #94a3b8;
+    border-radius: 5px;
+    border: 2px solid #e2e8f0;
+}
+
+.dsl-billing-report-wrapper::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
+}
+
+/* --- Top Control Bar: Action Buttons, Title, Search, Refresh --- */
+.dsl-report-control-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 8px 16px;
+    flex-wrap: wrap;
+    gap: 12px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    z-index: 10;
+    min-height: 48px;
+}
+
+.dsl-control-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+/* PDF & XLSX Action Buttons */
+.dsl-btn-pdf {
+    background-color: #714B67;
+    color: #ffffff !important;
+    border: 1px solid #714B67;
+    padding: 6px 14px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    border-radius: 5px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    transition: background 0.15s ease-in-out;
+}
+
+.dsl-btn-pdf:hover {
+    background-color: #583750;
+    border-color: #583750;
+}
+
+.dsl-btn-xlsx {
+    background-color: #ffffff;
+    color: #1e293b !important;
+    border: 1px solid #cbd5e1;
+    padding: 6px 14px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    border-radius: 5px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    transition: background 0.15s ease-in-out;
+}
+
+.dsl-btn-xlsx:hover {
+    background-color: #f8fafc;
+    border-color: #94a3b8;
+    color: #0f172a !important;
+}
+
+.dsl-report-header-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0;
+    padding-left: 6px;
+    white-space: nowrap;
+}
+
+/* Control Right: Search + Refresh */
+.dsl-control-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+/* --- Filter Toolbar: Clean, Wrap-enabled, Zero Horizontal Scrollbar --- */
+.dsl-report-filter-bar {
+    display: flex;
+    align-items: center;
+    background: #f8fafc;
+    border-bottom: 1px solid #cbd5e1;
+    padding: 6px 16px;
+    flex-wrap: wrap;
+    gap: 8px;
+    position: relative;
+    z-index: 50;
+}
+
+.dsl-filter-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    padding: 3px 8px;
+    font-size: 0.82rem;
+    white-space: nowrap;
+    height: 32px;
+    box-sizing: border-box;
+}
+
+.dsl-filter-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.dsl-input-date {
+    border: none;
+    background: transparent;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #0f172a;
+    outline: none;
+    cursor: pointer;
+    padding: 0 2px;
+}
+
+.dsl-select-filter {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    padding: 4px 8px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: #1e293b;
+    outline: none;
+    cursor: pointer;
+    height: 32px;
+    box-sizing: border-box;
+    flex: 1 1 auto;
+    min-width: 110px;
+    max-width: 170px;
+}
+
+.dsl-select-filter:focus {
+    border-color: #714B67;
+}
+
+/* Multi-select Dropdowns */
+.dsl-multiselect-dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+.dsl-multiselect-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    padding: 4px 8px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: #1e293b;
+    outline: none;
+    cursor: pointer;
+    height: 32px;
+    box-sizing: border-box;
+    min-width: 120px;
+    max-width: 180px;
+    transition: all 0.15s ease-in-out;
+}
+
+.dsl-multiselect-btn:hover {
+    border-color: #94a3b8;
+    background: #f8fafc;
+}
+
+.dsl-multiselect-btn.active {
+    border-color: #714B67;
+    box-shadow: 0 0 0 2px rgba(113, 75, 103, 0.15);
+}
+
+.dsl-multiselect-btn-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: left;
+    flex: 1;
+}
+
+.dsl-multiselect-menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    z-index: 1050;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    min-width: 240px;
+    max-width: 340px;
+    padding: 6px 0 4px;
+    display: flex;
+    flex-direction: column;
+}
+
+.dsl-multiselect-search-box {
+    padding: 4px 8px 6px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.dsl-multiselect-search-input {
+    width: 100%;
+    padding: 4px 8px;
+    font-size: 0.78rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    outline: none;
+    box-sizing: border-box;
+    color: #0f172a;
+    background: #f8fafc;
+    transition: all 0.15s ease-in-out;
+}
+
+.dsl-multiselect-search-input:focus {
+    border-color: #00509d;
+    background: #ffffff;
+    box-shadow: 0 0 0 2px rgba(0, 80, 157, 0.12);
+}
+
+.dsl-multiselect-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 12px 6px;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 0.75rem;
+}
+
+.dsl-multiselect-action {
+    color: #714B67;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.dsl-multiselect-action:hover {
+    text-decoration: underline;
+}
+
+.dsl-multiselect-list {
+    max-height: 200px;
+    overflow-y: auto;
+    padding: 4px 0;
+}
+
+.dsl-multiselect-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px;
+    font-size: 0.78rem;
+    color: #1e293b;
+    cursor: pointer;
+    user-select: none;
+    margin: 0;
+}
+
+.dsl-multiselect-item:hover {
+    background: #f1f5f9;
+}
+
+.dsl-multiselect-item input[type="checkbox"] {
+    cursor: pointer;
+    margin: 0;
+}
+
+.dsl-multiselect-footer {
+    padding: 6px 10px 4px;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.dsl-multiselect-apply {
+    background: #714B67;
+    color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    padding: 3px 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease-in-out;
+}
+
+.dsl-multiselect-apply:hover {
+    background: #583750;
+}
+
+.dsl-search-input {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    padding: 5px 12px;
+    font-size: 0.82rem;
+    color: #1e293b;
+    outline: none;
+    width: 220px;
+    height: 32px;
+    box-sizing: border-box;
+}
+
+.dsl-search-input:focus {
+    border-color: #714B67;
+}
+
+.dsl-btn-refresh {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #475569;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.15s ease-in-out;
+}
+
+.dsl-btn-refresh:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+/* Report Canvas inside Main Scroll View */
+.dsl-report-canvas {
+    flex: 1 0 auto;
+    overflow: visible !important;
+    padding: 10px 16px;
+    display: flex;
+    justify-content: center;
+}
+
+.dsl-loading-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 0;
+    color: #64748b;
+}
+
+/* Printed Paper Sheet */
+.dsl-report-sheet {
+    background: #ffffff;
+    width: 100%;
+    max-width: 100%;
+    min-height: auto;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    padding: 12px 18px;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+}
+
+/* Sheet Header */
+.dsl-statement-header {
+    text-align: center;
+    margin-bottom: 8px;
+    border-bottom: 1.5px solid #0f172a;
+    padding-bottom: 4px;
+}
+
+.dsl-statement-company {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #475569;
+    margin: 0 0 2px 0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.dsl-statement-title {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 2px 0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.dsl-statement-period {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #64748b;
+    margin: 0;
+}
+
+/* Filter Summary Strip on Sheet */
+.dsl-sheet-filter-summary {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    padding: 4px 10px;
+    margin-bottom: 8px;
+    font-size: 0.78rem;
+    color: #334155;
+}
+
+.dsl-filter-pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.dsl-filter-pill-item strong {
+    color: #0f172a;
+    margin-right: 4px;
+}
+
+/* Data Table */
+.dsl-table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    margin-bottom: 8px;
+}
+
+.dsl-report-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+}
+
+.dsl-report-table th {
+    background-color: #CDCDCD;
+    color: #000000;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 6px 8px;
+    border: 1px solid #94a3b8;
+    letter-spacing: 0.3px;
+    font-size: 0.75rem;
+}
+
+.dsl-report-table td {
+    padding: 3px 6px;
+    border: 1px solid #cbd5e1;
+    color: #1e293b;
+    line-height: 1.25;
+}
+
+.dsl-report-table tr:nth-child(even) td {
+    background-color: #fcfdfe;
+}
+
+.dsl-report-table tr:hover td {
+    background-color: #f1f5f9;
+}
+
+/* Cell Alignments */
+.dsl-text-center {
+    text-align: center;
+}
+
+.dsl-text-left {
+    text-align: left;
+}
+
+.dsl-text-right {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.dsl-no-wrap {
+    white-space: nowrap;
+}
+
+/* Total Row */
+.dsl-report-table tr.dsl-total-row td {
+    background-color: #f1f5f9;
+    font-weight: 700;
+    border-top: 2px solid #000000;
+    border-bottom: 2px solid #000000;
+    color: #000000;
+    padding: 4px 6px;
+}
+
+/* Summary Box */
+.dsl-summary-container {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 6px;
+    margin-bottom: 12px;
+}
+
+.dsl-summary-box {
+    width: 320px;
+    border: 1.5px solid #000000;
+    border-collapse: collapse;
+    font-size: 0.78rem;
+}
+
+.dsl-summary-box th,
+.dsl-summary-box td {
+    padding: 3px 8px;
+    border: 1px solid #000000;
+}
+
+.dsl-summary-box th {
+    background: #f8fafc;
+    font-weight: 700;
+    color: #0f172a;
+    text-align: left;
+    width: 60%;
+}
+
+.dsl-summary-box td {
+    text-align: right;
+    font-weight: 700;
+    color: #0f172a;
+    font-variant-numeric: tabular-nums;
+    width: 40%;
+}
+
+.dsl-summary-grand-total {
+    background-color: #e2e8f0;
+}
+
+/* Three Signatures Block */
+.dsl-signatures-row {
+    margin-top: 18px;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 0 10px;
+}
+
+.dsl-signature-col {
+    width: 28%;
+    text-align: center;
+}
+
+.dsl-signature-line {
+    border-top: 1.5px solid #000000;
+    width: 80%;
+    margin: 0 auto;
+    padding-top: 4px;
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 0.5px;
+    color: #000000;
+}
+
+/* ==========================================================================
+   Due Report / Student Ledger Specific Styles (Matches Picture 1 & 2)
+   ========================================================================== */
+
+.dsl-filter-text-input {
+    padding: 4px 8px;
+    font-size: 0.82rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    background-color: #ffffff;
+    color: #0f172a;
+    outline: none;
+    width: 110px;
+    transition: border-color 0.15s ease-in-out;
+}
+
+.dsl-filter-text-input:focus {
+    border-color: #00509d;
+    box-shadow: 0 0 0 2px rgba(0, 80, 157, 0.15);
+}
+
+.dsl-due-header {
+    text-align: center;
+    margin-bottom: 12px;
+}
+
+.dsl-due-main-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #00509d;
+    margin: 0 0 4px 0;
+}
+
+.dsl-due-sub-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #00509d;
+    margin: 0 0 6px 0;
+}
+
+.dsl-due-period-title {
+    font-size: 0.95rem;
+    color: #334155;
+    font-weight: 500;
+    margin: 0;
+}
+
+/* Table Header - Dark Blue with Gold Accent Border (Picture 1) */
+.dsl-due-table thead tr {
+    background-color: #00509d !important;
+    border-bottom: 3px solid #b38b16 !important;
+}
+
+.dsl-due-table thead th {
+    background-color: #00509d !important;
+    color: #ffffff !important;
+    border: 1px solid #003f7a !important;
+    font-weight: 700 !important;
+    font-size: 0.82rem !important;
+    padding: 6px 8px !important;
+}
+
+.dsl-due-table tbody td {
+    padding: 5px 8px;
+    border: 1px solid #cbd5e1;
+    font-size: 0.82rem;
+}
+
+/* Debit (Red) and Credit (Green) */
+.dsl-due-debit {
+    color: #d90429 !important;
+    font-weight: 700 !important;
+}
+
+.dsl-due-credit {
+    color: #16a34a !important;
+    font-weight: 700 !important;
+}
+
+/* Totals Row */
+.dsl-due-total-row {
+    font-weight: 700;
+    background-color: #ffffff;
+    border-top: 1.5px solid #000000 !important;
+    border-bottom: 2px solid #000000 !important;
+}
+
+.dsl-due-total-row td {
+    border-top: 1.5px solid #000000 !important;
+    border-bottom: 2px solid #000000 !important;
+    font-size: 0.85rem !important;
+    padding: 6px 8px !important;
+}
+
+/* Summary Container & Table (Picture 2) */
+.dsl-due-summary-container {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 24px;
+    margin-bottom: 16px;
+}
+
+.dsl-due-summary-table {
+    border: 1.5px solid #0f172a;
+    border-collapse: collapse;
+    min-width: 480px;
+    font-size: 0.82rem;
+    background-color: #ffffff;
+}
+
+.dsl-due-summary-table thead tr {
+    border-bottom: 1.5px solid #0f172a;
+}
+
+.dsl-due-summary-table thead th {
+    padding: 6px 12px;
+    font-weight: 700;
+    color: #0f172a;
+    background-color: #ffffff;
+}
+
+.dsl-due-summary-left-label {
+    background-color: #f1f5f9;
+    border-right: 1.5px solid #0f172a;
+    text-align: center;
+    vertical-align: middle;
+    font-weight: 700;
+    width: 32%;
+    padding: 10px;
+    color: #0f172a;
+}
+
+.dsl-due-summary-metric {
+    padding: 6px 12px;
+    border-bottom: 1px solid #cbd5e1;
+    border-right: 1px solid #cbd5e1;
+    font-weight: 600;
+    color: #334155;
+}
+
+.dsl-due-summary-val {
+    padding: 6px 12px;
+    border-bottom: 1px solid #cbd5e1;
+    text-align: right;
+    font-weight: 700;
+    color: #0f172a;
+    white-space: nowrap;
+}
+
+.dsl-due-summary-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.dsl-sq-marker {
+    font-size: 0.75rem;
+    margin-right: 4px;
+    color: #0f172a;
+}
+
+/* Note Box (Picture 2) */
+.dsl-due-note-box {
+    background-color: #fffbeb;
+    border: 1px solid #fef3c7;
+    border-left: 4px solid #f59e0b;
+    padding: 10px 16px;
+    margin-top: 16px;
+    margin-bottom: 24px;
+    border-radius: 3px;
+}
+
+.dsl-due-note-title {
+    font-weight: 700;
+    color: #92400e;
+    font-size: 0.85rem;
+    margin-bottom: 4px;
+}
+
+.dsl-due-note-list {
+    margin: 0;
+    padding-left: 18px;
+    color: #78350f;
+    font-size: 0.8rem;
+    line-height: 1.6;
+}
+
+/* ==========================================================================
+   Pager Styles (100 records per page)
+   ========================================================================== */
+
+.dsl-pager-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+    padding: 6px 12px;
+    margin-bottom: 8px;
+    font-size: 0.8rem;
+    color: #334155;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.dsl-pager-container-bottom {
+    margin-top: 10px;
+    margin-bottom: 16px;
+}
+
+.dsl-pager-info {
+    font-weight: 500;
+    color: #475569;
+}
+
+.dsl-pager-info strong {
+    color: #0f172a;
+}
+
+.dsl-pager-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.dsl-pager-btn {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    color: #334155;
+    padding: 3px 8px;
+    font-size: 0.78rem;
+    cursor: pointer;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 28px;
+    transition: all 0.15s ease-in-out;
+}
+
+.dsl-pager-btn:hover:not(:disabled) {
+    background: #00509d;
+    color: #ffffff;
+    border-color: #00509d;
+}
+
+.dsl-pager-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    background: #f1f5f9;
+}
+
+.dsl-pager-page-label {
+    padding: 0 8px;
+    font-weight: 600;
+    color: #1e293b;
+    font-size: 0.8rem;
+}
+
+.dsl-pager-mini {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-size: 0.8rem;
+    color: #334155;
+}
+
+.dsl-pager-mini-text {
+    padding: 0 4px;
+    white-space: nowrap;
+}
+
+.dsl-pager-mini-btn {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 3px;
+    padding: 4px 7px;
+    font-size: 0.72rem;
+    cursor: pointer;
+    line-height: 1;
+    color: #475569;
+}
+
+.dsl-pager-mini-btn:hover:not(:disabled) {
+    background: #00509d;
+    color: #ffffff;
+    border-color: #00509d;
+}
+
+.dsl-pager-mini-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+

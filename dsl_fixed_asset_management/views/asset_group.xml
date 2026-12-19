@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <!-- List View -->
+        <record id="asset_group_tree_view" model="ir.ui.view">
+            <field name="name">asset.group.view</field>
+            <field name="model">asset.group</field>
+            <field name="priority" eval="7" />
+            <field name="arch" type="xml">
+                <list string="Asset Group" editable="top">
+                    <field name="name" required="True"/>
+                </list>
+            </field>
+        </record>
+
+
+        <!-- Act Window & Menu Configuration -->
+        <record id="action_asset_group_view" model="ir.actions.act_window">
+            <field name="name">Asset Group</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">asset.group</field>
+            <field name="view_mode">list,form</field>
+            <field name="view_id" ref="asset_group_tree_view"/>
+        </record>
+
+    </data>
+</odoo>

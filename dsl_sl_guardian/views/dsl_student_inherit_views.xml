@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Add Guardians notebook tab to dsl.student form -->
+    <record id="view_dsl_student_guardian_tab" model="ir.ui.view">
+        <field name="name">dsl.student.guardian.tab</field>
+        <field name="model">dsl.student</field>
+        <field name="inherit_id" ref="dsl_student.view_dsl_student_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Guardians" name="guardians">
+                    <field name="guardian_ids">
+                        <list>
+                            <field name="code" string="Ref" readonly="1"/>
+                            <field name="name"/>
+                            <field name="relationship_id"/>
+                            <field name="mobile"/>
+                            <field name="email"/>
+                            <field name="portal_access" widget="boolean_toggle"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

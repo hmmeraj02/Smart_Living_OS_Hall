@@ -1,0 +1,25 @@
+# -*- coding: utf-8 -*-
+{
+    'name': 'Smart Living Core Requisition',
+    'version': '18.0.1.0.0',
+    'summary': 'Standalone Smart Living Room Requisition Management',
+    'description': 'Manage maintenance/item requisitions for Smart Living rooms (standalone core module).',
+    'author': 'DSL',
+    'category': 'Smart Living',
+    'depends': ['dsl_sl_core', 'dsl_student', 'product', 'mail'],
+    'data': [
+        'security/security.xml',
+        'security/ir.model.access.csv',
+        'data/ir_sequence.xml',
+        'data/mail_template_data.xml',
+        'views/product_views.xml',
+        'views/dsl_sl_views.xml',
+        'views/dsl_sl_core_requisition_views.xml',
+        'views/dsl_sl_core_requisition_report_wizard_views.xml',
+        'reports/dsl_sl_core_requisition_report.xml',
+        'views/menus.xml',
+    ],
+    'installable': True,
+    'application': True,
+    'license': 'LGPL-3',
+}

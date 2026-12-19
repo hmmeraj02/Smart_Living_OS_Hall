@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <data>
+
+        <record id="category_bill_and_budget" model="ir.module.category">
+            <field name="name">Bill &amp; Budget</field>
+            <field name="description">Manage User Access</field>
+        </record>
+
+        <record id="bill_and_budget_user" model="res.groups">
+            <field name="name">User</field>
+            <field name="category_id" ref="category_bill_and_budget"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+
+        <record id="bill_and_budget_manager" model="res.groups">
+            <field name="name">Manager</field>
+            <field name="category_id" ref="category_bill_and_budget"/>
+            <field name="implied_ids" eval="[(4, ref('bill_and_budget_user'))]"/>
+        </record>
+
+        <record id="bill_and_budget_admin" model="res.groups">
+            <field name="name">Admin</field>
+            <field name="category_id" ref="category_bill_and_budget"/>
+            <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+            <field name="implied_ids" eval="[(4, ref('bill_and_budget_manager'))]"/>
+        </record>
+
+    </data>
+
+</odoo>

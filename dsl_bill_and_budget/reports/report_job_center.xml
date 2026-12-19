@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_job_center">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.basic_layout">
+                    <div class="page">
+                        <div class="advance-form">
+                            <div class="header-form" >
+                                <div style="text-align: center;">
+                                    <img t-if="res_company.logo"
+                                         t-att-src="image_data_uri(res_company.logo)"
+                                         style="max-height: 100px;"/>
+                                </div>
+                                <div style="text-align: center; border: 2px solid #000; padding: 5px; margin: 0 auto 10px; width: 25%; font-weight: bold;">
+                                    Advance Requisition Form
+                                </div>
+                                <p style="text-align: center; font-size: medium;">
+                                    <strong>Project:
+                                        <t t-esc="res_company.name"/>
+                                    </strong>
+                                </p>
+                            </div>
+                            <hr style="clear: both; margin-top: 5px; margin-bottom: 10px;"/>
+                            <!--                            <div style="text-align: center; border: 2px solid #000; padding: 5px; margin: 0 auto 10px; width: 25%; font-weight: bold;">-->
+                            <!--                                Advance Requisition Form-->
+                            <!--                            </div>-->
+                            <div style="clear: both;"></div>
+                            <div>
+                                <p style="font-size: smaller;">
+                                    <strong>To</strong>
+                                    <br/>
+                                    <strong>Chairman</strong>
+                                    <br/>
+                                    <strong>
+                                        <t t-esc="res_company.name"/>
+                                    </strong>
+                                    <br/>
+                                    <strong>
+                                        <t t-esc="res_company.street"/>
+                                    </strong>
+                                    <strong>
+                                        <t t-esc="res_company.city"/>
+                                    </strong>
+                                </p>
+                            </div>
+                        </div>
+                        <style>
+                            .section {
+                            margin-bottom: 10px;
+                            }
+                            .box {
+                            border: 1px solid #ccc;
+                            padding: 8px;
+                            margin-bottom: 12px;
+                            page-break-inside: avoid;
+                            }
+                            table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            margin-top: 5px;
+                            border: 1px solid #ddd;
+                            font-size: 13px;
+                            }
+                            table, th, td {
+                            border: 1px solid #ddd;
+                            }
+                            th, td {
+                            padding: 6px 5px;
+                            text-align: left;
+                            }
+                        </style>
+
+                        <div class="section">
+                            <h2>Job Center Report</h2>
+                            <table>
+                                <tbody>
+                                    <tr>
+                                        <td>Name:</td>
+                                        <td>
+                                            <t t-esc="doc.name"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>Location:</td>
+                                        <td>
+                                            <t t-esc="doc.location"/>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <t t-foreach="doc.advance_records" t-as="advance">
+                            <div class="box">
+                                <h4>Advance Details of
+                                    <t t-esc="advance.name_job_create.name"/>
+                                </h4>
+                                <table>
+                                    <tbody>
+                                        <tr>
+                                            <td>Advance Name:</td>
+                                            <td>
+                                                <t t-esc="advance.advance_number"/>
+                                            </td>
+                                        </tr>
+                                        <tr t-if="advance.ref_no">
+                                            <td>Reference No:</td>
+                                            <td>
+                                                <t t-esc="advance.ref_no"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Request By:</td>
+                                            <td>
+                                                <t t-esc="advance.user_id.name"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Vendor Name:</td>
+                                            <td>
+                                                <t t-esc="advance.vendor_name.name"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Cost Center Name:</td>
+                                            <td>
+                                                <t t-esc="advance.name_job_center.name"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Job Name:</td>
+                                            <td>
+                                                <t t-esc="advance.name_job_create.name"/>
+                                            </td>
+                                        </tr>
+                                        <tr t-if="advance.budget_name">
+                                            <td>Budget Name:</td>
+                                            <td>
+                                                <t t-esc="advance.budget_name"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Date:</td>
+                                            <td>
+                                                <t t-esc="advance.date"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Request Advance Amount:</td>
+                                            <td>
+                                                <t t-esc="advance.advance_amount"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Approved Advance Amount:</td>
+                                            <td>
+                                                <t t-esc="advance.advance_approve"/>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <div class="box">
+                                    <h2>Cost Advance Approvers</h2>
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>User</th>
+                                                <th>Flow</th>
+                                                <th>Forwarded Person</th>
+                                                <th>Status</th>
+                                                <th>Time of Forward/Approve</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <t t-foreach="advance.approver" t-as="approver">
+                                                <tr>
+                                                    <td>
+                                                        <t t-esc="approver.user_id.name"/>
+                                                    </td>
+                                                    <td>
+                                                        <t t-esc="approver.option"/>
+                                                    </td>
+                                                    <td>
+                                                        <t t-esc="approver.recommended_user_id.name"/>
+                                                    </td>
+                                                    <td>
+                                                        <t t-esc="approver.status_display"/>
+                                                    </td>
+                                                    <td>
+                                                        <t t-esc="approver.time_of_approval"/>
+                                                    </td>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </t>
+
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <record id="report_job_center_card" model="ir.actions.report">
+        <field name="name">Job Center Advance and Approve Report</field>
+        <field name="model">job.center</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">dsl_bill_and_budget.report_job_center</field>
+        <field name="report_file">dsl_bill_and_budget.report_job_center</field>
+        <field name="binding_model_id" ref="dsl_bill_and_budget.model_job_center"/>
+        <field name="binding_type">report</field>
+        <field name="binding_view_types">list,form</field>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
+        <field name="paperformat_id" ref="dsl_bill_and_budget.paperformat_portrait_custom"/>
+    </record>
+
+</odoo>

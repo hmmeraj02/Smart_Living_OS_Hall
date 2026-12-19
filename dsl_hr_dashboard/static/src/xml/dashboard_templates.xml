@@ -1,0 +1,923 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    
+    <!-- MAIN DASHBOARD SHELL -->
+    <t t-name="dsl_hr_dashboard.DslHrDashboardMain">
+        <div class="o_hr_dashboard d-flex">
+            <!-- Sidebar -->
+            <div t-attf-class="hr-dashboard-sidebar {{state.isSidebarCollapsed ? 'collapsed' : ''}} {{state.mobileOpen ? 'mobile-open' : ''}}">
+                <div class="sidebar-header d-flex justify-content-between align-items-center">
+                    <div class="sidebar-title">
+                        <span class="brand-badge"><i class="fa fa-tachometer"/></span>
+                        <span>HR Dashboard</span>
+                    </div>
+                    <button class="sidebar_collapse_btn" title="Toggle sidebar" t-on-click="toggleSidebar">
+                        <i t-attf-class="fa {{state.isSidebarCollapsed ? 'fa-arrow-right' : 'fa-arrow-left'}}"/>
+                    </button>
+                </div>
+                
+                <ul class="sidebar-menu list-unstyled mt-2">
+                    <li class="sidebar-section-title">Operations</li>
+                    <li t-attf-class="menu-item {{state.currentMenu === 'management' ? 'active' : ''}}" t-on-click="() => this.selectMenu('management')" title="Management Dashboard">
+                        <span class="menu-icon-wrapper"><i class="fa fa-th-large"/></span>
+                        <span class="menu-text">Management Dashboard</span>
+                    </li>
+
+                    <li class="sidebar-section-title">Attendance Reports</li>
+                    <li t-attf-class="menu-item {{state.currentMenu === 'monthly_attendance' ? 'active' : ''}}" t-on-click="() => this.selectMenu('monthly_attendance')" title="Monthly Attendance">
+                        <span class="menu-icon-wrapper"><i class="fa fa-calendar-check-o"/></span>
+                        <span class="menu-text">Monthly Attendance</span>
+                    </li>
+                    <li t-attf-class="menu-item {{state.currentMenu === 'individual_attendance' ? 'active' : ''}}" t-on-click="() => this.selectMenu('individual_attendance')" title="Individual Attendance">
+                        <span class="menu-icon-wrapper"><i class="fa fa-id-card-o"/></span>
+                        <span class="menu-text">Individual Attendance</span>
+                    </li>
+
+                    <li class="sidebar-section-title">Leave Management</li>
+                    <li t-attf-class="menu-item {{state.currentMenu === 'leave_summary' ? 'active' : ''}}" t-on-click="() => this.selectMenu('leave_summary')" title="Central Leave Dashboard">
+                        <span class="menu-icon-wrapper"><i class="fa fa-calendar"/></span>
+                        <span class="menu-text">Central Leave Dashboard</span>
+                    </li>
+                    <li t-attf-class="menu-item {{state.currentMenu === 'leave_lookup' ? 'active' : ''}}" t-on-click="() => this.selectMenu('leave_lookup')" title="Employee Leave Lookup">
+                        <span class="menu-icon-wrapper"><i class="fa fa-search"/></span>
+                        <span class="menu-text">Employee Leave Lookup</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Mobile Overlay -->
+            <t t-if="state.mobileOpen">
+                <div class="mobile-overlay active" t-on-click="closeMobileSidebar"/>
+            </t>
+            
+            <!-- Main Content Area -->
+            <div class="hr-dashboard-main-container flex-grow-1 d-flex flex-column w-100" style="height: calc(100vh - 46px); overflow-x: hidden;">
+                <!-- Mobile Header -->
+                <div class="mobile-header d-md-none d-flex align-items-center p-3 bg-white border-bottom shadow-sm">
+                    <button class="btn btn-light mobile_hamburger border-0 me-3" t-on-click="toggleMobileSidebar">
+                        <i class="fa fa-bars text-dark"/>
+                    </button>
+                    <h5 class="mb-0 fw-bold text-dark">HR Dashboard</h5>
+                </div>
+                
+                <div class="hr-dashboard-content flex-grow-1 position-relative" style="overflow-y: auto;">
+                    <t t-if="state.isLoading">
+                        <div class="d-flex justify-content-center align-items-center p-5" style="min-height: 400px;">
+                            <div class="spinner-border text-primary" role="status" style="width: 2.5rem; height: 2.5rem;">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <span class="ms-3 text-muted fw-bold">Loading dashboard data...</span>
+                        </div>
+                    </t>
+                    <t t-else="">
+                        <t t-if="state.currentMenu === 'management'">
+                            <t t-call="dsl_hr_dashboard.Management"/>
+                        </t>
+                        <t t-elif="state.currentMenu === 'monthly_attendance'">
+                            <t t-call="dsl_hr_dashboard.MonthlyAttendance"/>
+                        </t>
+                        <t t-elif="state.currentMenu === 'individual_attendance'">
+                            <t t-call="dsl_hr_dashboard.IndividualAttendance"/>
+                        </t>
+                        <t t-elif="state.currentMenu === 'leave_summary'">
+                            <t t-call="dsl_hr_dashboard.LeaveSummary"/>
+                        </t>
+                        <t t-elif="state.currentMenu === 'leave_lookup'">
+                            <t t-call="dsl_hr_dashboard.EmployeeLookup"/>
+                        </t>
+                    </t>
+                </div>
+            </div>
+        </div>
+    </t>
+
+    <!-- 1. MANAGEMENT DASHBOARD -->
+    <t t-name="dsl_hr_dashboard.Management">
+        <div class="management-dashboard">
+            <!-- Responsive Filter Bar -->
+            <div class="filter-section mb-4">
+                <div class="row align-items-center g-3">
+                    <div class="col-12 col-lg-5 col-xl-4">
+                        <div class="form-group mb-0">
+                            <label><i class="fa fa-calendar me-1"/> Date Range</label>
+                            <div class="input-group">
+                                <input type="date" class="form-control" t-att-value="state.filterStartDate" t-on-change="(ev) => this.onManagementFilterChange('filterStartDate', ev.target.value)"/>
+                                <span class="input-group-text px-2 text-muted small fw-bold">to</span>
+                                <input type="date" class="form-control" t-att-value="state.filterEndDate" t-on-change="(ev) => this.onManagementFilterChange('filterEndDate', ev.target.value)"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6 col-lg-3 col-xl-4">
+                        <div class="form-group mb-0">
+                            <label><i class="fa fa-building-o me-1"/> Department</label>
+                            <select class="form-select" t-on-change="(ev) => this.onManagementFilterChange('filterDepartment', ev.target.value)">
+                                <option value="">All Departments</option>
+                                <t t-foreach="state.departments" t-as="dept" t-key="dept.id">
+                                    <option t-att-value="dept.id" t-att-selected="dept.id == state.filterDepartment ? 'selected' : undefined">
+                                        <t t-esc="dept.name"/>
+                                    </option>
+                                </t>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6 col-lg-4 col-xl-4">
+                        <div class="form-group mb-0">
+                            <label><i class="fa fa-user me-1"/> Employee</label>
+                            <select class="form-select" t-on-change="(ev) => this.onManagementFilterChange('filterEmployee', ev.target.value)">
+                                <option value="">All Employees</option>
+                                <t t-foreach="state.employees" t-as="emp" t-key="emp.id">
+                                    <option t-att-value="emp.id" t-att-selected="emp.id == state.filterEmployee ? 'selected' : undefined">
+                                        <t t-esc="emp.name"/>
+                                    </option>
+                                </t>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Responsive KPI Summary Tiles (Flex side-by-side, no overlap) -->
+            <div class="row g-2 g-xl-3 row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-xxl-7 mb-4">
+                <div class="col">
+                    <div t-attf-class="stat-card stat-primary {{state.activeTileStatus === 'all' ? 'active-tile' : ''}}" t-on-click="() => this.onManagementTileClick('all')">
+                        <div class="stat-content">
+                            <div class="stat-value"><t t-esc="state.managementData.summary.total_employees || 0"/></div>
+                            <div class="stat-label" title="Total Staff">Total Staff</div>
+                        </div>
+                        <div class="stat-icon-wrapper"><i class="fa fa-users"/></div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div t-attf-class="stat-card stat-success {{state.activeTileStatus === 'present' ? 'active-tile' : ''}}" t-on-click="() => this.onManagementTileClick('present')">
+                        <div class="stat-content">
+                            <div class="stat-value"><t t-esc="state.managementData.summary.present || 0"/></div>
+                            <div class="stat-label" title="Present">Present</div>
+                        </div>
+                        <div class="stat-icon-wrapper"><i class="fa fa-check-circle"/></div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div t-attf-class="stat-card stat-warning {{state.activeTileStatus === 'late' ? 'active-tile' : ''}}" t-on-click="() => this.onManagementTileClick('late')">
+                        <div class="stat-content">
+                            <div class="stat-value"><t t-esc="state.managementData.summary.late || 0"/></div>
+                            <div class="stat-label" title="Late">Late</div>
+                        </div>
+                        <div class="stat-icon-wrapper"><i class="fa fa-clock-o"/></div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div t-attf-class="stat-card stat-danger {{state.activeTileStatus === 'absent' ? 'active-tile' : ''}}" t-on-click="() => this.onManagementTileClick('absent')">
+                        <div class="stat-content">
+                            <div class="stat-value"><t t-esc="state.managementData.summary.absent || 0"/></div>
+                            <div class="stat-label" title="Absent">Absent</div>
+                        </div>
+                        <div class="stat-icon-wrapper"><i class="fa fa-times-circle"/></div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div t-attf-class="stat-card stat-info {{state.activeTileStatus === 'on-leave' ? 'active-tile' : ''}}" t-on-click="() => this.onManagementTileClick('on-leave')">
+                        <div class="stat-content">
+                            <div class="stat-value"><t t-esc="state.managementData.summary.on_leave || 0"/></div>
+                            <div class="stat-label" title="On Leave">On Leave</div>
+                        </div>
+                        <div class="stat-icon-wrapper"><i class="fa fa-plane"/></div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div t-attf-class="stat-card stat-purple {{state.activeTileStatus === 'early-exit' ? 'active-tile' : ''}}" t-on-click="() => this.onManagementTileClick('early-exit')">
+                        <div class="stat-content">
+                            <div class="stat-value"><t t-esc="state.managementData.summary.early_departure !== undefined ? state.managementData.summary.early_departure : 0"/></div>
+                            <div class="stat-label" title="Early Exit">Early Exit</div>
+                        </div>
+                        <div class="stat-icon-wrapper"><i class="fa fa-sign-out"/></div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div t-attf-class="stat-card stat-slate {{state.activeTileStatus === 'missing-punch' ? 'active-tile' : ''}}" t-on-click="() => this.onManagementTileClick('missing-punch')">
+                        <div class="stat-content">
+                            <div class="stat-value"><t t-esc="state.managementData.summary.missing_punch || 0"/></div>
+                            <div class="stat-label" title="Missing Punch">Missing Punch</div>
+                        </div>
+                        <div class="stat-icon-wrapper"><i class="fa fa-exclamation-triangle"/></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Attendance Table Card -->
+            <div class="card shadow-sm border-0">
+                <div class="section-header-modern">
+                    <div class="section-title">
+                        <span class="icon-badge"><i class="fa fa-list-alt"/></span>
+                        <span>Daily Attendance Records</span>
+                    </div>
+                    <span class="badge bg-light text-muted border px-2 py-1 fw-bold">
+                        <t t-esc="this.filteredManagementDetails.length"/> Records
+                    </span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table custom-table text-nowrap align-middle">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Date</th>
+                                <th>Employee Name</th>
+                                <th>Department</th>
+                                <th>Check-In</th>
+                                <th>Check-Out</th>
+                                <th>Working Hrs</th>
+                                <th>Status</th>
+                                <th class="pe-4">Remarks</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="this.filteredManagementDetails" t-as="row" t-key="row_index">
+                                <tr t-attf-class="row-status-{{this.getStatusClass(row.status)}}">
+                                    <td class="ps-4 fw-bold text-muted"><t t-esc="row.date"/></td>
+                                    <td class="fw-bold text-dark"><t t-esc="row.emp_name"/></td>
+                                    <td><t t-esc="row.department"/></td>
+                                    <td class="fw-bold"><t t-esc="row.check_in"/></td>
+                                    <td class="fw-bold"><t t-esc="row.check_out"/></td>
+                                    <td><t t-esc="row.working_hrs"/></td>
+                                    <td>
+                                        <span t-attf-class="badge-status badge-{{this.getStatusClass(row.status)}}">
+                                            <t t-esc="row.status"/>
+                                        </span>
+                                    </td>
+                                    <td class="pe-4 text-muted small"><t t-esc="row.remarks"/></td>
+                                </tr>
+                            </t>
+                            <t t-if="this.filteredManagementDetails.length === 0">
+                                <tr>
+                                    <td colspan="8" class="text-center py-5 text-muted">
+                                        <i class="fa fa-info-circle fa-2x mb-2 d-block text-muted opacity-50"/>
+                                        No attendance records found for the selected criteria.
+                                    </td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </t>
+
+    <!-- 2. MONTHLY ATTENDANCE DASHBOARD -->
+    <t t-name="dsl_hr_dashboard.MonthlyAttendance">
+        <div class="monthly-attendance-dashboard">
+            <!-- Filter Bar -->
+            <div class="filter-section mb-4">
+                <div class="row align-items-end g-3">
+                    <div class="col-6 col-sm-6 col-lg-3">
+                        <div class="form-group mb-0">
+                            <label><i class="fa fa-calendar-o me-1"/> Month</label>
+                            <select class="form-select" t-on-change="(ev) => this.onMonthlyFilterChange('monthlyFilterMonth', ev.target.value)">
+                                <t t-foreach="state.months" t-as="m" t-key="m.id">
+                                    <option t-att-value="m.id" t-att-selected="m.id === state.monthlyFilterMonth ? 'selected' : undefined">
+                                        <t t-esc="m.name"/>
+                                    </option>
+                                </t>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-6 col-sm-6 col-lg-3">
+                        <div class="form-group mb-0">
+                            <label><i class="fa fa-calendar me-1"/> Year</label>
+                            <select class="form-select" t-on-change="(ev) => this.onMonthlyFilterChange('monthlyFilterYear', ev.target.value)">
+                                <t t-foreach="state.years" t-as="y" t-key="y">
+                                    <option t-att-value="y" t-att-selected="y === state.monthlyFilterYear ? 'selected' : undefined">
+                                        <t t-esc="y"/>
+                                    </option>
+                                </t>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6 col-lg-3">
+                        <div class="form-group mb-0">
+                            <label><i class="fa fa-building-o me-1"/> Department</label>
+                            <select class="form-select" t-on-change="(ev) => this.onMonthlyFilterChange('monthlyFilterDepartment', ev.target.value)">
+                                <option value="">All Departments</option>
+                                <t t-foreach="state.departments" t-as="dept" t-key="dept.id">
+                                    <option t-att-value="dept.id" t-att-selected="dept.id == state.monthlyFilterDepartment ? 'selected' : undefined">
+                                        <t t-esc="dept.name"/>
+                                    </option>
+                                </t>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6 col-lg-3">
+                        <button class="btn btn-outline-danger fw-bold shadow-sm w-100" style="height: 38px;" t-on-click="downloadMonthlyPdf">
+                            <i class="fa fa-file-pdf-o me-2"/> Download PDF
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPI Summary Tiles -->
+            <div class="row g-2 g-xl-3 row-cols-2 row-cols-sm-3 row-cols-lg-5 mb-4">
+                <div class="col">
+                    <div t-attf-class="stat-card stat-primary {{state.activeMonthlyTileFilter === 'all' ? 'active-tile' : ''}}" t-on-click="() => this.onMonthlyTileClick('all')">
+                        <div class="stat-content">
+                            <div class="stat-value"><t t-esc="state.monthlyData.summary.total_employees || 0"/></div>
+                            <div class="stat-label" title="Total Staff">Total Staff</div>
+                        </div>
+                        <div class="stat-icon-wrapper"><i class="fa fa-users"/></div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div t-attf-class="stat-card stat-danger {{state.activeMonthlyTileFilter === 'absent' ? 'active-tile' : ''}}" t-on-click="() => this.onMonthlyTileClick('absent')">
+                        <div class="stat-content">
+                            <div class="stat-value"><t t-esc="state.monthlyData.summary.total_absent_days || 0"/> <span class="stat-unit">days</span></div>
+                            <div class="stat-label" title="Total Absent">Total Absent</div>
+                        </div>
+                        <div class="stat-icon-wrapper"><i class="fa fa-calendar-times-o"/></div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div t-attf-class="stat-card stat-info {{state.activeMonthlyTileFilter === 'leave' ? 'active-tile' : ''}}" t-on-click="() => this.onMonthlyTileClick('leave')">
+                        <div class="stat-content">
+                            <div class="stat-value"><t t-esc="state.monthlyData.summary.total_leave_days || 0"/> <span class="stat-unit">days</span></div>
+                            <div class="stat-label" title="Approved Leaves">Approved Leaves</div>
+                        </div>
+                        <div class="stat-icon-wrapper"><i class="fa fa-calendar-check-o"/></div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div t-attf-class="stat-card stat-warning {{state.activeMonthlyTileFilter === 'late' ? 'active-tile' : ''}}" t-on-click="() => this.onMonthlyTileClick('late')">
+                        <div class="stat-content">
+                            <div class="stat-value"><t t-esc="state.monthlyData.summary.total_late_incidents || 0"/></div>
+                            <div class="stat-label" title="Late Instances">Late Instances</div>
+                        </div>
+                        <div class="stat-icon-wrapper"><i class="fa fa-clock-o"/></div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div t-attf-class="stat-card stat-teal {{state.activeMonthlyTileFilter === 'ot' ? 'active-tile' : ''}}" t-on-click="() => this.onMonthlyTileClick('ot')">
+                        <div class="stat-content">
+                            <div class="stat-value"><t t-esc="state.monthlyData.summary.total_ot_hours || 0"/> <span class="stat-unit">hrs</span></div>
+                            <div class="stat-label" title="Total Overtime">Total Overtime</div>
+                        </div>
+                        <div class="stat-icon-wrapper"><i class="fa fa-hourglass-half"/></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table Card -->
+            <div class="card shadow-sm border-0">
+                <div class="section-header-modern">
+                    <div class="section-title">
+                        <span class="icon-badge"><i class="fa fa-table"/></span>
+                        <span>Monthly Attendance Summary - <span class="text-primary"><t t-esc="state.monthlyData.summary.period_str"/></span></span>
+                    </div>
+                    <span class="section-subtitle d-none d-sm-inline">Click employee name to view day-by-day sheet</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table custom-table text-center align-middle text-nowrap">
+                        <thead>
+                            <tr>
+                                <th class="text-start ps-4">Emp ID</th>
+                                <th class="text-start">Employee Name</th>
+                                <th class="text-start">Dept</th>
+                                <th>Work Days</th>
+                                <th class="text-success">Present</th>
+                                <th class="text-info">Leave</th>
+                                <th class="text-danger">Absent</th>
+                                <th class="text-warning">Late (Days)</th>
+                                <th>Early (Days)</th>
+                                <th>Avg Hrs</th>
+                                <th>OT Hrs</th>
+                                <th class="pe-4">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="this.filteredMonthlyRows" t-as="row" t-key="row.emp_db_id">
+                                <tr>
+                                    <td class="text-start ps-4 text-muted fw-bold"><t t-esc="row.employee_code"/></td>
+                                    <td class="text-start fw-bold">
+                                        <a href="#" class="drilldown-individual-attendance text-decoration-none" t-on-click.prevent="() => this.drilldownIndividual(row.emp_db_id, row.name)">
+                                            <t t-esc="row.name"/>
+                                        </a>
+                                    </td>
+                                    <td class="text-start text-muted"><t t-esc="row.department"/></td>
+                                    <td class="fw-bold"><t t-esc="row.work_days"/></td>
+                                    <td class="fw-bold text-success"><t t-esc="row.present"/></td>
+                                    <td><t t-esc="row.leave"/></td>
+                                    <td t-attf-class="{{row.absent > 0 ? 'text-danger fw-bold' : 'text-muted'}}"><t t-esc="row.absent"/></td>
+                                    <td t-attf-class="{{row.late_days > 0 ? 'text-warning fw-bold' : 'text-muted'}}"><t t-esc="row.late_days"/></td>
+                                    <td><t t-esc="row.early_days"/></td>
+                                    <td><t t-esc="row.avg_hours"/></td>
+                                    <td t-attf-class="{{row.ot_hours != '0' ? 'fw-bold text-dark' : 'text-muted'}}"><t t-esc="row.ot_hours"/></td>
+                                    <td class="pe-4">
+                                        <button class="btn btn-sm btn-light border py-1 px-2" t-on-click="() => this.drilldownIndividual(row.emp_db_id, row.name)" title="View Day-by-Day Sheet">
+                                            <i class="fa fa-eye text-primary"/>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </t>
+                            <t t-if="this.filteredMonthlyRows.length === 0">
+                                <tr>
+                                    <td colspan="12" class="text-center py-5 text-muted">
+                                        <i class="fa fa-info-circle fa-2x mb-2 d-block text-muted opacity-50"/>
+                                        No monthly records found matching the active filter.
+                                    </td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </t>
+
+    <!-- 3. INDIVIDUAL ATTENDANCE DASHBOARD -->
+    <t t-name="dsl_hr_dashboard.IndividualAttendance">
+        <div class="individual-attendance-dashboard">
+            <!-- Search & Date Filter Bar -->
+            <div class="filter-section mb-4">
+                <div class="row align-items-end g-3">
+                    <div class="col-12 col-lg-5 position-relative">
+                        <label><i class="fa fa-search me-1"/> Employee Search</label>
+                        <div class="input-group">
+                            <input type="text" class="form-control" placeholder="Search by name or employee code..." t-att-value="state.individualSearchTerm" t-on-input="onIndividualSearchInput" t-on-keydown="onIndividualSearchKeydown"/>
+                            <button class="btn btn-primary fw-bold px-3" type="button" t-on-click="() => this.loadCurrentMenuData()">
+                                <i class="fa fa-search"/>
+                            </button>
+                        </div>
+                        <t t-if="state.showIndividualAutocomplete and state.individualAutocompleteResults.length > 0">
+                            <ul class="dropdown-menu search-autocomplete-dropdown show w-100">
+                                <t t-foreach="state.individualAutocompleteResults" t-as="emp" t-key="emp.id">
+                                    <li class="dropdown-item cursor-pointer" t-on-click="() => this.selectIndividualAutocomplete(emp)">
+                                        <strong class="d-block text-dark"><t t-esc="emp.name"/></strong>
+                                        <small class="text-muted d-block">ID: <t t-esc="emp.emp_id"/> | Dept: <t t-esc="emp.department"/></small>
+                                    </li>
+                                </t>
+                            </ul>
+                        </t>
+                    </div>
+                    <div class="col-12 col-sm-7 col-lg-4">
+                        <label><i class="fa fa-calendar me-1"/> Date Range</label>
+                        <div class="input-group">
+                            <input type="date" class="form-control" t-att-value="state.individualFromDate" t-on-change="(ev) => this.onIndividualDateChange('individualFromDate', ev.target.value)"/>
+                            <span class="input-group-text px-2 text-muted small fw-bold">to</span>
+                            <input type="date" class="form-control" t-att-value="state.individualToDate" t-on-change="(ev) => this.onIndividualDateChange('individualToDate', ev.target.value)"/>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-5 col-lg-3">
+                        <t t-if="state.individualData.emp_info">
+                            <button class="btn btn-outline-danger fw-bold shadow-sm w-100" style="height: 38px;" t-on-click="downloadIndividualPdf">
+                                <i class="fa fa-file-pdf-o me-2"/> Download PDF
+                            </button>
+                        </t>
+                    </div>
+                </div>
+            </div>
+
+            <t t-if="state.individualData.error">
+                <div class="alert alert-warning text-center shadow-sm border-0 py-4 fw-bold">
+                    <i class="fa fa-exclamation-triangle me-2"/> <t t-esc="state.individualData.error"/>
+                </div>
+            </t>
+            <t t-elif="state.individualData.emp_info">
+                <!-- Employee Profile Card -->
+                <div class="employee-profile-card mb-4">
+                    <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+                        <div class="d-flex align-items-center">
+                            <div class="emp-avatar-circle me-3">
+                                <t t-esc="this.getInitials(state.individualData.emp_info.name)"/>
+                            </div>
+                            <div>
+                                <h4 class="fw-bold text-dark mb-1"><t t-esc="state.individualData.emp_info.name"/></h4>
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1">
+                                        ID: <t t-esc="state.individualData.emp_info.code"/>
+                                    </span>
+                                    <span class="badge bg-light text-muted border px-2 py-1">
+                                        <i class="fa fa-building-o me-1"/> <t t-esc="state.individualData.emp_info.department"/>
+                                    </span>
+                                    <span class="badge bg-light text-muted border px-2 py-1">
+                                        <i class="fa fa-briefcase me-1"/> <t t-esc="state.individualData.emp_info.designation"/>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-md-end">
+                            <span class="badge bg-light text-muted border px-3 py-2 fw-bold">
+                                <i class="fa fa-calendar me-1"/> <t t-esc="state.individualData.summary.period_str"/>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Individual KPI Summary Badges -->
+                <div class="row g-2 g-xl-3 row-cols-2 row-cols-sm-3 row-cols-md-3 row-cols-xxl-6 mb-4">
+                    <div class="col">
+                        <div t-attf-class="stat-card stat-success {{state.activeIndividualTileFilter === 'present' ? 'active-tile' : ''}}" t-on-click="() => this.onIndividualTileClick('present')">
+                            <div class="stat-content">
+                                <div class="stat-value"><t t-esc="state.individualData.summary.present_days || 0"/></div>
+                                <div class="stat-label" title="Present Days">Present Days</div>
+                            </div>
+                            <div class="stat-icon-wrapper"><i class="fa fa-check-circle"/></div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div t-attf-class="stat-card stat-warning {{state.activeIndividualTileFilter === 'late' ? 'active-tile' : ''}}" t-on-click="() => this.onIndividualTileClick('late')">
+                            <div class="stat-content">
+                                <div class="stat-value"><t t-esc="state.individualData.summary.late_days || 0"/></div>
+                                <div class="stat-label" title="Late">Late (<t t-esc="state.individualData.summary.total_late_minutes || 0"/>m)</div>
+                            </div>
+                            <div class="stat-icon-wrapper"><i class="fa fa-clock-o"/></div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div t-attf-class="stat-card stat-purple {{state.activeIndividualTileFilter === 'early' ? 'active-tile' : ''}}" t-on-click="() => this.onIndividualTileClick('early')">
+                            <div class="stat-content">
+                                <div class="stat-value"><t t-esc="state.individualData.summary.early_exit_days || 0"/></div>
+                                <div class="stat-label" title="Early Exit">Early Exit</div>
+                            </div>
+                            <div class="stat-icon-wrapper"><i class="fa fa-sign-out"/></div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div t-attf-class="stat-card stat-danger {{state.activeIndividualTileFilter === 'absent' ? 'active-tile' : ''}}" t-on-click="() => this.onIndividualTileClick('absent')">
+                            <div class="stat-content">
+                                <div class="stat-value"><t t-esc="state.individualData.summary.absent_days || 0"/></div>
+                                <div class="stat-label" title="Absent Days">Absent Days</div>
+                            </div>
+                            <div class="stat-icon-wrapper"><i class="fa fa-times-circle"/></div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div t-attf-class="stat-card stat-info {{state.activeIndividualTileFilter === 'leave' ? 'active-tile' : ''}}" t-on-click="() => this.onIndividualTileClick('leave')">
+                            <div class="stat-content">
+                                <div class="stat-value"><t t-esc="state.individualData.summary.leave_days || 0"/></div>
+                                <div class="stat-label" title="Leaves">Leaves</div>
+                            </div>
+                            <div class="stat-icon-wrapper"><i class="fa fa-plane"/></div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div t-attf-class="stat-card stat-teal {{state.activeIndividualTileFilter === 'ot' ? 'active-tile' : ''}}" t-on-click="() => this.onIndividualTileClick('ot')">
+                            <div class="stat-content">
+                                <div class="stat-value"><t t-esc="state.individualData.summary.total_ot_hours || '-'"/> <span class="stat-unit" t-if="state.individualData.summary.total_ot_hours and state.individualData.summary.total_ot_hours != '-'">hrs</span></div>
+                                <div class="stat-label" title="Overtime">Overtime</div>
+                            </div>
+                            <div class="stat-icon-wrapper"><i class="fa fa-hourglass-half"/></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detailed Day-by-Day Sheet -->
+                <div class="card shadow-sm border-0">
+                    <div class="section-header-modern">
+                        <div class="section-title">
+                            <span class="icon-badge"><i class="fa fa-calendar-check-o"/></span>
+                            <span>Day-by-Day Attendance Log</span>
+                        </div>
+                        <span class="badge bg-light text-muted border px-2 py-1 fw-bold">
+                            <t t-esc="this.filteredIndividualRows.length"/> Days
+                        </span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table custom-table text-center align-middle text-nowrap">
+                            <thead>
+                                <tr>
+                                    <th class="text-start ps-4">Date</th>
+                                    <th>Day</th>
+                                    <th>Scheduled In</th>
+                                    <th>Scheduled Out</th>
+                                    <th>Check In</th>
+                                    <th>Check Out</th>
+                                    <th>Working Hrs</th>
+                                    <th class="text-warning">Late (Min)</th>
+                                    <th>Early Exit (Min)</th>
+                                    <th>OT Hours</th>
+                                    <th class="text-start pe-4">Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="this.filteredIndividualRows" t-as="r" t-key="r_index">
+                                    <tr t-attf-class="row-individual-day {{r.remarks === 'Weekend' ? 'row-weekend' : ''}}">
+                                        <td class="text-start ps-4 fw-bold text-dark"><t t-esc="r.date"/></td>
+                                        <td class="fw-bold text-muted"><t t-esc="r.day"/></td>
+                                        <td><t t-esc="r.scheduled_in"/></td>
+                                        <td><t t-esc="r.scheduled_out"/></td>
+                                        <td class="fw-bold"><t t-esc="r.check_in"/></td>
+                                        <td class="fw-bold"><t t-esc="r.check_out"/></td>
+                                        <td><t t-esc="r.working_hours"/></td>
+                                        <td>
+                                            <t t-if="r.late_minutes > 0">
+                                                <span class="badge-status badge-late"><t t-esc="r.late_minutes"/> min</span>
+                                            </t>
+                                            <t t-else="">-</t>
+                                        </td>
+                                        <td>
+                                            <t t-if="r.early_exit_minutes > 0">
+                                                <span class="badge-status badge-early-exit"><t t-esc="r.early_exit_minutes"/> min</span>
+                                            </t>
+                                            <t t-else="">-</t>
+                                        </td>
+                                        <td>
+                                            <t t-if="r.overtime_hours != '0' and r.overtime_hours != '-'">
+                                                <span class="badge bg-light text-dark border px-2 py-1 fw-bold"><t t-esc="r.overtime_hours"/></span>
+                                            </t>
+                                            <t t-else="">-</t>
+                                        </td>
+                                        <td class="text-start pe-4">
+                                            <t t-if="r.leave_name">
+                                                <span class="badge-status badge-on-leave"><t t-esc="r.leave_name"/></span>
+                                            </t>
+                                            <t t-elif="r.status === 'Holiday'">
+                                                <span class="badge-status badge-holiday">Holiday</span>
+                                                <small t-if="r.holiday_name and r.holiday_name !== 'Public Holiday'" class="text-muted ms-1">(<t t-esc="r.holiday_name"/>)</small>
+                                            </t>
+                                            <t t-elif="r.remarks === 'Weekend'">
+                                                <span class="badge-status badge-weekend">Weekend</span>
+                                            </t>
+                                            <t t-elif="r.status === 'Absent'">
+                                                <span class="badge-status badge-absent">Absent</span>
+                                            </t>
+                                            <t t-elif="r.has_attendance">
+                                                <span class="badge-status badge-present">Present</span>
+                                            </t>
+                                            <t t-elif="r.remarks != '-'">
+                                                <span class="badge bg-light text-dark border px-2 py-1"><t t-esc="r.remarks"/></span>
+                                            </t>
+                                            <t t-else="">
+                                                <span class="text-muted">-</span>
+                                            </t>
+                                        </td>
+                                    </tr>
+                                </t>
+                                <t t-if="this.filteredIndividualRows.length === 0">
+                                    <tr>
+                                        <td colspan="11" class="text-center py-5 text-muted">
+                                            <i class="fa fa-info-circle fa-2x mb-2 d-block text-muted opacity-50"/>
+                                            No attendance logs found for this period or filter.
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </t>
+        </div>
+    </t>
+
+    <!-- 4. CENTRAL LEAVE DASHBOARD -->
+    <t t-name="dsl_hr_dashboard.LeaveSummary">
+        <div class="leave-summary-dashboard">
+            <!-- Filters -->
+            <div class="filter-section mb-4">
+                <div class="row align-items-center g-3">
+                    <div class="col-12 col-md-4">
+                        <div class="form-group mb-0">
+                            <label><i class="fa fa-building-o me-1"/> Department</label>
+                            <select class="form-select" t-on-change="(ev) => this.onLeaveDepartmentChange(ev.target.value)">
+                                <option value="">All Departments</option>
+                                <t t-foreach="state.departments" t-as="dept" t-key="dept.id">
+                                    <option t-att-value="dept.id" t-att-selected="dept.id == state.leaveFilterDepartment ? 'selected' : undefined">
+                                        <t t-esc="dept.name"/>
+                                    </option>
+                                </t>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table Card -->
+            <div class="card shadow-sm border-0">
+                <div class="section-header-modern">
+                    <div class="section-title">
+                        <span class="icon-badge"><i class="fa fa-calendar"/></span>
+                        <span>Central Leave Balances</span>
+                    </div>
+                    <span class="section-subtitle d-none d-sm-inline">Click any employee name for detailed leave profile</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table custom-table table-bordered text-center align-middle text-nowrap">
+                        <thead>
+                            <tr>
+                                <th rowspan="2" class="align-middle text-start ps-4">ID</th>
+                                <th rowspan="2" class="align-middle text-start">Employee Name</th>
+                                <th rowspan="2" class="align-middle text-start">Dept.</th>
+                                <th colspan="3" class="text-center bg-light">Casual Leave (CL)</th>
+                                <th colspan="3" class="text-center bg-light">Sick/Medical Leave (ML)</th>
+                                <th colspan="3" class="text-center bg-light pe-4">Earned Leave (EL)</th>
+                            </tr>
+                            <tr>
+                                <th>Entitled</th>
+                                <th>Taken</th>
+                                <th>Balance</th>
+                                <th>Entitled</th>
+                                <th>Taken</th>
+                                <th>Balance</th>
+                                <th>Entitled</th>
+                                <th>Taken</th>
+                                <th class="pe-4">Balance</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="state.leaveSummaryData.details" t-as="row" t-key="row_index">
+                                <tr>
+                                    <td class="text-start ps-4 text-muted fw-bold"><t t-esc="row.emp_id"/></td>
+                                    <td class="text-start fw-bold cursor-pointer lookup-link" t-on-click="() => this.drilldownLeaveLookup(row.emp_name)">
+                                        <span class="drilldown-individual-attendance"><t t-esc="row.emp_name"/></span>
+                                    </td>
+                                    <td class="text-start text-muted"><t t-esc="row.department"/></td>
+                                    <td><t t-esc="row.cl_entitled"/></td>
+                                    <td><t t-esc="row.cl_taken"/></td>
+                                    <td class="fw-bold text-success"><t t-esc="row.cl_balance"/></td>
+                                    <td><t t-esc="row.ml_entitled"/></td>
+                                    <td><t t-esc="row.ml_taken"/></td>
+                                    <td class="fw-bold text-success"><t t-esc="row.ml_balance"/></td>
+                                    <td><t t-esc="row.el_entitled"/></td>
+                                    <td><t t-esc="row.el_taken"/></td>
+                                    <td class="fw-bold text-success pe-4"><t t-esc="row.el_balance"/></td>
+                                </tr>
+                            </t>
+                            <t t-if="state.leaveSummaryData.details.length === 0">
+                                <tr>
+                                    <td colspan="12" class="text-center py-5 text-muted">
+                                        <i class="fa fa-info-circle fa-2x mb-2 d-block text-muted opacity-50"/>
+                                        No leave records found.
+                                    </td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </t>
+
+    <!-- 5. EMPLOYEE LEAVE LOOKUP -->
+    <t t-name="dsl_hr_dashboard.EmployeeLookup">
+        <div class="employee-lookup-dashboard">
+            <!-- Search Hero Card -->
+            <div class="row justify-content-center mb-4">
+                <div class="col-12 col-md-8 col-lg-6 position-relative">
+                    <div class="filter-section p-3">
+                        <label class="mb-2"><i class="fa fa-search me-1"/> Search Employee Leave Profile</label>
+                        <div class="input-group input-group-lg">
+                            <input type="text" class="form-control px-3" placeholder="Type employee name or ID..." t-att-value="state.searchTerm" t-on-input="onLookupSearchInput" t-on-keydown="onLookupSearchKeydown"/>
+                            <button class="btn btn-primary px-4 fw-bold" type="button" t-on-click="() => this.loadCurrentMenuData()">
+                                <i class="fa fa-search me-1"/> Search
+                            </button>
+                        </div>
+                        <t t-if="state.showLookupAutocomplete and state.lookupAutocompleteResults.length > 0">
+                            <ul class="dropdown-menu search-autocomplete-dropdown show w-100">
+                                <t t-foreach="state.lookupAutocompleteResults" t-as="emp" t-key="emp.id">
+                                    <li class="dropdown-item cursor-pointer" t-on-click="() => this.selectLookupAutocomplete(emp)">
+                                        <strong class="d-block text-dark"><t t-esc="emp.name"/></strong>
+                                        <small class="text-muted d-block">ID: <t t-esc="emp.emp_id"/> | Dept: <t t-esc="emp.department"/></small>
+                                    </li>
+                                </t>
+                            </ul>
+                        </t>
+                    </div>
+                </div>
+            </div>
+            
+            <t t-if="state.leaveLookupData.error">
+                <div class="alert alert-warning text-center shadow-sm border-0 py-4 fw-bold">
+                    <i class="fa fa-exclamation-triangle me-2"/> <t t-esc="state.leaveLookupData.error"/>
+                </div>
+            </t>
+            <t t-elif="state.leaveLookupData.emp_info">
+                <!-- Employee Profile Card -->
+                <div class="employee-profile-card mb-4">
+                    <div class="d-flex flex-column flex-md-row align-items-md-center gap-3">
+                        <div class="emp-avatar-circle me-md-3">
+                            <t t-esc="this.getInitials(state.leaveLookupData.emp_info.name)"/>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h4 class="fw-bold text-dark mb-1"><t t-esc="state.leaveLookupData.emp_info.name"/></h4>
+                            <div class="row g-3 mt-1">
+                                <div class="col-6 col-md-3">
+                                    <div class="info-label">Employee ID</div>
+                                    <div class="info-value text-primary"><t t-esc="state.leaveLookupData.emp_info.id"/></div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="info-label">Department</div>
+                                    <div class="info-value"><t t-esc="state.leaveLookupData.emp_info.department"/></div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="info-label">Designation</div>
+                                    <div class="info-value"><t t-esc="state.leaveLookupData.emp_info.designation"/></div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="info-label">Contract Status</div>
+                                    <div class="info-value"><span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1"><t t-esc="state.leaveLookupData.emp_info.status"/></span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row g-3">
+                    <div class="col-12 col-xl-7">
+                        <!-- Leave Balance Grid -->
+                        <div class="card shadow-sm border-0 h-100">
+                            <div class="section-header-modern">
+                                <div class="section-title">
+                                    <span class="icon-badge"><i class="fa fa-pie-chart"/></span>
+                                    <span>Leave Balance Summary</span>
+                                </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table custom-table text-center align-middle text-nowrap">
+                                    <thead>
+                                        <tr>
+                                            <th class="text-start ps-4">Leave Type</th>
+                                            <th>Entitled</th>
+                                            <th>Taken</th>
+                                            <th>Balance</th>
+                                            <th class="pe-4">Pending</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="state.leaveLookupData.balance_grid" t-as="l" t-key="l.leave_type">
+                                            <tr>
+                                                <td class="text-start fw-bold ps-4 text-dark"><t t-esc="l.leave_type"/></td>
+                                                <td><t t-esc="l.entitled"/></td>
+                                                <td><t t-esc="l.taken"/></td>
+                                                <td>
+                                                    <span t-attf-class="badge rounded-pill {{l.balance >= 0 ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-danger-subtle text-danger border border-danger-subtle'}} px-2 py-1 fw-bold">
+                                                        <t t-esc="l.balance"/>
+                                                    </span>
+                                                </td>
+                                                <td class="pe-4">
+                                                    <t t-if="l.pending > 0">
+                                                        <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-2 py-1 fw-bold"><t t-esc="l.pending"/></span>
+                                                    </t>
+                                                    <t t-else="">
+                                                        <span class="text-muted">0</span>
+                                                    </t>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                        <t t-if="!state.leaveLookupData.balance_grid or state.leaveLookupData.balance_grid.length === 0">
+                                            <tr>
+                                                <td colspan="5" class="py-5 text-center text-muted">
+                                                    <i class="fa fa-info-circle fa-2x mb-2 d-block text-muted opacity-50"/>
+                                                    No leave allocations found for this employee.
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-12 col-xl-5">
+                        <!-- Leave History -->
+                        <div class="card shadow-sm border-0 h-100">
+                            <div class="section-header-modern">
+                                <div class="section-title">
+                                    <span class="icon-badge"><i class="fa fa-history"/></span>
+                                    <span>Recent Leave Requests</span>
+                                </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table custom-table text-center align-middle text-nowrap">
+                                    <thead>
+                                        <tr>
+                                            <th class="text-start ps-4">Date</th>
+                                            <th>Type</th>
+                                            <th>Days</th>
+                                            <th class="pe-4">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-foreach="state.leaveLookupData.history" t-as="h" t-key="h_index">
+                                            <tr>
+                                                <td class="text-start ps-4 fw-bold text-muted"><t t-esc="h.date"/></td>
+                                                <td class="fw-semibold text-dark"><t t-esc="h.leave_type"/></td>
+                                                <td class="fw-bold"><t t-esc="h.days"/></td>
+                                                <td class="pe-4">
+                                                    <span t-attf-class="badge rounded-pill {{h.status === 'Approved' ? 'badge-present' : 'badge-late'}} px-2 py-1">
+                                                        <t t-esc="h.status"/>
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                        <t t-if="!state.leaveLookupData.history or state.leaveLookupData.history.length === 0">
+                                            <tr>
+                                                <td colspan="4" class="py-5 text-center text-muted">
+                                                    <i class="fa fa-info-circle fa-2x mb-2 d-block text-muted opacity-50"/>
+                                                    No recent leave history recorded.
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </div>
+    </t>
+
+</templates>

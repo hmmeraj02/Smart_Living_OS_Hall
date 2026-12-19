@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- SEARCH VIEW -->
+    <record id="view_concern_data_search" model="ir.ui.view">
+        <field name="name">concern.data.search</field>
+        <field name="model">concern.data</field>
+        <field name="arch" type="xml">
+            <search string="Concern Data">
+                <field name="year"/>
+                <field name="date"/>
+                <field name="leadership_role"/>
+                <separator/>
+                <filter string="Active" name="filter_active" domain="[('active', '=', True)]"/>
+                <filter string="Archived" name="filter_archived" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Year" name="group_year" context="{'group_by': 'year'}"/>
+                    <filter string="Date" name="group_date" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- LIST VIEW -->
+    <record id="view_concern_data_list" model="ir.ui.view">
+        <field name="name">concern.data.list</field>
+        <field name="model">concern.data</field>
+        <field name="arch" type="xml">
+            <list string="Concern Data">
+                <field name="year"/>
+                <field name="date"/>
+                <field name="leadership_role" optional="show"/>
+                <field name="total_students" optional="show"/>
+                <field name="total_employees" optional="show"/>
+                <field name="compliance_visit" optional="show"/>
+                <field name="closing_balance" optional="hide"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- FORM VIEW -->
+    <record id="view_concern_data_form" model="ir.ui.view">
+        <field name="name">concern.data.form</field>
+        <field name="model">concern.data</field>
+        <field name="arch" type="xml">
+            <form string="Concern Data">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="year"/>
+                        <h1>
+                            <field name="year" placeholder="e.g. 2026"/>
+                        </h1>
+                    </div>
+
+                    <!-- META -->
+                    <group>
+                        <group>
+                            <field name="date"/>
+                            <field name="compliance_visit"/>
+                        </group>
+                        <group>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+
+                        <!-- TABLE 1 -->
+                        <page string="Management Summary" name="management_summary">
+                            <group>
+                                <group string="Roles &amp; Support">
+                                    <field name="leadership_role"/>
+                                    <field name="corporate_coordinator"/>
+                                    <field name="business_dev_coordinator"/>
+                                    <field name="accounts_support"/>
+                                    <field name="hr_support"/>
+                                    <field name="social_media_support"/>
+                                    <field name="website_lookafter"/>
+                                    <field name="wiki_maintain"/>
+                                </group>
+                                <group string="Operations &amp; Headcount">
+                                    <field name="data_backup"/>
+                                    <field name="yearly_audit_status"/>
+                                    <field name="total_students"/>
+                                    <field name="total_employees"/>
+                                    <field name="meeting_held"/>
+                                    <field name="meeting_decision"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <!-- TABLE 2 -->
+                        <page string="Organizational Info" name="organizational_info">
+                            <group>
+                                <group string="Leadership &amp; Links">
+                                    <field name="first_tier_leader"/>
+                                    <field name="second_tier_leader"/>
+                                    <field name="third_tier_leader"/>
+                                    <field name="organizational_sop" widget="url"/>
+                                    <field name="report_submission"/>
+                                    <field name="website_link" widget="url"/>
+                                    <field name="fb_page" widget="url"/>
+                                    <field name="wiki_link" widget="url"/>
+                                    <field name="erp_link" widget="url"/>
+                                </group>
+                                <group string="Performance &amp; Remarks">
+                                    <field name="total_lead"/>
+                                    <field name="total_sales"/>
+                                    <field name="decision_implemented"/>
+                                    <field name="concern_head_remarks" placeholder="Enter Concern Head remarks..."/>
+                                    <field name="compliance_remarks" placeholder="Format: DD-MM-YYYY|Remark (auto-populated if Compliance module is installed)"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <!-- CACHED FINANCIAL SNAPSHOT -->
+                        <page string="Financial Snapshot" name="financial_snapshot">
+                            <group>
+                                <group string="Balance &amp; Receivables">
+                                    <field name="closing_balance" readonly="1"/>
+                                    <field name="total_invoice" readonly="1"/>
+                                    <field name="invoice_collection" readonly="1"/>
+                                    <field name="current_due_invoice" readonly="1"/>
+                                    <field name="due_collection" readonly="1"/>
+                                    <field name="total_collection" readonly="1"/>
+                                </group>
+                                <group string="Bills &amp; Payments">
+                                    <field name="total_bill" readonly="1"/>
+                                    <field name="bill_payment" readonly="1"/>
+                                    <field name="current_due_bill" readonly="1"/>
+                                    <field name="due_payment" readonly="1"/>
+                                    <field name="total_payment" readonly="1"/>
+                                </group>
+                            </group>
+                            <group>
+                                <group string="Budget Overview">
+                                    <field name="monthly_income_target" readonly="1"/>
+                                    <field name="monthly_actual_income" readonly="1"/>
+                                    <field name="monthly_income_percentage" readonly="1"/>
+                                    <field name="monthly_expense_target" readonly="1"/>
+                                    <field name="monthly_actual_expense" readonly="1"/>
+                                    <field name="monthly_expense_percentage" readonly="1"/>
+                                    <field name="monthly_net_profit_loss" readonly="1"/>
+                                    <field name="monthly_actual_net_profit_loss" readonly="1"/>
+                                    <field name="monthly_net_profit_loss_percentage" readonly="1"/>
+                                </group>
+                                <group string="Finance Summary">
+                                    <field name="total_asset" readonly="1"/>
+                                    <field name="total_liability" readonly="1"/>
+                                    <field name="total_equity" readonly="1"/>
+                                    <field name="receivable" readonly="1"/>
+                                    <field name="payables" readonly="1"/>
+                                    <field name="loan_balance" readonly="1"/>
+                                    <field name="stock_balance" readonly="1"/>
+                                    <field name="total_pf" readonly="1"/>
+                                    <field name="pf_reserve" readonly="1"/>
+                                </group>
+                            </group>
+                        </page>
+
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+</odoo>

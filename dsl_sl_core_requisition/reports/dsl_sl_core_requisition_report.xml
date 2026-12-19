@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <template id="report_sl_core_requisition_summary_document">
+        <t t-call="web.external_layout">
+            <div class="page">
+
+                <!-- Report Title -->
+                <h3 class="text-center" style="text-decoration:underline;font-weight:bold;margin-bottom:6px;">
+                    Smart Living Core Requisition Summary Report
+                </h3>
+
+                <!-- Filter Info -->
+                <table style="width:100%;margin-bottom:14px;font-size:12px;" cellpadding="0" cellspacing="0">
+                    <tr>
+                        <td style="width:33%;color:#1F5C99;">
+                            <strong>Date Range: </strong>
+                            <span t-esc="data.get('from_date', '')"/> &#8594; <span t-esc="data.get('to_date', '')"/>
+                        </td>
+                        <td style="width:33%;color:#1F5C99;">
+                            <strong>Status: </strong><span t-esc="data.get('state_label', 'All')"/>
+                        </td>
+                        <td style="width:33%;color:#1F5C99;">
+                            <strong>Smart Living: </strong><span t-esc="data.get('sl_names', 'All')"/>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="color:#1F5C99;">
+                            <strong>Level: </strong><span t-esc="data.get('level_names', 'All')"/>
+                        </td>
+                        <td style="color:#1F5C99;" colspan="2">
+                            <strong>Room: </strong><span t-esc="data.get('room_names', 'All')"/>
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- Summary Table -->
+                <table style="width:100%;border-collapse:collapse;font-size:11px;" cellpadding="0" cellspacing="0">
+                    <thead>
+                        <tr style="background-color:#1F5C99;color:white;">
+                            <th style="border:1px solid #ccc;padding:6px;text-align:center;width:4%;">SL</th>
+                            <th style="border:1px solid #ccc;padding:6px;text-align:center;width:8%;">Date</th>
+                            <th style="border:1px solid #ccc;padding:6px;text-align:left;width:14%;">Requested By</th>
+                            <th style="border:1px solid #ccc;padding:6px;text-align:center;width:10%;">Student ID</th>
+                            <th style="border:1px solid #ccc;padding:6px;text-align:center;width:10%;">Reg. No</th>
+                            <th style="border:1px solid #ccc;padding:6px;text-align:left;width:20%;">Smart Living / Level / Room</th>
+                            <th style="border:1px solid #ccc;padding:6px;text-align:left;width:22%;">Requisition Title</th>
+                            <th style="border:1px solid #ccc;padding:6px;text-align:center;width:12%;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="docs" t-as="o">
+                            <tr t-att-style="'background-color:#f9f9f9;' if o_index % 2 == 0 else ''">
+                                <td style="border:1px solid #ddd;padding:5px;text-align:center;">
+                                    <span t-esc="o_index + 1"/>
+                                </td>
+                                <td style="border:1px solid #ddd;padding:5px;text-align:center;">
+                                    <span t-esc="o.requisition_date" t-options="{'widget':'date','format':'dd-MM-yyyy'}"/>
+                                </td>
+                                <td style="border:1px solid #ddd;padding:5px;">
+                                    <span t-esc="('student_id' in o._fields and o.student_id.name) or o.user_id.name or ''"/>
+                                </td>
+                                <td style="border:1px solid #ddd;padding:5px;text-align:center;">
+                                    <span t-esc="('student_id_string' in o._fields and o.student_id_string) or ''"/>
+                                </td>
+                                <td style="border:1px solid #ddd;padding:5px;text-align:center;">
+                                    <span t-esc="('student_registration_no' in o._fields and o.student_registration_no) or ''"/>
+                                </td>
+                                <td style="border:1px solid #ddd;padding:5px;">
+                                    <span t-esc="o.sl_id.name or ''"/>
+                                    <t t-if="o.level_id"> / <span t-esc="o.level_id.name"/></t>
+                                    <t t-if="o.room_id"> / <span t-esc="o.room_id.name"/></t>
+                                </td>
+                                <td style="border:1px solid #ddd;padding:5px;">
+                                    <span t-esc="o.name"/>
+                                </td>
+                                <td style="border:1px solid #ddd;padding:5px;text-align:center;">
+                                    <t t-if="o.state == 'new'"><span style="color:#555;">New Request</span></t>
+                                    <t t-elif="o.state == 'in_progress'"><span style="color:#1F5C99;">In Progress</span></t>
+                                    <t t-elif="o.state == 'pending'"><span style="color:#E6A817;">Pending</span></t>
+                                    <t t-elif="o.state == 'completed'"><span style="color:#28A745;">Completed</span></t>
+                                    <t t-elif="o.state == 'cancelled'"><span style="color:#C00000;">Cancelled</span></t>
+                                </td>
+                            </tr>
+                        </t>
+                        <t t-if="not docs">
+                            <tr>
+                                <td colspan="8" style="border:1px solid #ddd;padding:12px;text-align:center;color:#999;">
+                                    No records found for the selected criteria.
+                                </td>
+                            </tr>
+                        </t>
+                    </tbody>
+                    <tfoot>
+                        <tr style="background-color:#E8F0FE;font-weight:bold;">
+                            <td colspan="7" style="border:1px solid #ccc;padding:6px;text-align:right;color:#1F5C99;">
+                                Total Records:
+                            </td>
+                            <td style="border:1px solid #ccc;padding:6px;text-align:center;color:#1F5C99;">
+                                <span t-esc="len(docs)"/>
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+
+            </div>
+        </t>
+    </template>
+
+    <template id="report_sl_core_requisition_summary">
+        <t t-call="web.html_container">
+            <t t-call="dsl_sl_core_requisition.report_sl_core_requisition_summary_document"/>
+        </t>
+    </template>
+
+    <!-- Report Action -->
+    <record id="action_report_core_requisition_summary" model="ir.actions.report">
+        <field name="name">Requisition Summary Report</field>
+        <field name="model">dsl.sl.core.requisition.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">dsl_sl_core_requisition.report_sl_core_requisition_summary</field>
+        <field name="report_file">dsl_sl_core_requisition.report_sl_core_requisition_summary</field>
+    </record>
+</odoo>

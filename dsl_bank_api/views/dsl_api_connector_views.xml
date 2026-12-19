@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="view_dsl_api_connector_form_bank_api" model="ir.ui.view">
+            <field name="name">dsl.api.connector.form.bank.api</field>
+            <field name="model">dsl.api.connector</field>
+            <field name="inherit_id" ref="dsl_integration_hub.view_dsl_api_connector_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='config_json']/ancestor::group[1]" position="before">
+                    <group string="Bank Payment" invisible="code != 'bank_api'">
+                        <field name="bank_payment_journal_id"
+                               domain="[('type', '=', 'bank')]"
+                               options="{'no_create': True}"/>
+                    </group>
+                </xpath>
+            </field>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Hall Import Wizard Form View -->
+    <record id="view_dsl_hall_import_wizard_form" model="ir.ui.view">
+        <field name="name">dsl.hall.import.wizard.form</field>
+        <field name="model">dsl.hall.import.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Import Smart Hall Data">
+                <!-- State: Draft (Upload & Instructions) -->
+                <div invisible="state != 'draft'">
+                    <!-- Header Info Box -->
+                    <div class="alert alert-info d-flex align-items-center mb-3" role="alert" style="border-left: 4px solid #00E5FF; background-color: #f0fdf4;">
+                        <i class="fa fa-info-circle fa-2x me-3" style="color: #0284c7;"/>
+                        <div>
+                            <h5 class="alert-heading mb-1" style="font-weight: 600; color: #0f172a;">Smart Hall Bulk Data Importer</h5>
+                            <p class="mb-0 text-muted" style="font-size: 13px;">
+                                Upload an Excel (<code>.xlsx</code>, <code>.xls</code>) or CSV (<code>.csv</code>) file to automatically create or update 
+                                <strong>Halls (Buildings)</strong>, <strong>Levels</strong>, <strong>Room Types</strong>, <strong>Rooms</strong>, and <strong>Rent Pricing Rules</strong>.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Instruction Card -->
+                    <div class="card shadow-sm mb-3" style="border-radius: 8px; border: 1px solid #e2e8f0;">
+                        <div class="card-header bg-light py-2 d-flex justify-content-between align-items-center">
+                            <span style="font-weight: 600; color: #334155;">
+                                <i class="fa fa-table me-2 text-primary"/>Expected Column Headers &amp; Formatting Guide
+                            </span>
+                            <div>
+                                <button name="action_download_template_excel"
+                                        type="object"
+                                        string="Download Demo Excel (.xlsx)"
+                                        class="btn btn-sm btn-outline-success me-2"
+                                        icon="fa-download"/>
+                                <button name="action_download_template_csv"
+                                        type="object"
+                                        string="Download Demo CSV (.csv)"
+                                        class="btn btn-sm btn-outline-secondary"
+                                        icon="fa-download"/>
+                            </div>
+                        </div>
+                        <div class="card-body p-3">
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-sm mb-0" style="font-size: 12px;">
+                                    <thead style="background-color: #00E5FF; color: #000000;">
+                                        <tr>
+                                            <th>Column Header</th>
+                                            <th>Target Model &amp; Field</th>
+                                            <th>Required?</th>
+                                            <th>Description / Sample Value</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><strong>Hall</strong></td>
+                                            <td><code>dsl.sl -> name</code></td>
+                                            <td><span class="badge bg-danger">Required</span></td>
+                                            <td>Building/Hall name (e.g., <em>Yunus Khan Scholar Garden- 01 (BLOCK-A)</em>). Created if not existing.</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Level</strong></td>
+                                            <td><code>dsl.level -> name</code></td>
+                                            <td><span class="badge bg-danger">Required</span></td>
+                                            <td>Floor/Level name under the Hall (e.g., <em>Level 1</em>). Created if not existing.</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Room</strong></td>
+                                            <td><code>dsl.room -> name</code></td>
+                                            <td><span class="badge bg-danger">Required</span></td>
+                                            <td>Room name or number (e.g., <em>E-103</em>). Created if not existing.</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Room Type</strong></td>
+                                            <td><code>dsl.room.type -> name</code></td>
+                                            <td><span class="badge bg-danger">Required</span></td>
+                                            <td>Type classification (e.g., <em>Quadruple</em>, <em>Double</em>, <em>Single</em>). Created if not existing.</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Capacity</strong></td>
+                                            <td><code>dsl.room.type -> capacity</code></td>
+                                            <td><span class="badge bg-secondary">Optional</span></td>
+                                            <td>Number of persons capacity (e.g., <em>4</em>). Default is 1.</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Registration Cost</strong></td>
+                                            <td><code>dsl.room.type -> registration_fee</code></td>
+                                            <td><span class="badge bg-secondary">Optional</span></td>
+                                            <td>One-time registration fee (e.g., <em>5000</em>).</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Semester Type</strong></td>
+                                            <td><code>dsl.room.rent -> semester_type_id</code></td>
+                                            <td><span class="badge bg-warning text-dark">Strict Validation</span></td>
+                                            <td>Must exist in <code>dsl.semester.type</code> (e.g., <em>Tri-Semester</em>, <em>Bi-Semester</em>). Throws error if not found.</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Booking Type</strong></td>
+                                            <td><code>dsl.room.rent -> booking_type</code></td>
+                                            <td><span class="badge bg-secondary">Optional</span></td>
+                                            <td>Options: <em>Normal</em>, <em>Special</em>, <em>Guest</em>, <em>Foreign</em>, <em>Re-admission</em>. Default is Normal.</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Rent Cost</strong></td>
+                                            <td><code>dsl.room.rent -> amount</code></td>
+                                            <td><span class="badge bg-secondary">Optional</span></td>
+                                            <td>Rent fee for this semester &amp; booking type (e.g., <em>16000</em>, <em>24000</em>).</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- File Upload Group -->
+                    <group string="Upload File">
+                        <group>
+                            <field name="import_file" filename="file_name" widget="binary"/>
+                            <field name="file_name" invisible="1"/>
+                            <field name="file_type"/>
+                            <field name="csv_delimiter" invisible="file_type not in ('csv', 'auto')"/>
+                        </group>
+                        <group>
+                            <field name="update_existing"/>
+                        </group>
+                    </group>
+                </div>
+
+                <!-- State: Done (Summary & Error Logs) -->
+                <div invisible="state != 'done'">
+                    <field name="result_summary" widget="html" readonly="1" nolabel="1"/>
+
+                    <div invisible="error_count == 0" class="mt-3">
+                        <h5 class="text-danger" style="font-weight: 600;">
+                            <i class="fa fa-exclamation-triangle me-2"/>Rows with Errors (<field name="error_count" readonly="1"/>)
+                        </h5>
+                        <p class="text-muted" style="font-size: 13px;">
+                            The following rows failed during import and were skipped. All other valid rows were processed successfully.
+                        </p>
+                        <field name="error_line_ids" readonly="1">
+                            <list decoration-danger="1" create="false" delete="false" edit="false">
+                                <field name="row_number" string="Row #"/>
+                                <field name="hall_name" string="Hall / Building"/>
+                                <field name="room_name" string="Room"/>
+                                <field name="error_message" string="Error Details"/>
+                            </list>
+                        </field>
+                    </div>
+                </div>
+
+                <footer>
+                    <button name="action_import"
+                            string="Import Hall Data"
+                            type="object"
+                            class="btn-primary"
+                            invisible="state != 'draft'"
+                            icon="fa-upload"/>
+                    <button name="action_reset"
+                            string="Import Another File"
+                            type="object"
+                            class="btn-secondary"
+                            invisible="state != 'done'"
+                            icon="fa-refresh"/>
+                    <button string="Close"
+                            class="btn-secondary"
+                            special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action for Hall Import Wizard -->
+    <record id="action_dsl_hall_import_wizard" model="ir.actions.act_window">
+        <field name="name">Import Hall Data</field>
+        <field name="res_model">dsl.hall.import.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="view_id" ref="view_dsl_hall_import_wizard_form"/>
+    </record>
+
+</odoo>

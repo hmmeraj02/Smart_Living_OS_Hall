@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- ══ STANDALONE FORM VIEW — Hall Management (SH) ══════════════ -->
+    <record id="view_dsl_hall_notice_form" model="ir.ui.view">
+        <field name="name">dsl.sl.core.notice.form.hall</field>
+        <field name="model">dsl.sl.core.notice</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <form string="Hall Notice">
+                <header>
+                    <button name="action_publish" string="Publish &amp; Send Email"
+                            type="object" class="oe_highlight"
+                            invisible="is_published"/>
+                    <button name="action_unpublish" string="Unpublish"
+                            type="object"
+                            invisible="not is_published"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_publish" type="object"
+                                class="oe_stat_button" icon="fa-globe"
+                                invisible="is_published">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">Unpublished</span>
+                            </div>
+                        </button>
+                        <button name="action_unpublish" type="object"
+                                class="oe_stat_button" icon="fa-globe"
+                                invisible="not is_published">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text text-success">Published</span>
+                            </div>
+                        </button>
+                        <button name="action_view_recipients" type="object"
+                                class="oe_stat_button" icon="fa-users">
+                            <field name="recipient_count" widget="statinfo" string="Recipients"/>
+                        </button>
+                    </div>
+
+                    <div class="oe_title">
+                        <h1><field name="code" readonly="1"/></h1>
+                        <h3><field name="name" placeholder="Notice Title..."/></h3>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="from_date"/>
+                            <field name="to_date"/>
+                        </group>
+                        <group>
+                            <!-- SH types only -->
+                            <field name="sl_type_id"
+                                   domain="[('search_code', '=', 'SH')]"
+                                   options="{'no_create': True, 'no_open': True}"
+                                   required="1"/>
+                            <field name="sl_type_code" invisible="1"/>
+                            <field name="target"/>
+
+                            <!-- By Hall -->
+                            <field name="sl_ids" widget="many2many_tags"
+                                   invisible="target != 'by_hall'"
+                                   required="target == 'by_hall'"/>
+
+                            <!-- By Level -->
+                            <field name="level_ids" widget="many2many_tags"
+                                   invisible="target != 'by_level'"
+                                   required="target == 'by_level'"/>
+
+                            <!-- By Room -->
+                            <field name="room_ids" widget="many2many_tags"
+                                   invisible="target != 'by_room'"
+                                   required="target == 'by_room'"/>
+
+                            <!-- By User (domain restricted to allocated users) -->
+                            <field name="all_allocated_user_ids" invisible="1"/>
+                            <field name="user_ids" widget="many2many_tags"
+                                   domain="[('id', 'in', all_allocated_user_ids)]"
+                                   invisible="target != 'by_user'"
+                                   required="target == 'by_user'"
+                                   options="{'no_create': True}"/>
+
+                            <!-- By Student (from dsl_sl_notice_student) -->
+                            <field name="student_ids" widget="many2many_tags"
+                                   invisible="target != 'by_student'"
+                                   required="target == 'by_student'"
+                                   options="{'no_create': True}"/>
+
+                            <!-- By Gender (from dsl_sl_notice_student) -->
+                            <field name="gender"
+                                   invisible="target != 'by_gender'"
+                                   required="target == 'by_gender'"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Notice Content" name="content">
+                            <field name="description"
+                                   options="{'collaborative': true, 'resizable': true}"/>
+                            <separator string="Attachments"/>
+                            <field name="attachment_ids" widget="many2many_binary"/>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note" placeholder="Internal note..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- List View: Hall Cancel Failed Rows -->
+    <record id="view_dsl_hall_cancel_failed_row_list" model="ir.ui.view">
+        <field name="name">dsl.hall.cancel.failed.row.list</field>
+        <field name="model">dsl.hall.cancel.failed.row</field>
+        <field name="arch" type="xml">
+            <list string="Hall Cancel Failed Rows" create="0" export_xlsx="1" default_order="id asc">
+                <header>
+                    <button name="action_export_excel"
+                            string="Export Excel"
+                            type="object"
+                            class="btn-primary"
+                            display="always"
+                            icon="fa-download"/>
+                </header>
+                <field name="row_number" string="Row #"/>
+                <field name="student_id_str" string="Student ID"/>
+                <field name="registration_no" string="Student Registartion No."/>
+                <field name="semester_type" string="Semester Type" optional="show"/>
+                <field name="semester" string="Semester" optional="show"/>
+                <field name="semester_year" string="Semester Year" optional="show"/>
+                <field name="from_date" string="From Date" optional="show"/>
+                <field name="to_date" string="To Date" optional="show"/>
+                <field name="hall" string="Hall" optional="show"/>
+                <field name="level" string="Level" optional="show"/>
+                <field name="room" string="Room" optional="show"/>
+                <field name="state_val" string="State" optional="show"/>
+                <field name="cancel_reason" string="Cancel Reason" optional="show"/>
+                <field name="cancel_date" string="Cancellation Date" optional="show"/>
+                <field name="error_message" string="Error Description" decoration-danger="1"/>
+                <field name="file_name" string="Source File Name" optional="hide"/>
+                <field name="create_date" string="Imported On" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View: Hall Cancel Failed Row -->
+    <record id="view_dsl_hall_cancel_failed_row_form" model="ir.ui.view">
+        <field name="name">dsl.hall.cancel.failed.row.form</field>
+        <field name="model">dsl.hall.cancel.failed.row</field>
+        <field name="arch" type="xml">
+            <form string="Hall Cancel Failed Row Details" create="0">
+                <sheet>
+                    <group>
+                        <group string="Error &amp; Source Info">
+                            <field name="row_number"/>
+                            <field name="file_name"/>
+                            <field name="create_date" string="Imported On" readonly="1"/>
+                        </group>
+                        <group string="Student &amp; Session">
+                            <field name="student_id_str"/>
+                            <field name="registration_no"/>
+                            <field name="semester_type"/>
+                            <field name="semester"/>
+                            <field name="semester_year"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Hall &amp; Room">
+                            <field name="hall"/>
+                            <field name="level"/>
+                            <field name="room"/>
+                        </group>
+                        <group string="Dates, Status &amp; Reason">
+                            <field name="from_date"/>
+                            <field name="to_date"/>
+                            <field name="state_val"/>
+                            <field name="cancel_reason"/>
+                            <field name="cancel_date"/>
+                        </group>
+                    </group>
+                    <group string="Error Description">
+                        <field name="error_message" nolabel="1" colspan="2"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View: Hall Cancel Failed Rows -->
+    <record id="view_dsl_hall_cancel_failed_row_search" model="ir.ui.view">
+        <field name="name">dsl.hall.cancel.failed.row.search</field>
+        <field name="model">dsl.hall.cancel.failed.row</field>
+        <field name="arch" type="xml">
+            <search string="Search Hall Cancel Failed Rows">
+                <field name="student_id_str"/>
+                <field name="registration_no"/>
+                <field name="hall"/>
+                <field name="level"/>
+                <field name="room"/>
+                <field name="error_message"/>
+                <field name="file_name"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_by_file_name" string="Source File" context="{'group_by': 'file_name'}"/>
+                    <filter name="group_by_hall" string="Hall" context="{'group_by': 'hall'}"/>
+                    <filter name="group_by_level" string="Level" context="{'group_by': 'level'}"/>
+                    <filter name="group_by_state" string="State" context="{'group_by': 'state_val'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Window Action -->
+    <record id="action_dsl_hall_cancel_failed_row" model="ir.actions.act_window">
+        <field name="name">Hall Cancel Failed Rows</field>
+        <field name="res_model">dsl.hall.cancel.failed.row</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_dsl_hall_cancel_failed_row_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No failed rows recorded yet!
+            </p>
+            <p>
+                Any rows that fail during <strong>Import Hall Cancel Data</strong> will automatically be stored here with all Excel columns, Row #, and Error Description.
+            </p>
+        </field>
+    </record>
+
+    <!-- Menu Item: Smart Hall -> Configuration -> Import -> Hall Cancel Failed Rows -->
+    <menuitem id="menu_dsl_hall_cancel_failed_row"
+              name="Hall Cancel Failed Rows"
+              parent="dsl_hall_core.menu_dsl_master_importer"
+              action="action_dsl_hall_cancel_failed_row"
+              groups="dsl_hall_core.group_hall_admin,dsl_hall_core.group_hall_provost"
+              sequence="65"/>
+
+</odoo>
+

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Add Core Requisition Responsible Users to Smart Living form -->
+    <record id="view_dsl_sl_form_inherit_core_requisition" model="ir.ui.view">
+        <field name="name">dsl.sl.form.inherit.core.requisition</field>
+        <field name="model">dsl.sl</field>
+        <field name="inherit_id" ref="dsl_sl_core.view_dsl_sl_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='company_id']" position="after">
+                    <field name="core_requisition_responsible_user_ids" widget="many2many_tags"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

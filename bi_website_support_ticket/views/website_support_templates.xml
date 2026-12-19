@@ -1,0 +1,594 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+	<record id="website_menu_support_ticket" model="website.menu">
+		<field name="name">Support Ticket</field>
+		<field name="url">/support_ticket</field>
+		<field name="parent_id" ref="website.main_menu"/>
+		<field name="sequence" type="int">70</field>
+	</record>
+
+	<!-- Website Top Menu For Helpdesk Support Ticket -->
+	<!-- <template id="header" inherit_id="website.layout" name="Header Support Ticket Link">
+		<xpath expr="//header//ul[@id='top_menu']/li" position="before">
+			<li class="nav-item dropdown">
+				<a href="#" class="nav-link dropdown-toggle" data-toggle="dropdown">
+					<span class="Text">
+						Support
+					</span>
+					<span class="caret"></span>
+					
+				</a>
+				<ul class="dropdown-menu js_usermenu" role="menu">
+					<li>
+						<a class="dropdown-item" role="menuitem" href="/support_ticket">
+							Submit Support Ticket
+						</a>
+					</li>
+				</ul>
+			</li>
+		</xpath>
+	</template> -->
+
+	<template id="submit_support_ticket" name="Submit Support Ticket">
+		<t t-call="website.layout">
+			<div id="wrap" class="oe_structure oe_empty">
+				<section>
+					<div class="container">
+						<div class="row">
+							<div class="col-md-12">
+								<h1 class="text-center">Submit Support Ticket</h1>
+							</div>
+						</div>
+					</div>
+				</section>
+
+				<form action="/support_ticket/thanks" method="POST"
+					class="form-horizontal mt32 container" enctype="multipart/form-data">
+					<div t-if="error_message" class="alert alert-danger" role="alert">
+						<t t-esc="error_message"/>
+					</div>
+					<div class="row o_portal_details">
+						<div class="col-lg-8">
+							<div class='row'>
+								<input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
+								<div
+									t-attf-class="form-group col-xl-6 #{error and 'name' in error and 'has-error' or ''}">
+									<label class="col-form-label" for="name">Subject</label>
+									<input type="text" class="form-control" name="name" required="True" t-attf-value="#{name or ''}" />
+								</div>
+
+								<t t-if="partner_id != 'Public user'">
+									<div
+										t-attf-class="form-group col-xl-6 #{error and 'partner_id' in error and 'has-error' or ''}">
+										<label class="col-form-label" for="partner_id">Customer
+										</label>
+										<input type="text" class="form-control" name="partner_id"
+												t-attf-value="#{partner_id or ''}" required='1'/>
+									</div>
+
+									<div class="form-group col-xl-6">
+										<label class="col-form-label" for="email_from">Email
+										</label>
+										<input type="text" class="form-control" name="email_from"
+												t-attf-value="#{email or ''}" required='1'/>
+									</div>
+								</t>
+								<t t-else="">
+									<div
+										t-attf-class="form-group col-xl-6 #{error and 'partner_id' in error and 'has-error' or ''}">
+										<label class="col-form-label" for="partner_id">Customer
+										</label>
+										<input type="text" class="form-control" name="partner_id"
+												t-attf-value="#{partner_id or ''}" required='1'/>
+									</div>
+
+									<div class="form-group col-xl-6">
+										<label class="col-form-label" for="email_from">Email
+										</label>
+										<input type="text" class="form-control" name="email_from"
+												t-attf-value="#{email or ''}" required='1'/>
+									</div>
+								</t>
+
+								<div
+									t-attf-class="form-group col-xl-6 #{error and 'phone' in error and 'has-error' or ''}">
+									<label class="col-form-label" for="phone">Phone
+									</label>
+									<input type="text" class="form-control" name="phone"
+											t-attf-value="#{phone or ''}"/>
+								</div>
+
+								<div
+									t-attf-class="form-group col-xl-6 #{error and 'category' in error and 'has-error' or ''}">
+									<label class="col-form-label" for="category">Category
+									</label>
+									<t t-set="website_ticket_type" t-value="website.get_ticket_type()" />
+									<select name="ticket_id" class="form-control" id="ticket_id">
+										<option value="">Category</option>
+										<t t-foreach="website_ticket_type or []" t-as="t_type">
+											<option t-att-value="t_type.id">
+												<t t-esc="t_type.name" />
+											</option>
+										</t>
+									</select>
+								</div>
+
+								<div class="form-group col-xl-6">
+									<label class="col-md-1 col-sm-4 control-label" for="priority">Priority
+									</label>
+									<select name="priority" class="form-control">
+										<option value="">Select one</option>
+										<option value="0">Low</option>
+										<option value="1">Normal</option>
+										<option value="2">High</option>
+									</select>
+								</div>
+
+								<div
+									t-attf-class="form-group col-xl-6 #{error and 'support_team_id' in error and 'has-error' or ''}">
+									<label class="col-form-label" for="support_team_id">Helpdesk Team
+									</label>
+									<t t-set="website_support_team" t-value="website.get_support_team_list()" />
+									<select name="support_team_id" class="form-control" required='1' id="support_team_id">
+										<option value="">Select Support Team</option>
+										<t t-foreach="website_support_team or []" t-as="team">
+											<option t-att-value="team.id">
+												<t t-esc="team.name" />
+											</option>
+										</t>
+									</select>
+								</div>
+
+								<div
+									t-attf-class="form-group col-xl-6 #{error and 'description' in error and 'has-error' or ''}">
+									<label class="col-form-label" for="description">Description
+									</label>
+									<textarea class="form-control" name="description" style="min-height: 120px"  required='1'></textarea>
+								</div>
+
+								<div
+									t-attf-class="form-group col-xl-6 #{error and 'file' in error and 'has-error' or ''}">
+									<label class="col-form-label" for="file">Attach
+										Files
+									</label>
+									<input name="upload" type="file" value="Choose images"
+											multiple="multiple" accept="image/*" />
+								</div>
+
+								<div class="form-group">
+									<div class="col-md-offset-3 col-sm-offset-4 col-sm-8 col-md-7">
+										<button class="btn btn-primary btn-lg">Submit Ticket</button>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</form>
+			</div>
+		</t>
+	</template>
+
+	<template id="support_thank_you" name="Support Ticket Thank You">
+		<t t-call="website.layout">
+
+			<div id="wrap" class="oe_structure oe_empty">
+				<section>
+					<div class="container">
+						<div class="row">
+							<div class="col-md-12">
+								<h1 class="text-center">Thank You</h1>
+								<h3 class="text-muted text-center">We will get back to you shortly</h3>
+							</div>
+						</div>
+					</div>
+				</section>
+			</div>
+		</t>
+	</template>
+
+	<!-- Customeer Rating Thankyou -->
+	<template id="support_rating_thank_you" name="Support Ticket Thank You">
+		<t t-call="website.layout">
+
+			<div id="wrap" class="oe_structure oe_empty">
+				<section>
+					<div class="container">
+						<div class="row">
+							<div class="col-md-12">
+								<h1 class="text-center">Thank You</h1>
+								<h3 class="text-muted text-center">Thank you for giving review for Helpdesk Support
+									Ticket.</h3>
+							</div>
+						</div>
+					</div>
+				</section>
+			</div>
+		</t>
+	</template>
+
+	<!-- Message Send -->
+	<template id="support_message_thank_you" name="Support Ticket Message Thank You">
+		<t t-call="website.layout">
+
+			<div id="wrap" class="oe_structure oe_empty">
+				<section>
+					<div class="container">
+						<div class="row">
+							<div class="col-md-12">
+								<h1 class="text-center">Thank You</h1>
+								<h3 class="text-muted text-center">
+									Your Message/Attachments have been send successfully.
+									<br />
+								</h3>
+								<a href="/my/ticket" class="btn btn-info">
+									<span class="fa fa-long-arrow-left" />
+									Go Back
+								</a>
+							</div>
+						</div>
+					</div>
+				</section>
+			</div>
+		</t>
+	</template>
+
+	<template id="support_ticket_comment" name="Support Ticket Comment/Rating">
+		<t t-call="website.layout">
+
+			<div id="wrap" class="oe_structure oe_empty">
+				<section>
+					<div class="container">
+						<div class="row">
+							<div class="col-md-12">
+								<h1 class="text-center">Support Ticket Customer Rating</h1>
+							</div>
+						</div>
+					</div>
+				</section>
+				<form action="/support_ticket/comment/send" method="POST"
+					class="form-horizontal mt32 container">
+					<input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
+					<input name="ticket_id" t-att-value="ticket.id" type="hidden" />
+					<div class="form-group row form-field o_website_form_required_custom">
+						<label class="col-lg-3 col-md-4 col-form-label" for="customer_rating">Rating</label>
+						<div class="col-lg-7 col-md-8">
+							<label class="radio-inline">
+								<input type="radio" t-att-value="1" name="customer_rating" />
+								Poor
+							</label>
+							<label class="radio-inline">
+								<input type="radio" t-att-value="2" name="customer_rating" />
+								Average
+							</label>
+							<label class="radio-inline">
+								<input type="radio" t-att-value="3" name="customer_rating" />
+								Good
+							</label>
+							<label class="radio-inline">
+								<input type="radio" t-att-value="4" name="customer_rating" />
+								Excellent
+							</label>
+						</div>
+					</div>
+
+					<div class="form-group row form-field o_website_form_required_custom">
+						<label class="col-lg-3 col-md-4 col-form-label" for="comment">Comment
+						</label>
+						<div class="col-lg-7 col-md-8">
+							<input type="text" class="form-control o_website_form_input" name="comment"
+								required="True" t-attf-value="#{comment or ''}" />
+						</div>
+					</div>
+					<div class="form-group row form-field o_website_form_required_custom">
+						<div class="col-lg-7 col-md-8">
+							<button class="btn btn-primary btn-lg">Submit</button>
+						</div>
+					</div>
+
+				</form>
+			</div>
+		</t>
+	</template>
+
+	<template id="ticket_view_list" name="My Support Ticket">
+		<t t-call="website.layout">
+			<div class="container mb64">
+				<div class="col-md-8">
+
+					<h3 class="page-header">
+						Your Support Ticket
+						<div class="dropdown pull-right mr8">
+						</div>
+						<div class="dropdown pull-right mr8">
+						</div>
+					</h3>
+					<div class="panel panel-default">
+						<t t-set="website_ticket" t-value="website.get_ticket_details()" />
+						<div class="table-responsive">
+							<table class="table table-hover o_portal_my_doc_table">
+								<thead>
+									<tr class="active">
+										<th>Ticket No</th>
+										<th>Subject</th>
+										<th>Date</th>
+										<th>Priority</th>
+										<th>Stage</th>
+									</tr>
+								</thead>
+								<t t-foreach="website_ticket" t-as="s_ticket">
+									<tbody>
+										<tr>
+											<td>
+												<a t-attf-href="/ticket/view/detail/#{s_ticket.id}">
+													<t t-esc="s_ticket.sequence" />
+												</a>
+											</td>
+											<td>
+												<span t-esc="s_ticket.name" />
+											</td>
+											<td>
+												<span t-esc="s_ticket.date_create" />
+											</td>
+											<td>
+												<span t-esc="s_ticket.priority" />
+											</td>
+											<td>
+												<span t-esc="s_ticket.stage_id.name" />
+											</td>
+										</tr>
+									</tbody>
+								</t>
+							</table>
+						</div>
+					</div>
+					<div class="o_portal_pager text-center">
+
+					</div>
+
+				</div>
+			</div>
+		</t>
+	</template>
+
+	<template id="support_ticket_view" name="Ticket View">
+		<t t-call="website.layout">
+			<div class="container o_support_ticket_portal">
+				<t t-foreach="ticket_data_list" t-as="items">
+					<div class="support-ticket-detail">
+						<div class="support-ticket-toolbar">
+							<ol class="breadcrumb support-ticket-breadcrumb">
+								<li class="breadcrumb-item">
+									<a href="/my/home"><i class="fa fa-home" /></a>
+								</li>
+								<li class="breadcrumb-item">
+									<a href="/my/ticket">My Ticket</a>
+								</li>
+								<li class="breadcrumb-item active">
+									<span t-field="items.sequence" />
+								</li>
+							</ol>
+							<div class="support-ticket-actions">
+								<a href="/my/ticket" class="btn btn-outline-secondary">
+									<i class="fa fa-arrow-left" />
+									Back to Tickets
+								</a>
+								<a href="/support_ticket" class="btn btn-primary">
+									<i class="fa fa-plus" />
+									New Support Ticket
+								</a>
+							</div>
+						</div>
+
+						<div class="support-ticket-hero">
+							<div>
+								<div class="support-ticket-code">
+									<span t-field="items.sequence" />
+								</div>
+								<h2 class="support-ticket-title">
+									<span t-field="items.name" />
+								</h2>
+							</div>
+							<span class="support-ticket-stage">
+								<span t-field="items.stage_id.name" />
+							</span>
+						</div>
+
+						<div class="support-ticket-summary">
+							<div class="support-ticket-stat">
+								<span>Created</span>
+								<strong><span t-field="items.date_create" /></strong>
+							</div>
+							<div class="support-ticket-stat">
+								<span>Priority</span>
+								<strong><span t-field="items.priority" /></strong>
+							</div>
+							<div class="support-ticket-stat">
+								<span>Support Team</span>
+								<strong><span t-esc="items.team_id.name if 'team_id' in items._fields and items.team_id else ', '.join(items.support_team_id.mapped('name')) or '-'" /></strong>
+							</div>
+							<div class="support-ticket-stat">
+								<span>Status</span>
+								<strong t-if="items.is_ticket_closed">Closed</strong>
+								<strong t-if="not items.is_ticket_closed">Open</strong>
+							</div>
+						</div>
+
+						<div class="row support-ticket-info-grid">
+							<div class="col-lg-6">
+								<section class="support-ticket-section">
+									<h4>Requester</h4>
+									<div class="support-ticket-field">
+										<span>Customer</span>
+										<strong><span t-field="items.partner_id" /></strong>
+									</div>
+									<div class="support-ticket-field">
+										<span>Email</span>
+										<strong><span t-field="items.email_from" /></strong>
+									</div>
+									<div class="support-ticket-field">
+										<span>Mobile</span>
+										<strong><span t-field="items.phone" /></strong>
+									</div>
+									<div class="support-ticket-field" t-if="'student_id' in items._fields and items.student_id">
+										<span>Student ID</span>
+										<strong><span t-esc="items.student_id" /></strong>
+									</div>
+								</section>
+							</div>
+							<div class="col-lg-6">
+								<section class="support-ticket-section">
+									<h4>Ticket Details</h4>
+									<div class="support-ticket-field">
+										<span>Category</span>
+										<strong><span t-esc="items.category_id.name if 'category_id' in items._fields and items.category_id else ', '.join(items.category.mapped('name')) or '-'" /></strong>
+									</div>
+									<div class="support-ticket-field" t-if="items.user_id">
+										<span>Assigned To</span>
+										<strong><span t-field="items.user_id" /></strong>
+									</div>
+									<div class="support-ticket-field" t-if="'room_no' in items._fields and items.room_no">
+										<span>Room No</span>
+										<strong><span t-esc="items.room_no" /></strong>
+									</div>
+									<div class="support-ticket-field" t-if="'seat_no' in items._fields and items.seat_no">
+										<span>Seat No</span>
+										<strong><span t-esc="items.seat_no" /></strong>
+									</div>
+									<div class="support-ticket-field" t-if="items.date_close">
+										<span>Close Date</span>
+										<strong><span t-field="items.date_close" /></strong>
+									</div>
+								</section>
+							</div>
+						</div>
+
+						<section class="support-ticket-section support-ticket-description">
+							<h4>Description</h4>
+							<div class="support-ticket-description-body">
+								<span t-field="items.description" />
+							</div>
+						</section>
+
+						<section class="support-ticket-section support-ticket-chatter">
+							<h4>Message and Communication History</h4>
+							<div class="support-ticket-chatter-body">
+								<t t-call="portal.message_thread">
+									<t t-set="object" t-value="items" />
+									<t t-set="token" t-value="access_token" />
+								</t>
+							</div>
+						</section>
+					</div>
+				</t>
+			</div>
+		</t>
+	</template>
+
+	<!-- Support ticket in My Account -->
+	<template id="portal_my_home_support_ticket" name="Portal My Home: Support Tickets entries"
+		inherit_id="portal.portal_my_home" priority="40">
+		<xpath expr="//div[hasclass('o_portal_docs')]" position="before">
+			<t t-set="portal_service_category_enable" t-value="True"/>
+		</xpath>
+		<div id="portal_service_category" position="inside">
+			<t t-call="portal.portal_docs_entry">
+				<t t-set="icon" t-value="'/bi_website_support_ticket/static/description/icon.png'"/>
+				<t t-set="title">Support Tickets</t>
+				<t t-set="url" t-value="'/my/ticket'"/>
+				<t t-set="text">Track and manage your support tickets</t>
+				<t t-set="placeholder_count" t-value="'ticket_count'"/>
+			</t>
+		</div>
+	</template>
+
+	<template id="portal_my_home_menu_ticket" name="Portal layout : ticket menu entries"
+		inherit_id="portal.portal_breadcrumbs" priority="30">
+		<xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+			<li t-if="page_name == 'ticket'" class="breadcrumb-item active">
+				<a t-if="ticket" t-attf-href="/my/ticket?{{ keep_query() }}">Tickets</a>
+				<t t-else="">Tickets</t>
+			</li>
+			<li t-if="ticket">
+				<t t-esc="ticket.sequence" />
+			</li>
+		</xpath>
+	</template>
+
+	<template id="portal_my_ticket" name="My Support Ticket">
+		<t t-call="portal.portal_layout">
+			<t t-call="portal.portal_searchbar">
+                <t t-set="title">Your Support Tickets</t>
+            </t>
+			<t t-if="not supports">
+				<div class="text-right mb16">
+					<a href="/support_ticket" class="btn btn-primary">
+						<i class="fa fa-plus" />
+						New Support Ticket
+					</a>
+				</div>
+				<p>There are currently no Support Tickets for your account.</p>
+			</t>
+			<div t-if="supports" class="panel panel-default">
+				<div class="text-right mb16">
+					<a href="/support_ticket" class="btn btn-primary">
+						<i class="fa fa-plus" />
+						New Support Ticket
+					</a>
+				</div>
+				<div class="table-responsive">
+					<table class="table table-hover o_portal_my_doc_table">
+						<thead>
+							<tr class="active">
+								<th>Ticket No</th>
+								<th>Subject</th>
+								<th>Date</th>
+								<th>Category</th>
+								<th>Team</th>
+								<th>Priority</th>
+								<th>Stage</th>
+								<th class="text-right">Action</th>
+							</tr>
+						</thead>
+						<t t-foreach="supports" t-as="support">
+							<tr>
+								<td>
+									<a t-attf-href="/ticket/view/detail/#{support.id}">
+										<t t-esc="support.sequence" />
+									</a>
+								</td>
+								<td>
+									<span t-field="support.name" />
+								</td>
+								<td>
+									<span t-field="support.date_create" />
+								</td>
+								<td>
+									<span t-esc="support.category_id.name if 'category_id' in support._fields and support.category_id else ', '.join(support.category.mapped('name'))" />
+								</td>
+								<td>
+									<span t-esc="support.team_id.name if 'team_id' in support._fields and support.team_id else ', '.join(support.support_team_id.mapped('name'))" />
+								</td>
+								<td>
+									<span t-field="support.priority" />
+								</td>
+								<td>
+									<span t-field="support.stage_id.name" />
+								</td>
+								<td class="text-right">
+									<a t-attf-href="/ticket/view/detail/#{support.id}" class="btn btn-sm btn-secondary">
+										View
+									</a>
+								</td>
+							</tr>
+						</t>
+					</table>
+				</div>
+				<div t-if="pager" class="o_portal_pager text-center">
+					<t t-call="portal.pager" />
+				</div>
+			</div>
+		</t>
+	</template>
+
+</odoo>

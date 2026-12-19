@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Accounts Team Form View -->
+    <record id="view_accounts_team_form" model="ir.ui.view">
+        <field name="name">accounts.team.form</field>
+        <field name="model">accounts.team</field>
+        <field name="arch" type="xml">
+            <form string="Accounts Team">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_advances" type="object" class="oe_stat_button" icon="fa-money">
+                            <div class="o_stat_info">
+                                <field name="advance_count" class="o_stat_value"/>
+                                <span class="o_stat_text">Advances</span>
+                            </div>
+                        </button>
+                        <button name="action_open_bills" type="object" class="oe_stat_button" icon="fa-file-text-o">
+                            <div class="o_stat_info">
+                                <field name="bill_count" class="o_stat_value"/>
+                                <span class="o_stat_text">Bills</span>
+                            </div>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name" string="Team Name"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. Accounts Payable Team, Operations Accounts..."/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Team Details">
+                            <field name="leader_id" options="{'no_create': True}"/>
+                            <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/>
+                        </group>
+                        <group string="Status">
+                            <field name="active" widget="boolean_toggle"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Accounts Members" name="members">
+                            <field name="member_ids" nolabel="1">
+                                <list string="Members">
+                                    <field name="name"/>
+                                    <field name="login" string="Login / Email"/>
+                                    <field name="company_id" groups="base.group_multi_company"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Accounts Team List View -->
+    <record id="view_accounts_team_list" model="ir.ui.view">
+        <field name="name">accounts.team.list</field>
+        <field name="model">accounts.team</field>
+        <field name="arch" type="xml">
+            <list string="Accounts Teams">
+                <field name="name"/>
+                <field name="leader_id"/>
+                <field name="member_ids" widget="many2many_tags"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+                <field name="active" widget="boolean_toggle" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Accounts Team Search View -->
+    <record id="view_accounts_team_search" model="ir.ui.view">
+        <field name="name">accounts.team.search</field>
+        <field name="model">accounts.team</field>
+        <field name="arch" type="xml">
+            <search string="Search Accounts Teams">
+                <field name="name" string="Team Name"/>
+                <field name="leader_id" string="Leader / Manager"/>
+                <field name="member_ids" string="Member"/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Leader" name="group_leader" context="{'group_by': 'leader_id'}"/>
+                    <filter string="Company" name="group_company" context="{'group_by': 'company_id'}" groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Accounts Team Action -->
+    <record id="action_accounts_team" model="ir.actions.act_window">
+        <field name="name">Accounts Teams</field>
+        <field name="res_model">accounts.team</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_accounts_team_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new Accounts Team
+            </p>
+            <p>
+                Define teams of accounts personnel to process advances and bills.
+            </p>
+        </field>
+    </record>
+
+    <!-- Accounts Team Menuitem under Configuration -->
+    <menuitem id="menu_accounts_team"
+              name="Accounts Team"
+              parent="dsl_bill_and_budget.menu_bill_budget_configuration"
+              action="action_accounts_team"
+              sequence="20"/>
+
+</odoo>
+

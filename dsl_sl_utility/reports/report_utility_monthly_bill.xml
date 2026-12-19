@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <template id="report_utility_monthly_bill_document">
+        <t t-call="web.basic_layout">
+            <div class="page" style="font-family: 'Segoe UI', Helvetica, Arial, sans-serif; padding: 15px; color: #1e293b; font-size: 11px;">
+
+                <!-- ══ Header Banner ══ -->
+                <div style="border-bottom: 2.5px solid #1e3a5f; padding-bottom: 10px; margin-bottom: 16px;">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <tr>
+                            <td style="vertical-align: top; width: 60%;">
+                                <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: #64748b; font-weight: 700;">
+                                    Smart Living &amp; Facility Operations
+                                </div>
+                                <h2 style="font-size: 20px; font-weight: 800; color: #1e3a5f; margin: 2px 0 4px 0; text-transform: uppercase;">
+                                    Monthly Utility Bill &amp; Bonus Voucher
+                                </h2>
+                                <div style="font-size: 14px; font-weight: 700; color: #2563eb;">
+                                    <span t-field="o.sl_id.name"/>
+                                </div>
+                            </td>
+                            <td style="vertical-align: top; width: 40%; text-align: right;">
+                                <div style="font-size: 13px; font-weight: 800; color: #0f172a;">
+                                    Ref: <span t-field="o.name"/>
+                                </div>
+                                <div style="font-size: 11px; color: #475569; margin-top: 2px;">
+                                    Billing Period: <strong><span t-field="o.month_name"/> <span t-field="o.year"/></strong>
+                                </div>
+                                <div style="font-size: 11px; color: #475569;">
+                                    Bill Date: <span t-field="o.bill_date"/>
+                                </div>
+                                <div style="margin-top: 4px;">
+                                    <span style="background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; border-radius: 12px; padding: 2px 10px; font-size: 10px; font-weight: 700; text-transform: uppercase;">
+                                        <t t-esc="o.state.upper()"/>
+                                    </span>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <!-- ══ Salary Bonus Qualification Alert Banner ══ -->
+                <t t-if="o.is_bonus_eligible">
+                    <div style="background: #ecfdf5; border: 1.5px solid #10b981; border-radius: 8px; padding: 12px 16px; margin-bottom: 16px;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <tr>
+                                <td style="width: 35px; vertical-align: middle; font-size: 24px; color: #059669;">
+                                    &#127942;
+                                </td>
+                                <td style="vertical-align: middle;">
+                                    <div style="font-size: 13px; font-weight: 800; color: #065f46; text-transform: uppercase;">
+                                        Salary Bonus Qualified (+<t t-esc="o.bonus_percentage"/>%)
+                                    </div>
+                                    <div style="font-size: 11px; color: #047857; margin-top: 2px;">
+                                        Building achieved <strong><t t-esc="'{:,.1f}%'.format(o.saving_percentage)"/> bill savings</strong> (Target: &gt;= <t t-esc="o.target_saving_percentage"/>%), qualifying responsible officer <strong><span t-field="o.hall_responsible_id.name"/></strong> for a <strong>+<t t-esc="o.bonus_percentage"/>% monthly salary bonus</strong>.
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </t>
+
+                <!-- ══ Core Bill & Personnel Table ══ -->
+                <div style="margin-bottom: 16px;">
+                    <table style="width: 100%; border-collapse: collapse; font-size: 11px; border: 1px solid #e2e8f0; border-radius: 6px; overflow: hidden;">
+                        <tr style="background: #f8fafc; border-bottom: 1px solid #e2e8f0;">
+                            <td style="padding: 8px 12px; width: 25%; font-weight: 700; color: #475569;">Building Name:</td>
+                            <td style="padding: 8px 12px; width: 25%; font-weight: 600; color: #0f172a;"><span t-field="o.sl_id.name"/></td>
+                            <td style="padding: 8px 12px; width: 25%; font-weight: 700; color: #475569;">Hall Responsible:</td>
+                            <td style="padding: 8px 12px; width: 25%; font-weight: 700; color: #1e3a5f;"><span t-field="o.hall_responsible_id.name"/></td>
+                        </tr>
+                        <tr style="background: #ffffff; border-bottom: 1px solid #e2e8f0;">
+                            <td style="padding: 8px 12px; font-weight: 700; color: #475569;">Billing Month / Year:</td>
+                            <td style="padding: 8px 12px; font-weight: 600; color: #0f172a;"><span t-field="o.month_name"/> <span t-field="o.year"/></td>
+                            <td style="padding: 8px 12px; font-weight: 700; color: #475569;">Total Levels:</td>
+                            <td style="padding: 8px 12px; font-weight: 600; color: #0f172a;"><span t-field="o.level_count"/> Levels</td>
+                        </tr>
+                        <tr style="background: #eff6ff; border-bottom: 1px solid #e2e8f0;">
+                            <td style="padding: 10px 12px; font-weight: 800; font-size: 12px; color: #1e40af;">Bill This Month:</td>
+                            <td style="padding: 10px 12px; font-weight: 800; font-size: 14px; color: #1e3a5f;">৳ <t t-esc="'{:,.2f}'.format(o.bill_amount)"/></td>
+                            <td style="padding: 10px 12px; font-weight: 700; color: #475569;">Previous Month Bill:</td>
+                            <td style="padding: 10px 12px; font-weight: 700; color: #475569;">৳ <t t-esc="'{:,.2f}'.format(o.previous_bill_amount)"/></td>
+                        </tr>
+                        <tr style="background: #f0fdf4;">
+                            <td style="padding: 10px 12px; font-weight: 800; color: #166534;">Saved Amount:</td>
+                            <td style="padding: 10px 12px; font-weight: 800; font-size: 13px; color: #15803d;">
+                                <t t-if="o.saving_amount &gt;= 0">৳ <t t-esc="'{:,.2f}'.format(o.saving_amount)"/></t>
+                                <t t-else="">- ৳ <t t-esc="'{:,.2f}'.format(abs(o.saving_amount))"/></t>
+                            </td>
+                            <td style="padding: 10px 12px; font-weight: 800; color: #166534;">Saving Percentage:</td>
+                            <td style="padding: 10px 12px; font-weight: 800; font-size: 13px; color: #15803d;">
+                                <t t-esc="'{:,.2f}%'.format(o.saving_percentage)"/>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <!-- ══ Level Wise Breakdown Table ══ -->
+                <div style="margin-bottom: 18px;">
+                    <h3 style="font-size: 13px; font-weight: 800; color: #1e3a5f; text-transform: uppercase; margin-bottom: 8px; border-bottom: 1.5px solid #cbd5e1; padding-bottom: 4px;">
+                        Level Wise Bill Breakdown
+                    </h3>
+                    <table style="width: 100%; border-collapse: collapse; font-size: 10px; border: 1px solid #e2e8f0;">
+                        <thead>
+                            <tr style="background: #1e3a5f; color: #ffffff;">
+                                <th style="padding: 7px 10px; text-align: left;">Level / Floor</th>
+                                <th style="padding: 7px 10px; text-align: left;">Level Responsible</th>
+                                <th style="padding: 7px 10px; text-align: right;">Level Bill (৳)</th>
+                                <th style="padding: 7px 10px; text-align: right;">Previous Level Bill (৳)</th>
+                                <th style="padding: 7px 10px; text-align: right;">Saved (৳)</th>
+                                <th style="padding: 7px 10px; text-align: right;">Saving (%)</th>
+                                <th style="padding: 7px 10px; text-align: center;">Bonus Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="o.line_ids" t-as="line">
+                                <tr style="border-bottom: 1px solid #e2e8f0; background: #ffffff;">
+                                    <td style="padding: 6px 10px; font-weight: 700; color: #0f172a;"><span t-field="line.level_id.name"/></td>
+                                    <td style="padding: 6px 10px; color: #475569;">
+                                        <t t-if="line.responsible_user_ids">
+                                            <span t-esc="', '.join(line.responsible_user_ids.mapped('name'))"/>
+                                        </t>
+                                        <t t-else="">
+                                            <span t-field="line.responsible_user_id.name"/>
+                                        </t>
+                                    </td>
+                                    <td style="padding: 6px 10px; text-align: right; font-weight: 700; color: #1e3a5f;">৳ <t t-esc="'{:,.2f}'.format(line.level_bill_amount)"/></td>
+                                    <td style="padding: 6px 10px; text-align: right; color: #64748b;">৳ <t t-esc="'{:,.2f}'.format(line.previous_level_bill)"/></td>
+                                    <td style="padding: 6px 10px; text-align: right; font-weight: 600; color: #15803d;">৳ <t t-esc="'{:,.2f}'.format(line.saving_amount)"/></td>
+                                    <td style="padding: 6px 10px; text-align: right; font-weight: 700; color: #15803d;"><t t-esc="'{:,.1f}%'.format(line.saving_percentage)"/></td>
+                                    <td style="padding: 6px 10px; text-align: center;">
+                                        <t t-if="line.is_bonus_eligible">
+                                            <span style="background: #dcfce7; color: #15803d; border-radius: 4px; padding: 2px 6px; font-weight: 700;">+5% Bonus</span>
+                                        </t>
+                                        <t t-elif="line.saving_amount &lt; 0">
+                                            <span style="background: #fee2e2; color: #b91c1c; border-radius: 4px; padding: 2px 6px; font-weight: 600;">Increased</span>
+                                        </t>
+                                        <t t-else="">
+                                            <span style="background: #f1f5f9; color: #475569; border-radius: 4px; padding: 2px 6px;">Standard</span>
+                                        </t>
+                                    </td>
+                                </tr>
+                            </t>
+                        </tbody>
+                        <tfoot>
+                            <tr style="background: #f8fafc; font-weight: 800; border-top: 2px solid #cbd5e1;">
+                                <td colspan="2" style="padding: 8px 10px; text-align: left; text-transform: uppercase;">Total Building Bill:</td>
+                                <td style="padding: 8px 10px; text-align: right; color: #1e3a5f; font-size: 11px;">৳ <t t-esc="'{:,.2f}'.format(o.bill_amount)"/></td>
+                                <td style="padding: 8px 10px; text-align: right; color: #64748b; font-size: 11px;">৳ <t t-esc="'{:,.2f}'.format(o.previous_bill_amount)"/></td>
+                                <td style="padding: 8px 10px; text-align: right; color: #15803d; font-size: 11px;">৳ <t t-esc="'{:,.2f}'.format(o.saving_amount)"/></td>
+                                <td style="padding: 8px 10px; text-align: right; color: #15803d; font-size: 11px;"><t t-esc="'{:,.1f}%'.format(o.saving_percentage)"/></td>
+                                <td style="padding: 8px 10px; text-align: center;">
+                                    <t t-if="o.is_bonus_eligible">
+                                        <span style="background: #15803d; color: #ffffff; border-radius: 4px; padding: 2px 8px; font-size: 10px; font-weight: 800;">BONUS QUALIFIED</span>
+                                    </t>
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <!-- ══ Attached Official Bill Copy ══ -->
+                <t t-if="o.bill_attachment">
+                    <div style="page-break-inside: avoid; margin-top: 15px; margin-bottom: 20px;">
+                        <h3 style="font-size: 12px; font-weight: 800; color: #1e3a5f; text-transform: uppercase; margin-bottom: 8px; border-bottom: 1.5px solid #cbd5e1; padding-bottom: 4px;">
+                            Official Bill Copy Proof
+                        </h3>
+                        <div style="text-align: center; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px; background: #fafafa;">
+                            <t t-if="o.bill_filename and o.bill_filename.lower().endswith('.pdf')">
+                                <div style="padding: 16px; color: #334155; font-weight: 600;">
+                                    PDF Bill Copy Attached: <span t-field="o.bill_filename"/>
+                                </div>
+                            </t>
+                            <t t-else="">
+                                <img t-att-src="image_data_uri(o.bill_attachment)" style="max-height: 480px; max-width: 95%; height: auto; width: auto; object-fit: contain; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);"/>
+                            </t>
+                        </div>
+                    </div>
+                </t>
+
+                <!-- ══ Dual Signatures ══ -->
+                <div style="page-break-inside: avoid; margin-top: 30px; padding-top: 15px; border-top: 1px dashed #cbd5e1;">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <tr>
+                            <td style="width: 45%; text-align: center; vertical-align: top;">
+                                <div style="height: 50px;"></div>
+                                <div style="border-top: 1.5px solid #64748b; width: 80%; margin: 0 auto; padding-top: 5px;">
+                                    <div style="font-weight: 800; font-size: 11px; color: #0f172a;"><span t-field="o.hall_responsible_id.name"/></div>
+                                    <div style="font-size: 10px; color: #64748b;">Responsible Hall Officer</div>
+                                </div>
+                            </td>
+                            <td style="width: 10%;"></td>
+                            <td style="width: 45%; text-align: center; vertical-align: top;">
+                                <div style="height: 50px;"></div>
+                                <div style="border-top: 1.5px solid #64748b; width: 80%; margin: 0 auto; padding-top: 5px;">
+                                    <div style="font-weight: 800; font-size: 11px; color: #0f172a;">Provost / Facility Administrator</div>
+                                    <div style="font-size: 10px; color: #64748b;">Approved &amp; Verified By</div>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+            </div>
+        </t>
+    </template>
+
+    <template id="report_utility_monthly_bill">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="dsl_sl_utility.report_utility_monthly_bill_document"/>
+            </t>
+        </t>
+    </template>
+
+    <!-- ══ Report Action ══ -->
+    <record id="action_report_dsl_sl_utility_monthly_bill" model="ir.actions.report">
+        <field name="name">Monthly Utility Bill &amp; Bonus Voucher</field>
+        <field name="model">dsl.sl.utility.bill</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">dsl_sl_utility.report_utility_monthly_bill</field>
+        <field name="report_file">dsl_sl_utility.report_utility_monthly_bill</field>
+        <field name="print_report_name">'Utility_Bill_%s_%s_%s' % (object.sl_id.name, object.month, object.year)</field>
+        <field name="binding_model_id" ref="model_dsl_sl_utility_bill"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="dsl_sl_utility.paperformat_utility_monthly_bill"/>
+    </record>
+
+</odoo>
+

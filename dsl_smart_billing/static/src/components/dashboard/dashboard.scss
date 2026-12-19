@@ -1,0 +1,214 @@
+.dsl_smart_billing_dashboard {
+    background: #f4f7fb;
+    min-height: 100%;
+
+    .dsl-billing-shell {
+        padding: 24px;
+        max-width: 1600px;
+        margin: 0 auto;
+    }
+
+    .dsl-billing-topbar {
+        align-items: center;
+        display: flex;
+        gap: 16px;
+        justify-content: space-between;
+        margin-bottom: 20px;
+
+        h1 {
+            color: #111827;
+            font-size: 28px;
+            font-weight: 750;
+            letter-spacing: 0;
+            margin: 0;
+        }
+        p { color: #64748b; margin: 6px 0 0; }
+    }
+
+    .dsl-kicker {
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0;
+        text-transform: uppercase;
+    }
+
+    .dsl-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: flex-end;
+
+        .dsl-btn-refund {
+            background-color: #ea580c;
+            border-color: #ea580c;
+            color: #ffffff;
+            font-weight: 600;
+            transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+
+            &:hover,
+            &:focus {
+                background-color: #c2410c;
+                border-color: #c2410c;
+                color: #ffffff;
+                box-shadow: 0 4px 12px rgba(234, 88, 12, 0.25);
+            }
+        }
+    }
+
+    .dsl-kpi-grid {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        margin-bottom: 16px;
+    }
+
+    .dsl-kpi {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 16px;
+        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+        display: grid;
+        gap: 4px;
+        min-height: 122px;
+        padding: 20px;
+        text-align: left;
+        transition: border-color 0.15s ease, transform 0.15s ease;
+
+        &:hover {
+            border-color: #94a3b8;
+            transform: translateY(-1px);
+        }
+
+        span {
+            color: #64748b;
+            font-size: 13px;
+            font-weight: 650;
+        }
+
+        strong {
+            color: #0f172a;
+            font-size: 26px;
+            font-weight: 760;
+            line-height: 1.1;
+        }
+
+        small {
+            color: #64748b;
+        }
+    }
+
+    .dsl-kpi-primary { border-top: 4px solid #2563eb; }
+    .dsl-kpi-success { border-top: 4px solid #16a34a; }
+    .dsl-kpi-warning { border-top: 4px solid #f59e0b; }
+    .dsl-kpi-danger { border-top: 4px solid #dc2626; }
+
+    .dsl-summary-strip {
+        background: #e9effa;
+        border-radius: 12px;
+        color: #334155;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 32px;
+        margin-bottom: 16px;
+        padding: 14px 18px;
+        b { color: #0f172a; }
+    }
+
+    .dsl-work-grid {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dsl-panel {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 16px;
+        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+        min-height: 360px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .dsl-panel-header {
+        align-items: center;
+        border-bottom: 1px solid #eef2f7;
+        display: flex;
+        justify-content: space-between;
+        padding: 14px 16px;
+
+        h2 {
+            color: #111827;
+            font-size: 16px;
+            font-weight: 720;
+            margin: 0;
+        }
+        small { color: #64748b; }
+    }
+
+    .dsl-chart-box {
+        height: 310px;
+        padding: 16px;
+    }
+
+    .dsl-table-wrap {
+        flex: 1;
+        max-height: 330px;
+        overflow: auto;
+
+        table {
+            margin: 0;
+        }
+
+        tbody tr {
+            cursor: pointer;
+        }
+        td, th { padding: 12px 16px; }
+    }
+
+    .dsl-panel-pager {
+        align-items: center;
+        border-top: 1px solid #eef2f7;
+        color: #64748b;
+        display: flex;
+        font-size: 13px;
+        gap: 12px;
+        justify-content: flex-end;
+        padding: 10px 16px;
+    }
+
+    .dsl-student {
+        color: #111827;
+        font-weight: 650;
+    }
+
+    @media (max-width: 1100px) {
+        .dsl-kpi-grid,
+        .dsl-work-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 720px) {
+        .dsl-billing-shell {
+            padding: 14px;
+        }
+
+        .dsl-billing-topbar {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        .dsl-actions,
+        .dsl-kpi-grid,
+        .dsl-work-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .dsl-actions .btn {
+            width: 100%;
+        }
+    }
+}

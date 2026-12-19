@@ -1,0 +1,25 @@
+# -*- coding: utf-8 -*-
+{
+    'name': 'Smart Living Core Complain',
+    'version': '18.0.1.0.0',
+    'summary': 'Room Complaint Management — no Hall Core dependency',
+    'description': 'Manage complaints raised by Smart Living allocated users. Standalone module with dependency only on dsl_sl_core and mail.',
+    'author': 'DSL',
+    'category': 'Smart Living',
+    'depends': ['dsl_sl_core', 'mail'],
+    'data': [
+        'security/security.xml',
+        'security/ir.model.access.csv',
+        'data/ir_sequence.xml',
+        'data/complain_category_data.xml',
+        'data/mail_template_data.xml',
+        'views/dsl_sl_views.xml',
+        'views/dsl_sl_core_complain_category_views.xml',
+        'views/dsl_sl_core_complain_views.xml',
+        'views/menus.xml',
+        'reports/report_dsl_level_qr.xml',
+    ],
+    'installable': True,
+    'application': True,
+    'license': 'LGPL-3',
+}

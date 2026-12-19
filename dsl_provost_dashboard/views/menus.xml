@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ======================================================================
+         Independent Top-Level Root App Menu in Main App Drawer / Top Bar
+         ====================================================================== -->
+    <menuitem id="menu_dsl_provost_dashboard_root"
+              name="Provost Desk"
+              action="action_dsl_provost_dashboard"
+              web_icon="dsl_provost_dashboard,static/description/icon.png"
+              groups="dsl_hall_core.group_hall_provost,dsl_hall_core.group_hall_admin"
+              sequence="14"/>
+
+    <!-- Main Sub-menu under Provost Dashboard Root -->
+    <menuitem id="menu_dsl_provost_dashboard"
+              name="Dashboard"
+              parent="menu_dsl_provost_dashboard_root"
+              action="action_dsl_provost_dashboard"
+              groups="dsl_hall_core.group_hall_provost,dsl_hall_core.group_hall_admin"
+              sequence="1"/>
+</odoo>

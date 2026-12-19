@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- ============================================================ -->
+        <!-- RENAME ROOT APP: Requisition -> Supply Chain                 -->
+        <!-- ============================================================ -->
+        <record id="dsl_sl_core_requisition.menu_sl_core_requisition_root" model="ir.ui.menu">
+            <field name="name">Supply Chain</field>
+        </record>
+
+        <!-- 1. Dashboard (Landing Screen) -->
+        <menuitem id="menu_dsl_general_requisition_dashboard"
+                  name="Dashboard"
+                  parent="dsl_sl_core_requisition.menu_sl_core_requisition_root"
+                  action="action_dsl_requisition_dashboard"
+                  sequence="10"/>
+
+        <!-- ============================================================ -->
+        <!-- 2. REQUISITION TOP MENU (Existing Requisition Operations)    -->
+        <!-- ============================================================ -->
+        <menuitem id="menu_supply_chain_requisition_group"
+                  name="Requisition"
+                  parent="dsl_sl_core_requisition.menu_sl_core_requisition_root"
+                  sequence="20"/>
+
+        <!-- Re-parent existing Hall Requisitions under Supply Chain -> Requisition -->
+        <record id="dsl_sl_core_requisition.menu_sl_core_requisition" model="ir.ui.menu">
+            <field name="parent_id" ref="menu_supply_chain_requisition_group"/>
+            <field name="sequence">10</field>
+        </record>
+
+        <!-- Main Requisitions -->
+        <menuitem id="menu_dsl_general_requisition"
+                  name="Main Requisitions"
+                  parent="menu_supply_chain_requisition_group"
+                  action="action_dsl_general_requisition"
+                  sequence="20"/>
+
+        <!-- Store Requisition Forms (SRF) -->
+        <menuitem id="menu_dsl_store_requisition_forms"
+                  name="Store Requisition Forms (SRF)"
+                  parent="menu_supply_chain_requisition_group"
+                  action="action_dsl_product_issue"
+                  groups="dsl_general_requisition.group_requisition_store_keeper,dsl_general_requisition.group_requisition_dept_manager,dsl_general_requisition.group_requisition_manager"
+                  sequence="30"/>
+
+        <!-- Requisition Teams -->
+        <menuitem id="menu_dsl_requisition_team_nav"
+                  name="Requisition Teams"
+                  parent="menu_supply_chain_requisition_group"
+                  action="action_dsl_requisition_team"
+                  groups="dsl_general_requisition.group_requisition_dept_manager,dsl_general_requisition.group_requisition_manager"
+                  sequence="40"/>
+
+        <!-- Legacy Central Requisitions Menu (Archived/Hidden) -->
+        <menuitem id="menu_dsl_central_requisition"
+                  name="Central Requisitions"
+                  parent="menu_supply_chain_requisition_group"
+                  action="action_dsl_central_requisition"
+                  groups="dsl_general_requisition.group_requisition_manager"
+                  active="False"
+                  sequence="45"/>
+
+        <!-- Re-parent existing Reports under Supply Chain -> Requisition -->
+        <record id="dsl_sl_core_requisition.menu_sl_core_requisition_reports" model="ir.ui.menu">
+            <field name="parent_id" ref="menu_supply_chain_requisition_group"/>
+            <field name="sequence">50</field>
+        </record>
+
+        <menuitem id="menu_dsl_general_requisition_report"
+                  name="Main Requisition Report"
+                  parent="dsl_sl_core_requisition.menu_sl_core_requisition_reports"
+                  action="action_dsl_general_requisition_report_wizard"
+                  sequence="10"/>
+
+        <menuitem id="menu_dsl_requisition_purchase_report"
+                  name="Requisition Purchase Report"
+                  parent="dsl_sl_core_requisition.menu_sl_core_requisition_reports"
+                  action="action_dsl_requisition_purchase_report_wizard"
+                  sequence="15"/>
+
+        <!-- ============================================================ -->
+        <!-- 5. CONFIGURATION (Keep Existing Config Items)                -->
+        <!-- ============================================================ -->
+        <menuitem id="menu_dsl_requisition_team"
+                  name="Requisition Teams"
+                  parent="dsl_sl_core_requisition.menu_sl_core_requisition_config"
+                  action="action_dsl_requisition_team"
+                  groups="dsl_general_requisition.group_requisition_dept_manager,dsl_general_requisition.group_requisition_manager"
+                  sequence="1"/>
+
+        <menuitem id="menu_requisition_settings"
+                  name="Settings"
+                  parent="dsl_sl_core_requisition.menu_sl_core_requisition_config"
+                  action="action_requisition_config_settings"
+                  groups="dsl_general_requisition.group_requisition_manager"
+                  sequence="10"/>
+
+        <menuitem id="menu_supply_chain_cleanup_wizard"
+                  name="Reset Test Data (Admin)"
+                  parent="dsl_sl_core_requisition.menu_sl_core_requisition_config"
+                  action="action_dsl_supply_chain_cleanup_wizard"
+                  groups="base.group_system"
+                  active="False"
+                  sequence="99"/>
+    </data>
+</odoo>

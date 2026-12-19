@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <!-- Main Menu -->
+        <menuitem name="Student Accounts"
+                  id="menu_action_student_account"
+                  web_icon="daffodil_student_accounts,static/description/icon.png"
+                  groups="group_daffodil_payment_collection,group_daffodil_payment_receivable,group_daffodil_payment_ledger,group_daffodil_payment_configuration"
+                  sequence="1"/>
+
+
+        <!-- Menu -->
+        <menuitem name="Dashboard"
+                  id="menu_action_students_accounts_dashboard"
+                  action="action_students_accounts_dashboard"
+                  parent="menu_action_student_account"
+                  groups="group_daffodil_payment_collection,group_daffodil_payment_receivable,group_daffodil_payment_ledger,group_daffodil_payment_configuration"
+                  sequence="10"/>
+
+        <menuitem name="Payment Collection"
+                  id="menu_action_academic_payment_collection_student_account"
+                  parent="menu_action_student_account"
+                  groups="daffodil_student_accounts.group_daffodil_payment_collection"
+                  sequence="20"/>
+
+        <menuitem name="Payment Receivable"
+                  id="menu_action_payment_receivable"
+                  parent="menu_action_student_account"
+                  groups="daffodil_student_accounts.group_daffodil_payment_receivable"
+                  sequence="30"/>
+
+        <menuitem name="Student Payment Check"
+                  id="menu_action_student_payment_check"
+                  parent="menu_action_student_account"
+                  groups="daffodil_student_accounts.group_daffodil_payment_ledger"
+                  sequence="40"/>
+
+        <menuitem name="Student Ledger"
+                  id="menu_action_student_ledger_student_account"
+                  action="action_opd_student_ledger_wizard_form_view_wizard"
+                  parent="menu_action_student_payment_check"
+                  groups="daffodil_student_accounts.group_daffodil_payment_ledger"
+                  sequence="40"/>
+
+        <menuitem name="Clearance History"
+                  id="menu_action_student_clearance_student_account"
+                  action="action_student_accounts_opd_student_clearance"
+                  parent="menu_action_student_payment_check"
+                  groups="daffodil_student_accounts.group_daffodil_payment_ledger"
+                  sequence="50"/>
+
+        <menuitem name="Configuration"
+                  id="menu_action_student_account_configuration"
+                  parent="menu_action_student_account"
+                  groups="daffodil_student_accounts.group_daffodil_payment_configuration"
+                  sequence="60"/>
+
+        <!-- Sub Menu -->
+        <menuitem name="Collection Amount"
+                  id="menu_action_academic_payment_all_collection_student_account"
+                  action="action_opd_payment_collection_wizard_form_view_wizard"
+                  parent="menu_action_academic_payment_collection_student_account"
+                  groups="daffodil_student_accounts.group_daffodil_payment_collection"
+                  sequence="201"/>
+
+        <menuitem name="Collection Head Wise"
+                  id="menu_action_academic_payment_head_wise_collection_student_account"
+                  action="action_opd_other_payment_head_receivable_wizard"
+                  parent="menu_action_academic_payment_collection_student_account"
+                  groups="daffodil_student_accounts.group_daffodil_payment_collection"
+                  sequence="202"/>
+
+        <menuitem name="Collection List"
+                  id="menu_action_academic_payment_collection_list_student_account"
+                  action="action_student_accounts_opd_payment_collection_list_view"
+                  parent="menu_action_academic_payment_collection_student_account"
+                  groups="daffodil_student_accounts.group_daffodil_payment_collection"
+                  sequence="203"/>
+
+        <menuitem name="Collection Check"
+                  id="menu_action_academic_payment_collection_check_student_account"
+                  action="action_opd_student_collection_check_wizard_form_view_wizard"
+                  parent="menu_action_academic_payment_collection_student_account"
+                  groups="daffodil_student_accounts.group_daffodil_payment_collection"
+                  sequence="204"/>
+
+        <menuitem name="Receivable Head wise"
+                  id="menu_action_other_payment_head_assign"
+                  action="action_opd_other_payment_head_payable_wizard"
+                  parent="menu_action_payment_receivable"
+                  groups="daffodil_student_accounts.group_daffodil_payment_receivable"
+                  sequence="301"/>
+
+        <menuitem name="Receivable List"
+                  id="menu_action_other_payment_head_assign_payable_list"
+                  action="action_other_payment_head_payable"
+                  parent="menu_action_payment_receivable"
+                  groups="daffodil_student_accounts.group_daffodil_payment_receivable"
+                  sequence="302"/>
+
+        <menuitem name="Payment Head"
+                  id="menu_action_academic_payment_head_student_account"
+                  action="action_op_academic_payment_head_view"
+                  parent="menu_action_student_account_configuration"
+                  groups="daffodil_student_accounts.group_daffodil_payment_configuration"
+                  sequence="701"/>
+
+        <menuitem name="Payment Gateway"
+                  id="menu_action_payment_gateway"
+                  parent="menu_action_student_account_configuration"
+                  action="action_student_accounts_opd_payment_gateway_view"
+                  groups="daffodil_student_accounts.group_daffodil_payment_configuration"
+                  sequence="702"/>
+
+        <menuitem name="Payment Journal Concern"
+                  id="menu_action_journal_concern"
+                  parent="menu_action_student_account_configuration"
+                  action="action_student_accounts_opd_payment_journal_concern_view"
+                  groups="daffodil_student_accounts.group_daffodil_payment_configuration"
+                  sequence="703"/>
+
+        <menuitem name="Payment Collection Access"
+                  id="menu_action_collection_access"
+                  parent="menu_action_student_account_configuration"
+                  action="action_student_accounts_opd_payment_collection_access_view"
+                  groups="daffodil_student_accounts.group_daffodil_payment_configuration"
+                  sequence="704"/>
+
+    </data>
+</odoo>

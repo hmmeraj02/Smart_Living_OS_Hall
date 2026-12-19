@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Top-Level App Menu in Main App Drawer -->
+        <menuitem id="menu_dsl_sl_supply_chain_root"
+                  name="Supply Dashboard"
+                  web_icon="dsl_sl_supply_chain_dashboard,static/description/icon.png"
+                  groups="dsl_sl_supply_chain_dashboard.group_supply_chain_admin"
+                  sequence="3"/>
+
+        <!-- Operations Hub & Dashboard -->
+        <menuitem id="menu_dsl_sl_supply_chain_dashboard"
+                  name="Operations Cockpit"
+                  parent="menu_dsl_sl_supply_chain_root"
+                  action="action_dsl_sl_supply_chain_dashboard"
+                  groups="dsl_sl_supply_chain_dashboard.group_supply_chain_admin"
+                  sequence="1"/>
+
+        <!-- Requisition Demand Pipeline -->
+        <menuitem id="menu_dsl_sl_supply_chain_requisitions"
+                  name="Hall Requisitions"
+                  parent="menu_dsl_sl_supply_chain_root"
+                  action="dsl_sl_core_requisition.action_dsl_sl_core_requisition"
+                  groups="dsl_sl_supply_chain_dashboard.group_supply_chain_admin"
+                  sequence="2"/>
+
+        <!-- Handover Custody Ledger ("Who Received That") -->
+        <menuitem id="menu_dsl_sl_supply_chain_custody"
+                  name="Custody Handover Ledger (GRN)"
+                  parent="menu_dsl_sl_supply_chain_root"
+                  action="action_dsl_sl_supply_chain_custody"
+                  groups="dsl_sl_supply_chain_dashboard.group_supply_chain_admin"
+                  sequence="3"/>
+
+        <!-- Room Asset Tracking & Scrap -->
+        <menuitem id="menu_dsl_sl_supply_chain_assets"
+                  name="Room Asset Registry"
+                  parent="menu_dsl_sl_supply_chain_root"
+                  action="action_dsl_sl_supply_chain_room_asset"
+                  groups="dsl_sl_supply_chain_dashboard.group_supply_chain_admin"
+                  sequence="4"/>
+
+        <!-- Central Inventory On-Hand Quants -->
+        <menuitem id="menu_dsl_sl_supply_chain_stock"
+                  name="Store Inventory Stock"
+                  parent="menu_dsl_sl_supply_chain_root"
+                  action="action_dsl_sl_stock_quant_inventory"
+                  groups="dsl_sl_supply_chain_dashboard.group_supply_chain_admin"
+                  sequence="5"/>
+    </data>
+</odoo>

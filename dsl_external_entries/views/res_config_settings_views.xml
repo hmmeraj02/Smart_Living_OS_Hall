@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.cf</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="70"/>
+        <field name="inherit_id" ref="account.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@id='quick_edit_mode']" position="after">
+                <block title="External Entries Setup" id="external_entries_setup">
+                    <setting id="ee_approval_setting" string="Approval Layer" help="Configure approval layers for expense entries">
+                        <div class="content-group">
+                            <div class="row mt16">
+                                <label for="approval_layer" class="col-lg-4 o_light_label"/>
+                                <field name="approval_layer"/>
+                            </div>
+                        </div>
+                    </setting>
+                    <setting id="ee_approvers_setting" string="Approvers" help="Select designated approvers">
+                        <div class="content-group">
+                            <div class="row mt16">
+                                <label for="ee_1st_approver" class="col-lg-4 o_light_label"/>
+                                <field name="ee_1st_approver"/>
+                            </div>
+                            <div class="row mt8" invisible="approval_layer == 'single'">
+                                <label for="ee_2nd_approver" class="col-lg-4 o_light_label"/>
+                                <field name="ee_2nd_approver"/>
+                            </div>
+                            <div class="row mt8" invisible="approval_layer in ('single', 'double')">
+                                <label for="ee_3rd_approver" class="col-lg-4 o_light_label"/>
+                                <field name="ee_3rd_approver"/>
+                            </div>
+                        </div>
+                    </setting>
+                    <setting id="ee_accounts_setting" string="Default Accounts" help="Configure liquidity and payable accounts for external entries">
+                        <div class="content-group">
+                            <div class="row mt16">
+                                <label for="liquidity_account_id" class="col-lg-4 o_light_label"/>
+                                <field name="liquidity_account_id"/>
+                            </div>
+                            <div class="row mt8">
+                                <label for="payable_account_id" class="col-lg-4 o_light_label"/>
+                                <field name="payable_account_id"/>
+                            </div>
+                        </div>
+                    </setting>
+                    <setting id="ee_journals_setting" string="Default Journals" help="Configure default income and expense journals">
+                        <div class="content-group">
+                            <div class="row mt16">
+                                <label for="income_journal_id" class="col-lg-4 o_light_label"/>
+                                <field name="income_journal_id"/>
+                            </div>
+                            <div class="row mt8">
+                                <label for="expense_journal_id" class="col-lg-4 o_light_label"/>
+                                <field name="expense_journal_id"/>
+                            </div>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

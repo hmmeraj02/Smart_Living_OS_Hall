@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <!-- Search View -->
+        <record id="other_payment_head_payable_receivable_search_view" model="ir.ui.view">
+            <field name="name">opd.other.payment.head.payable.receivable.search.view</field>
+            <field name="model">opd.other.payment.head.payable.receivable</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="name"/>
+                    <field name="student"/>
+                    <field name="student_id"/>
+                </search>
+            </field>
+        </record>
+
+
+        <!-- Tree View -->
+        <record id="other_payment_head_payable_receivable_tree_view" model="ir.ui.view">
+            <field name="name">opd.other.payment.head.payable.receivable.tree.view</field>
+            <field name="model">opd.other.payment.head.payable.receivable</field>
+            <field name="arch" type="xml">
+                <tree string="Head Payable Receivable Details"  create="false" delete="false" edit="false">
+                    <field name="name"/>
+                    <field name="student"/>
+                    <field name="student_id"/>
+                    <field name="payment_date"/>
+                </tree>
+            </field>
+        </record>
+
+
+        <!-- Form View -->
+        <record id="other_payment_head_payable_receivable_form_view" model="ir.ui.view">
+            <field name="name">opd.other.payment.head.payable.receivable.form.view</field>
+            <field name="model">opd.other.payment.head.payable.receivable</field>
+            <field name="priority" eval="7"/>
+            <field name="arch" type="xml">
+                <form string="Head Payable Receivable Details Form"  create="false" delete="false" edit="false">
+                    <header>
+                        <button type="object"
+                                class="oe_highlight"
+                                string="Validate"
+                                name="action_validate"
+                                invisible="state == 'validate'"/>
+                        <button type="object"
+                                string="cancel"
+                                name="action_cancel"
+                                invisible="state == 'submit'"/>
+                        <field name="state" widget="statusbar"/>
+
+                    </header>
+                    <sheet string="Head Payable Receivable Details">
+                        <widget name="web_ribbon" title="Archived" bg_color="bg-danger" invisible="active == True"/>
+                        <div class="oe_button_box" name="button_box">
+                            <button type="object" name="toggle_active" class="oe_stat_button" icon="fa-archive">
+                                <field name="active" widget="boolean_button" options="{'terminology': 'archive'}" invisible="1"/>
+                                <span name="active" class="o_stat_text text-success" invisible="active == False">Active</span>
+                                <span name="active" class="o_stat_text text-danger" invisible="active == True">Deactive</span>
+                            </button>
+                        </div>
+                        <div class="oe_title">
+                            <h1>
+                                <label for="student ID " string="Student: "></label>
+                                <field name="student" required="True" options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True}" style="width: auto;"/>
+                            </h1>
+                            <h5>
+                                <label for="student_id" string="Student Name: "></label>
+                                <field name="student_id" options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True, 'no_open': True}" readonly="True"/>
+                            </h5>
+                        </div>
+                        <newline/>
+                        <notebook>
+                            <!-- General -->
+                            <page name="general_tab" string="General">
+                                <group name="semester" string="Semester">
+                                    <group>
+                                        <field name="semester_code" readonly="True"/>
+                                        <field name="semester_year" autocomplete="off" options="{'datepicker': {'showType': 'years'}}"/>
+                                    </group>
+                                    <group>
+                                        <field name="semester_id" options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True, 'no_open': True}"/>
+                                    </group>
+                                </group>
+
+                                <group>
+                                    <field name="other_head_payable_receivable_line_ids" string="Payment Details">
+                                        <tree string="Lines">
+                                            <field name="other_head_id"
+                                                   options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True}"
+                                                   required="True" width="50%"/>
+                                            <field name="total_payable_amount" required="True" width="30%"/>
+                                            <field name="other_head" readonly="True" width="20%"/>
+                                        </tree>
+                                    </field>
+                                    <field name="type" readonly="True" invisible="True"/>
+                                </group>
+                            </page>
+
+                            <!-- Personal -->
+                            <page name="personal_tab" string="Personal">
+                                <group name="personal_information" string="Personal Information" col="4">
+                                    <field name="student_gender" readonly="True"/>
+                                    <field name="student_blood_group" readonly="True"/>
+                                    <field name="student_email" readonly="True"/>
+                                    <field name="student_mobile" readonly="True"/>
+                                    <field name="student_emergency_contact_info" readonly="True"/>
+                                </group>
+                                <group name="educational_information" string="Educational Information">
+                                    <group>
+                                        <field name="student_course_id" options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True, 'no_open': True}" readonly="True"/>
+                                        <field name="student_batch_id" options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True, 'no_open': True}" readonly="True"/>
+                                        <field name="student_semester_type" options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True, 'no_open': True}" readonly="True"/>
+                                    </group>
+                                    <group>
+                                        <field name="student_student_type_id" options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True, 'no_open': True}" readonly="True"/>
+                                        <field name="student_education_shift_id" options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True, 'no_open': True}" readonly="True"/>
+                                    </group>
+                                </group>
+                                <group name="related_information" col="4">
+                                    <field name="student_user_id" readonly="True" invisible="1"/>
+                                    <field name="student_partner_id" readonly="True" invisible="1"/>
+                                </group>
+                            </page>
+
+                            <!-- Administration -->
+                            <page name="administration tab" string="Admin">
+                                <group name="responsible" string="Responsible">
+                                    <field name="user_id" options="{'no_create': True, 'no_create_edit': True, 'no_quick_create': True, 'no_open': True}"/>
+                                </group>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+
+        <!-- Actions -->
+        <record id="action_other_payment_head_payable" model="ir.actions.act_window">
+            <field name="name">Head Payable</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">opd.other.payment.head.payable.receivable</field>
+            <field name="domain">[('type','=','payable')]</field>
+            <field name="view_mode">tree,form</field>
+            <field name="view_id" ref="other_payment_head_payable_receivable_search_view"/>
+        </record>
+
+
+    </data>
+</odoo>

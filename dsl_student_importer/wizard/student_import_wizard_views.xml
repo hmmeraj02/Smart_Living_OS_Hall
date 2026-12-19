@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Wizard Form View -->
+    <record id="view_dsl_student_import_wizard_form" model="ir.ui.view">
+        <field name="name">dsl.student.import.wizard.form</field>
+        <field name="model">dsl.student.import.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Import Students">
+                <field name="state" invisible="1"/>
+
+                <!-- ═══════════════════════════════════════════════════════════════
+                     DRAFT STATE: Upload & Instructions
+                ════════════════════════════════════════════════════════════════ -->
+                <div invisible="state != 'draft'">
+                    <!-- Instruction Card -->
+                    <div class="alert alert-info d-flex align-items-start mb-3" role="alert" style="border-left: 4px solid #0284c7;">
+                        <i class="fa fa-info-circle fa-2x me-3 text-info"/>
+                        <div class="w-100">
+                            <h5 class="alert-heading mb-1 fw-bold">Instructions for Importing Students</h5>
+                            <p class="mb-2 small text-muted">
+                                Upload an Excel (.xlsx, .xls) or CSV (.csv) file containing student records.
+                            </p>
+                            <ul class="mb-2 ps-3 small">
+                                <li><strong>Required Column:</strong> <code>Student Name</code> (Full name e.g. <em>Md. Mayeed Islam</em>).</li>
+                                <li><strong>Academic &amp; Contact:</strong> <code>Student ID</code>, <code>Student Registartion No.</code>, <code>Mobile</code>, <code>Email</code>.</li>
+                                <li><strong>Date of Birth:</strong> Formats like <code>01/04/2007</code>, <code>2007-04-01</code>, or <code>01-04-2007</code>.</li>
+                                <li><strong>Relations:</strong> <code>Country</code>, <code>Semester Type</code> (e.g. <em>Bi-Semester</em>), <code>Semester</code> (e.g. <em>Spring</em>), <code>Semester Year</code> (e.g. <em>2025</em>).</li>
+                                <li><strong>Status Columns:</strong> <code>Active / Inactive</code> (Yes/No), <code>Is Alumni</code> (Yes/No).</li>
+                            </ul>
+                            <div class="d-flex gap-2 flex-wrap mt-2">
+                                <button name="action_download_template_excel"
+                                        type="object"
+                                        string="Download Demo Excel (.xlsx)"
+                                        class="btn btn-sm btn-outline-primary fw-semibold"
+                                        icon="fa-file-excel-o"/>
+                                <button name="action_download_template_csv"
+                                        type="object"
+                                        string="Download Demo CSV (.csv)"
+                                        class="btn btn-sm btn-outline-secondary fw-semibold"
+                                        icon="fa-file-text-o"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Upload Form Fields -->
+                    <group>
+                        <group string="File Selection">
+                            <field name="import_file" filename="file_name" widget="binary"/>
+                            <field name="file_name" invisible="1"/>
+                            <field name="file_type"/>
+                            <field name="csv_delimiter" invisible="file_type == 'excel'"/>
+                        </group>
+                        <group string="Import Settings">
+                            <field name="update_existing"/>
+                            <field name="batch_size"/>
+                            <field name="create_portal_users"/>
+                        </group>
+                        <div class="alert alert-warning py-2 mt-1" invisible="not create_portal_users" role="alert">
+                            <i class="fa fa-exclamation-triangle me-1"/>
+                            <strong>Performance Warning:</strong> Creating portal users is slow. For 200+ rows, leave this unchecked and create users separately after import.
+                        </div>
+                    </group>
+                </div>
+
+                <!-- ═══════════════════════════════════════════════════════════════
+                     DONE STATE: Results & Error Row Listing
+                ════════════════════════════════════════════════════════════════ -->
+                <div invisible="state != 'done'">
+                    <!-- Summary Box -->
+                    <field name="result_summary" widget="html" nolabel="1"/>
+
+                    <!-- Failed Rows Table -->
+                    <div invisible="error_count == 0" class="mt-3">
+                        <div class="alert alert-warning mb-2 py-2 d-flex align-items-center">
+                            <i class="fa fa-exclamation-triangle me-2 text-warning"/>
+                            <span><strong>The following rows encountered errors and require correction:</strong></span>
+                        </div>
+                        <field name="error_line_ids" nolabel="1" readonly="1">
+                            <list string="Failed Rows" decoration-danger="1" no_open="1">
+                                <field name="row_number" string="Excel / CSV Row #" widget="badge" decoration-danger="1" style="font-weight: bold; width: 120px;"/>
+                                <field name="student_identifier" string="Student ID / Name" style="width: 220px;"/>
+                                <field name="error_message" string="Error Details &amp; Reason"/>
+                            </list>
+                        </field>
+                    </div>
+
+                    <div invisible="error_count != 0" class="alert alert-success text-center py-4 my-3">
+                        <i class="fa fa-check-circle fa-3x text-success mb-2"/>
+                        <h4 class="text-success mb-1">All Records Imported Successfully!</h4>
+                        <p class="text-muted mb-0">All student records were processed without any errors.</p>
+                    </div>
+                </div>
+
+                <!-- Footer Actions -->
+                <footer>
+                    <div invisible="state != 'draft'">
+                        <button name="action_import"
+                                string="Import Students"
+                                type="object"
+                                class="btn-primary"
+                                icon="fa-upload"/>
+                        <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    </div>
+                    <div invisible="state != 'done'">
+                        <button name="action_reset"
+                                string="Import Another File"
+                                type="object"
+                                class="btn-primary"
+                                icon="fa-repeat"/>
+                        <button string="Close" class="btn-secondary" special="cancel"/>
+                    </div>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Wizard Action Window -->
+    <record id="action_dsl_student_import_wizard" model="ir.actions.act_window">
+        <field name="name">Import Students</field>
+        <field name="res_model">dsl.student.import.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="view_id" ref="view_dsl_student_import_wizard_form"/>
+    </record>
+
+</odoo>

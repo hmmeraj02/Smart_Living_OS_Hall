@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="submit_support_ticket_extension" inherit_id="bi_website_support_ticket.submit_support_ticket" name="Support Ticket">
+
+        <xpath expr="//div[@id='wrap']" position="replace">
+            <div id="wrap" class="oe_structure oe_empty o_support_ticket_submit_wrap">
+                <section class="py-5">
+                    <div class="container">
+                        <div class="row justify-content-center">
+                            <div class="col-lg-10 col-xl-8">
+                                <!-- Page Header -->
+                                <div class="text-center mb-4">
+                                    <div class="d-inline-flex align-items-center justify-content-center bg-primary-subtle text-primary rounded-circle mb-3 shadow-sm" style="width: 60px; height: 60px; background-color: #e8f2ff;">
+                                        <i class="fa fa-life-ring fa-2x text-primary"/>
+                                    </div>
+                                    <h2 class="fw-bold text-dark mb-2">Submit Support Ticket</h2>
+                                    <p class="text-muted mb-0">Need assistance in your hall room or premises? Fill out the form below and our team will resolve it.</p>
+                                </div>
+
+                                <!-- Main Form Card -->
+                                <div class="card shadow-sm border-0 rounded-4 custom-card-support-ticket bg-white">
+                                    <div class="card-body p-4 p-md-5">
+                                        <form role="form" action="/support_ticket/thanks" method="POST"
+                                              class="container-fluid px-0" enctype="multipart/form-data">
+                                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                                            <div t-if="error_message" class="alert alert-danger d-flex align-items-center mb-4 rounded-3" role="alert">
+                                                <i class="fa fa-exclamation-circle me-2 fa-lg"/>
+                                                <div><t t-esc="error_message"/></div>
+                                            </div>
+
+                                            <!-- SECTION 1: Service Category & Team -->
+                                            <div class="support-ticket-form-section mb-4 pb-3 border-bottom">
+                                                <div class="d-flex align-items-center justify-content-between mb-3">
+                                                    <h5 class="fw-bold text-dark mb-0 d-flex align-items-center">
+                                                        <i class="fa fa-th-large text-primary me-2"/> 1. Category &amp; Support Team
+                                                    </h5>
+                                                    <button type="button" id="refreshFields" class="btn btn-sm btn-outline-secondary rounded-pill px-3" title="Reset Category &amp; Team dropdowns">
+                                                        <i class="fa fa-refresh me-1"/> Reset
+                                                    </button>
+                                                </div>
+
+                                                <div class="row g-3">
+                                                    <div class="col-md-6">
+                                                        <label class="form-label fw-semibold" for="ticket_id">Category <span class="text-danger">*</span></label>
+                                                        <t t-set="website_ticket_type" t-value="website.get_ticket_type()"/>
+                                                        <select id="ticket_id" name="ticket_id" class="form-select form-control" required="1">
+                                                            <option value="">Select Category...</option>
+                                                            <t t-foreach="website_ticket_type or []" t-as="t_type">
+                                                                <option t-att-value="t_type.id">
+                                                                    <t t-esc="t_type.name"/>
+                                                                </option>
+                                                            </t>
+                                                        </select>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <label class="form-label fw-semibold" for="support_team_id">Support Team <span class="text-danger">*</span></label>
+                                                        <t t-set="website_support_team" t-value="website.get_support_team_list()"/>
+                                                        <select id="support_team_id" name="support_team_id" class="form-select form-control" required="1">
+                                                            <option value="">Select Support Team...</option>
+                                                            <t t-foreach="website_support_team or []" t-as="team">
+                                                                <option t-att-value="team.id">
+                                                                    <t t-esc="team.name"/>
+                                                                </option>
+                                                            </t>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- SECTION 2: Resident / Student Details -->
+                                            <div class="support-ticket-form-section mb-4 pb-3 border-bottom">
+                                                <h5 class="fw-bold text-dark mb-3 d-flex align-items-center">
+                                                    <i class="fa fa-user-circle text-primary me-2"/> 2. Resident / Student Information
+                                                </h5>
+                                                <div class="row g-3">
+                                                    <div t-attf-class="col-md-6 #{error and 'partner_id' in error and 'has-error' or ''}">
+                                                        <label class="form-label fw-semibold" for="partner_id">Student Name <span class="text-danger">*</span></label>
+                                                        <input type="text" class="form-control bg-light" name="partner_id" t-attf-value="#{partner_id or ''}" required="1" readonly="1"/>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <label class="form-label fw-semibold" for="student_id">Student ID <span class="text-danger">*</span></label>
+                                                        <input type="text" class="form-control" name="student_id" t-att-value="student_id" required="1" placeholder="e.g. Y-0004"/>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <label class="form-label fw-semibold" for="room_no">Room No <span class="text-danger">*</span></label>
+                                                        <input type="text" class="form-control" name="room_no" t-att-value="room_no" required="1" placeholder="e.g. Room 201"/>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <label class="form-label fw-semibold" for="seat_no">Seat No (Letter and Number)</label>
+                                                        <input type="text" class="form-control" name="seat_no" t-att-value="seat_no" placeholder="e.g. A-1"/>
+                                                    </div>
+                                                    <div t-attf-class="col-md-4 #{error and 'phone' in error and 'has-error' or ''}">
+                                                        <label class="form-label fw-semibold" for="phone">Mobile No <span class="text-danger">*</span></label>
+                                                        <input type="text" class="form-control" name="phone" t-attf-value="#{phone or ''}" required="1" placeholder="e.g. 017xxxxxxxx"/>
+                                                    </div>
+                                                    <div class="col-md-12">
+                                                        <label class="form-label fw-semibold" for="email_from">Email Address <span class="text-danger">*</span></label>
+                                                        <input type="text" class="form-control bg-light" name="email_from" t-attf-value="#{email or ''}" required="1" readonly="1"/>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- SECTION 3: Ticket Issue Details -->
+                                            <div class="support-ticket-form-section mb-4">
+                                                <h5 class="fw-bold text-dark mb-3 d-flex align-items-center">
+                                                    <i class="fa fa-info-circle text-primary me-2"/> 3. Problem / Issue Details
+                                                </h5>
+                                                <div class="row g-3">
+                                                    <div class="col-12">
+                                                        <label class="form-label fw-semibold" for="name">Subject <span class="text-danger">*</span></label>
+                                                        <input type="text" class="form-control" name="name" required="1" placeholder="Brief subject (e.g. WiFi connection issue, Fan speed slow, Water leakage)" t-attf-value="#{name or ''}"/>
+                                                    </div>
+                                                    <div class="col-12">
+                                                        <label class="form-label fw-semibold" for="description">Description</label>
+                                                        <textarea class="form-control" name="description" rows="4" placeholder="Enter your detailed query or problem description..." t-attf-value="#{description or ''}"/>
+                                                    </div>
+                                                    <div class="col-12">
+                                                        <div class="form-check form-switch p-3 bg-light rounded-3 d-flex align-items-center gap-3 border">
+                                                            <input class="form-check-input ms-0 mt-0" type="checkbox" name="priority" id="priority" value="true" style="width: 2.2em; height: 1.2em; cursor: pointer;"/>
+                                                            <label class="form-check-label fw-semibold mb-0" for="priority" style="cursor: pointer;">
+                                                                <span class="badge bg-danger text-white me-1">Urgent Priority</span>
+                                                                Check this box if this issue requires urgent emergency attention.
+                                                            </label>
+                                                        </div>
+                                                    </div>
+                                                    <div t-attf-class="col-12 #{error and 'file' in error and 'has-error' or ''}">
+                                                        <label class="form-label fw-semibold" for="upload">Attachment (Photos / Screenshots)</label>
+                                                        <input name="upload" type="file" class="form-control" multiple="multiple" accept="image/*,.pdf,.doc,.docx"/>
+                                                        <div class="form-text text-muted">You can attach multiple photos or relevant files for this ticket.</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- Submit Button -->
+                                            <div class="pt-3">
+                                                <button type="submit" class="btn btn-primary btn-lg w-100 py-3 shadow-sm fw-bold rounded-pill d-flex align-items-center justify-content-center">
+                                                    <i class="fa fa-paper-plane me-2"/> Submit Support Ticket
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </xpath>
+    </template>
+
+    <template id="submit_support_ticket_thanks_extension" inherit_id="bi_website_support_ticket.support_thank_you" name="Support Ticket">
+        <xpath expr="//div[@class='row']" position="replace">
+            <div class="row justify-content-center py-5">
+                <div class="col-md-8 col-lg-6 text-center">
+                    <div class="card shadow-sm border-0 rounded-4 p-4 p-md-5 bg-white">
+                        <div class="mb-3 text-success">
+                            <i class="fa fa-check-circle fa-5x"/>
+                        </div>
+                        <h2 class="fw-bold mb-2">Ticket Submitted Successfully!</h2>
+                        <p class="text-muted">Thank you for reporting. Your support ticket has been received and our team will attend to it shortly.</p>
+                        
+                        <div class="bg-light rounded-3 p-3 my-4 border">
+                            <div class="text-muted small text-uppercase fw-bold">Ticket Tracking Code</div>
+                            <div class="fs-2 fw-bold text-primary"><t t-esc="data_list.sequence"/></div>
+                        </div>
+
+                        <div class="d-flex flex-column flex-sm-row gap-2 justify-content-center">
+                            <a href="/my/ticket" class="btn btn-primary rounded-pill px-4 py-2 fw-semibold">
+                                <i class="fa fa-list me-1"/> View My Tickets
+                            </a>
+                            <a href="/support_ticket" class="btn btn-outline-secondary rounded-pill px-4 py-2 fw-semibold">
+                                <i class="fa fa-plus me-1"/> Submit Another Ticket
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </xpath>
+    </template>
+</odoo>

@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Wizard Form View -->
+    <record id="view_dsl_smart_billing_report_wizard_form" model="ir.ui.view">
+        <field name="name">dsl.smart.billing.report.wizard.form</field>
+        <field name="model">dsl.smart.billing.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Collection Report Filter">
+                <sheet>
+                    <field name="report_mode" invisible="1"/>
+                    <field name="sl_id" invisible="1"/>
+                    <div class="oe_title">
+                        <h2>
+                            <span invisible="report_mode != 'daily'">Daily Collection Report Filter</span>
+                            <span invisible="report_mode != 'monthly'">Monthly Collection Report Filter</span>
+                            <span invisible="report_mode != 'due'">Due Report Filter</span>
+                        </h2>
+                    </div>
+
+                    <!-- Common Date Range -->
+                    <group string="Date Range">
+                        <field name="start_date" placeholder="Leave empty for all dates..."/>
+                        <field name="end_date" placeholder="Leave empty for all dates..."/>
+                    </group>
+
+                    <!-- Collection Report Fields (Daily / Monthly) -->
+                    <group invisible="report_mode == 'due'">
+                        <group string="Scope &amp; Classification">
+                            <field name="payment_type" widget="radio" options="{'horizontal': true}"/>
+                            <field name="journal_ids" widget="many2many_tags" options="{'no_create': True}" placeholder="Leave empty for all journals..."/>
+                        </group>
+                        <group string="Halls &amp; Levels">
+                            <field name="hall_ids" widget="many2many_tags" options="{'no_create': True}" placeholder="Leave empty for all halls..."/>
+                            <field name="level_ids" widget="many2many_tags" options="{'no_create': True}" placeholder="Leave empty for all levels..."/>
+                        </group>
+                        <group string="Collected By (Accounts)">
+                            <field name="user_ids" widget="many2many_tags" options="{'no_create': True}" placeholder="Leave empty for all users..."/>
+                        </group>
+                    </group>
+
+                    <!-- Due Report Fields -->
+                    <group invisible="report_mode != 'due'">
+                        <group string="Report Criteria">
+                            <field name="due_report_type" widget="radio" options="{'horizontal': true}"/>
+                            <field name="hall_ids" widget="many2many_tags" options="{'no_create': True}" placeholder="Leave empty for all halls..."/>
+                        </group>
+                        <group string="Academic Period">
+                            <field name="semester_id" options="{'no_create': True}"/>
+                            <field name="semester_year" placeholder="e.g. 2026"/>
+                        </group>
+                        <group string="Specific Students">
+                            <field name="student_ids" widget="many2many_tags" options="{'no_create': True}" placeholder="Leave empty for all students..."/>
+                        </group>
+                    </group>
+                </sheet>
+                <footer>
+                    <button string="View Statement" type="object" name="action_open_interactive_report" class="oe_highlight"/>
+                    <button string="Download PDF" type="object" name="action_print_pdf" class="btn-secondary"/>
+                    <button string="Download XLSX" type="object" name="action_print_xlsx" class="btn-secondary"/>
+                    <button string="Close" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action for Daily Report Wizard -->
+    <record id="action_dsl_smart_billing_daily_report_wizard" model="ir.actions.act_window">
+        <field name="name">Daily Collection Report</field>
+        <field name="res_model">dsl.smart.billing.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="dsl_smart_billing_report.view_dsl_smart_billing_report_wizard_form"/>
+        <field name="target">new</field>
+        <field name="context">{'default_report_mode': 'daily'}</field>
+    </record>
+
+    <!-- Action for Monthly Report Wizard -->
+    <record id="action_dsl_smart_billing_monthly_report_wizard" model="ir.actions.act_window">
+        <field name="name">Monthly Collection Report</field>
+        <field name="res_model">dsl.smart.billing.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="dsl_smart_billing_report.view_dsl_smart_billing_report_wizard_form"/>
+        <field name="target">new</field>
+        <field name="context">{'default_report_mode': 'monthly'}</field>
+    </record>
+
+    <!-- Action for Due Report Wizard -->
+    <record id="action_dsl_smart_billing_due_report_wizard" model="ir.actions.act_window">
+        <field name="name">Due Report</field>
+        <field name="res_model">dsl.smart.billing.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="dsl_smart_billing_report.view_dsl_smart_billing_report_wizard_form"/>
+        <field name="target">new</field>
+        <field name="context">{'default_report_mode': 'due'}</field>
+    </record>
+
+</odoo>

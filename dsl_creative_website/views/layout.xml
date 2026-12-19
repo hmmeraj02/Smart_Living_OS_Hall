@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="creative_website_layout" inherit_id="website.layout" name="Creative International Website Layout" priority="100">
+        <xpath expr="//head" position="inside">
+            <script>
+                (function() {
+                    try {
+                        var theme = localStorage.getItem('ci_theme');
+                        if (theme === 'dark') {
+                            document.documentElement.setAttribute('data-theme', 'dark');
+                            document.documentElement.setAttribute('data-bs-theme', 'dark');
+                        } else {
+                            document.documentElement.setAttribute('data-theme', 'light');
+                            document.documentElement.setAttribute('data-bs-theme', 'light');
+                        }
+                    } catch (e) {}
+                })();
+            </script>
+        </xpath>
+
+        <xpath expr="//header[@id='top']" position="replace">
+            <header id="top" class="ci-site-header" data-name="Creative International Header">
+                <a class="ci-skip-link" href="#ci-main-content">Skip to content</a>
+                <div class="ci-topbar">
+                    <div class="container ci-topbar-inner">
+                        <span><i class="fa fa-home me-1"/> Creative International Student Hall</span>
+                        <div class="ci-topbar-actions">
+                            <a href="/notices"><i class="fa fa-bell-o"/> Notices</a>
+                            <a href="/emergency" class="ci-emergency-link"><i class="fa fa-exclamation-circle"/> Emergency</a>
+                        </div>
+                    </div>
+                </div>
+                <nav class="ci-navbar" aria-label="Primary navigation">
+                    <div class="container ci-navbar-inner">
+                        <a href="/" class="ci-brand" aria-label="Creative International home">
+                            <img src="/dsl_creative_website/static/src/img/creative_international_logo.png" alt="Creative International"/>
+                        </a>
+
+                        <button class="ci-menu-toggle" type="button" aria-expanded="false" aria-controls="ci-main-menu" aria-label="Open navigation menu">
+                            <span/><span/><span/>
+                        </button>
+
+                        <div class="ci-menu-wrap" id="ci-main-menu">
+                            <ul class="ci-main-menu">
+                                <li><a href="/">Home</a></li>
+                                <li class="ci-has-submenu">
+                                    <a href="/accommodation">Accommodation <i class="fa fa-angle-down"/></a>
+                                    <div class="ci-submenu">
+                                        <a href="/accommodation">Accommodation Overview</a>
+                                        <a href="/accommodation/facilities">Rooms &amp; Facilities</a>
+                                        <a href="/how-it-works">How Hall Life Works</a>
+                                        <a href="/fees-payments">Fees &amp; Payments</a>
+                                    </div>
+                                </li>
+                                <li class="ci-has-submenu">
+                                    <a href="/student-life">Hall Life <i class="fa fa-angle-down"/></a>
+                                    <div class="ci-submenu">
+                                        <a href="/dining">Dining &amp; Food</a>
+                                        <a href="/maintenance">Maintenance</a>
+                                        <a href="/utilities">Utilities &amp; Smart Hall</a>
+                                        <a href="/student-life">Student Life &amp; Community</a>
+                                    </div>
+                                </li>
+                                <li><a href="/security">Safety</a></li>
+                                <li class="ci-has-submenu">
+                                    <a href="/support">Support <i class="fa fa-angle-down"/></a>
+                                    <div class="ci-submenu">
+                                        <a href="/support">Help &amp; Support</a>
+                                        <a href="/complaints">Complaint &amp; Grievance</a>
+                                        <a href="/faq">FAQ</a>
+                                        <a href="/contact">Contact</a>
+                                    </div>
+                                </li>
+                                <li>
+                                    <a href="/to-buy">To buy</a>
+                                </li>
+                            </ul>
+
+                            <div class="ci-nav-tools">
+                                <button class="ci-icon-btn ci-theme-toggle" type="button" title="Switch Theme" aria-label="Toggle theme">
+                                    <i class="fa fa-moon-o ci-theme-moon" aria-hidden="true"/>
+                                    <i class="fa fa-sun-o ci-theme-sun" aria-hidden="true"/>
+                                </button>
+                                <button class="ci-icon-btn ci-search-toggle" type="button" title="Search" aria-label="Open search"><i class="fa fa-search"/></button>
+                                <div class="ci-language-wrap">
+                                    <t t-call="portal.language_selector">
+                                        <t t-set="_div_classes" t-valuef="ci-language-selector"/>
+                                        <t t-set="_btn_class" t-valuef="ci-language-btn"/>
+                                        <t t-set="_txt_class" t-valuef="ci-language-text"/>
+                                        <t t-set="_dropdown_menu_class" t-valuef="dropdown-menu-end"/>
+                                        <t t-set="no_text" t-value="False"/>
+                                        <t t-set="codes" t-value="False"/>
+                                    </t>
+                                </div>
+                                <t t-if="request.env.user._is_public()">
+                                    <a class="ci-signin" href="/web/login">Sign In</a>
+                                </t>
+                                <t t-else="">
+                                    <div class="ci-user-menu">
+                                        <button class="ci-user-toggle" type="button" aria-expanded="false" aria-haspopup="menu" aria-label="Open user menu" title="User account">
+                                            <i class="fa fa-user" aria-hidden="true"/>
+                                        </button>
+                                        <div class="ci-user-dropdown" role="menu">
+                                            <div class="ci-user-summary">
+                                                <span class="ci-user-avatar"><i class="fa fa-user"/></span>
+                                                <div>
+                                                    <small>Signed in as</small>
+                                                    <strong t-esc="request.env.user.name"/>
+                                                </div>
+                                            </div>
+                                            <a href="/web" role="menuitem"><i class="fa fa-user-circle-o"/> My Account</a>
+                                            <a href="/web/session/logout?redirect=/" role="menuitem" class="ci-user-logout"><i class="fa fa-sign-out"/> Log Out</a>
+                                        </div>
+                                    </div>
+                                </t>
+                                <a class="ci-btn ci-btn-primary ci-apply-btn" href="/my/hall/allocation/new">Apply for Hall</a>
+                            </div>
+                        </div>
+                    </div>
+                </nav>
+
+                <div class="ci-search-panel" aria-hidden="true">
+                    <div class="container ci-search-panel-inner">
+                        <form action="/search" method="get" role="search">
+                            <label class="visually-hidden" for="ci-global-search">Search Creative International</label>
+                            <i class="fa fa-search"/>
+                            <input id="ci-global-search" type="search" name="q" placeholder="Search accommodation, fees, dining, support..." autocomplete="off"/>
+                            <button type="submit" class="ci-btn ci-btn-primary">Search</button>
+                            <button type="button" class="ci-search-close" aria-label="Close search"><i class="fa fa-times"/></button>
+                        </form>
+                    </div>
+                </div>
+            </header>
+        </xpath>
+
+        <xpath expr="//footer[@id='bottom']" position="replace">
+            <footer id="bottom" class="ci-footer" data-name="Creative International Footer">
+                <div class="container">
+                    <div class="ci-footer-grid">
+                        <div class="ci-footer-brand">
+                            <img src="/dsl_creative_website/static/src/img/creative_international_logo.png" alt="Creative International"/>
+                            <p>A modern student-hall environment connecting accommodation, resident services, payments, safety, support and accountable hall operations.</p>
+                            <div class="ci-footer-contact">
+                                <a t-if="request.env.company.phone" t-att-href="'tel:%s' % request.env.company.phone"><i class="fa fa-phone"/> <t t-esc="request.env.company.phone"/></a>
+                                <a t-if="request.env.company.email" t-att-href="'mailto:%s' % request.env.company.email"><i class="fa fa-envelope-o"/> <t t-esc="request.env.company.email"/></a>
+                            </div>
+                        </div>
+                        <div>
+                            <h5>Accommodation</h5>
+                            <a href="/accommodation">Accommodation</a>
+                            <a href="/accommodation/facilities">Rooms &amp; Facilities</a>
+                            <a href="/my/hall/allocation/new">Apply for Hall</a>
+                            <a href="/fees-payments">Fees &amp; Payments</a>
+                        </div>
+                        <div>
+                            <h5>Hall Life</h5>
+                            <a href="/dining">Dining &amp; Food</a>
+                            <a href="/maintenance">Maintenance</a>
+                            <a href="/utilities">Utilities</a>
+                            <a href="/student-life">Student Life</a>
+                        </div>
+                        <div>
+                            <h5>Support</h5>
+                            <a href="/support">Help &amp; Support</a>
+                            <a href="/complaints">Complaint &amp; Grievance</a>
+                            <a href="/notices">Notices</a>
+                            <a href="/emergency">Emergency</a>
+                        </div>
+                        <div>
+                            <h5>Information</h5>
+                            <a href="/about">About</a>
+                            <a href="/policies">Policies</a>
+                            <a href="/faq">FAQ</a>
+                            <a href="/contact">Contact</a>
+                        </div>
+                    </div>
+                    <div class="ci-footer-bottom">
+                        <div>&amp;copy; Creative International. Copyright by Daffodil Software Limited (DSL).</div>
+                        <div class="ci-footer-legal">
+                            <a href="/privacy">Privacy</a>
+                            <a href="/accessibility">Accessibility</a>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </xpath>
+
+        <xpath expr="//footer[@id='bottom']" position="after">
+            <button id="ci-back-to-top" class="ci-back-to-top" type="button" title="Take me to top" aria-label="Take me to top">
+                <i class="fa fa-arrow-up" aria-hidden="true"/>
+            </button>
+        </xpath>
+    </template>
+
+    <template id="creative_page_shell" name="Creative International Page Shell">
+        <t t-call="website.layout">
+            <t t-set="additional_title" t-value="page_title or 'Creative International'"/>
+            <t t-set="website_meta_description" t-value="page_description or 'Creative International student hall and resident services'"/>
+            <div id="ci-main-content" class="ci-page-content">
+                <t t-out="0"/>
+            </div>
+        </t>
+    </template>
+</odoo>

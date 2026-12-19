@@ -1,0 +1,1193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+<!-- ══ SHARED: Residence Sidebar ════════════════════════════════════ -->
+<template id="portal_residence_sidebar" name="Residence Portal Sidebar"
+          inherit_id="dsl_sl_core_portal.portal_user_sidebar">
+    <xpath expr="//div[contains(@class,'nav-divider')][1]" position="before">
+        <t t-if="((partner and partner.sl_partner_type in ('user', 'faculty', 'admin', 'guest', 'guardian')) or (not partner and env and env.user.partner_id.sl_partner_type in ('user', 'faculty', 'admin', 'guest', 'guardian')))">
+            <div class="nav-divider"/>
+            <div style="padding:6px 24px 4px;font-size:10px;text-transform:uppercase;
+                        letter-spacing:.8px;color:rgba(255,255,255,.45);font-weight:700;">
+                Residence
+            </div>
+            <a href="/my/residence/allocations"
+               t-attf-class="#{page_name in ('residence_allocations',) and 'active' or ''}">
+                <i class="fa fa-building-o nav-icon"/> Residence Allocations
+            </a>
+            <a href="/my/residence/renewals"
+               t-attf-class="#{page_name in ('residence_renewals',) and 'active' or ''}">
+                <i class="fa fa-refresh nav-icon"/> Residence Renewals
+            </a>
+            <a href="/my/residence/cancellations"
+               t-attf-class="#{page_name in ('residence_cancellations',) and 'active' or ''}">
+                <i class="fa fa-times-circle-o nav-icon"/> Residence Cancellations
+            </a>
+        </t>
+    </xpath>
+</template>
+
+<!-- ══ STUDENT DASHBOARD INJECTION ═══════════════════════════════════
+     Inherits dsl_sl_core_portal.portal_student_home
+     Injects: active-residence banner, and a separate Residence section card
+              (stat summary + recent allocations table).
+     No dependency on dsl_sl_core_portal_hall required.
+════════════════════════════════════════════════════════════════════ -->
+<template id="portal_student_home_residence_inject"
+          name="Residence — Student Dashboard Sections"
+          inherit_id="dsl_sl_core_portal.portal_student_home">
+
+    <!-- A. Active residence banner — before stats grid -->
+    <xpath expr="//div[@id='student_stats_grid']" position="before">
+        <t t-set="user_id" t-value="env.user.id if env and hasattr(env, 'user') else (partner.user_ids[0].id if partner and partner.user_ids else False)"/>
+        <t t-set="res_active" t-value="env['dsl.residence.allocation'].sudo().search([('user_id','=',user_id),('state','=','approved')], limit=1) if ('dsl.residence.allocation' in env and user_id) else False"/>
+        <t t-if="res_active">
+            <div style="background:linear-gradient(135deg,#064e3b,#065f46);border-radius:14px;
+                        padding:20px 28px;color:#fff;display:flex;align-items:center;
+                        justify-content:space-between;margin-bottom:16px;">
+                <div>
+                    <div style="font-size:11px;text-transform:uppercase;letter-spacing:.5px;opacity:.7;margin-bottom:4px;">Active Residence</div>
+                    <div style="font-size:17px;font-weight:700;">
+                        <t t-esc="res_active.sl_id.name or ''"/>
+                        <t t-if="res_active.room_id"> — Room <t t-esc="res_active.room_id.name"/></t>
+                    </div>
+                    <div style="font-size:12px;opacity:.75;margin-top:4px;">Ref: <t t-esc="res_active.name"/></div>
+                </div>
+                <span style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);
+                             padding:6px 16px;border-radius:20px;font-size:13px;font-weight:600;">Approved</span>
+            </div>
+        </t>
+    </xpath>
+
+    <!-- B. Residence section — separate card after stats grid
+         Contains: mini stat row (Residence Allocations + Cancellations)
+                   + Recent Allocations table               -->
+    <xpath expr="//div[@id='student_stats_grid']" position="after">
+        <t t-set="user_id" t-value="env.user.id if env and hasattr(env, 'user') else (partner.user_ids[0].id if partner and partner.user_ids else False)"/>
+        <t t-set="res_alloc_count" t-value="env['dsl.residence.allocation'].sudo().search_count([('user_id','=',user_id)]) if ('dsl.residence.allocation' in env and user_id) else 0"/>
+        <t t-set="res_cancel_count" t-value="env['dsl.residence.allocation.cancel'].sudo().search_count([('user_id','=',user_id)]) if ('dsl.residence.allocation.cancel' in env and user_id) else 0"/>
+        <t t-set="res_allocs" t-value="env['dsl.residence.allocation'].sudo().search([('user_id','=',user_id)], order='id desc', limit=5) if ('dsl.residence.allocation' in env and user_id) else []"/>
+
+        <t t-if="res_alloc_count or res_allocs">
+            <div class="portal-section-card" style="margin-top:20px;">
+                <!-- Section header -->
+                <div class="portal-section-header"
+                     style="background:linear-gradient(135deg,#064e3b,#065f46);border-radius:10px 10px 0 0;padding:14px 20px;">
+                    <div class="portal-section-title" style="color:#fff;">
+                        <i class="fa fa-building-o" style="margin-right:6px;"/> Residence
+                    </div>
+                    <a href="/my/residence/allocations" class="portal-btn"
+                       style="padding:5px 14px;font-size:12px;background:rgba(255,255,255,.15);
+                              color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:6px;">
+                        View All <i class="fa fa-arrow-right"/>
+                    </a>
+                </div>
+
+                <div class="portal-section-body" style="padding:16px 20px;">
+                    <!-- Mini stat row -->
+                    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
+                        <a href="/my/residence/allocations"
+                           style="flex:1;min-width:140px;background:linear-gradient(135deg,#065f46,#047857);
+                                  border-radius:10px;padding:14px 18px;color:#fff;text-decoration:none;
+                                  display:flex;align-items:center;justify-content:space-between;
+                                  box-shadow:0 2px 8px rgba(6,95,70,.25);">
+                            <div>
+                                <div style="font-size:10px;text-transform:uppercase;letter-spacing:.5px;opacity:.75;margin-bottom:4px;">Residence Allocations</div>
+                                <div style="font-size:24px;font-weight:700;"><t t-esc="res_alloc_count"/></div>
+                            </div>
+                            <i class="fa fa-building-o" style="font-size:28px;opacity:.4;"/>
+                        </a>
+                        <a href="/my/residence/renewals"
+                           style="flex:1;min-width:140px;background:linear-gradient(135deg,#1e40af,#2563eb);
+                                  border-radius:10px;padding:14px 18px;color:#fff;text-decoration:none;
+                                  display:flex;align-items:center;justify-content:space-between;
+                                  box-shadow:0 2px 8px rgba(30,64,175,.25);">
+                            <t t-set="res_renew_count" t-value="request.env['dsl.residence.allocation.renew'].sudo().search_count([('user_id','=',request.env.user.id)])"/>
+                            <div>
+                                <div style="font-size:10px;text-transform:uppercase;letter-spacing:.5px;opacity:.75;margin-bottom:4px;">Residence Renewals</div>
+                                <div style="font-size:24px;font-weight:700;"><t t-esc="res_renew_count"/></div>
+                            </div>
+                            <i class="fa fa-refresh" style="font-size:28px;opacity:.4;"/>
+                        </a>
+                        <a href="/my/residence/cancellations"
+                           style="flex:1;min-width:140px;background:linear-gradient(135deg,#92400e,#b45309);
+                                  border-radius:10px;padding:14px 18px;color:#fff;text-decoration:none;
+                                  display:flex;align-items:center;justify-content:space-between;
+                                  box-shadow:0 2px 8px rgba(146,64,14,.25);">
+                            <div>
+                                <div style="font-size:10px;text-transform:uppercase;letter-spacing:.5px;opacity:.75;margin-bottom:4px;">Residence Cancellations</div>
+                                <div style="font-size:24px;font-weight:700;"><t t-esc="res_cancel_count"/></div>
+                            </div>
+                            <i class="fa fa-times-circle-o" style="font-size:28px;opacity:.4;"/>
+                        </a>
+                    </div>
+
+                    <!-- Recent allocations table -->
+                    <t t-if="res_allocs">
+                        <div style="font-size:12px;font-weight:600;color:#6b7280;text-transform:uppercase;
+                                    letter-spacing:.5px;margin-bottom:8px;">Recent Allocations</div>
+                        <table class="portal-table">
+                            <thead>
+                                <tr>
+                                    <th>Ref #</th>
+                                    <th>Building</th>
+                                    <th>Room</th>
+                                    <th>Start</th>
+                                    <th>End</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="res_allocs" t-as="ra">
+                                    <tr>
+                                        <td style="font-weight:600;color:#065f46;"><t t-esc="ra.name"/></td>
+                                        <td><t t-esc="ra.sl_id.name or '—'"/></td>
+                                        <td><t t-esc="ra.room_id.name or '—'"/></td>
+                                        <td><t t-esc="ra.start_date" t-options='{"widget":"date"}'/></td>
+                                        <td><t t-esc="ra.end_date" t-options='{"widget":"date"}'/></td>
+                                        <td>
+                                            <span t-attf-class="portal-badge res-badge-#{ra.state}">
+                                                <t t-esc="ra.state.replace('_',' ').title()"/>
+                                            </span>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </t>
+                </div>
+            </div>
+        </t>
+    </xpath>
+
+</template>
+
+
+<!-- ══ RESIDENCE HOME DASHBOARD ══════════════════════════════════════ -->
+<template id="portal_residence_home" name="Residence Portal Dashboard">
+    <t t-call="portal.portal_layout">
+        <t t-set="page_name" t-value="'sl_user_home'"/>
+        <input type="checkbox" class="sidebar-toggle-checkbox" id="sidebarToggle"/>
+        <label class="sidebar-toggle-btn" for="sidebarToggle"><i class="fa fa-bars"/></label>
+        <label class="sidebar-overlay" for="sidebarToggle"/>
+
+        <div class="sl-portal-wrapper">
+            <t t-call="dsl_sl_core_portal.portal_user_sidebar"/>
+            <div class="sl-portal-main">
+
+                <t t-call="dsl_sl_core_portal.portal_user_breadcrumb_bar">
+                    <li class="active">Dashboard</li>
+                </t>
+
+                <div class="portal-page-header">
+                    <h1 class="portal-page-title"><i class="fa fa-tachometer"/> Dashboard</h1>
+                </div>
+
+                <!-- Residence quick-status banner -->
+                <t t-if="active_allocation">
+                    <div style="background:linear-gradient(135deg,#064e3b,#065f46);border-radius:14px;padding:20px 28px;color:#fff;display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+                        <div>
+                            <div style="font-size:11px;text-transform:uppercase;letter-spacing:.5px;opacity:.7;margin-bottom:4px;">Active Residence</div>
+                            <div style="font-size:17px;font-weight:700;">
+                                <t t-esc="active_allocation.sl_id.name or ''"/>
+                                <t t-if="active_allocation.room_id"> — Room <t t-esc="active_allocation.room_id.name"/></t>
+                            </div>
+                            <div style="font-size:12px;opacity:.75;margin-top:4px;">
+                                Ref: <t t-esc="active_allocation.name"/>
+                            </div>
+                        </div>
+                        <span style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);padding:6px 16px;border-radius:20px;font-size:13px;font-weight:600;">Approved</span>
+                    </div>
+                </t>
+
+                <!-- Stat cards -->
+                <div class="portal-stats-grid">
+                    <a href="/my/invoices" class="stat-card stat-card-green">
+                        <div class="stat-card-info">
+                            <div class="stat-card-label">Total Invoiced</div>
+                            <div class="stat-card-value"><t t-esc="'{:,.2f}'.format(total_payable)"/></div>
+                        </div>
+                        <i class="fa fa-money stat-card-icon"/>
+                    </a>
+                    <a href="/my/invoices?filter=paid" class="stat-card stat-card-blue">
+                        <div class="stat-card-info">
+                            <div class="stat-card-label">Total Paid</div>
+                            <div class="stat-card-value"><t t-esc="'{:,.2f}'.format(total_paid)"/></div>
+                        </div>
+                        <i class="fa fa-check-circle stat-card-icon"/>
+                    </a>
+                    <a href="/my/invoices?filter=due" class="stat-card stat-card-red">
+                        <div class="stat-card-info">
+                            <div class="stat-card-label">Balance Due</div>
+                            <div class="stat-card-value"><t t-esc="'{:,.2f}'.format(total_due)"/></div>
+                        </div>
+                        <i class="fa fa-exclamation-circle stat-card-icon"/>
+                    </a>
+                    <a href="/my/residence/allocations" class="stat-card stat-card-teal">
+                        <div class="stat-card-info">
+                            <div class="stat-card-label">Residence Allocations</div>
+                            <div class="stat-card-value"><t t-esc="alloc_count"/></div>
+                        </div>
+                        <i class="fa fa-building-o stat-card-icon"/>
+                    </a>
+                    <a href="/my/residence/renewals" class="stat-card" style="background:linear-gradient(135deg,#1e40af,#2563eb);">
+                        <div class="stat-card-info">
+                            <div class="stat-card-label">Residence Renewals</div>
+                            <div class="stat-card-value"><t t-esc="renew_count"/></div>
+                        </div>
+                        <i class="fa fa-refresh stat-card-icon"/>
+                    </a>
+                    <a href="/my/residence/cancellations" class="stat-card" style="background:linear-gradient(135deg,#92400e,#d97706);">
+                        <div class="stat-card-info">
+                            <div class="stat-card-label">Residence Cancellations</div>
+                            <div class="stat-card-value"><t t-esc="cancel_count"/></div>
+                        </div>
+                        <i class="fa fa-times-circle-o stat-card-icon"/>
+                    </a>
+                    <a href="/my/invoices" class="stat-card stat-card-green">
+                        <div class="stat-card-info">
+                            <div class="stat-card-label">Invoices</div>
+                            <div class="stat-card-value"><t t-esc="invoice_count"/></div>
+                        </div>
+                        <i class="fa fa-file-text-o stat-card-icon"/>
+                    </a>
+                </div>
+
+                <!-- Recent Allocations -->
+                <div class="portal-section-card">
+                    <div class="portal-section-header">
+                        <div class="portal-section-title"><i class="fa fa-building-o"/> Recent Allocations</div>
+                        <div style="display:flex;gap:8px;align-items:center;">
+                            <t t-if="can_apply">
+                                <a href="/my/residence/allocation/new" class="portal-btn portal-btn-primary" style="padding:6px 16px;font-size:13px;">
+                                    <i class="fa fa-plus"/> Apply
+                                </a>
+                            </t>
+                            <a href="/my/residence/allocations" class="portal-btn portal-btn-outline" style="padding:6px 16px;font-size:13px;">
+                                View All <i class="fa fa-arrow-right"/>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="portal-section-body">
+                        <t t-if="allocations">
+                            <table class="portal-table">
+                                <thead>
+                                    <tr>
+                                        <th>Ref #</th>
+                                        <th>Building</th>
+                                        <th>Room</th>
+                                        <th>Start</th>
+                                        <th>End</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="allocations" t-as="alloc">
+                                        <tr>
+                                            <td style="font-weight:600;color:#065f46;"><t t-esc="alloc.name"/></td>
+                                            <td><t t-esc="alloc.sl_id.name or '—'"/></td>
+                                            <td><t t-esc="alloc.room_id.name or '—'"/></td>
+                                            <td><t t-esc="alloc.start_date" t-options='{"widget":"date"}'/></td>
+                                            <td><t t-esc="alloc.end_date" t-options='{"widget":"date"}'/></td>
+                                            <td>
+                                                <span t-attf-class="portal-badge res-badge-#{alloc.state}">
+                                                    <t t-esc="alloc.state.replace('_',' ').title()"/>
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </t>
+                        <t t-else="">
+                            <p class="text-muted" style="padding:20px;">No allocation requests yet.
+                                <t t-if="can_apply">
+                                    <a href="/my/residence/allocation/new">Apply now</a>.
+                                </t>
+                            </p>
+                        </t>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </t>
+</template>
+
+<!-- ══ ALLOCATION LIST ═══════════════════════════════════════════════ -->
+<template id="portal_residence_allocations" name="Residence Allocation List">
+    <t t-call="portal.portal_layout">
+        <t t-set="page_name" t-value="'residence_allocations'"/>
+        <input type="checkbox" class="sidebar-toggle-checkbox" id="sidebarToggle"/>
+        <label class="sidebar-toggle-btn" for="sidebarToggle"><i class="fa fa-bars"/></label>
+        <label class="sidebar-overlay" for="sidebarToggle"/>
+
+        <div class="sl-portal-wrapper">
+            <t t-call="dsl_sl_core_portal.portal_user_sidebar"/>
+            <div class="sl-portal-main">
+
+                <t t-call="dsl_sl_core_portal.portal_user_breadcrumb_bar">
+                    <li class="active">Residence Allocations</li>
+                </t>
+
+                <div class="portal-page-header">
+                    <h1 class="portal-page-title"><i class="fa fa-building-o"/> Residence Allocations</h1>
+                    <div style="display:flex;gap:8px;">
+                        <t t-if="can_apply">
+                            <a href="/my/residence/allocation/new" class="portal-btn portal-btn-primary">
+                                <i class="fa fa-plus"/> New Application
+                            </a>
+                        </t>
+                        <a href="/my" class="portal-btn portal-btn-outline"><i class="fa fa-arrow-left"/> Back</a>
+                    </div>
+                </div>
+
+                <!-- Active allocation banner -->
+                <t t-if="active_allocation">
+                    <div style="background:linear-gradient(135deg,#064e3b,#065f46);border-radius:14px;padding:20px 28px;color:#fff;margin-bottom:24px;">
+                        <div style="font-size:11px;text-transform:uppercase;opacity:.7;margin-bottom:6px;">Currently Active Allocation</div>
+                        <div style="font-size:16px;font-weight:700;margin-bottom:4px;">
+                            <t t-esc="active_allocation.sl_id.name or 'Building TBD'"/>
+                            <t t-if="active_allocation.level_id"> — <t t-esc="active_allocation.level_id.name"/></t>
+                            <t t-if="active_allocation.room_id"> — Room <t t-esc="active_allocation.room_id.name"/></t>
+                        </div>
+                        <div style="font-size:12px;opacity:.75;">Ref: <t t-esc="active_allocation.name"/>
+                            <t t-if="active_allocation.start_date"> | From <t t-esc="active_allocation.start_date" t-options='{"widget":"date"}'/></t>
+                            <t t-if="active_allocation.end_date"> to <t t-esc="active_allocation.end_date" t-options='{"widget":"date"}'/></t>
+                        </div>
+                    </div>
+                </t>
+
+                <!-- Success / error alerts -->
+                <t t-set="success_param" t-value="request.params.get('success')"/>
+                <t t-set="error_param"   t-value="request.params.get('error')"/>
+                <t t-if="success_param">
+                    <div class="portal-alert portal-alert-success"><i class="fa fa-check-circle"/> Application submitted successfully.</div>
+                </t>
+                <t t-if="error_param">
+                    <div class="portal-alert portal-alert-danger"><i class="fa fa-exclamation-circle"/> <t t-esc="error_param"/></div>
+                </t>
+
+                <div class="portal-section-card">
+                    <div class="portal-section-header">
+                        <div class="portal-section-title"><i class="fa fa-list"/> Allocation History</div>
+                    </div>
+                    <div class="portal-section-body">
+                        <t t-if="allocations">
+                            <table class="portal-table">
+                                <thead>
+                                    <tr>
+                                        <th>Ref #</th>
+                                        <th>Building</th>
+                                        <th>Level</th>
+                                        <th>Room</th>
+                                        <th>Start</th>
+                                        <th>End</th>
+                                        <th>Payment</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="allocations" t-as="alloc">
+                                        <tr>
+                                            <td style="font-weight:600;color:#065f46;"><t t-esc="alloc.name"/></td>
+                                            <td><t t-esc="alloc.sl_id.name or '—'"/></td>
+                                            <td><t t-esc="alloc.level_id.name or '—'"/></td>
+                                            <td><t t-esc="alloc.room_id.name or '—'"/></td>
+                                            <td><t t-esc="alloc.start_date" t-options='{"widget":"date"}'/></td>
+                                            <td><t t-esc="alloc.end_date" t-options='{"widget":"date"}'/></td>
+                                            <td>
+                                                <span t-attf-class="portal-badge badge-#{alloc.payment_status or 'unpaid'}">
+                                                    <t t-esc="(alloc.payment_status or 'unpaid').title()"/>
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <span t-attf-class="portal-badge res-badge-#{alloc.state}">
+                                                    <t t-esc="alloc.state.replace('_',' ').title()"/>
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </t>
+                        <t t-else="">
+                            <p class="text-muted" style="padding:24px;">
+                                No allocation requests found.
+                                <t t-if="can_apply"><a href="/my/residence/allocation/new">Apply now</a>.</t>
+                            </p>
+                        </t>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </t>
+</template>
+
+<!-- ══ NEW ALLOCATION FORM ════════════════════════════════════════════ -->
+<template id="portal_residence_allocation_form" name="New Residence Allocation">
+    <t t-call="portal.portal_layout">
+        <t t-set="page_name" t-value="'residence_allocations'"/>
+        <input type="checkbox" class="sidebar-toggle-checkbox" id="sidebarToggle"/>
+        <label class="sidebar-toggle-btn" for="sidebarToggle"><i class="fa fa-bars"/></label>
+        <label class="sidebar-overlay" for="sidebarToggle"/>
+
+        <div class="sl-portal-wrapper">
+            <t t-call="dsl_sl_core_portal.portal_user_sidebar"/>
+            <div class="sl-portal-main">
+
+                <t t-call="dsl_sl_core_portal.portal_user_breadcrumb_bar">
+                    <li><a href="/my/residence/allocations">Allocations</a></li>
+                    <li class="separator"><i class="fa fa-chevron-right"/></li>
+                    <li class="active">New Application</li>
+                </t>
+
+                <div class="portal-page-header">
+                    <h1 class="portal-page-title"><i class="fa fa-plus-circle"/> New Residence Application</h1>
+                    <a href="/my/residence/allocations" class="portal-btn portal-btn-outline"><i class="fa fa-arrow-left"/> Back</a>
+                </div>
+
+                <t t-if="error">
+                    <div class="portal-alert portal-alert-danger"><i class="fa fa-exclamation-circle"/> <t t-esc="error"/></div>
+                </t>
+
+                <div class="portal-section-card" style="max-width:700px;">
+                    <div class="portal-section-header">
+                        <div class="portal-section-title"><i class="fa fa-edit"/> Application Details</div>
+                    </div>
+                    <div class="portal-section-body">
+                        <div class="portal-form-wrap">
+                            <form method="post" action="/my/residence/allocation/submit">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                                <!-- Building -->
+                                <div style="margin-bottom:16px;">
+                                    <label class="portal-form-label">Building <span class="required">*</span></label>
+                                    <select name="sl_id" id="res_sl_id" class="form-control" required="required">
+                                        <option value="">— Select Building —</option>
+                                        <t t-foreach="buildings" t-as="bl">
+                                            <option t-att-value="bl.id"><t t-esc="bl.name"/></option>
+                                        </t>
+                                    </select>
+                                </div>
+
+                                <!-- Level (loaded via JS) -->
+                                <div style="margin-bottom:16px;">
+                                    <label class="portal-form-label">Level <span class="required">*</span></label>
+                                    <select name="level_id" id="res_level_id" class="form-control" required="required" disabled="disabled">
+                                        <option value="">— Select Building first —</option>
+                                    </select>
+                                </div>
+
+                                <!-- Room (loaded via JS) -->
+                                <div style="margin-bottom:16px;">
+                                    <label class="portal-form-label">Room <span class="required">*</span></label>
+                                    <select name="room_id" id="res_room_id" class="form-control" required="required" disabled="disabled">
+                                        <option value="">— Select Level first —</option>
+                                    </select>
+                                </div>
+
+                                <!-- Dates -->
+                                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+                                    <div>
+                                        <label class="portal-form-label">Start Date</label>
+                                        <input type="date" name="start_date" class="form-control"/>
+                                    </div>
+                                    <div>
+                                        <label class="portal-form-label">End Date</label>
+                                        <input type="date" name="end_date" class="form-control"/>
+                                    </div>
+                                </div>
+
+                                <!-- Note -->
+                                <div style="margin-bottom:24px;">
+                                    <label class="portal-form-label">Note</label>
+                                    <textarea name="note" class="form-control" rows="3" style="resize:vertical;"/>
+                                </div>
+
+                                <button type="submit" class="portal-btn portal-btn-primary">
+                                    <i class="fa fa-paper-plane"/> Submit Application
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </t>
+
+    <!-- Dynamic level/room loading -->
+    <script type="text/javascript">
+        (function(){
+            var slSel    = document.getElementById('res_sl_id');
+            var levelSel = document.getElementById('res_level_id');
+            var roomSel  = document.getElementById('res_room_id');
+
+            function jsonRpc(url, method, params){
+                return fetch(url, {
+                    method: 'POST',
+                    headers: {'Content-Type':'application/json'},
+                    body: JSON.stringify({jsonrpc:'2.0', method:'call', params: params})
+                }).then(r => r.json()).then(r => r.result || []);
+            }
+
+            slSel.addEventListener('change', function(){
+                levelSel.innerHTML = '<option value="">— Loading… —</option>';
+                levelSel.disabled = true;
+                roomSel.innerHTML  = '<option value="">— Select Level first —</option>';
+                roomSel.disabled   = true;
+                if(!this.value) return;
+                jsonRpc('/my/residence/get_levels','call',{sl_id: parseInt(this.value)}).then(function(levels){
+                    levelSel.innerHTML = '<option value="">— Select Level —</option>';
+                    levels.forEach(function(l){
+                        var o = document.createElement('option');
+                        o.value = l.id; o.textContent = l.name;
+                        levelSel.appendChild(o);
+                    });
+                    levelSel.disabled = false;
+                });
+            });
+
+            levelSel.addEventListener('change', function(){
+                roomSel.innerHTML = '<option value="">— Loading… —</option>';
+                roomSel.disabled  = true;
+                if(!this.value) return;
+                jsonRpc('/my/residence/get_rooms','call',{level_id: parseInt(this.value)}).then(function(rooms){
+                    roomSel.innerHTML = '<option value="">— Select Room —</option>';
+                    rooms.forEach(function(r){
+                        var o = document.createElement('option');
+                        o.value = r.id;
+                        o.textContent = r.name + ' (Available: ' + r.available + ')';
+                        roomSel.appendChild(o);
+                    });
+                    roomSel.disabled = false;
+                });
+            });
+        })();
+    </script>
+</template>
+
+<!-- ══ CANCELLATION LIST ═════════════════════════════════════════════ -->
+<template id="portal_residence_cancellations" name="Residence Cancellation List">
+    <t t-call="portal.portal_layout">
+        <t t-set="page_name" t-value="'residence_cancellations'"/>
+        <input type="checkbox" class="sidebar-toggle-checkbox" id="sidebarToggle"/>
+        <label class="sidebar-toggle-btn" for="sidebarToggle"><i class="fa fa-bars"/></label>
+        <label class="sidebar-overlay" for="sidebarToggle"/>
+
+        <div class="sl-portal-wrapper">
+            <t t-call="dsl_sl_core_portal.portal_user_sidebar"/>
+            <div class="sl-portal-main">
+
+                <t t-call="dsl_sl_core_portal.portal_user_breadcrumb_bar">
+                    <li class="active">Residence Cancellations</li>
+                </t>
+
+                <div class="portal-page-header">
+                    <h1 class="portal-page-title"><i class="fa fa-times-circle-o"/> Cancellation Requests</h1>
+                    <div style="display:flex;gap:8px;">
+                        <t t-if="can_cancel">
+                            <a href="/my/residence/cancellation/new" class="portal-btn portal-btn-primary">
+                                <i class="fa fa-plus"/> Request Cancellation
+                            </a>
+                        </t>
+                        <a href="/my" class="portal-btn portal-btn-outline"><i class="fa fa-arrow-left"/> Back</a>
+                    </div>
+                </div>
+
+                <t t-set="success_param" t-value="request.params.get('success')"/>
+                <t t-set="error_param"   t-value="request.params.get('error')"/>
+                <t t-if="success_param">
+                    <div class="portal-alert portal-alert-success"><i class="fa fa-check-circle"/> Cancellation request submitted.</div>
+                </t>
+                <t t-if="error_param">
+                    <div class="portal-alert portal-alert-danger"><i class="fa fa-exclamation-circle"/> <t t-esc="error_param"/></div>
+                </t>
+
+                <div class="portal-section-card">
+                    <div class="portal-section-header">
+                        <div class="portal-section-title"><i class="fa fa-list"/> Cancellation History</div>
+                    </div>
+                    <div class="portal-section-body">
+                        <t t-if="cancellations">
+                            <table class="portal-table">
+                                <thead>
+                                    <tr>
+                                        <th>Ref #</th>
+                                        <th>Allocation</th>
+                                        <th>Room</th>
+                                        <th>Cancel Date</th>
+                                        <th>Reason</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="cancellations" t-as="cancel">
+                                        <tr>
+                                            <td style="font-weight:600;color:#065f46;"><t t-esc="cancel.name"/></td>
+                                            <td><t t-esc="cancel.allocation_id.name or '—'"/></td>
+                                            <td><t t-esc="cancel.room_id.name or '—'"/></td>
+                                            <td><t t-esc="cancel.cancel_date" t-options='{"widget":"date"}'/></td>
+                                            <td><t t-esc="cancel.cancel_reason_id.name or '—'"/></td>
+                                            <td>
+                                                <span t-attf-class="portal-badge res-badge-#{cancel.state}">
+                                                    <t t-esc="cancel.state.replace('_',' ').title()"/>
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </t>
+                        <t t-else="">
+                            <p class="text-muted" style="padding:24px;">No cancellation requests found.</p>
+                        </t>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </t>
+</template>
+
+<!-- ══ NEW CANCELLATION FORM ═════════════════════════════════════════ -->
+<template id="portal_residence_cancellation_form" name="New Residence Cancellation">
+    <t t-call="portal.portal_layout">
+        <t t-set="page_name" t-value="'residence_cancellations'"/>
+        <input type="checkbox" class="sidebar-toggle-checkbox" id="sidebarToggle"/>
+        <label class="sidebar-toggle-btn" for="sidebarToggle"><i class="fa fa-bars"/></label>
+        <label class="sidebar-overlay" for="sidebarToggle"/>
+
+        <div class="sl-portal-wrapper">
+            <t t-call="dsl_sl_core_portal.portal_user_sidebar"/>
+            <div class="sl-portal-main">
+
+                <t t-call="dsl_sl_core_portal.portal_user_breadcrumb_bar">
+                    <li><a href="/my/residence/cancellations">Residence Cancellations</a></li>
+                    <li class="separator"><i class="fa fa-chevron-right"/></li>
+                    <li class="active">New Request</li>
+                </t>
+
+                <div class="portal-page-header">
+                    <h1 class="portal-page-title"><i class="fa fa-times-circle"/> Request Cancellation</h1>
+                    <a href="/my/residence/cancellations" class="portal-btn portal-btn-outline"><i class="fa fa-arrow-left"/> Back</a>
+                </div>
+
+                <t t-if="error">
+                    <div class="portal-alert portal-alert-danger"><i class="fa fa-exclamation-circle"/> <t t-esc="error"/></div>
+                </t>
+
+                <!-- Current allocation info -->
+                <div style="background:#f0fdf4;border:1px solid #d1fae5;border-radius:12px;padding:16px 20px;margin-bottom:24px;">
+                    <div style="font-size:12px;text-transform:uppercase;color:#065f46;font-weight:700;margin-bottom:8px;">Cancelling Allocation</div>
+                    <div style="font-weight:600;color:#1f2937;"><t t-esc="active_allocation.name"/> —
+                        <t t-esc="active_allocation.sl_id.name or ''"/>
+                        <t t-if="active_allocation.room_id">, Room <t t-esc="active_allocation.room_id.name"/></t>
+                    </div>
+                </div>
+
+                <div class="portal-section-card" style="max-width:640px;">
+                    <div class="portal-section-header">
+                        <div class="portal-section-title"><i class="fa fa-edit"/> Cancellation Details</div>
+                    </div>
+                    <div class="portal-section-body">
+                        <div class="portal-form-wrap">
+                            <form method="post" action="/my/residence/cancellation/submit">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <input type="hidden" name="allocation_id" t-att-value="active_allocation.id"/>
+
+                                <div style="margin-bottom:16px;">
+                                    <label class="portal-form-label">Cancellation Date <span class="required">*</span></label>
+                                    <input type="date" name="cancel_date" class="form-control"
+                                           t-att-value="today" required="required"/>
+                                </div>
+
+                                <div style="margin-bottom:16px;">
+                                    <label class="portal-form-label">Reason</label>
+                                    <select name="cancel_reason_id" class="form-control">
+                                        <option value="">— Select Reason (optional) —</option>
+                                        <t t-foreach="reasons" t-as="r">
+                                            <option t-att-value="r.id"><t t-esc="r.name"/></option>
+                                        </t>
+                                    </select>
+                                </div>
+
+                                <div style="margin-bottom:24px;">
+                                    <label class="portal-form-label">Additional Note</label>
+                                    <textarea name="note" class="form-control" rows="3" style="resize:vertical;"/>
+                                </div>
+
+                                <button type="submit" class="portal-btn portal-btn-primary">
+                                    <i class="fa fa-paper-plane"/> Submit Request
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </t>
+</template>
+
+
+<!-- ══ RESIDENCE RENEW STATE BADGE ══════════════════════════════════ -->
+<template id="portal_residence_renew_state_badge" name="Residence Renew State Badge">
+    <t t-if="state == 'requested'">
+        <span class="portal-badge" style="background:#dbeafe;color:#1e40af;border:1px solid #93c5fd;">Requested</span>
+    </t>
+    <t t-elif="state == 'submitted'">
+        <span class="portal-badge" style="background:#ede9fe;color:#5b21b6;border:1px solid #c4b5fd;">Submitted</span>
+    </t>
+    <t t-elif="state == 'recommended'">
+        <span class="portal-badge" style="background:#fef3c7;color:#92400e;border:1px solid #fcd34d;">Recommended</span>
+    </t>
+    <t t-elif="state == 'approved'">
+        <span class="portal-badge" style="background:#dcfce7;color:#166534;border:1px solid #86efac;">Approved</span>
+    </t>
+    <t t-elif="state == 'cancelled'">
+        <span class="portal-badge" style="background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;">Cancelled</span>
+    </t>
+    <t t-else="">
+        <span class="portal-badge" style="background:#f1f5f9;color:#475569;"><t t-esc="state"/></span>
+    </t>
+</template>
+
+
+<!-- ══ RESIDENCE RENEWALS LIST  /my/residence/renewals ══════════════ -->
+<template id="portal_residence_renewals" name="Residence Renewals">
+    <t t-call="portal.portal_layout">
+        <div class="sl-portal-wrapper">
+            <t t-call="dsl_sl_core_portal.portal_user_sidebar"/>
+            <div class="sl-portal-main">
+                <t t-call="dsl_sl_core_portal.portal_user_breadcrumb_bar">
+                    <li class="active"><i class="fa fa-refresh"/> Residence Renewals</li>
+                </t>
+                <div class="portal-page-header">
+                    <h1 class="portal-page-title"><i class="fa fa-refresh"/> Residence Renewals</h1>
+                    <div style="display:flex;gap:8px;align-items:center;">
+                        <t t-if="active_allocation and can_renew">
+                            <a href="/my/residence/renewal/new" class="portal-btn portal-btn-primary">
+                                <i class="fa fa-plus"/> New Renewal
+                            </a>
+                        </t>
+                        <a href="/my" class="portal-btn portal-btn-outline">
+                            <i class="fa fa-arrow-left"/> Back
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Error / info banners -->
+                <t t-set="error_msg" t-value="request.params.get('error','')"/>
+                <t t-if="error_msg">
+                    <div style="background:#fef3c7;border:1px solid #fcd34d;color:#92400e;
+                                padding:14px 18px;border-radius:8px;margin-bottom:18px;">
+                        <i class="fa fa-exclamation-triangle"/> <t t-esc="error_msg"/>
+                    </div>
+                </t>
+                <t t-if="not active_allocation">
+                    <div style="background:#fef3c7;border:1px solid #fcd34d;color:#92400e;
+                                padding:14px 18px;border-radius:8px;margin-bottom:18px;">
+                        <i class="fa fa-info-circle"/> You need an approved residence allocation before you can apply for a renewal.
+                        <a href="/my/residence/allocations" style="font-weight:600;color:#92400e;"> View Allocations</a>
+                    </div>
+                </t>
+
+                <div class="portal-section-card">
+                    <div class="portal-section-body">
+                        <table class="portal-table">
+                            <thead>
+                                <tr>
+                                    <th>Reference</th>
+                                    <th>Building</th>
+                                    <th>Room</th>
+                                    <th>Start Date</th>
+                                    <th>End Date</th>
+                                    <th>Payment</th>
+                                    <th>Status</th>
+                                    <th class="text-center">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="renewals" t-as="rn">
+                                    <tr>
+                                        <td><strong><t t-esc="rn.name"/></strong></td>
+                                        <td><t t-esc="rn.sl_id.name or '—'"/></td>
+                                        <td><t t-esc="rn.room_id.name or '—'"/></td>
+                                        <td><t t-esc="rn.start_date or '—'"/></td>
+                                        <td><t t-esc="rn.end_date or '—'"/></td>
+                                        <td>
+                                            <t t-if="rn.payment_status == 'paid'">
+                                                <span class="portal-badge" style="background:#dcfce7;color:#166534;border:1px solid #86efac;">Paid</span>
+                                            </t>
+                                            <t t-elif="rn.payment_status == 'partial'">
+                                                <span class="portal-badge" style="background:#fef3c7;color:#92400e;border:1px solid #fcd34d;">Partial</span>
+                                            </t>
+                                            <t t-else="">
+                                                <span class="portal-badge" style="background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;">Unpaid</span>
+                                            </t>
+                                        </td>
+                                        <td>
+                                            <t t-call="dsl_sl_core_portal_residence.portal_residence_renew_state_badge">
+                                                <t t-set="state" t-value="rn.state"/>
+                                            </t>
+                                        </td>
+                                        <td class="text-center">
+                                            <a t-attf-href="/my/residence/renewal/#{rn.id}"
+                                               class="portal-btn portal-btn-outline"
+                                               style="padding:4px 10px;font-size:12px;">
+                                                <i class="fa fa-eye"/> View
+                                            </a>
+                                        </td>
+                                    </tr>
+                                </t>
+                                <t t-if="not renewals">
+                                    <tr>
+                                        <td colspan="8" class="text-center text-muted" style="padding:24px;">
+                                            No renewal requests yet.
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</template>
+
+
+<!-- ══ NEW RESIDENCE RENEWAL FORM  /my/residence/renewal/new ════════ -->
+<template id="portal_residence_renewal_form" name="New Residence Renewal">
+    <t t-call="portal.portal_layout">
+        <div class="sl-portal-wrapper">
+            <t t-call="dsl_sl_core_portal.portal_user_sidebar"/>
+            <div class="sl-portal-main">
+                <t t-call="dsl_sl_core_portal.portal_user_breadcrumb_bar">
+                    <li><a href="/my/residence/renewals"><i class="fa fa-refresh"/> Residence Renewals</a></li>
+                    <li class="separator"><i class="fa fa-chevron-right"/></li>
+                    <li class="active">New Renewal</li>
+                </t>
+                <div class="portal-page-header">
+                    <h1 class="portal-page-title"><i class="fa fa-refresh"/> New Residence Renewal</h1>
+                    <a href="/my/residence/renewals" class="portal-btn portal-btn-outline">
+                        <i class="fa fa-arrow-left"/> Back
+                    </a>
+                </div>
+
+                <t t-if="error">
+                    <div style="background:#fee2e2;border:1px solid #fca5a5;color:#991b1b;
+                                padding:14px 18px;border-radius:8px;margin-bottom:18px;">
+                        <i class="fa fa-exclamation-circle"/> <t t-esc="error"/>
+                    </div>
+                </t>
+
+                <!-- Current allocation info banner -->
+                <div style="background:linear-gradient(135deg,#064e3b,#065f46);border-radius:10px;
+                            padding:16px 22px;color:#fff;display:flex;align-items:center;
+                            justify-content:space-between;margin-bottom:20px;">
+                    <div>
+                        <div style="font-size:11px;text-transform:uppercase;letter-spacing:.5px;
+                                    opacity:.7;margin-bottom:4px;">Renewing Allocation</div>
+                        <div style="font-size:16px;font-weight:700;">
+                            <t t-esc="active_allocation.sl_id.name or ''"/>
+                            <t t-if="active_allocation.room_id"> — Room <t t-esc="active_allocation.room_id.name"/></t>
+                        </div>
+                        <div style="font-size:12px;opacity:.75;margin-top:3px;">
+                            Ref: <t t-esc="active_allocation.name"/>
+                            <t t-if="active_allocation.end_date">
+                                | Current end date: <t t-esc="active_allocation.end_date"/>
+                            </t>
+                        </div>
+                    </div>
+                    <span style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);
+                                 padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;">
+                        Approved
+                    </span>
+                </div>
+
+                <form method="post" action="/my/residence/renewal/submit">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <input type="hidden" name="allocation_id" t-att-value="active_allocation.id"/>
+
+                    <!-- Renewal Details -->
+                    <div class="portal-section-card" style="margin-bottom:20px;">
+                        <div class="portal-section-header"
+                             style="background:linear-gradient(135deg,#064e3b,#065f46);
+                                    padding:14px 20px;border-radius:8px 8px 0 0;">
+                            <h3 class="portal-section-title" style="color:#fff;margin:0;font-size:15px;">
+                                <i class="fa fa-calendar"/> Renewal Period
+                            </h3>
+                        </div>
+                        <div class="portal-section-body" style="padding:20px;">
+                            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-bottom:18px;">
+                                <div>
+                                    <label style="font-weight:600;color:#374151;font-size:13px;margin-bottom:6px;display:block;">
+                                        Semester Type
+                                    </label>
+                                    <select name="semester_type_id" id="res_renew_semester_type_id"
+                                            onchange="resRenewLoadSemesters(this.value)"
+                                            style="border:1px solid #e2e8f0;border-radius:6px;padding:8px 12px;width:100%;background:#fff;">
+                                        <option value="">— Select —</option>
+                                        <t t-foreach="semester_types" t-as="st">
+                                            <option t-att-value="st.id"><t t-esc="st.name"/></option>
+                                        </t>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label style="font-weight:600;color:#374151;font-size:13px;margin-bottom:6px;display:block;">
+                                        Semester
+                                    </label>
+                                    <select name="semester_id" id="res_renew_semester_id"
+                                            style="border:1px solid #e2e8f0;border-radius:6px;padding:8px 12px;width:100%;background:#fff;">
+                                        <option value="">— Select Type first —</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label style="font-weight:600;color:#374151;font-size:13px;margin-bottom:6px;display:block;">
+                                        Year
+                                    </label>
+                                    <input type="number" name="semester_year" min="2020" max="2040"
+                                           style="border:1px solid #e2e8f0;border-radius:6px;padding:8px 12px;width:100%;font-size:14px;"/>
+                                </div>
+                            </div>
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">
+                                <div>
+                                    <label style="font-weight:600;color:#374151;font-size:13px;margin-bottom:6px;display:block;">
+                                        Start Date
+                                    </label>
+                                    <input type="date" name="start_date"
+                                           style="border:1px solid #e2e8f0;border-radius:6px;padding:8px 12px;width:100%;font-size:14px;"/>
+                                </div>
+                                <div>
+                                    <label style="font-weight:600;color:#374151;font-size:13px;margin-bottom:6px;display:block;">
+                                        End Date
+                                    </label>
+                                    <input type="date" name="end_date"
+                                           style="border:1px solid #e2e8f0;border-radius:6px;padding:8px 12px;width:100%;font-size:14px;"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Booking Type + Note -->
+                    <div class="portal-section-card" style="margin-bottom:24px;">
+                        <div class="portal-section-body" style="padding:20px;">
+                            <div style="margin-bottom:16px;">
+                                <label style="font-weight:600;color:#374151;font-size:13px;margin-bottom:6px;display:block;">
+                                    Booking Type
+                                </label>
+                                <select name="booking_type"
+                                        style="border:1px solid #e2e8f0;border-radius:6px;padding:8px 12px;width:100%;background:#fff;">
+                                    <option value="normal">Normal</option>
+                                    <option value="guest">Guest</option>
+                                    <option value="special">Special</option>
+                                </select>
+                            </div>
+                            <label style="font-weight:600;color:#374151;font-size:13px;margin-bottom:6px;display:block;">Note</label>
+                            <textarea name="note" rows="3"
+                                      placeholder="Any additional information..."
+                                      style="border:1px solid #e2e8f0;border-radius:6px;padding:10px 12px;
+                                             width:100%;font-size:14px;resize:vertical;font-family:inherit;"/>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;gap:12px;">
+                        <button type="submit" class="portal-btn portal-btn-primary"
+                                style="padding:10px 28px;font-size:15px;font-weight:600;">
+                            <i class="fa fa-paper-plane"/> Submit Renewal
+                        </button>
+                        <a href="/my/residence/renewals" class="portal-btn portal-btn-outline"
+                           style="padding:10px 20px;">
+                            <i class="fa fa-times"/> Cancel
+                        </a>
+                    </div>
+                </form>
+
+                <script>
+                (function() {
+                    window.resRenewLoadSemesters = function(typeId) {
+                        var semSel = document.getElementById('res_renew_semester_id');
+                        semSel.innerHTML = '&lt;option value=""&gt;— Loading... —&lt;/option&gt;';
+                        if (!typeId) {
+                            semSel.innerHTML = '&lt;option value=""&gt;— Select Type first —&lt;/option&gt;';
+                            return;
+                        }
+                        fetch('/my/residence/get_semesters', {
+                            method: 'POST',
+                            headers: {'Content-Type': 'application/json'},
+                            body: JSON.stringify({jsonrpc:'2.0',method:'call',id:1,
+                                                  params:{semester_type_id:Number(typeId)}})
+                        }).then(r => r.json()).then(d => {
+                            semSel.innerHTML = '&lt;option value=""&gt;— Select Semester —&lt;/option&gt;';
+                            (d.result || []).forEach(s => {
+                                var o = document.createElement('option');
+                                o.value = s.id; o.text = s.name; semSel.add(o);
+                            });
+                        });
+                    };
+                })();
+                </script>
+            </div>
+        </div>
+    </t>
+</template>
+
+
+<!-- ══ RESIDENCE RENEWAL DETAIL  /my/residence/renewal/<id> ═════════ -->
+<template id="portal_residence_renewal_detail" name="Residence Renewal Detail">
+    <t t-call="portal.portal_layout">
+        <div class="sl-portal-wrapper">
+            <t t-call="dsl_sl_core_portal.portal_user_sidebar"/>
+            <div class="sl-portal-main">
+                <t t-call="dsl_sl_core_portal.portal_user_breadcrumb_bar">
+                    <li><a href="/my/residence/renewals"><i class="fa fa-refresh"/> Residence Renewals</a></li>
+                    <li class="separator"><i class="fa fa-chevron-right"/></li>
+                    <li class="active"><strong><t t-esc="renew.name"/></strong></li>
+                </t>
+                <div class="portal-page-header">
+                    <h1 class="portal-page-title"><i class="fa fa-refresh"/> <t t-esc="renew.name"/></h1>
+                    <a href="/my/residence/renewals" class="portal-btn portal-btn-outline">
+                        <i class="fa fa-arrow-left"/> Back
+                    </a>
+                </div>
+
+                <t t-if="success">
+                    <div style="background:#dcfce7;border:1px solid #86efac;color:#166534;
+                                padding:12px 18px;border-radius:8px;margin-bottom:16px;">
+                        <i class="fa fa-check-circle"/> <t t-esc="success"/>
+                    </div>
+                </t>
+                <t t-if="error">
+                    <div style="background:#fee2e2;border:1px solid #fca5a5;color:#991b1b;
+                                padding:12px 18px;border-radius:8px;margin-bottom:16px;">
+                        <i class="fa fa-exclamation-circle"/> <t t-esc="error"/>
+                    </div>
+                </t>
+
+                <div class="portal-section-card">
+                    <!-- Header bar -->
+                    <div style="background:linear-gradient(135deg,#064e3b,#065f46);
+                                padding:16px 20px;border-radius:8px 8px 0 0;
+                                display:flex;justify-content:space-between;align-items:center;">
+                        <div>
+                            <div style="color:rgba(255,255,255,0.65);font-size:11px;font-weight:700;
+                                        text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px;">
+                                Residence Renewal
+                            </div>
+                            <div style="color:#fff;font-size:18px;font-weight:700;"><t t-esc="renew.name"/></div>
+                        </div>
+                        <t t-call="dsl_sl_core_portal_residence.portal_residence_renew_state_badge">
+                            <t t-set="state" t-value="renew.state"/>
+                        </t>
+                    </div>
+
+                    <!-- Detail grid -->
+                    <div style="padding:20px;">
+                        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1px;
+                                    border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;margin-bottom:16px;">
+                            <div style="padding:14px 18px;background:#fff;border-right:1px solid #e2e8f0;">
+                                <div style="color:#94a3b8;font-size:11px;font-weight:700;text-transform:uppercase;
+                                            letter-spacing:.5px;margin-bottom:6px;">Original Allocation</div>
+                                <div style="font-size:14px;font-weight:600;color:#1e293b;">
+                                    <t t-esc="renew.allocation_id.name or '—'"/>
+                                </div>
+                            </div>
+                            <div style="padding:14px 18px;background:#fff;border-right:1px solid #e2e8f0;">
+                                <div style="color:#94a3b8;font-size:11px;font-weight:700;text-transform:uppercase;
+                                            letter-spacing:.5px;margin-bottom:6px;">Building / Room</div>
+                                <div style="font-size:14px;font-weight:700;color:#065f46;">
+                                    <t t-esc="renew.sl_id.name or '—'"/>
+                                    <t t-if="renew.room_id"> / <t t-esc="renew.room_id.name"/></t>
+                                </div>
+                            </div>
+                            <div style="padding:14px 18px;background:#fff;">
+                                <div style="color:#94a3b8;font-size:11px;font-weight:700;text-transform:uppercase;
+                                            letter-spacing:.5px;margin-bottom:6px;">Semester</div>
+                                <div style="font-size:14px;color:#1e293b;">
+                                    <t t-esc="renew.semester_id.name or renew.semester_year or '—'"/>
+                                </div>
+                            </div>
+                            <div style="padding:14px 18px;background:#f8fafc;border-right:1px solid #e2e8f0;
+                                        border-top:1px solid #e2e8f0;">
+                                <div style="color:#94a3b8;font-size:11px;font-weight:700;text-transform:uppercase;
+                                            letter-spacing:.5px;margin-bottom:6px;">Start Date</div>
+                                <div style="font-size:14px;color:#1e293b;"><t t-esc="renew.start_date or '—'"/></div>
+                            </div>
+                            <div style="padding:14px 18px;background:#f8fafc;border-right:1px solid #e2e8f0;
+                                        border-top:1px solid #e2e8f0;">
+                                <div style="color:#94a3b8;font-size:11px;font-weight:700;text-transform:uppercase;
+                                            letter-spacing:.5px;margin-bottom:6px;">End Date</div>
+                                <div style="font-size:14px;color:#1e293b;"><t t-esc="renew.end_date or '—'"/></div>
+                            </div>
+                            <div style="padding:14px 18px;background:#f8fafc;border-top:1px solid #e2e8f0;">
+                                <div style="color:#94a3b8;font-size:11px;font-weight:700;text-transform:uppercase;
+                                            letter-spacing:.5px;margin-bottom:6px;">Payment Status</div>
+                                <div style="font-size:14px;">
+                                    <t t-if="renew.payment_status == 'paid'">
+                                        <span class="portal-badge" style="background:#dcfce7;color:#166534;border:1px solid #86efac;">Paid</span>
+                                    </t>
+                                    <t t-elif="renew.payment_status == 'partial'">
+                                        <span class="portal-badge" style="background:#fef3c7;color:#92400e;border:1px solid #fcd34d;">Partial</span>
+                                    </t>
+                                    <t t-else="">
+                                        <span class="portal-badge" style="background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;">Unpaid</span>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Payment summary -->
+                        <t t-if="renew.total_payable">
+                            <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:16px;">
+                                <div style="flex:1;min-width:120px;background:#f8fafc;border:1px solid #e2e8f0;
+                                            border-radius:8px;padding:12px 16px;text-align:center;">
+                                    <div style="color:#6b7280;font-size:11px;text-transform:uppercase;
+                                                letter-spacing:.4px;margin-bottom:4px;">Total Payable</div>
+                                    <div style="font-size:18px;font-weight:700;color:#1e293b;">
+                                        <t t-esc="renew.total_payable"/>
+                                    </div>
+                                </div>
+                                <div style="flex:1;min-width:120px;background:#f8fafc;border:1px solid #e2e8f0;
+                                            border-radius:8px;padding:12px 16px;text-align:center;">
+                                    <div style="color:#6b7280;font-size:11px;text-transform:uppercase;
+                                                letter-spacing:.4px;margin-bottom:4px;">Total Paid</div>
+                                    <div style="font-size:18px;font-weight:700;color:#065f46;">
+                                        <t t-esc="renew.total_paid"/>
+                                    </div>
+                                </div>
+                                <div style="flex:1;min-width:120px;background:#f8fafc;border:1px solid #e2e8f0;
+                                            border-radius:8px;padding:12px 16px;text-align:center;">
+                                    <div style="color:#6b7280;font-size:11px;text-transform:uppercase;
+                                                letter-spacing:.4px;margin-bottom:4px;">Balance Due</div>
+                                    <div style="font-size:18px;font-weight:700;color:#991b1b;">
+                                        <t t-esc="renew.total_due"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+
+                        <!-- Submit for Review action -->
+                        <t t-if="renew.state == 'requested'">
+                            <div style="padding-top:16px;border-top:1px solid #e2e8f0;">
+                                <form t-attf-action="/my/residence/renewal/#{renew.id}/submit" method="post">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <button type="submit" class="portal-btn portal-btn-primary"
+                                            onclick="return confirm('Submit this renewal request for review?')">
+                                        <i class="fa fa-paper-plane"/> Submit for Review
+                                    </button>
+                                </form>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</template>
+
+
+</odoo>

@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_dsl_smart_billing_refund_list" model="ir.ui.view">
+        <field name="name">dsl.smart.billing.refund.list</field>
+        <field name="model">dsl.smart.billing.refund</field>
+        <field name="arch" type="xml">
+            <list string="Payment Refunds" decoration-warning="state == 'refunded'" decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="refund_type" widget="badge" decoration-info="refund_type == 'advance_refund'" decoration-primary="refund_type == 'invoice_refund'"/>
+                <field name="refund_date"/>
+                <field name="student_id"/>
+                <field name="student_number" optional="show"/>
+                <field name="registration_no" optional="hide"/>
+                <field name="sl_id"/>
+                <field name="semester_id"/>
+                <field name="refund_amount" sum="Total Refunded"/>
+                <field name="journal_id"/>
+                <field name="refunded_by_id" optional="show"/>
+                <field name="state" widget="badge" decoration-warning="state == 'refunded'" decoration-muted="state == 'cancelled'" decoration-info="state == 'draft'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_dsl_smart_billing_refund_form" model="ir.ui.view">
+        <field name="name">dsl.smart.billing.refund.form</field>
+        <field name="model">dsl.smart.billing.refund</field>
+        <field name="arch" type="xml">
+            <form string="Payment Refund">
+                <header>
+                    <button name="action_refund" string="Confirm Refund" type="object" class="oe_highlight" invisible="state != 'draft'" confirm="Are you sure you want to process this refund?"/>
+                    <button name="%(dsl_smart_billing.action_report_smart_billing_refund_receipt)d" string="Print Refund Receipt" type="action" invisible="state != 'refunded'"/>
+                    <button name="action_reset_to_draft" string="Reset to Draft" type="object" class="btn-secondary" invisible="state == 'draft'" groups="dsl_smart_billing.group_billing_admin,dsl_smart_billing.group_billing_officer,dsl_hall_core.group_accounts_officer" confirm="Are you sure you want to reset this refund to draft? This will cancel the refund payment and any generated credit notes."/>
+                    <button name="action_cancel" string="Cancel" type="object" invisible="state == 'cancelled'" groups="dsl_smart_billing.group_billing_admin,dsl_smart_billing.group_billing_officer,dsl_hall_core.group_accounts_officer" confirm="Cancel this refund and its accounting entries?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,refunded"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_payment" type="object" class="oe_stat_button" icon="fa-money" invisible="not payment_id" groups="dsl_smart_billing.group_billing_admin,dsl_smart_billing.group_billing_officer,dsl_hall_core.group_accounts_officer">
+                            <field name="payment_id" invisible="1"/>
+                            <span class="o_stat_text">Refund Payment</span>
+                        </button>
+                        <button name="action_view_credit_notes" type="object" class="oe_stat_button" icon="fa-file-text-o" invisible="credit_note_count == 0" groups="dsl_smart_billing.group_billing_admin,dsl_smart_billing.group_billing_officer,dsl_hall_core.group_accounts_officer">
+                            <field name="credit_note_count" widget="statinfo" string="Credit Notes"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="student_id" string="Student" context="{'smart_billing_student_search': True}" options="{'no_create': True, 'no_open': True}" readonly="state != 'draft'" force_save="1" placeholder="Search name, Student ID or Registration No."/>
+                            <field name="student_number" readonly="1"/>
+                            <field name="registration_no" readonly="1"/>
+                            <field name="hall_ids" widget="many2many_tags" readonly="1"/>
+                            <field name="semester_ids" widget="many2many_tags" readonly="1"/>
+                            <field name="collection_id" readonly="1" invisible="not collection_id"/>
+                        </group>
+                        <group>
+                            <field name="refund_type" widget="radio" options="{'horizontal': true}" readonly="state != 'draft'"/>
+                            <field name="fee_id" invisible="1" force_save="1"/>
+                            <field name="fee_ids" invisible="1" force_save="1"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="total_billed_amount" widget="monetary" readonly="1" invisible="refund_type == 'advance_refund'"/>
+                            <field name="total_paid_amount" widget="monetary" readonly="1" invisible="refund_type == 'advance_refund'"/>
+                            <field name="already_refunded_amount" widget="monetary" readonly="1" invisible="refund_type == 'advance_refund' or already_refunded_amount &lt;= 0"/>
+                            <field name="refundable_amount" widget="monetary" readonly="1" invisible="refund_type == 'advance_refund'"/>
+                            <field name="available_advance_amount" widget="monetary" readonly="1" invisible="refund_type != 'advance_refund'"/>
+                            <field name="refund_amount" widget="monetary" readonly="state != 'draft'"/>
+                            <field name="refund_date" readonly="state != 'draft'"/>
+                            <field name="journal_id" readonly="state != 'draft'"/>
+                            <field name="refunded_by_id" invisible="state == 'draft'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Paid / Refundable Invoices" invisible="refund_type == 'advance_refund'">
+                            <p class="text-muted">
+                                Remove any invoice you do not wish to refund, or keep multiple invoices to allocate the refund amount sequentially.
+                            </p>
+                            <field name="invoice_ids" readonly="state != 'draft'" force_save="1" options="{'no_create': True}">
+                                <list create="false">
+                                    <field name="name" string="Invoice No."/>
+                                    <field name="invoice_date" string="Date"/>
+                                    <field name="semester_id" optional="show"/>
+                                    <field name="semester_year" optional="show"/>
+                                    <field name="amount_total" string="Total Billed" sum="Total Billed"/>
+                                    <field name="hall_paid_amount" string="Paid Amount" sum="Total Paid"/>
+                                    <field name="hall_refunded_amount" string="Already Refunded" sum="Already Refunded"/>
+                                    <field name="hall_refundable_amount" string="Refundable Balance" sum="Total Refundable"/>
+                                    <field name="payment_state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Applied Refunds" invisible="state != 'refunded'">
+                            <field name="allocation_ids" readonly="1">
+                                <list>
+                                    <field name="invoice_id"/>
+                                    <field name="credit_note_id"/>
+                                    <field name="sl_id"/>
+                                    <field name="semester_id"/>
+                                    <field name="amount" widget="monetary" sum="Total Refunded"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Transaction History" name="refund_history">
+                            <field name="history_count" invisible="1"/>
+                            <div class="alert alert-light text-center py-3 my-2" invisible="history_count > 0">
+                                <i class="fa fa-info-circle me-1 text-muted"/>
+                                <span class="text-muted">No previous collections or refunds found for this student.</span>
+                            </div>
+                            <separator string="Previous Refunds" invisible="not history_refund_ids"/>
+                            <field name="history_refund_ids" readonly="1" invisible="not history_refund_ids">
+                                <list decoration-warning="state == 'refunded'" decoration-muted="state == 'cancelled'">
+                                    <field name="name" string="Refund No."/>
+                                    <field name="refund_date" string="Date"/>
+                                    <field name="refund_type" widget="badge"/>
+                                    <field name="sl_id" string="Hall" optional="show"/>
+                                    <field name="semester_id" string="Semester" optional="show"/>
+                                    <field name="journal_id" string="Payment Method"/>
+                                    <field name="refunded_by_id" string="Refunded By" optional="show"/>
+                                    <field name="refund_amount" string="Amount" widget="monetary" sum="Total"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                            <separator string="Previous Collections" invisible="not history_collection_ids"/>
+                            <field name="history_collection_ids" readonly="1" invisible="not history_collection_ids">
+                                <list decoration-success="state == 'collected'" decoration-muted="state == 'cancelled'">
+                                    <field name="name" string="Receipt No."/>
+                                    <field name="collection_date" string="Date"/>
+                                    <field name="collection_type" widget="badge"/>
+                                    <field name="sl_id" string="Hall" optional="show"/>
+                                    <field name="semester_id" string="Semester" optional="show"/>
+                                    <field name="journal_id" string="Payment Method"/>
+                                    <field name="collected_by_id" string="Collector" optional="show"/>
+                                    <field name="collection_amount" string="Amount" widget="monetary" sum="Total"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Student Info">
+                            <group>
+                                <group>
+                                    <field name="student_id" string="Name" readonly="1" options="{'no_open': True}"/>
+                                    <field name="student_number" readonly="1"/>
+                                    <field name="registration_no" readonly="1"/>
+                                </group>
+                                <group>
+                                    <field name="student_mobile" readonly="1"/>
+                                    <field name="student_email" readonly="1"/>
+                                    <field name="sl_id" readonly="1"/>
+                                    <field name="semester_id" readonly="1"/>
+                                    <field name="semester_type_id" readonly="1"/>
+                                    <field name="semester_year" readonly="1"/>
+                                    <field name="duration" readonly="1"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                    <group string="Refund Reason / Remarks">
+                        <field name="notes" nolabel="1" placeholder="Specify reason for refund or payment reference..." readonly="state != 'draft'"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_dsl_smart_billing_refund_search" model="ir.ui.view">
+        <field name="name">dsl.smart.billing.refund.search</field>
+        <field name="model">dsl.smart.billing.refund</field>
+        <field name="arch" type="xml">
+            <search string="Payment Refunds">
+                <field name="name"/>
+                <field name="student_id"/>
+                <field name="sl_id"/>
+                <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Refunded" name="refunded" domain="[('state', '=', 'refunded')]"/>
+                <separator/>
+                <filter string="Invoice Refund" name="invoice_refund" domain="[('refund_type', '=', 'invoice_refund')]"/>
+                <filter string="Advance Refund" name="advance_refund" domain="[('refund_type', '=', 'advance_refund')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Refund Type" name="group_type" context="{'group_by': 'refund_type'}"/>
+                    <filter string="Hall" name="group_hall" context="{'group_by': 'sl_id'}"/>
+                    <filter string="Student" name="group_student" context="{'group_by': 'student_id'}"/>
+                    <filter string="Payment Method" name="group_journal" context="{'group_by': 'journal_id'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_dsl_smart_billing_refund" model="ir.actions.act_window">
+        <field name="name">Payment Refunds</field>
+        <field name="res_model">dsl.smart.billing.refund</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_dsl_smart_billing_refund_search"/>
+    </record>
+
+    <record id="action_dsl_smart_billing_refund_new" model="ir.actions.act_window">
+        <field name="name">Refund Payment</field>
+        <field name="res_model">dsl.smart.billing.refund</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_dsl_smart_billing_refund_form"/>
+        <field name="target">current</field>
+    </record>
+</odoo>
+

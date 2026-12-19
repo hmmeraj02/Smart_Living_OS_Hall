@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Top-Level App Menu in Main App Drawer for Central Dashboard -->
+        <menuitem id="menu_dsl_sl_central_dashboard_root"
+                  name="Hall MIS"
+                  web_icon="dsl_sl_central_dashboard,static/description/icon.png"
+                  groups="dsl_sl_central_dashboard.group_central_dashboard_admin"
+                  sequence="2"/>
+
+        <!-- Top Navigation / Submenu inside Central Dashboard -->
+        <menuitem id="menu_dsl_sl_central_dashboard_main"
+                  name="Central Dashboard"
+                  parent="menu_dsl_sl_central_dashboard_root"
+                  action="action_dsl_sl_central_dashboard"
+                  groups="dsl_sl_central_dashboard.group_central_dashboard_admin"
+                  sequence="1"/>
+    </data>
+</odoo>

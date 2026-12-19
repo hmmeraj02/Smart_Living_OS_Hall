@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- ============================================================== -->
+        <!-- 1. MAIN REQUISITION PDF REPORT WIZARD                          -->
+        <!-- ============================================================== -->
+        <record id="view_dsl_general_requisition_report_wizard_form" model="ir.ui.view">
+            <field name="name">dsl.general.requisition.report.wizard.form</field>
+            <field name="model">dsl.general.requisition.report.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Main Requisition Report">
+                    <sheet>
+                        <div class="oe_title">
+                            <h2>Main Requisition Report</h2>
+                        </div>
+                        <group string="Date Range">
+                            <group>
+                                <field name="from_date"/>
+                            </group>
+                            <group>
+                                <field name="to_date"/>
+                            </group>
+                        </group>
+                        <group string="Filters">
+                            <group>
+                                <field name="employee_ids"
+                                       widget="many2many_tags"
+                                       placeholder="Leave empty for all employees..."/>
+                                <field name="destination_location_ids"
+                                       widget="many2many_tags"
+                                       placeholder="Leave empty for all Hall locations..."/>
+                                <field name="requisition_team_ids"
+                                       widget="many2many_tags"
+                                       placeholder="Leave empty for all Requisition Teams..."/>
+                            </group>
+                            <group>
+                                <field name="state"/>
+                                <field name="stock_check_status"/>
+                            </group>
+                        </group>
+                    </sheet>
+                    <footer>
+                        <button name="action_print_report"
+                                string="Print PDF Report"
+                                type="object"
+                                class="btn-primary"/>
+                        <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_dsl_general_requisition_report_wizard" model="ir.actions.act_window">
+            <field name="name">Main Requisition Report</field>
+            <field name="res_model">dsl.general.requisition.report.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+
+        <!-- ============================================================== -->
+        <!-- 2. REQUISITION PURCHASE PDF REPORT WIZARD                      -->
+        <!-- ============================================================== -->
+        <record id="view_dsl_requisition_purchase_report_wizard_form" model="ir.ui.view">
+            <field name="name">dsl.requisition.purchase.report.wizard.form</field>
+            <field name="model">dsl.requisition.purchase.report.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Requisition Purchase Report">
+                    <sheet>
+                        <div class="oe_title">
+                            <h2>Requisition Purchase Report</h2>
+                        </div>
+                        <group string="Date Range">
+                            <group>
+                                <field name="from_date"/>
+                                <field name="only_requisition_pos"/>
+                            </group>
+                            <group>
+                                <field name="to_date"/>
+                            </group>
+                        </group>
+                        <group string="Filters">
+                            <group>
+                                <field name="partner_ids"
+                                       widget="many2many_tags"
+                                       placeholder="Leave empty for all vendors..."/>
+                                <field name="general_requisition_ids"
+                                       widget="many2many_tags"
+                                       placeholder="Leave empty for all Main Requisitions..."/>
+                            </group>
+                            <group>
+                                <field name="requisition_team_ids"
+                                       widget="many2many_tags"
+                                       placeholder="Leave empty for all Requisition Teams..."/>
+                                <field name="requisition_po_stage"/>
+                            </group>
+                        </group>
+                    </sheet>
+                    <footer>
+                        <button name="action_print_report"
+                                string="Print PDF Report"
+                                type="object"
+                                class="btn-primary"/>
+                        <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_dsl_requisition_purchase_report_wizard" model="ir.actions.act_window">
+            <field name="name">Requisition Purchase Report</field>
+            <field name="res_model">dsl.requisition.purchase.report.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+    </data>
+</odoo>
+

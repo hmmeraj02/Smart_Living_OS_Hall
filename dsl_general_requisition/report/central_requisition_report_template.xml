@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_central_requisition_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <div class="oe_structure"/>
+                        <h2 class="text-center mb-4">Central Requisition (Hard Copy)</h2>
+
+                        <div class="row mb-4">
+                            <div class="col-6">
+                                <strong>Requisition No:</strong> <span t-field="doc.name"/><br/>
+                                <strong>Manager:</strong> <span t-field="doc.manager_id.name"/><br/>
+                                <strong>Source / Central Location:</strong> <span t-field="doc.source_location_id.name"/><br/>
+                            </div>
+                            <div class="col-6 text-end">
+                                <strong>Date:</strong> <span t-field="doc.requisition_date"/><br/>
+                                <strong>Status:</strong> <span t-field="doc.state"/><br/>
+                                <strong>Company:</strong> <span t-field="doc.company_id.name"/><br/>
+                            </div>
+                        </div>
+
+                        <h4 class="mt-3 mb-2">Requisition Items</h4>
+                        <table class="table table-sm table-bordered">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Product</th>
+                                    <th>Description</th>
+                                    <th class="text-end">Qty Required</th>
+                                    <th class="text-center">UoM</th>
+                                    <th class="text-end">Qty Received</th>
+                                    <th>Purchase Order</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-set="i" t-value="1"/>
+                                <t t-foreach="doc.line_ids" t-as="line">
+                                    <tr>
+                                        <td><t t-esc="i"/><t t-set="i" t-value="i+1"/></td>
+                                        <td><span t-field="line.product_id.name"/></td>
+                                        <td><span t-field="line.description"/></td>
+                                        <td class="text-end"><span t-field="line.qty_required"/></td>
+                                        <td class="text-center"><span t-field="line.uom_id.name"/></td>
+                                        <td class="text-end"><span t-field="line.qty_received"/></td>
+                                        <td><span t-field="line.purchase_order_id.name"/></td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+
+                        <div class="row mt-5 pt-4">
+                            <div class="col-3 text-center">
+                                _______________________<br/>
+                                <strong>Prepared By</strong><br/>
+                                <span t-field="doc.manager_id.name"/>
+                            </div>
+                            <div class="col-3 text-center">
+                                _______________________<br/>
+                                <strong>Store In-charge</strong><br/>
+                                <span>Signature &amp; Date</span>
+                            </div>
+                            <div class="col-3 text-center">
+                                _______________________<br/>
+                                <strong>Verified By</strong><br/>
+                                <span>Signature &amp; Date</span>
+                            </div>
+                            <div class="col-3 text-center">
+                                _______________________<br/>
+                                <strong>Approved By</strong><br/>
+                                <span>Signature &amp; Date</span>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,17 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_diu_salary_apply,diu_payroll.salary_apply_approve,model_diu_payroll_salary_apply_approve,base.group_user,1,1,1,1
+access_diu_payroll_category,diu_payroll_category,model_diu_payroll_payslip_category,base.group_user,1,1,1,1
+access_diu_hr_payslip,hr_payroll_community.hr_payslip,hr_payroll_community.model_hr_payslip,base.group_user,1,1,1,1
+access_diu_hr_payslip_line,hr_payroll_community.hr_payslip_line,hr_payroll_community.model_hr_payslip_line,base.group_user,1,1,1,1
+access_diu_salary_wizard,diu_payroll.salary_wizard,model_diu_payroll_salary_wizard,base.group_user,1,1,1,1
+access_diu_salary_approve_wizard,diu_payroll.salary_approve_wizard,model_diu_payroll_salary_approve_wizard,base.group_user,1,1,1,1
+access_diu_salary_approve_all_wizard,diu_payroll.salary_approve_all_wizard,model_diu_payroll_salary_approve_all_wizard,base.group_user,1,1,1,1
+access_diu_salary_bank_wizard,diu_payroll.salary_bank_wizard,model_diu_payroll_salary_bank_wizard,base.group_user,1,1,1,1
+access_diu_etin_wizard,diu_payroll.etin_wizard,model_diu_payroll_etin_wizard,base.group_user,1,1,1,1
+access_diu_confirm_wizard,diu_payroll.confirm_wizard,model_diu_payroll_confirm_wizard,base.group_user,1,1,1,1
+access_forwarding_letter_template,forwarding.letter.template,model_forwarding_letter_template,base.group_user,1,1,1,1
+access_forwarding_letter,forwarding.letter,model_forwarding_letter,base.group_user,1,1,1,1
+access_salary_invoice_items,salary.invoice.items,model_salary_invoice_items,base.group_user,1,1,1,1
+access_employee_forwarding_letter,employee.forwarding.letter,model_employee_forwarding_letter,base.group_user,1,1,1,1
+access_diu_payroll_payslip_signature,diu_payroll.payslip.signature,model_diu_payroll_payslip_signature,base.group_user,1,1,1,1
+

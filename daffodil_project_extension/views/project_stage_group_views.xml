@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Form View -->
+    <record id="wk_project_stage_group_view" model="ir.ui.view">
+        <field name="name">project.stage.group.form</field>
+        <field name="model">project.stage.group</field>
+        <field name="arch" type="xml">
+            <form string="Project Category / Stage Group">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Group Name"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. Development Stages"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group name="group_details">
+                            <field name="create_uid" readonly="1" invisible="not create_uid" groups="daffodil_project_extension.group_project_leader"/>
+                            <field name="stages_ids" widget="many2many_tags" options="{'no_create_edit': True}"/>
+                        </group>
+                        <group name="extra_info">
+                            <field name="default" groups="daffodil_project_extension.group_project_leader"/>
+                            <field name="sequence"/>
+                        </group>
+                    </group>
+                    <group name="project_request_approver" string="Approvers">
+                        <field name="project_request_approver_ids" nolabel="1">
+                            <list editable="bottom">
+                                <field name="sequence" widget="handle"/>
+                                <field name="user_id"/>
+                                <field name="note"/>
+                            </list>
+                        </field>
+                    </group>
+                </sheet>
+                <chatter reload_on_follower="True"/>
+            </form>
+        </field>
+    </record>
+
+    <!-- List View -->
+    <record id="wk_project_stage_group_tree_view" model="ir.ui.view">
+        <field name="name">project.stage.group.list</field>
+        <field name="model">project.stage.group</field>
+        <field name="arch" type="xml">
+            <list string="Stage Groups">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="stages_ids" widget="many2many_tags"/>
+                <field name="default"/>
+                <field name="create_uid" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="wk_project_stage_group_search_view" model="ir.ui.view">
+        <field name="name">project.stage.group.search</field>
+        <field name="model">project.stage.group</field>
+        <field name="arch" type="xml">
+            <search string="Stage Groups">
+                <field name="name"/>
+                <filter string="Default" name="default" domain="[('default', '=', True)]"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="wk_project_stage_group_action_tree" model="ir.actions.act_window">
+        <field name="name">Project Categories</field>
+        <field name="res_model">project.stage.group</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="wk_project_stage_group_search_view"/>
+        <field name="view_id" ref="wk_project_stage_group_tree_view"/>
+    </record>
+
+</odoo>

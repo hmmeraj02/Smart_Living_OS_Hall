@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_dsl_student_import_wizard_user,dsl.student.import.wizard user,model_dsl_student_import_wizard,base.group_user,1,1,1,1
+access_dsl_student_import_error_line_user,dsl.student.import.error.line user,model_dsl_student_import_error_line,base.group_user,1,1,1,1

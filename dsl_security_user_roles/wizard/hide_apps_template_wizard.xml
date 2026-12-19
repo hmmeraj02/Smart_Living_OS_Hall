@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="sh_hide_menu_template_wizard_view_form" model="ir.ui.view">
+        <field name="name">sh.hide.menu.template.wizard.view.form</field>
+        <field name="model">sh.hide.menu.template.wizard</field>
+        <field name="arch" type="xml">
+            <form string="">
+                <group>
+                    <group>
+                        <field name="name" />
+                        <field name="menu_ids" invisible="1"/>
+                    </group>
+                </group>
+                <footer>
+                    <button string="Create" class="oe_highlight" type="object" name="create_hide_menu_template" />
+                    <button string="Cancel" class="btn btn-secondary" special="cancel" icon="fa-remove"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="sh_hide_menu_template_wizard_view_action" model="ir.actions.act_window">
+        <field name="name">Create Hide Apps Template</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">sh.hide.menu.template.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

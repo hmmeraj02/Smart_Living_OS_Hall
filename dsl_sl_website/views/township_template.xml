@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="sl_township" name="Smart Living - Residential Township">
+        <t t-call="dsl_sl_website.sl_layout">
+
+            <section class="sl-fac-hero">
+                <div class="sl-fac-hero-inner">
+                    <div class="sl-fac-breadcrumb"><a href="/smart-living">Home</a><span>›</span><span>Residential Township</span></div>
+                    <div class="sl-fac-hero-badge">Township</div>
+                    <h1 class="sl-fac-hero-title">Residential <span class="sl-gradient-text">Township</span></h1>
+                    <p class="sl-fac-hero-sub">Large-scale integrated communities with schools, clinics, shops and parks — complaints and maintenance for the entire township are routed through a central smart management hub.</p>
+                    <div class="sl-fac-hero-stats">
+                        <div class="sl-fac-stat"><span class="sl-fac-stat-num">1000+</span><span class="sl-fac-stat-lbl">Housing Units</span></div>
+                        <div class="sl-fac-stat"><span class="sl-fac-stat-num">4</span><span class="sl-fac-stat-lbl">Property Types</span></div>
+                        <div class="sl-fac-stat"><span class="sl-fac-stat-num">6</span><span class="sl-fac-stat-lbl">Smart Modules</span></div>
+                        <div class="sl-fac-stat"><span class="sl-fac-stat-num">Smart</span><span class="sl-fac-stat-lbl">Central Hub</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="sl-section">
+                <div class="sl-section-header"><div class="sl-section-badge">PROPERTY TYPES</div><h2 class="sl-section-title">Township Housing Options</h2></div>
+                <div class="sl-room-grid">
+                    <div class="sl-room-card">
+                        <div class="sl-room-icon sl-room-icon-single"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 22V12l9-9 9 9v10"/><rect x="9" y="15" width="6" height="7"/></svg></div>
+                        <div class="sl-room-name">Row House</div>
+                        <div class="sl-room-desc">Compact 2-bedroom row house with small private garden, parking for one vehicle and shared community facilities. Ideal for young families joining the township.</div>
+                        <div class="sl-room-tags"><span>800 sq ft</span><span>2 BHK</span><span>Garden</span></div>
+                    </div>
+                    <div class="sl-room-card">
+                        <div class="sl-room-icon sl-room-icon-double"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M2 12h20M12 3v18"/></svg></div>
+                        <div class="sl-room-name">Township Apartment</div>
+                        <div class="sl-room-desc">3 BHK apartment within the township complex with access to schools, clinics, shopping centres and recreational parks — all within a 5-minute walk.</div>
+                        <div class="sl-room-tags"><span>1100 sq ft</span><span>3 BHK</span><span>Community Access</span></div>
+                    </div>
+                    <div class="sl-room-card">
+                        <div class="sl-room-icon sl-room-icon-triple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/></svg></div>
+                        <div class="sl-room-name">Semi-Detached Villa</div>
+                        <div class="sl-room-desc">Spacious 4-bedroom semi-detached villa with two car parking, private terrace and premium landscaping. Township amenities shared but living is fully independent.</div>
+                        <div class="sl-room-tags"><span>2000 sq ft</span><span>4 BHK</span><span>Villa</span></div>
+                    </div>
+                    <div class="sl-room-card">
+                        <div class="sl-room-icon sl-room-icon-suite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></div>
+                        <div class="sl-room-name">Detached Bungalow</div>
+                        <div class="sl-room-desc">Fully independent 5-bedroom bungalow with private swimming pool, home office, 3-car garage and smart home automation throughout. Premium township living.</div>
+                        <div class="sl-room-tags"><span>3500+ sq ft</span><span>5 BHK</span><span>Smart Home</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="sl-section sl-fac-modules-section">
+                <div class="sl-section-header">
+                    <div class="sl-section-badge">SMART SYSTEMS</div>
+                    <h2 class="sl-section-title">Township Management Modules</h2>
+                    <p class="sl-section-desc">A single smart hub manages thousands of units — complaints are auto-routed, venues are centrally booked and community notices reach every home instantly.</p>
+                </div>
+                <div class="sl-modules-grid">
+                    <div class="sl-module-card sl-mod-alloc">
+                        <div class="sl-mod-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+                        <div class="sl-mod-title">Property Allocation</div>
+                        <p class="sl-mod-desc">Browse available plots, row houses and apartments within the township. Submit interest online, upload KYC documents and track approval status. Digital agreement signing on confirmation.</p>
+                        <ul class="sl-mod-list"><li>Unit browsing with site map</li><li>Online KYC submission</li><li>Digital agreement signing</li><li>Possession scheduling</li></ul>
+                    </div>
+                    <div class="sl-module-card sl-mod-complaint">
+                        <div class="sl-mod-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+                        <div class="sl-mod-title">Township Complaint Hub</div>
+                        <p class="sl-mod-desc">Residents report road damage, water supply issues, electricity faults, security breaches or common area maintenance through the portal. Complaints are auto-routed to the relevant township department.</p>
+                        <ul class="sl-mod-list"><li>Category-based auto routing</li><li>Road, water and power complaints</li><li>SLA per complaint category</li><li>Community visibility option</li></ul>
+                    </div>
+                    <div class="sl-module-card sl-mod-notice">
+                        <div class="sl-mod-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+                        <div class="sl-mod-title">Township Notice Board</div>
+                        <p class="sl-mod-desc">Management publishes maintenance schedules, utility shutdowns, community event invitations and by-law updates to all residents. Zone-specific notices target only affected households.</p>
+                        <ul class="sl-mod-list"><li>Zone-targeted notices</li><li>Emergency broadcast alerts</li><li>Utility shutdown schedules</li><li>Community event calendar</li></ul>
+                    </div>
+                    <div class="sl-module-card sl-mod-req">
+                        <div class="sl-mod-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+                        <div class="sl-mod-title">Venue Booking</div>
+                        <p class="sl-mod-desc">Book community club houses, swimming pools, sports courts, banquet halls or function lawns for private events. Real-time availability, online payment and instant booking confirmation.</p>
+                        <ul class="sl-mod-list"><li>Club house and sports court booking</li><li>Banquet hall reservation</li><li>Guest list management</li><li>Online payment and receipt</li></ul>
+                    </div>
+                    <div class="sl-module-card sl-mod-report">
+                        <div class="sl-mod-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+                        <div class="sl-mod-title">Smart Reporting</div>
+                        <p class="sl-mod-desc">Township management accesses consolidated dashboards — occupancy per zone, maintenance spend, complaint resolution rates, venue utilisation and community event attendance — all exportable.</p>
+                        <ul class="sl-mod-list"><li>Zone-wise occupancy report</li><li>Maintenance cost tracking</li><li>Venue utilisation metrics</li><li>Quarterly management report</li></ul>
+                    </div>
+                    <div class="sl-module-card sl-mod-ai">
+                        <div class="sl-mod-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2 2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M12 16a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2z"/><path d="M4 10a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2 2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 10a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2z"/></svg></div>
+                        <div class="sl-mod-title">AI Smart Hub</div>
+                        <p class="sl-mod-desc">AI monitors township infrastructure health, predicts utility demand peaks, auto-prioritises complaints by impact area, suggests preventive maintenance cycles and answers resident queries 24/7.</p>
+                        <ul class="sl-mod-list"><li>Infrastructure health monitoring</li><li>Utility demand prediction</li><li>Preventive maintenance scheduling</li><li>24/7 township chatbot</li></ul>
+                    </div>
+                </div>
+            </section>
+
+            <section class="sl-section">
+                <div class="sl-section-header"><div class="sl-section-badge">AMENITIES</div><h2 class="sl-section-title">Township Community Facilities</h2></div>
+                <div class="sl-amenity-grid">
+                    <div class="sl-amenity-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>Schools &amp; Daycare</span></div>
+                    <div class="sl-amenity-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/></svg><span>Medical Centre</span></div>
+                    <div class="sl-amenity-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/></svg><span>Swimming Pool</span></div>
+                    <div class="sl-amenity-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Gated Security</span></div>
+                    <div class="sl-amenity-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg><span>Shopping Complex</span></div>
+                    <div class="sl-amenity-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span>Community Park</span></div>
+                    <div class="sl-amenity-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="3" width="15" height="13"/></svg><span>Multi-level Parking</span></div>
+                    <div class="sl-amenity-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/></svg><span>Sports Complex</span></div>
+                </div>
+            </section>
+
+            <section class="sl-cta-section">
+                <div class="sl-cta-content">
+                    <h2 class="sl-cta-title">Own Your Township Home</h2>
+                    <p class="sl-cta-sub">Browse available plots and units, submit your interest online and get confirmed with digital agreement signing.</p>
+                    <div class="sl-cta-actions">
+                        <a href="/web/login" class="sl-btn sl-btn-primary">Apply Now</a>
+                        <a href="/smart-living" class="sl-btn sl-btn-ghost">View All Facilities</a>
+                    </div>
+                </div>
+            </section>
+
+        </t>
+    </template>
+</odoo>

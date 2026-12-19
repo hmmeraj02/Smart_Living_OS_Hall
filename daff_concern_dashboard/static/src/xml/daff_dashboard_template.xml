@@ -1,0 +1,1203 @@
+<templates xml:space="preserve">
+    <t t-name="daff_concern_dashboard.ConcernDashboard">
+
+        <!-- Main Dashboard Container -->
+        <div class="dashboard-wrapper">
+
+            <!-- STICKY HEADER SHELL (prevents content peeking above rounded toolbar) -->
+            <div class="dashboard-sticky-shell">
+                <div class="dashboard-hero-bar">
+                <div class="hero-left">
+                    <div class="hero-icon-badge">
+                        <i class="fa fa-th-large" aria-hidden="true"/>
+                    </div>
+                    <div>
+                        <h2 class="hero-title">
+                            Concern Dashboard
+                            <span class="hero-company-pill" t-if="state.submitted and state.company_name">
+                                <t t-esc="state.company_name"/>
+                            </span>
+                        </h2>
+                        <p class="hero-subtitle" t-if="!state.submitted">
+                            Concern Performance &amp; Financial Overview
+                        </p>
+                        <p class="hero-subtitle" t-else="">
+                            <span class="hero-period-pill">
+                                <i class="fa fa-calendar-o me-1" aria-hidden="true"/>
+                                Year of <t t-esc="state.year"/> · <t t-esc="state.from_date_formatted"/> – <t t-esc="state.to_date_formatted"/>
+                            </span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- INLINE DATE CONTROLS (shown once submitted) -->
+                <div class="hero-center" t-if="state.submitted">
+                    <div class="preset-pills-group">
+                        <button type="button"
+                                t-attf-class="btn-preset-pill #{state.activePreset === 'this_month' ? 'active' : ''}"
+                                t-on-click="() => this.applyPreset('this_month')">This Month</button>
+                        <button type="button"
+                                t-attf-class="btn-preset-pill #{state.activePreset === 'last_month' ? 'active' : ''}"
+                                t-on-click="() => this.applyPreset('last_month')">Last Month</button>
+                        <button type="button"
+                                t-attf-class="btn-preset-pill #{state.activePreset === 'this_quarter' ? 'active' : ''}"
+                                t-on-click="() => this.applyPreset('this_quarter')">Quarter</button>
+                        <button type="button"
+                                t-attf-class="btn-preset-pill #{state.activePreset === 'this_year' ? 'active' : ''}"
+                                t-on-click="() => this.applyPreset('this_year')">This Year</button>
+                    </div>
+                    <div class="inline-date-filter">
+                        <input type="date" class="form-control inline-date-input"
+                               t-att-value="state.date_from"
+                               t-on-change="onDateChange('date_from')"/>
+                        <span class="inline-date-sep">to</span>
+                        <input type="date" class="form-control inline-date-input"
+                               t-att-value="state.date_to"
+                               t-on-change="onDateChange('date_to')"/>
+                        <button type="button" class="btn-hero-apply"
+                                t-on-click="onSubmit"
+                                t-att-disabled="state.loading">
+                            <i class="fa fa-refresh me-1" t-att-class="{'fa-spin': state.loading}" aria-hidden="true"/>
+                            <t t-if="state.loading">Loading</t>
+                            <t t-else="">Apply</t>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ACTION BUTTONS -->
+                <div class="hero-actions" t-if="state.submitted">
+                    <button type="button" class="btn-hero-ghost" t-on-click="onPrint" title="Print A4 Report">
+                        <i class="fa fa-print me-1" aria-hidden="true"/> Print
+                    </button>
+                    <button type="button" class="btn-hero-ghost" t-on-click="onReload" title="Reset Dashboard">
+                        <i class="fa fa-undo me-1" aria-hidden="true"/> Reset
+                    </button>
+                </div>
+                </div>
+            </div>
+
+            <!-- INITIAL WELCOME & DATE SELECTOR STATE -->
+            <div class="welcome-state-container" t-if="!state.submitted">
+                <div class="welcome-filter-card">
+                    <div class="welcome-icon-ring">
+                        <i class="fa fa-bar-chart" aria-hidden="true"/>
+                    </div>
+                    <h3 class="welcome-title">Select Reporting Period</h3>
+                    <p class="welcome-subtitle">
+                        Choose a quick preset or custom date range to generate your live management &amp; financial overview.
+                    </p>
+
+                    <!-- Quick Presets -->
+                    <div class="welcome-presets">
+                        <button type="button" class="btn-welcome-preset" t-on-click="() => this.applyPreset('this_month')">
+                            <i class="fa fa-calendar-check-o me-1" aria-hidden="true"/> This Month
+                        </button>
+                        <button type="button" class="btn-welcome-preset" t-on-click="() => this.applyPreset('last_month')">
+                            <i class="fa fa-history me-1" aria-hidden="true"/> Last Month
+                        </button>
+                        <button type="button" class="btn-welcome-preset" t-on-click="() => this.applyPreset('this_quarter')">
+                            <i class="fa fa-calendar me-1" aria-hidden="true"/> This Quarter
+                        </button>
+                        <button type="button" class="btn-welcome-preset" t-on-click="() => this.applyPreset('this_year')">
+                            <i class="fa fa-globe me-1" aria-hidden="true"/> This Year
+                        </button>
+                    </div>
+
+                    <div class="welcome-divider">
+                        <span>or pick custom dates</span>
+                    </div>
+
+                    <div class="row g-3 text-start">
+                        <div class="col-12 col-md-6">
+                            <label class="welcome-label">Start Date</label>
+                            <input type="date" class="form-control welcome-date-input"
+                                   t-att-value="state.date_from"
+                                   t-on-change="onDateChange('date_from')"/>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="welcome-label">End Date</label>
+                            <input type="date" class="form-control welcome-date-input"
+                                   t-att-value="state.date_to"
+                                   t-on-change="onDateChange('date_to')"/>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <button type="button" class="btn-modern-primary w-100" t-on-click="onSubmit">
+                            <i class="fa fa-line-chart me-2" aria-hidden="true"/> Load Dashboard Overview
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LOADING SKELETON SHIMMER -->
+            <div class="dashboard-content-area" t-if="state.submitted and state.loading">
+                <div class="row g-3 mb-4">
+                    <t t-foreach="[1, 2, 3, 4]" t-as="s" t-key="s">
+                        <div class="col-12 col-sm-6 col-xl-3">
+                            <div class="kpi-card skeleton-card">
+                                <div class="skeleton-line skeleton-sm mb-3"/>
+                                <div class="skeleton-line skeleton-lg mb-2"/>
+                                <div class="skeleton-line skeleton-xs"/>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+                <div class="row g-4">
+                    <div class="col-12 col-lg-6">
+                        <div class="dashboard-card skeleton-card" style="min-height: 360px;">
+                            <div class="skeleton-line skeleton-md mb-4"/>
+                            <div class="skeleton-line mb-3"/>
+                            <div class="skeleton-line mb-3"/>
+                            <div class="skeleton-line mb-3"/>
+                            <div class="skeleton-line mb-3"/>
+                            <div class="skeleton-line skeleton-sm"/>
+                        </div>
+                    </div>
+                    <div class="col-12 col-lg-6">
+                        <div class="dashboard-card skeleton-card" style="min-height: 360px;">
+                            <div class="skeleton-line skeleton-md mb-4"/>
+                            <div class="skeleton-line mb-3"/>
+                            <div class="skeleton-line mb-3"/>
+                            <div class="skeleton-line mb-3"/>
+                            <div class="skeleton-line mb-3"/>
+                            <div class="skeleton-line skeleton-sm"/>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LOADED DASHBOARD BODY: MODERN BENTO ANALYTICS -->
+            <div class="dashboard-content-area" t-if="state.submitted and !state.loading">
+
+                <!-- ROW 1: TOP 4 EXECUTIVE KPI CARDS -->
+                <div class="row g-3 mb-4">
+                    <t t-foreach="kpiCards" t-as="kpi" t-key="kpi.key">
+                        <div class="col-12 col-sm-6 col-xl-3">
+                            <div t-attf-class="kpi-card kpi-tone-#{kpi.tone}">
+                                <div class="kpi-card-top">
+                                    <span class="kpi-label"><t t-esc="kpi.label"/></span>
+                                    <span t-attf-class="kpi-icon-box kpi-icon-#{kpi.tone}">
+                                        <i t-attf-class="fa #{kpi.icon}" aria-hidden="true"/>
+                                    </span>
+                                </div>
+                                <div class="kpi-value">
+                                    <t t-esc="kpi.value"/>
+                                </div>
+                                <div class="kpi-rate-bar" t-if="kpi.progressPct !== null">
+                                    <div class="kpi-rate-track">
+                                        <div t-attf-class="kpi-rate-fill kpi-fill-#{kpi.tone}"
+                                             t-att-style="'width: ' + kpi.progressPct + '%'"/>
+                                    </div>
+                                </div>
+                                <div class="kpi-footer">
+                                    <span class="kpi-sub-text">
+                                        <t t-esc="kpi.subLabel"/>
+                                        <strong t-if="kpi.subValue" class="ms-1"><t t-esc="kpi.subValue"/></strong>
+                                    </span>
+                                    <span t-if="kpi.badge" t-attf-class="kpi-pct-badge kpi-badge-#{kpi.tone}">
+                                        <t t-esc="kpi.badge"/>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+
+                <!-- SECTION VIEW SWITCHER TABS -->
+                <div class="section-tabs-bar mb-4">
+                    <div class="section-tabs-pills">
+                        <button type="button"
+                                t-attf-class="section-tab-btn #{state.activeTab === 'all' ? 'active' : ''}"
+                                t-on-click="() => this.setActiveTab('all')">
+                            <i class="fa fa-th-large me-1" aria-hidden="true"/> Full Overview
+                        </button>
+                        <button type="button"
+                                t-attf-class="section-tab-btn #{state.activeTab === 'financial' ? 'active' : ''}"
+                                t-on-click="() => this.setActiveTab('financial')">
+                            <i class="fa fa-line-chart me-1" aria-hidden="true"/> Financial Analytics
+                        </button>
+                        <button type="button"
+                                t-attf-class="section-tab-btn #{state.activeTab === 'management' ? 'active' : ''}"
+                                t-on-click="() => this.setActiveTab('management')">
+                            <i class="fa fa-users me-1" aria-hidden="true"/> Management Profile
+                        </button>
+                    </div>
+                    <span class="section-status-msg" t-if="state.message">
+                        <i class="fa fa-check-circle me-1 text-success" t-if="hasConcernManagementData" aria-hidden="true"/>
+                        <i class="fa fa-info-circle me-1" t-else="" aria-hidden="true"/>
+                        <t t-esc="state.message"/>
+                    </span>
+                </div>
+
+                <!-- =================================================
+                     FINANCIAL ANALYTICS BENTO SECTION
+                     ================================================= -->
+                <t t-if="state.activeTab === 'all' or state.activeTab === 'financial'">
+
+                    <!-- ROW 2: LIVE INLINE CHARTS (TREND + FINANCIAL MIX DONUT) -->
+                    <div class="row g-4 mb-4">
+                        <!-- LEFT (8 COLS): MONTHLY FINANCIAL TREND CHART -->
+                        <div class="col-12 col-xl-8">
+                            <div class="bento-card h-100">
+                                <div class="bento-card-header">
+                                    <div class="bento-header-left">
+                                        <span class="bento-icon icon-indigo">
+                                            <i class="fa fa-bar-chart" aria-hidden="true"/>
+                                        </span>
+                                        <div>
+                                            <h5 class="bento-title">Monthly Financial Trend</h5>
+                                            <span class="bento-sub">Live monthly comparison from approved &amp; active budgets</span>
+                                        </div>
+                                    </div>
+                                    <div class="bento-header-controls">
+                                        <div class="mini-pill-tabs">
+                                            <button type="button"
+                                                    t-attf-class="mini-tab-btn #{state.trendMode === 'overview' ? 'active' : ''}"
+                                                    t-on-click="() => this.setTrendMode('overview')">Overview</button>
+                                            <button type="button"
+                                                    t-attf-class="mini-tab-btn #{state.trendMode === 'Income' ? 'active' : ''}"
+                                                    t-on-click="() => this.setTrendMode('Income')">Income</button>
+                                            <button type="button"
+                                                    t-attf-class="mini-tab-btn #{state.trendMode === 'Expense' ? 'active' : ''}"
+                                                    t-on-click="() => this.setTrendMode('Expense')">Expense</button>
+                                            <button type="button"
+                                                    t-attf-class="mini-tab-btn #{state.trendMode === 'Net Profit/Loss' ? 'active' : ''}"
+                                                    t-on-click="() => this.setTrendMode('Net Profit/Loss')">Net P/L</button>
+                                        </div>
+                                        <button type="button" class="btn-icon-expand"
+                                                title="Open Interactive Graph Modal"
+                                                t-on-click="() => this.openGraph()">
+                                            <i class="fa fa-expand" aria-hidden="true"/>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="inline-chart-canvas-box">
+                                    <canvas t-ref="inlineTrendChart"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- RIGHT (4 COLS): FINANCIAL MIX DONUT CHART -->
+                        <div class="col-12 col-xl-4">
+                            <div class="bento-card h-100 d-flex flex-column">
+                                <div class="bento-card-header">
+                                    <div class="bento-header-left">
+                                        <span class="bento-icon icon-emerald">
+                                            <i class="fa fa-pie-chart" aria-hidden="true"/>
+                                        </span>
+                                        <div>
+                                            <h5 class="bento-title">Financial Position</h5>
+                                            <span class="bento-sub">Cumulative balance composition</span>
+                                        </div>
+                                    </div>
+                                    <div class="mini-pill-tabs">
+                                        <button type="button"
+                                                t-attf-class="mini-tab-btn #{state.mixMode === 'balance' ? 'active' : ''}"
+                                                t-on-click="() => this.setMixMode('balance')">Balance</button>
+                                        <button type="button"
+                                                t-attf-class="mini-tab-btn #{state.mixMode === 'cashflow' ? 'active' : ''}"
+                                                t-on-click="() => this.setMixMode('cashflow')">AR / AP</button>
+                                    </div>
+                                </div>
+                                <div class="donut-chart-box">
+                                    <canvas t-ref="inlineMixChart"/>
+                                </div>
+                                <div class="donut-legend-list mt-3">
+                                    <t t-foreach="mixLegendItems" t-as="leg" t-key="leg.key">
+                                        <div class="donut-legend-row">
+                                            <div class="donut-legend-label">
+                                                <span class="donut-dot" t-att-style="'background:' + leg.color"/>
+                                                <span><t t-esc="leg.label"/></span>
+                                            </div>
+                                            <span class="donut-legend-val tabular-num"><t t-esc="leg.value"/></span>
+                                        </div>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ROW 3: 3-COLUMN VISUAL BENTO (COLLECTION 3B | PAYMENT 3C | PROFITABILITY 3D) -->
+                    <div class="row g-4 mb-4">
+                        <!-- CARD 3B: COLLECTION & RECEIVABLE -->
+                        <div class="col-12 col-lg-4">
+                            <div class="bento-card h-100">
+                                <div class="bento-card-header compact">
+                                    <div class="bento-header-left">
+                                        <span class="bento-icon icon-emerald">
+                                            <i class="fa fa-arrow-circle-down" aria-hidden="true"/>
+                                        </span>
+                                        <div>
+                                            <h5 class="bento-title">Collection &amp; Receivable</h5>
+                                            <span class="bento-sub">Customer billing vs receipts</span>
+                                        </div>
+                                    </div>
+                                    <span class="bento-rate-pill pill-emerald" t-if="collectionStats.hasData">
+                                        <t t-esc="collectionStats.collectedPct"/>%
+                                    </span>
+                                </div>
+
+                                <!-- Visual Stacked Ratio Bar -->
+                                <div class="stacked-ratio-wrap mb-3">
+                                    <div class="stacked-ratio-bar">
+                                        <div class="ratio-seg seg-emerald"
+                                             t-att-style="'width: ' + collectionStats.collectedPct + '%'"
+                                             title="Collected"/>
+                                        <div class="ratio-seg seg-rose"
+                                             t-att-style="'width: ' + collectionStats.duePct + '%'"
+                                             title="Current Due"/>
+                                    </div>
+                                    <div class="stacked-ratio-labels">
+                                        <span><i class="fa fa-circle text-success me-1"/> Collected (<t t-esc="collectionStats.collectedPct"/>%)</span>
+                                        <span><i class="fa fa-circle text-danger me-1"/> Due (<t t-esc="collectionStats.duePct"/>%)</span>
+                                    </div>
+                                </div>
+
+                                <t t-if="state.table3b.length">
+                                    <t t-foreach="state.table3b" t-as="row" t-key="row_index">
+                                        <div class="metric-kv-list">
+                                            <div class="metric-kv-row">
+                                                <span class="kv-label">Total Invoice</span>
+                                                <span class="kv-val tabular-num"><t t-esc="row.data1"/></span>
+                                            </div>
+                                            <div class="metric-kv-row">
+                                                <span class="kv-label">Invoice Collection</span>
+                                                <span class="kv-val tabular-num financial-positive"><t t-esc="row.data2"/></span>
+                                            </div>
+                                            <div class="metric-kv-row">
+                                                <span class="kv-label">Current Due</span>
+                                                <span class="kv-val tabular-num financial-negative"><t t-esc="row.data3"/></span>
+                                            </div>
+                                            <div class="metric-kv-row">
+                                                <span class="kv-label">Due Collection</span>
+                                                <span class="kv-val tabular-num"><t t-esc="row.data4"/></span>
+                                            </div>
+                                            <div class="metric-kv-row kv-total">
+                                                <span class="kv-label fw-bold">Total Collection</span>
+                                                <span class="kv-val tabular-num text-indigo"><t t-esc="row.data5"/></span>
+                                            </div>
+                                        </div>
+                                    </t>
+                                </t>
+                                <div t-else="" class="no-data-placeholder">No data available</div>
+                            </div>
+                        </div>
+
+                        <!-- CARD 3C: PAYMENT & PAYABLE -->
+                        <div class="col-12 col-lg-4">
+                            <div class="bento-card h-100">
+                                <div class="bento-card-header compact">
+                                    <div class="bento-header-left">
+                                        <span class="bento-icon icon-amber">
+                                            <i class="fa fa-arrow-circle-up" aria-hidden="true"/>
+                                        </span>
+                                        <div>
+                                            <h5 class="bento-title">Payment &amp; Payable</h5>
+                                            <span class="bento-sub">Vendor bills vs disbursements</span>
+                                        </div>
+                                    </div>
+                                    <span class="bento-rate-pill pill-amber" t-if="paymentStats.hasData">
+                                        <t t-esc="paymentStats.paidPct"/>%
+                                    </span>
+                                </div>
+
+                                <!-- Visual Stacked Ratio Bar -->
+                                <div class="stacked-ratio-wrap mb-3">
+                                    <div class="stacked-ratio-bar">
+                                        <div class="ratio-seg seg-amber"
+                                             t-att-style="'width: ' + paymentStats.paidPct + '%'"
+                                             title="Paid"/>
+                                        <div class="ratio-seg seg-rose"
+                                             t-att-style="'width: ' + paymentStats.duePct + '%'"
+                                             title="Current Due"/>
+                                    </div>
+                                    <div class="stacked-ratio-labels">
+                                        <span><i class="fa fa-circle text-warning me-1"/> Paid (<t t-esc="paymentStats.paidPct"/>%)</span>
+                                        <span><i class="fa fa-circle text-danger me-1"/> Due (<t t-esc="paymentStats.duePct"/>%)</span>
+                                    </div>
+                                </div>
+
+                                <t t-if="state.table3c.length">
+                                    <t t-foreach="state.table3c" t-as="row" t-key="row_index">
+                                        <div class="metric-kv-list">
+                                            <div class="metric-kv-row">
+                                                <span class="kv-label">Total Bill</span>
+                                                <span class="kv-val tabular-num"><t t-esc="row.data1"/></span>
+                                            </div>
+                                            <div class="metric-kv-row">
+                                                <span class="kv-label">Bill Payment</span>
+                                                <span class="kv-val tabular-num financial-positive"><t t-esc="row.data2"/></span>
+                                            </div>
+                                            <div class="metric-kv-row">
+                                                <span class="kv-label">Current Due</span>
+                                                <span class="kv-val tabular-num financial-negative"><t t-esc="row.data3"/></span>
+                                            </div>
+                                            <div class="metric-kv-row">
+                                                <span class="kv-label">Due Payment</span>
+                                                <span class="kv-val tabular-num"><t t-esc="row.data4"/></span>
+                                            </div>
+                                            <div class="metric-kv-row kv-total">
+                                                <span class="kv-label fw-bold">Total Payment</span>
+                                                <span class="kv-val tabular-num text-indigo"><t t-esc="row.data5"/></span>
+                                            </div>
+                                        </div>
+                                    </t>
+                                </t>
+                                <div t-else="" class="no-data-placeholder">No data available</div>
+                            </div>
+                        </div>
+
+                        <!-- CARD 3D: PROFITABILITY OVERVIEW -->
+                        <div class="col-12 col-lg-4">
+                            <div class="bento-card h-100">
+                                <div class="bento-card-header compact">
+                                    <div class="bento-header-left">
+                                        <span class="bento-icon icon-purple">
+                                            <i class="fa fa-bullseye" aria-hidden="true"/>
+                                        </span>
+                                        <div>
+                                            <h5 class="bento-title">Profitability Targets</h5>
+                                            <span class="bento-sub">Budget target vs actual performance</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="profitability-cards-stack" t-if="state.table3d.length">
+                                    <t t-foreach="state.table3d" t-as="row" t-key="row.heading">
+                                        <div t-attf-class="prof-mini-card #{row.is_alert ? 'prof-alert' : 'prof-ok'}">
+                                            <div class="prof-mini-top">
+                                                <span class="prof-heading"><t t-esc="row.heading"/></span>
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <span t-attf-class="prof-pct-pill #{row.is_alert ? 'pill-danger' : 'pill-success'}">
+                                                        <t t-esc="row.data3"/>
+                                                    </span>
+                                                    <button type="button"
+                                                            class="btn-prof-chart"
+                                                            title="Inspect Monthly Chart"
+                                                            t-on-click="() => this.openGraph(row)">
+                                                        <i class="fa fa-bar-chart" aria-hidden="true"/>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div class="prof-mini-nums">
+                                                <div>
+                                                    <span class="prof-num-label">Target</span>
+                                                    <span class="prof-num-val tabular-num"><t t-esc="row.data1"/></span>
+                                                </div>
+                                                <div class="text-end">
+                                                    <span class="prof-num-label">Actual</span>
+                                                    <span class="prof-num-val tabular-num fw-bold"><t t-esc="row.data2"/></span>
+                                                </div>
+                                            </div>
+                                            <div class="mini-progress-track w-100 mt-2">
+                                                <div t-attf-class="mini-progress-fill #{row.is_alert ? 'fill-danger' : 'fill-success'}"
+                                                     t-att-style="'width: ' + getProgressWidth(row.data3)"/>
+                                            </div>
+                                        </div>
+                                    </t>
+                                </div>
+                                <div t-else="" class="no-data-placeholder">No budget data available</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ROW 4: 2-COLUMN BENTO (BALANCE SHEET 3E | PAIRED PAYMENTS & DUES 3F) -->
+                    <div class="row g-4 mb-4">
+                        <!-- CARD 3E: BALANCE SHEET & RESERVES -->
+                        <div class="col-12 col-lg-6">
+                            <div class="bento-card h-100">
+                                <div class="bento-card-header compact">
+                                    <div class="bento-header-left">
+                                        <span class="bento-icon icon-indigo">
+                                            <i class="fa fa-balance-scale" aria-hidden="true"/>
+                                        </span>
+                                        <div>
+                                            <h5 class="bento-title">Balance Sheet &amp; Reserves</h5>
+                                            <span class="bento-sub">Cumulative ledger balances up to End Date</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="balance-grid" t-if="state.table3e.length">
+                                    <t t-foreach="state.table3e" t-as="row" t-key="row.heading">
+                                        <div t-attf-class="balance-tile #{isNA(row.name) ? 'is-muted' : ''}">
+                                            <span class="balance-tile-label"><t t-esc="row.heading"/></span>
+                                            <span class="balance-tile-val tabular-num"><t t-esc="row.name"/></span>
+                                        </div>
+                                    </t>
+                                </div>
+                                <div t-else="" class="no-data-placeholder">No data available</div>
+                            </div>
+                        </div>
+
+                        <!-- CARD 3F: PAIRED PAYMENTS vs DUES + RESERVES -->
+                        <div class="col-12 col-lg-6">
+                            <div class="bento-card h-100">
+                                <div class="bento-card-header compact">
+                                    <div class="bento-header-left">
+                                        <span class="bento-icon icon-teal">
+                                            <i class="fa fa-credit-card" aria-hidden="true"/>
+                                        </span>
+                                        <div>
+                                            <h5 class="bento-title">Operational Payments &amp; Dues</h5>
+                                            <span class="bento-sub">Period payments paired with cumulative dues</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="table-card-frame mb-3">
+                                    <table class="modern-table">
+                                        <thead>
+                                            <tr>
+                                                <th style="width: 40%;">Category</th>
+                                                <th class="right-align" style="width: 30%;">Paid (Period)</th>
+                                                <th class="right-align" style="width: 30%;">Due / Payable</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <t t-foreach="pairedTable3f" t-as="item" t-key="item.key">
+                                                <tr>
+                                                    <td class="fw-semibold">
+                                                        <i t-attf-class="fa #{item.icon} me-2 text-muted" aria-hidden="true"/>
+                                                        <t t-esc="item.label"/>
+                                                    </td>
+                                                    <td t-attf-class="right-align tabular-num #{isNA(item.paid) ? 'muted-na' : 'value-highlight financial-positive'}">
+                                                        <t t-esc="item.paid"/>
+                                                    </td>
+                                                    <td t-attf-class="right-align tabular-num #{isNA(item.due) ? 'muted-na' : 'value-highlight financial-negative'}">
+                                                        <t t-esc="item.due"/>
+                                                    </td>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div class="row g-2">
+                                    <t t-foreach="reserveTable3f" t-as="res" t-key="res.key">
+                                        <div class="col-12 col-sm-6">
+                                            <div t-attf-class="reserve-mini-tile #{isNA(res.value) ? 'is-muted' : ''}">
+                                                <span class="reserve-mini-label">
+                                                    <i t-attf-class="fa #{res.icon} me-1" aria-hidden="true"/>
+                                                    <t t-esc="res.label"/>
+                                                </span>
+                                                <span class="reserve-mini-val tabular-num"><t t-esc="res.value"/></span>
+                                            </div>
+                                        </div>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+
+                <!-- =================================================
+                     ROW 5: FULL-WIDTH EXECUTIVE MANAGEMENT PROFILE
+                     ================================================= -->
+                <t t-if="state.activeTab === 'all' or state.activeTab === 'management'">
+                    <div class="bento-card mb-4">
+                        <div class="bento-card-header">
+                            <div class="bento-header-left">
+                                <span class="bento-icon icon-indigo">
+                                    <i class="fa fa-building-o" aria-hidden="true"/>
+                                </span>
+                                <div>
+                                    <h5 class="bento-title">Concern Management Ambience</h5>
+                                    <span class="bento-sub">Headcount, leadership hierarchy, coordinators, digital assets &amp; remarks</span>
+                                </div>
+                            </div>
+                            <button type="button" class="btn-subtle-action" t-on-click="openCreateConcernData">
+                                <i class="fa fa-plus me-1" aria-hidden="true"/> Add Concern Data
+                            </button>
+                        </div>
+
+                        <t t-if="hasConcernManagementData">
+                            <!-- 8 MINI EXECUTIVE STAT TILES -->
+                            <div class="mgmt-stats-grid mb-4">
+                                <t t-foreach="managementStats" t-as="st" t-key="st.key">
+                                    <div t-attf-class="mgmt-stat-tile #{isNA(st.value) ? 'is-muted' : ''}">
+                                        <span t-attf-class="mgmt-stat-icon kpi-icon-#{st.tone}">
+                                            <i t-attf-class="fa #{st.icon}" aria-hidden="true"/>
+                                        </span>
+                                        <div class="mgmt-stat-body">
+                                            <span class="mgmt-stat-val"><t t-esc="st.value"/></span>
+                                            <span class="mgmt-stat-lbl"><t t-esc="st.label"/></span>
+                                        </div>
+                                    </div>
+                                </t>
+                            </div>
+
+                            <!-- LEADERSHIP HIERARCHY STRIP -->
+                            <div class="sub-section-heading mb-2">
+                                <i class="fa fa-sitemap me-2" aria-hidden="true"/> Leadership Hierarchy
+                            </div>
+                            <div class="row g-3 mb-4">
+                                <t t-foreach="leadershipTiers" t-as="ldr" t-key="ldr.key">
+                                    <div class="col-12 col-sm-6 col-lg-3">
+                                        <div class="leader-card">
+                                            <div t-attf-class="leader-avatar kpi-icon-#{ldr.tone}">
+                                                <t t-esc="ldr.initials"/>
+                                            </div>
+                                            <div class="leader-info">
+                                                <span class="leader-role"><t t-esc="ldr.role"/></span>
+                                                <span class="leader-name"><t t-esc="ldr.name"/></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </t>
+                            </div>
+
+                            <!-- SUPPORT TEAM + DIGITAL LINKS & REMARKS -->
+                            <div class="row g-4">
+                                <!-- LEFT (7 COLS): COORDINATORS & OPERATIONS -->
+                                <div class="col-12 col-lg-7">
+                                    <div class="sub-section-heading mb-2">
+                                        <i class="fa fa-id-badge me-2" aria-hidden="true"/> Coordinators, Support &amp; Governance
+                                    </div>
+                                    <div class="support-grid">
+                                        <t t-foreach="supportTeam" t-as="sup" t-key="sup.key">
+                                            <div class="support-item">
+                                                <span class="support-label"><t t-esc="sup.label"/></span>
+                                                <span t-attf-class="support-val #{isNA(sup.value) ? 'muted-na' : ''}">
+                                                    <t t-esc="sup.value"/>
+                                                </span>
+                                            </div>
+                                        </t>
+                                    </div>
+                                </div>
+
+                                <!-- RIGHT (5 COLS): DIGITAL LINKS + INLINE REMARKS -->
+                                <div class="col-12 col-lg-5">
+                                    <div class="sub-section-heading mb-2">
+                                        <i class="fa fa-external-link me-2" aria-hidden="true"/> Digital Assets &amp; Portals
+                                    </div>
+                                    <div class="digital-links-dock mb-4">
+                                        <t t-foreach="digitalLinks" t-as="lnk" t-key="lnk.key">
+                                            <a t-if="lnk.url"
+                                               t-att-href="lnk.url"
+                                               target="_blank" rel="noopener noreferrer"
+                                               t-attf-class="digital-link-chip link-pill-#{lnk.tone}">
+                                                <i t-attf-class="fa #{lnk.icon} me-1" aria-hidden="true"/>
+                                                <t t-esc="lnk.label"/>
+                                            </a>
+                                            <span t-else="" class="digital-link-chip is-disabled">
+                                                <i t-attf-class="fa #{lnk.icon} me-1" aria-hidden="true"/>
+                                                <t t-esc="lnk.label"/>
+                                            </span>
+                                        </t>
+                                    </div>
+
+                                    <div class="sub-section-heading mb-2">
+                                        <i class="fa fa-commenting-o me-2" aria-hidden="true"/> Remarks &amp; Compliance Notes
+                                    </div>
+                                    <div class="remarks-inline-box">
+                                        <div class="remark-head-card mb-2">
+                                            <span class="remark-box-title">Concern Head Remarks</span>
+                                            <p class="remark-box-text mb-0">
+                                                <t t-esc="formatDisplayValue(state.table2 ? state.table2.concern_head_remarks : '')"/>
+                                            </p>
+                                        </div>
+                                        <t t-set="compRemarks" t-value="state.table2 ? parseRemarks(state.table2.compliance_remarks) : []"/>
+                                        <div class="remark-comp-card">
+                                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                                <span class="remark-box-title mb-0">Compliance Cell Remarks</span>
+                                                <span class="remarks-count-badge"><t t-esc="compRemarks.length"/></span>
+                                            </div>
+                                            <div class="remarks-timeline" t-if="compRemarks.length">
+                                                <t t-foreach="compRemarks" t-as="item" t-key="item.key">
+                                                    <div class="remarks-timeline-item">
+                                                        <span class="remarks-date" t-if="item.date"><t t-esc="item.date"/></span>
+                                                        <span class="remark-item-text"><t t-esc="item.text"/></span>
+                                                    </div>
+                                                </t>
+                                            </div>
+                                            <p t-else="" class="muted-na mb-0">No compliance remarks recorded for this period.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+
+                        <!-- SMART EMPTY STATE WHEN NO CONCERN DATA EXISTS -->
+                        <div t-else="" class="mgmt-empty-banner">
+                            <div class="mgmt-empty-left">
+                                <span class="mgmt-empty-icon">
+                                    <i class="fa fa-folder-open-o" aria-hidden="true"/>
+                                </span>
+                                <div>
+                                    <h6 class="mb-1 fw-bold text-dark">No Concern Management Data for Selected Period</h6>
+                                    <p class="mb-0 text-muted small">
+                                        Add an active Concern Data record with a date inside <strong><t t-esc="state.date_from"/> – <t t-esc="state.date_to"/></strong> to display leadership, headcount, digital links, and remarks here.
+                                    </p>
+                                </div>
+                            </div>
+                            <button type="button" class="btn-modern-primary btn-sm-cta" t-on-click="openCreateConcernData">
+                                <i class="fa fa-plus-circle me-1" aria-hidden="true"/> Create Concern Data
+                            </button>
+                        </div>
+                    </div>
+                </t>
+
+            </div>
+
+            <!-- ALL-IN-ONE INTERACTIVE GRAPH MODAL -->
+            <div t-if="state.showGraph" t-portal="'body'" class="graph-modal-backdrop" t-on-click="onBackdropClick">
+                <div class="graph-modal-dialog">
+                    <div class="graph-modal-content">
+                        <div class="modal-header modal-header-modern">
+                            <div>
+                                <h5 class="modal-title mb-0"><t t-esc="state.graphTitle"/></h5>
+                                <small class="text-muted">Monthly Target vs Actual comparison</small>
+                            </div>
+                            <button type="button" class="btn-close" t-on-click="closeGraph" aria-label="Close"/>
+                        </div>
+
+                        <div class="modal-body modal-body-modern">
+                            <!-- Metric Switcher Tabs inside Modal -->
+                            <div class="graph-modal-controls">
+                                <div class="graph-type-tabs">
+                                    <t t-foreach="graphTypes" t-as="gType" t-key="gType">
+                                        <button type="button"
+                                                t-attf-class="graph-tab-pill #{state.currentGraphType === gType ? 'active' : ''}"
+                                                t-on-click="() => this.switchGraphType(gType)">
+                                            <t t-esc="gType"/>
+                                        </button>
+                                    </t>
+                                </div>
+
+                                <div class="graph-date-controls">
+                                    <input type="date" class="form-control graph-date-input"
+                                           t-att-value="state.graph_date_from"
+                                           t-on-change="onDateChange('graph_date_from')"/>
+                                    <span class="text-muted small fw-semibold">to</span>
+                                    <input type="date" class="form-control graph-date-input"
+                                           t-att-value="state.graph_date_to"
+                                           t-on-change="onDateChange('graph_date_to')"/>
+                                    <button type="button" class="btn-modal-apply"
+                                            t-on-click="updateGraph"
+                                            t-att-disabled="state.graphLoading">
+                                        <i class="fa fa-refresh me-1" t-att-class="{'fa-spin': state.graphLoading}" aria-hidden="true"/>
+                                        <t t-if="state.graphLoading">Loading</t>
+                                        <t t-else="">Apply</t>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="graph-canvas-wrapper">
+                                <canvas id="progressChart" t-ref="progressChart" style="height:100%; width: 100%;"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div> <!-- End of .dashboard-wrapper -->
+
+        <!-- PRINT ONLY CORPORATE EXECUTIVE A4 LAYOUT -->
+        <div class="print-only-layout">
+            <table class="print-container-table">
+                <!-- Repeating Corporate Header on Every Page -->
+                <thead>
+                    <tr>
+                        <td>
+                            <div class="print-corp-header">
+                                <div class="print-corp-brand">
+                                    <img t-if="state.company_id"
+                                         t-attf-src="/web/image/res.company/#{state.company_id}/logo"
+                                         alt="Company Logo"
+                                         class="print-company-logo"
+                                         onerror="this.style.display='none'"/>
+                                    <div class="print-brand-text">
+                                        <h1 class="print-company-name"><t t-esc="state.company_name"/></h1>
+                                        <p class="print-company-address" t-if="state.company_address">
+                                            <t t-esc="state.company_address"/>
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="print-corp-meta">
+                                    <div class="print-report-badge">Concern Executive Report</div>
+                                    <t t-if="state.submitted">
+                                        <div class="print-period-year">Year of <t t-esc="state.year"/></div>
+                                        <div class="print-period-range">
+                                            <t t-esc="state.from_date_formatted"/> – <t t-esc="state.to_date_formatted"/>
+                                        </div>
+                                    </t>
+                                    <div class="print-datetime">Printed: <t t-esc="state.print_datetime"/></div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                </thead>
+
+                <!-- Main Report Body -->
+                <tbody>
+                    <tr>
+                        <td>
+                            <div class="print-body">
+
+                                <!-- 4-BOX EXECUTIVE KPI SUMMARY STRIP -->
+                                <div class="print-kpi-strip" t-if="state.submitted">
+                                    <t t-foreach="kpiCards" t-as="kpi" t-key="kpi.key">
+                                        <div t-attf-class="print-kpi-box print-kpi-#{kpi.tone}">
+                                            <div class="print-kpi-label"><t t-esc="kpi.label"/></div>
+                                            <div class="print-kpi-value"><t t-esc="kpi.value"/></div>
+                                            <div class="print-kpi-sub">
+                                                <t t-esc="kpi.subLabel"/>
+                                                <strong t-if="kpi.subValue"> <t t-esc="kpi.subValue"/></strong>
+                                                <span t-if="kpi.badge" class="print-kpi-pct"> (<t t-esc="kpi.badge"/>)</span>
+                                            </div>
+                                        </div>
+                                    </t>
+                                </div>
+
+                                <!-- BALANCED 2-COLUMN LAYOUT -->
+                                <div class="print-row">
+                                    <!-- LEFT COLUMN: CONCERN MANAGEMENT AMBIENCE -->
+                                    <div class="print-col-left">
+                                        <div class="print-section-title">Concern Management Ambience</div>
+
+                                        <!-- Table 1: Management Summary -->
+                                        <div class="print-table-title">Management Summary</div>
+                                        <table class="print-table left-col-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Superintend</th>
+                                                    <th class="right-align">Responsible</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <t t-if="state.submitted and state.table1.length">
+                                                    <t t-foreach="state.table1" t-as="row" t-key="row.heading">
+                                                        <tr>
+                                                            <td><t t-esc="row.heading"/></td>
+                                                            <td class="right-align print-val-strong"><t t-esc="formatDisplayValue(row.name)"/></td>
+                                                        </tr>
+                                                    </t>
+                                                </t>
+                                                <t t-else="">
+                                                    <tr><td colspan="2" class="center-align print-muted">No data available</td></tr>
+                                                </t>
+                                            </tbody>
+                                        </table>
+
+                                        <!-- Table 2: Organizational Info -->
+                                        <div class="print-table-title">Organizational Info</div>
+                                        <table class="print-table left-col-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Superintend</th>
+                                                    <th class="right-align">Details</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <t t-if="state.submitted and state.table2">
+                                                    <tr>
+                                                        <td>1st Tier Leader</td>
+                                                        <td class="right-align print-val-strong"><t t-esc="formatDisplayValue(state.table2.first_tier_leader)"/></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>2nd Tier Leader</td>
+                                                        <td class="right-align print-val-strong"><t t-esc="formatDisplayValue(state.table2.second_tier_leader)"/></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>3rd Tier Leader</td>
+                                                        <td class="right-align print-val-strong"><t t-esc="formatDisplayValue(state.table2.third_tier_leader)"/></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Organizational SOP</td>
+                                                        <td class="right-align print-url-cell"><t t-esc="formatDisplayValue(state.table2.organizational_sop)"/></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Report Submission</td>
+                                                        <td class="right-align print-val-strong"><t t-esc="formatDisplayValue(state.table2.report_submission)"/></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Website Link</td>
+                                                        <td class="right-align print-url-cell"><t t-esc="formatDisplayValue(state.table2.website_link)"/></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Facebook Page</td>
+                                                        <td class="right-align print-url-cell"><t t-esc="formatDisplayValue(state.table2.fb_page)"/></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Wiki Link</td>
+                                                        <td class="right-align print-url-cell"><t t-esc="formatDisplayValue(state.table2.wiki_link)"/></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>ERP / SmartEdu Link</td>
+                                                        <td class="right-align print-url-cell"><t t-esc="formatDisplayValue(state.table2.erp_link)"/></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Concern Head Remarks</td>
+                                                        <td class="right-align"><t t-esc="formatDisplayValue(state.table2.concern_head_remarks)"/></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Total Lead / Inquiry</td>
+                                                        <td class="right-align print-val-strong"><t t-esc="formatDisplayValue(state.table2.total_lead)"/></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Total Admission / Sales</td>
+                                                        <td class="right-align print-val-strong"><t t-esc="formatDisplayValue(state.table2.total_sales)"/></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Decision Implemented</td>
+                                                        <td class="right-align print-val-strong"><t t-esc="formatDisplayValue(state.table2.decision_implemented)"/></td>
+                                                    </tr>
+                                                </t>
+                                                <t t-else="">
+                                                    <tr><td colspan="2" class="center-align print-muted">No data available</td></tr>
+                                                </t>
+                                            </tbody>
+                                        </table>
+
+                                        <!-- Compliance Cell Remarks -->
+                                        <t t-set="printCompRemarks" t-value="state.table2 ? parseRemarks(state.table2.compliance_remarks) : []"/>
+                                        <div class="print-remarks-section" t-if="state.submitted and printCompRemarks.length">
+                                            <div class="print-table-title">Compliance Cell Remarks</div>
+                                            <table class="print-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th style="width: 26%;">Date</th>
+                                                        <th style="width: 74%;">Remark</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <t t-foreach="printCompRemarks" t-as="item" t-key="item.key">
+                                                        <tr>
+                                                            <td class="print-val-strong"><t t-esc="item.date or '—'"/></td>
+                                                            <td><t t-esc="item.text"/></td>
+                                                        </tr>
+                                                    </t>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+
+                                    <!-- RIGHT COLUMN: CONCERN FINANCIAL STATE -->
+                                    <div class="print-col-right">
+                                        <div class="print-section-title">Concern Financial State</div>
+
+                                        <!-- Table 3A (Balance) -->
+                                        <div class="print-table-title">Balance</div>
+                                        <table class="print-table right-col-table-two-cols">
+                                            <thead>
+                                                <tr>
+                                                    <th>Head</th>
+                                                    <th class="right-align">Amount</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <t t-if="state.submitted and state.table3a.length">
+                                                    <t t-foreach="state.table3a" t-as="row" t-key="row.heading">
+                                                        <tr class="print-summary-row">
+                                                            <td class="print-val-strong"><t t-esc="row.heading"/></td>
+                                                            <td class="right-align print-num print-val-accent"><t t-esc="row.name"/></td>
+                                                        </tr>
+                                                    </t>
+                                                </t>
+                                                <t t-else="">
+                                                    <tr><td colspan="2" class="center-align print-muted">No data available</td></tr>
+                                                </t>
+                                            </tbody>
+                                        </table>
+
+                                        <!-- Table 3B (Collection & Receivable Status) -->
+                                        <div class="print-table-title">Collection &amp; Receivable Status</div>
+                                        <table class="print-table right-col-table-two-cols">
+                                            <thead>
+                                                <tr>
+                                                    <th>Head</th>
+                                                    <th class="right-align">Amount</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <t t-if="state.submitted and state.table3b.length">
+                                                    <t t-foreach="state.table3b" t-as="row" t-key="row_index">
+                                                        <tr>
+                                                            <td>Total Invoice</td>
+                                                            <td class="right-align print-num"><t t-esc="row.data1"/></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>Invoice Collection</td>
+                                                            <td class="right-align print-num print-pos"><t t-esc="row.data2"/></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>Current Due</td>
+                                                            <td class="right-align print-num print-neg"><t t-esc="row.data3"/></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>Due Collection</td>
+                                                            <td class="right-align print-num"><t t-esc="row.data4"/></td>
+                                                        </tr>
+                                                        <tr class="print-summary-row">
+                                                            <td class="print-val-strong">Total Collection</td>
+                                                            <td class="right-align print-num print-val-accent"><t t-esc="row.data5"/></td>
+                                                        </tr>
+                                                    </t>
+                                                </t>
+                                                <t t-else="">
+                                                    <tr><td colspan="2" class="center-align print-muted">No data available</td></tr>
+                                                </t>
+                                            </tbody>
+                                        </table>
+
+                                        <!-- Table 3C (Payment & Payable Status) -->
+                                        <div class="print-table-title">Payment &amp; Payable Status</div>
+                                        <table class="print-table right-col-table-two-cols">
+                                            <thead>
+                                                <tr>
+                                                    <th>Head</th>
+                                                    <th class="right-align">Amount</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <t t-if="state.submitted and state.table3c.length">
+                                                    <t t-foreach="state.table3c" t-as="row" t-key="row_index">
+                                                        <tr>
+                                                            <td>Total Bill</td>
+                                                            <td class="right-align print-num"><t t-esc="row.data1"/></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>Bill Payment</td>
+                                                            <td class="right-align print-num print-pos"><t t-esc="row.data2"/></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>Current Due</td>
+                                                            <td class="right-align print-num print-neg"><t t-esc="row.data3"/></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td>Due Payment</td>
+                                                            <td class="right-align print-num"><t t-esc="row.data4"/></td>
+                                                        </tr>
+                                                        <tr class="print-summary-row">
+                                                            <td class="print-val-strong">Total Payment</td>
+                                                            <td class="right-align print-num print-val-accent"><t t-esc="row.data5"/></td>
+                                                        </tr>
+                                                    </t>
+                                                </t>
+                                                <t t-else="">
+                                                    <tr><td colspan="2" class="center-align print-muted">No data available</td></tr>
+                                                </t>
+                                            </tbody>
+                                        </table>
+
+                                        <!-- Table 3D (Monthly Overview) -->
+                                        <div class="print-table-title">Profitability Overview (Budget vs Actual)</div>
+                                        <table class="print-table right-col-table-four-cols">
+                                            <thead>
+                                                <tr>
+                                                    <th>Profitability</th>
+                                                    <th class="right-align">Target</th>
+                                                    <th class="right-align">Actual</th>
+                                                    <th class="right-align">%</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <t t-if="state.submitted and state.table3d.length">
+                                                    <t t-foreach="state.table3d" t-as="row" t-key="row.heading">
+                                                        <tr t-att-class="row.heading === 'Net Profit/Loss' ? 'print-summary-row' : ''">
+                                                            <td class="print-val-strong"><t t-esc="row.heading"/></td>
+                                                            <td class="right-align print-num"><t t-esc="row.data1"/></td>
+                                                            <td class="right-align print-num"><t t-esc="row.data2"/></td>
+                                                            <td t-attf-class="right-align print-num #{row.is_alert ? 'print-neg' : 'print-pos'}">
+                                                                <t t-esc="row.data3"/>
+                                                            </td>
+                                                        </tr>
+                                                    </t>
+                                                </t>
+                                                <t t-else="">
+                                                    <tr><td colspan="4" class="center-align print-muted">No data available</td></tr>
+                                                </t>
+                                            </tbody>
+                                        </table>
+
+                                        <!-- Table 3E (Finance Summary) -->
+                                        <div class="print-table-title">Finance Summary</div>
+                                        <table class="print-table right-col-table-two-cols">
+                                            <thead>
+                                                <tr>
+                                                    <th>Head</th>
+                                                    <th class="right-align">Amount</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <t t-if="state.submitted and state.table3e.length">
+                                                    <t t-foreach="state.table3e" t-as="row" t-key="row.heading">
+                                                        <tr>
+                                                            <td><t t-esc="row.heading"/></td>
+                                                            <td class="right-align print-num print-val-strong"><t t-esc="row.name"/></td>
+                                                        </tr>
+                                                    </t>
+                                                </t>
+                                                <t t-else="">
+                                                    <tr><td colspan="2" class="center-align print-muted">No data available</td></tr>
+                                                </t>
+                                            </tbody>
+                                        </table>
+
+                                        <!-- Table 3F (Other Payments / Liabilities) -->
+                                        <div class="print-table-title">Other Payments &amp; Liabilities</div>
+                                        <table class="print-table right-col-table-two-cols">
+                                            <thead>
+                                                <tr>
+                                                    <th>Head</th>
+                                                    <th class="right-align">Amount</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <t t-if="state.submitted and state.table3f.length">
+                                                    <t t-foreach="state.table3f" t-as="row" t-key="row.heading">
+                                                        <tr>
+                                                            <td><t t-esc="row.heading"/></td>
+                                                            <td class="right-align print-num print-val-strong"><t t-esc="row.name"/></td>
+                                                        </tr>
+                                                    </t>
+                                                </t>
+                                                <t t-else="">
+                                                    <tr><td colspan="2" class="center-align print-muted">No data available</td></tr>
+                                                </t>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <!-- CORPORATE SIGNATURE BLOCK -->
+                                <div class="print-signature-block" t-if="state.submitted">
+                                    <div class="print-sig-col">
+                                        <div class="print-sig-line"/>
+                                        <div class="print-sig-title">Prepared By</div>
+                                        <div class="print-sig-sub"><t t-esc="state.printed_by or 'Officer / Coordinator'"/></div>
+                                    </div>
+                                    <div class="print-sig-col">
+                                        <div class="print-sig-line"/>
+                                        <div class="print-sig-title">Accounts / Finance</div>
+                                        <div class="print-sig-sub">Checked &amp; Verified</div>
+                                    </div>
+                                    <div class="print-sig-col">
+                                        <div class="print-sig-line"/>
+                                        <div class="print-sig-title">Concern Head / Approved By</div>
+                                        <div class="print-sig-sub">Authorized Signature</div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+
+                <!-- Repeating Clean Footer on Every Page -->
+                <tfoot>
+                    <tr>
+                        <td>
+                            <div class="print-corp-footer">
+                                <span class="print-footer-left"><t t-esc="state.company_website or state.company_name"/></span>
+                                <span class="print-footer-center">Concern Performance &amp; Financial Overview · Internal Management Report</span>
+                                <span class="print-footer-right"><t t-esc="state.print_datetime"/></span>
+                            </div>
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </t>
+</templates>

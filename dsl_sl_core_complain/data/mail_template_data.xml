@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- 1. Complain Created - To Complainant (User) -->
+        <record id="email_template_core_complain_user" model="mail.template">
+            <field name="name">Core Complain Logged: Complainant</field>
+            <field name="model_id" ref="model_dsl_sl_core_complain"/>
+            <field name="subject">Complaint Request Received - {{ object.name }}</field>
+            <field name="email_to">{{ object.user_id.partner_id.email }}</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 20px; font-family: 'Inter', 'Segoe UI', Arial, sans-serif; background-color: #f4f6fa;">
+                    <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                        <div style="background-color: #dc3545; padding: 20px; text-align: center;">
+                            <h2 style="color: #ffffff; margin: 0; font-size: 20px;">Complaint Logged Successfully</h2>
+                        </div>
+                        <div style="padding: 30px; color: #333333; font-size: 14px; line-height: 1.6;">
+                            <p>Dear
+                                <strong>
+                                    <t t-out="object.user_id.name or ''"/>
+                                </strong>
+                                ,
+                            </p>
+                            <p>Your complaint (
+                                <strong>
+                                    <t t-out="object.name or ''"/>
+                                </strong>
+                                ) has been successfully logged.
+                            </p>
+
+                            <div style="background-color: #f8f9fa; border-left: 4px solid #dc3545; padding: 15px; margin: 20px 0;">
+                                <strong>Complaint ID:</strong>
+                                <t t-out="object.code or ''"/>
+                                <br/>
+                                <strong>Category:</strong>
+                                <t t-out="object.complain_category_id.name or ''"/>
+                                <br/>
+                                <strong>Smart Living:</strong>
+                                <t t-out="object.sl_id.name or 'N/A'"/>
+                                <br/>
+                                <strong>Room:</strong>
+                                <t t-out="object.room_id.name or 'N/A'"/>
+                                <br/>
+                                <strong>Status:</strong>
+                                Submitted &amp; New
+                            </div>
+
+                            <p>We take your feedback seriously. The responsible Smart Living officer will review this shortly.</p>
+
+                            <div style="text-align: center; margin-top: 30px;">
+                                <a t-attf-href="{{ object.get_base_url() }}/web#id={{ object.id }}&amp;model={{ object._name }}&amp;view_type=form"
+                                   style="background-color: #dc3545; color: #ffffff; padding: 12px 25px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block;">
+                                    View Complaint
+                                </a>
+                            </div>
+                        </div>
+                        <div style="background-color: #f8f9fa; padding: 15px; text-align: center; font-size: 12px; color: #777777; border-top: 1px solid #eeeeee;">
+                            <p style="margin: 0;">This is an automated message from the Smart Living System.</p>
+                        </div>
+                    </div>
+                </div>
+            </field>
+            <field name="auto_delete" eval="False"/>
+        </record>
+
+        <!-- 2. Complain Created - To Responsible Officers -->
+        <record id="email_template_core_complain_officer" model="mail.template">
+            <field name="name">Core Complain Logged: Responsible Users</field>
+            <field name="model_id" ref="model_dsl_sl_core_complain"/>
+            <field name="subject">New Complaint Logged - {{ object.name }}</field>
+            <field name="email_to">{{ ','.join(object.responsible_user_ids.mapped('email')) }}</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 20px; font-family: 'Inter', 'Segoe UI', Arial, sans-serif; background-color: #f4f6fa;">
+                    <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                        <div style="background-color: #ffc107; padding: 20px; text-align: center;">
+                            <h2 style="color: #343a40; margin: 0; font-size: 20px;">Action Required: New Complaint</h2>
+                        </div>
+                        <div style="padding: 30px; color: #333333; font-size: 14px; line-height: 1.6;">
+                            <p>Dear Responsible User,</p>
+                            <p>A new complaint has been submitted by
+                                <strong>
+                                    <t t-out="object.user_id.name or ''"/>
+                                </strong>
+                                .
+                            </p>
+
+                            <div style="background-color: #f8f9fa; border-left: 4px solid #ffc107; padding: 15px; margin: 20px 0;">
+                                <strong>Complaint ID:</strong>
+                                <t t-out="object.code or ''"/>
+                                <br/>
+                                <strong>Title:</strong>
+                                <t t-out="object.name or ''"/>
+                                <br/>
+                                <strong>Category:</strong>
+                                <t t-out="object.complain_category_id.name or ''"/>
+                                <br/>
+                                <strong>Smart Living:</strong>
+                                <t t-out="object.sl_id.name or 'N/A'"/>
+                                <br/>
+                                <strong>Room:</strong>
+                                <t t-out="object.room_id.name or 'N/A'"/>
+                            </div>
+
+                            <p>Please review the details of the complaint and take the necessary actions.</p>
+
+                            <div style="text-align: center; margin-top: 30px;">
+                                <a t-attf-href="{{ object.get_base_url() }}/web#id={{ object.id }}&amp;model={{ object._name }}&amp;view_type=form"
+                                   style="background-color: #ffc107; color: #343a40; padding: 12px 25px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block;">
+                                    Review Complaint
+                                </a>
+                            </div>
+                        </div>
+                        <div style="background-color: #f8f9fa; padding: 15px; text-align: center; font-size: 12px; color: #777777; border-top: 1px solid #eeeeee;">
+                            <p style="margin: 0;">This is an automated message from the Smart Living System.</p>
+                        </div>
+                    </div>
+                </div>
+            </field>
+            <field name="auto_delete" eval="False"/>
+        </record>
+
+        <!-- 3. Complain Status Updated - To Complainant (User) -->
+        <record id="email_template_core_complain_status" model="mail.template">
+            <field name="name">Core Complain Status Updated: Complainant</field>
+            <field name="model_id" ref="model_dsl_sl_core_complain"/>
+            <field name="subject">Complaint Status Update - {{ object.code }}</field>
+            <field name="email_to">{{ object.user_id.partner_id.email }}</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 20px; font-family: 'Inter', 'Segoe UI', Arial, sans-serif; background-color: #f4f6fa;">
+                    <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                        <div style="background-color: #28a745; padding: 20px; text-align: center;">
+                            <h2 style="color: #ffffff; margin: 0; font-size: 20px;">Complaint Status Updated</h2>
+                        </div>
+                        <div style="padding: 30px; color: #333333; font-size: 14px; line-height: 1.6;">
+                            <p>Dear
+                                <strong>
+                                    <t t-out="object.user_id.name or ''"/>
+                                </strong>
+                                ,
+                            </p>
+                            <p>The status of your complaint (
+                                <strong>
+                                    <t t-out="object.name or ''"/>
+                                </strong>
+                                ) has been updated.
+                            </p>
+
+                            <div style="background-color: #f8f9fa; border-left: 4px solid #28a745; padding: 15px; margin: 20px 0;">
+                                <strong>Complaint ID:</strong>
+                                <t t-out="object.code or ''"/>
+                                <br/>
+                                <strong>New Status:</strong>
+                                <t t-out="dict(object.fields_get(allfields=['state'])['state']['selection']).get(object.state) or ''"/>
+                                <t t-if="object.response_note">
+                                    <br/>
+                                    <strong>Response Note:</strong>
+                                    <t t-out="object.response_note or ''"/>
+                                </t>
+                            </div>
+
+                            <p>Thank you for your patience as we worked on resolving this issue.</p>
+
+                            <div style="text-align: center; margin-top: 30px;">
+                                <a t-attf-href="{{ object.get_base_url() }}/web#id={{ object.id }}&amp;model={{ object._name }}&amp;view_type=form"
+                                   style="background-color: #28a745; color: #ffffff; padding: 12px 25px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block;">
+                                    View Status
+                                </a>
+                            </div>
+                        </div>
+                        <div style="background-color: #f8f9fa; padding: 15px; text-align: center; font-size: 12px; color: #777777; border-top: 1px solid #eeeeee;">
+                            <p style="margin: 0;">This is an automated message from the Smart Living System.</p>
+                        </div>
+                    </div>
+                </div>
+            </field>
+            <field name="auto_delete" eval="False"/>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Define the Client Action -->
+    <record id="action_dsl_hr_dashboard" model="ir.actions.client">
+        <field name="name">HR Dashboard</field>
+        <field name="tag">dsl_hr_dashboard_action</field>
+    </record>
+
+    <!-- Top level menu -->
+    <menuitem id="menu_dsl_hr_dashboard_root" 
+              name="HR Dashboard" 
+              groups="hr.group_hr_manager,base.group_erp_manager"
+              sequence="-99"
+              web_icon="dsl_hr_dashboard,static/description/icon.png"/>
+
+    <!-- Sub menu triggering the action -->
+    <menuitem id="menu_dsl_hr_dashboard_main" 
+              name="Dashboard" 
+              parent="menu_dsl_hr_dashboard_root" 
+              action="action_dsl_hr_dashboard" 
+              sequence="1"/>
+</odoo>

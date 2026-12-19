@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <data>
+        <record id="diu_employee_contract_inherit" model="ir.ui.view">
+            <field name="name">hr.contract.view.form.inherit.diu</field>
+            <field name="model">hr.contract</field>
+            <field name="inherit_id" ref="hr_contract.hr_contract_view_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//group[@name='top_info_right']" position="inside">
+                    <field name="payment_type"/>
+                    <field name="bank_account_id" invisible="payment_type in ('cash', 'cheque')"/>
+                </xpath>
+
+                <xpath expr="//group[@name='salary_info']" position="inside">
+                    <group string="Salary Increment" name="increment">
+                        <label for="salary_increment1"/>
+                        <div class="o_row">
+                            <field name="salary_increment1" nolabel="1"/>
+                        </div>
+                        <label for="salary_increment2"/>
+                        <div class="o_row">
+                            <field name="salary_increment2" nolabel="1"/>
+                        </div>
+                    </group>
+                    <group string="Salary Deduction" name="deduction">
+                        <label for="pf"/>
+                        <div class="o_row">
+                            <field name="pf" nolabel="1"/>
+                        </div>
+                        <label for="cpl"/>
+                        <div class="o_row">
+                            <field name="cpl" nolabel="1"/>
+                        </div>
+                        <label for="sd"/>
+                        <div class="o_row">
+                            <field name="sd" nolabel="1"/>
+                        </div>
+                        <label for="adv"/>
+                        <div class="o_row">
+                            <field name="adv" nolabel="1"/>
+                        </div>
+                        <label for="tax"/>
+                        <div class="o_row">
+                            <field name="tax" nolabel="1"/>
+                        </div>
+                        <label for="gl"/>
+                        <div class="o_row">
+                            <field name="gl" nolabel="1"/>
+                        </div>
+                        <label for="clpb"/>
+                        <div class="o_row">
+                            <field name="clpb" nolabel="1"/>
+                        </div>
+                        <label for="studio_apartment_rent"/>
+                        <div class="o_row">
+                            <field name="studio_apartment_rent" nolabel="1"/>
+                        </div>
+                        <label for="tranf"/>
+                        <div class="o_row">
+                            <field name="tranf" nolabel="1"/>
+                        </div>
+                    </group>
+                </xpath>
+
+                <xpath expr="//group[@name='allowances']" position="inside">
+                    <label for="salary_bonus"/>
+                    <div class="o_row">
+                        <field name="salary_bonus" nolabel="1"/>
+                        <span>%</span>
+                    </div>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="diu_employee_inherit" model="ir.ui.view">
+            <field name="name">hr.employee.view.form.inherit.diu</field>
+            <field name="model">hr.employee</field>
+            <field name="inherit_id" ref="hr.view_employee_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='bank_account_id']" position="after">
+                    <field name="etin"/>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

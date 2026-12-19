@@ -1,0 +1,11 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_hall_fee_import_wizard_admin,dsl.hall.fee.import.wizard admin,model_dsl_hall_fee_import_wizard,dsl_hall_core.group_hall_admin,1,1,1,1
+access_hall_fee_import_wizard_provost,dsl.hall.fee.import.wizard provost,model_dsl_hall_fee_import_wizard,dsl_hall_core.group_hall_provost,1,1,1,1
+access_hall_fee_import_error_line_admin,dsl.hall.fee.import.error.line admin,model_dsl_hall_fee_import_error_line,dsl_hall_core.group_hall_admin,1,1,1,1
+access_hall_fee_import_error_line_provost,dsl.hall.fee.import.error.line provost,model_dsl_hall_fee_import_error_line,dsl_hall_core.group_hall_provost,1,1,1,1
+access_hall_due_import_wizard_admin,dsl.hall.due.import.wizard admin,model_dsl_hall_due_import_wizard,dsl_hall_core.group_hall_admin,1,1,1,1
+access_hall_due_import_wizard_provost,dsl.hall.due.import.wizard provost,model_dsl_hall_due_import_wizard,dsl_hall_core.group_hall_provost,1,1,1,1
+access_hall_due_import_wizard_accounts,dsl.hall.due.import.wizard accounts,model_dsl_hall_due_import_wizard,dsl_hall_core.group_accounts_officer,1,1,1,1
+access_hall_due_import_error_line_admin,dsl.hall.due.import.error.line admin,model_dsl_hall_due_import_error_line,dsl_hall_core.group_hall_admin,1,1,1,1
+access_hall_due_import_error_line_provost,dsl.hall.due.import.error.line provost,model_dsl_hall_due_import_error_line,dsl_hall_core.group_hall_provost,1,1,1,1
+access_hall_due_import_error_line_accounts,dsl.hall.due.import.error.line accounts,model_dsl_hall_due_import_error_line,dsl_hall_core.group_accounts_officer,1,1,1,1

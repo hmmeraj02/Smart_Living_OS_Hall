@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Inherit Product Category Form View (Page 2 / s2) -->
+    <record id="product_category_form_view_inherit_dsl" model="ir.ui.view">
+        <field name="name">product.category.form.inherit.dsl</field>
+        <field name="model">product.category</field>
+        <field name="inherit_id" ref="product.product_category_form_view"/>
+        <field name="arch" type="xml">
+            <!-- Add Supply Stream toggle & Category KPI Stats -->
+            <xpath expr="//div[hasclass('oe_title')]" position="after">
+                <div class="d-flex flex-wrap gap-3 mt-2 mb-3">
+                    <div class="px-3 py-2 border rounded bg-light">
+                        <span class="text-muted small d-block">Quantity of Products</span>
+                        <strong class="fs-5 text-info"><field name="total_product_count" readonly="1"/></strong>
+                    </div>
+                    <div class="px-3 py-2 border rounded bg-light">
+                        <span class="text-muted small d-block">Total Amount (Taka)</span>
+                        <strong class="fs-5 text-success"><field name="total_amount_bdt" widget="monetary" options="{'currency_field': 'currency_id'}" readonly="1"/></strong>
+                    </div>
+                    <div class="px-3 py-2 border rounded bg-light">
+                        <span class="text-muted small d-block">Total Number of Product</span>
+                        <strong class="fs-5"><field name="total_product_count" readonly="1"/></strong>
+                    </div>
+                    <field name="currency_id" invisible="1"/>
+                </div>
+            </xpath>
+
+            <xpath expr="//sheet" position="inside">
+                <notebook class="mt-3">
+                    <page string="Products List" name="page_products_list">
+                        <field name="product_ids" readonly="1">
+                            <list string="Products in Category">
+                                <field name="default_code" string="Product Code"/>
+                                <field name="name" string="Product Name"/>
+                                <field name="uom_id" string="Measure Unit"/>
+                                <field name="total_purchase_qty" string="Total Quantity of Purchase" sum="Total"/>
+                                <field name="total_amount_bdt" string="Total Amount (BDT)" sum="Total" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                <field name="currency_id" invisible="1"/>
+                            </list>
+                        </field>
+                    </page>
+                </notebook>
+            </xpath>
+        </field>
+    </record>
+</odoo>

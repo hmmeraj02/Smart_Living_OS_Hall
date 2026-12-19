@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_sl_allocation_request_complain_hall_portal,dsl.sl.allocation.request complain hall portal,dsl_hall_core.model_dsl_sl_allocation_request,base.group_portal,1,0,0,0

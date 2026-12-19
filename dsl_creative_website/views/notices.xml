@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="notice_list" name="Creative International Notices">
+        <t t-call="dsl_creative_website.creative_page_shell">
+            <t t-set="page_title">Notices &amp; Updates</t>
+            <t t-set="page_description">Official student hall notices and public announcements.</t>
+            <section class="ci-page-hero">
+                <div class="container ci-page-hero-grid">
+                    <div>
+                        <div class="ci-eyebrow">Public Board</div>
+                        <h1>Notices &amp; Updates</h1>
+                        <p>Official announcements, updates, and notices for residents and visitors.</p>
+                    </div>
+                    <div class="ci-page-icon-panel">
+                        <span><i class="fa fa-bell-o"/></span>
+                        <div><small>Creative International</small><strong>Official Announcements</strong></div>
+                    </div>
+                </div>
+            </section>
+            <section class="ci-section">
+                <div class="container">
+                    <div t-if="notices" class="ci-notice-list">
+                        <a t-foreach="notices" t-as="notice" t-att-href="'/notices/%s' % notice.id" class="ci-notice-list-item">
+                            <div class="ci-notice-list-date">
+                                <t t-set="d_date" t-value="notice.from_date or notice.create_date"/>
+                                <span class="ci-date-day" t-esc="d_date.strftime('%d') if d_date else ''"/>
+                                <small class="ci-date-month" t-esc="d_date.strftime('%b %Y') if d_date else ''"/>
+                            </div>
+                            <div class="ci-notice-list-copy">
+                                <div class="ci-notice-meta">
+                                    <span class="ci-notice-badge-code" t-if="notice.code" t-esc="notice.code"/>
+                                    <span class="ci-notice-badge-type" t-if="notice.sl_type_id" t-esc="notice.sl_type_id.name"/>
+                                    <span t-if="notice.to_date" class="ci-notice-meta-date">
+                                        <i class="fa fa-clock-o"/> Valid until: <t t-esc="notice.to_date.strftime('%d %b %Y')"/>
+                                    </span>
+                                </div>
+                                <h2 class="ci-notice-title" t-esc="notice.name or notice.code or 'Official Notice'"/>
+                                <div t-if="notice.description" class="ci-notice-preview" t-out="notice.description"/>
+                            </div>
+                            <div class="ci-notice-arrow">
+                                <i class="fa fa-arrow-right"/>
+                            </div>
+                        </a>
+                    </div>
+                    <div t-else="" class="ci-empty-state">
+                        <i class="fa fa-bell-o"/>
+                        <h3>No public notices are currently available.</h3>
+                        <p>Approved notices will appear here once published.</p>
+                    </div>
+                </div>
+            </section>
+        </t>
+    </template>
+
+    <template id="notice_detail" name="Creative International Notice Detail">
+        <t t-call="dsl_creative_website.creative_page_shell">
+            <t t-set="page_title" t-value="notice.name or notice.code or 'Notice Detail'"/>
+            <t t-set="page_description" t-value="notice.name or 'Notice'"/>
+            <section class="ci-page-hero ci-notice-detail-hero">
+                <div class="container ci-narrow">
+                    <a href="/notices" class="ci-back-link"><i class="fa fa-arrow-left"/> Back to Notices</a>
+                    <div class="ci-notice-meta mt-3">
+                        <span class="ci-notice-badge-code" t-if="notice.code" t-esc="notice.code"/>
+                        <span class="ci-notice-badge-type" t-if="notice.sl_type_id" t-esc="notice.sl_type_id.name"/>
+                        <span t-if="notice.from_date" class="ci-notice-meta-date">
+                            <i class="fa fa-calendar"/> Published: <t t-esc="notice.from_date.strftime('%d %b %Y')"/>
+                        </span>
+                        <span t-if="notice.to_date" class="ci-notice-meta-date ms-2">
+                            <i class="fa fa-clock-o"/> Valid until: <t t-esc="notice.to_date.strftime('%d %b %Y')"/>
+                        </span>
+                    </div>
+                    <h1 class="mt-2" t-esc="notice.name or notice.code or 'Notice'"/>
+                </div>
+            </section>
+            <section class="ci-section">
+                <div class="container ci-narrow">
+                    <div class="ci-notice-card-body p-4 p-md-5 bg-white border rounded-4 shadow-sm">
+                        <article class="ci-notice-body" t-field="notice.description"/>
+                        <div t-if="notice.attachment_ids" class="ci-notice-attachments mt-5 pt-4 border-top">
+                            <h5 class="mb-3"><i class="fa fa-paperclip me-1 text-primary"/> Attachments (<t t-esc="len(notice.attachment_ids)"/>)</h5>
+                            <div class="ci-attachment-grid">
+                                <a t-foreach="notice.attachment_ids" t-as="att" t-attf-href="/web/content/#{att.id}?download=true" target="_blank" class="ci-attachment-card">
+                                    <div class="ci-att-icon"><i class="fa fa-file-text-o"/></div>
+                                    <div class="ci-att-info">
+                                        <span class="ci-att-name" t-esc="att.name"/>
+                                        <small class="ci-att-action"><i class="fa fa-download me-1"/> Download</small>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ci-notice-bottom">
+                        <a href="/notices" class="ci-btn ci-btn-outline"><i class="fa fa-arrow-left"/> All Notices</a>
+                        <a href="/support" class="ci-btn ci-btn-primary">Need Support</a>
+                    </div>
+                </div>
+            </section>
+        </t>
+    </template>
+</odoo>

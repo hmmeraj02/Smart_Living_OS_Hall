@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ══════════════════════════════════════════════════════
+         GUARDIAN — TREE VIEW
+    ══════════════════════════════════════════════════════ -->
+    <record id="view_dsl_sl_guardian_tree" model="ir.ui.view">
+        <field name="name">dsl.sl.guardian.tree</field>
+        <field name="model">dsl.sl.guardian</field>
+        <field name="arch" type="xml">
+            <list string="Guardians" decoration-success="portal_access == True"
+                  decoration-muted="portal_access == False">
+                <field name="code" string="Ref"/>
+                <field name="name"/>
+                <field name="relationship_id"/>
+                <field name="mobile"/>
+                <field name="email"/>
+                <field name="student_count" string="Students"/>
+                <field name="portal_access" widget="boolean_toggle"/>
+                <field name="user_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════
+         GUARDIAN — FORM VIEW
+    ══════════════════════════════════════════════════════ -->
+    <record id="view_dsl_sl_guardian_form" model="ir.ui.view">
+        <field name="name">dsl.sl.guardian.form</field>
+        <field name="model">dsl.sl.guardian</field>
+        <field name="arch" type="xml">
+            <form string="Guardian">
+                <header>
+                    <button name="action_grant_portal" type="object" string="Grant Portal Access"
+                            class="btn-primary"
+                            invisible="portal_access == True"/>
+                    <button name="action_revoke_portal" type="object" string="Revoke Portal Access"
+                            class="btn-warning"
+                            invisible="portal_access == False"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_students" type="object"
+                                class="oe_stat_button" icon="fa-users">
+                            <field name="student_count" widget="statinfo" string="Students"/>
+                        </button>
+                    </div>
+                    <field name="picture" widget="image" class="oe_avatar"/>
+                    <div class="oe_title">
+                        <div class="o_field_badge" style="margin-bottom:4px;">
+                            <field name="code" readonly="1"
+                                   style="font-size:13px;color:#6c757d;font-weight:600;"/>
+                        </div>
+                        <h1><field name="name" placeholder="Guardian Name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Personal Info">
+                            <field name="relationship_id"/>
+                            <field name="mobile" widget="phone"/>
+                            <field name="email" widget="email"/>
+                        </group>
+                        <group string="Portal">
+                            <field name="portal_access" widget="boolean_toggle"/>
+                            <field name="partner_id" readonly="1"/>
+                            <field name="user_id" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Linked Students" name="students">
+                            <field name="student_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="student_registration_no" optional="show"/>
+                                    <field name="partner_id" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════
+         GUARDIAN — SEARCH VIEW
+    ══════════════════════════════════════════════════════ -->
+    <record id="view_dsl_sl_guardian_search" model="ir.ui.view">
+        <field name="name">dsl.sl.guardian.search</field>
+        <field name="model">dsl.sl.guardian</field>
+        <field name="arch" type="xml">
+            <search string="Guardians">
+                <field name="name"/>
+                <field name="email"/>
+                <field name="student_ids" string="Student"/>
+                <field name="relationship_id"/>
+                <filter string="Portal Active" name="portal_on" domain="[('portal_access','=',True)]"/>
+                <filter string="No Portal" name="portal_off" domain="[('portal_access','=',False)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Relationship" name="grp_relationship" context="{'group_by':'relationship_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ══════════════════════════════════════════════════════
+         ACTION
+    ══════════════════════════════════════════════════════ -->
+    <record id="action_dsl_sl_guardian" model="ir.actions.act_window">
+        <field name="name">Guardians</field>
+        <field name="res_model">dsl.sl.guardian</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_dsl_sl_guardian_search"/>
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No guardians found. Create the first one!
+            </p>
+        </field>
+    </record>
+</odoo>

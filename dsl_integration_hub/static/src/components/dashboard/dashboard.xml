@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="dsl_integration_hub.Dashboard" owl="1">
+        <div class="o_action o_view_controller dih_dashboard">
+            <div class="o_content">
+                <div class="dih-shell" t-if="state.data">
+                    <div class="dih-topbar">
+                        <div>
+                            <div class="dih-kicker">Integration Hub</div>
+                            <h1>External integrations overview</h1>
+                            <p>Every outbound and inbound API this system talks to, in one place.</p>
+                        </div>
+                        <div class="dih-actions">
+                            <button class="btn btn-outline-primary" t-on-click="() => this.openLogs()"><i class="fa fa-list-alt me-1"/> All call logs</button>
+                            <button class="btn btn-primary" t-on-click="() => this.openConnectors()"><i class="fa fa-plug me-1"/> Manage integrations</button>
+                        </div>
+                    </div>
+
+                    <div class="dih-kpi-grid">
+                        <div class="dih-kpi dih-kpi-primary" t-on-click="() => this.openConnectors()">
+                            <span>Total integrations</span>
+                            <strong t-esc="state.data.kpis.total"/>
+                            <small>Registered connectors</small>
+                        </div>
+                        <div class="dih-kpi dih-kpi-success" t-on-click="() => this.openConnectors()">
+                            <span>Active</span>
+                            <strong t-esc="state.data.kpis.active"/>
+                            <small>Currently switched on</small>
+                        </div>
+                        <div t-att-class="this.attentionKpiClass()" t-on-click="() => this.openConnectors()">
+                            <span>Needs attention</span>
+                            <strong t-esc="state.data.kpis.attention"/>
+                            <small>Warning or error health</small>
+                        </div>
+                        <div class="dih-kpi dih-kpi-warning" t-on-click="() => this.openLogs()">
+                            <span>Calls today</span>
+                            <strong t-esc="state.data.kpis.calls_today"/>
+                            <small>Across all integrations</small>
+                        </div>
+                    </div>
+
+                    <div class="dih-work-grid">
+                        <section class="dih-panel dih-panel-wide">
+                            <div class="dih-panel-header">
+                                <div><h2>Integrations</h2><small>Click a row to open it, or the badge to enable/disable</small></div>
+                                <button class="btn btn-light btn-sm" t-on-click="() => this.openConnectors()">View all</button>
+                            </div>
+                            <div class="dih-table-wrap">
+                                <table class="table table-hover align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th>Status</th>
+                                            <th>Integration</th>
+                                            <th>Module</th>
+                                            <th>Last call</th>
+                                            <th class="text-end">Calls today</th>
+                                            <th class="text-end">Success rate</th>
+                                            <th class="text-end">Enabled</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-if="!state.data.connectors.length">
+                                            <td colspan="7" class="text-center text-muted py-4">No integrations registered yet.</td>
+                                        </tr>
+                                        <tr t-foreach="state.data.connectors" t-as="c" t-key="c.id" t-on-click="() => this.openConnector(c.id)">
+                                            <td>
+                                                <span t-att-class="this.dotClass(c.health_status)"/>
+                                                <span class="dih-health-label" t-esc="this.healthLabel(c.health_status)"/>
+                                            </td>
+                                            <td>
+                                                <b t-esc="c.name"/>
+                                                <small class="d-block text-muted" t-esc="c.code"/>
+                                            </td>
+                                            <td><small class="text-muted" t-esc="c.module_name"/></td>
+                                            <td><small t-esc="this.formatRelative(c.last_call_at)"/></td>
+                                            <td class="text-end" t-esc="c.calls_today"/>
+                                            <td class="text-end">
+                                                <span t-if="c.log_count" t-esc="c.success_rate + '%'"/>
+                                                <span t-else="" class="text-muted">—</span>
+                                            </td>
+                                            <td class="text-end" t-on-click="(ev) => this.toggleActive(c, ev)">
+                                                <span t-att-class="this.statusBadgeClass(c.active)" t-esc="c.active ? 'Active' : 'Disabled'"/>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+
+                        <section class="dih-panel">
+                            <div class="dih-panel-header">
+                                <div><h2>Recent failures</h2><small>Latest failed calls across every integration</small></div>
+                                <button class="btn btn-light btn-sm" t-on-click="() => this.openFailedLogs()">View all</button>
+                            </div>
+                            <div class="dih-table-wrap">
+                                <table class="table table-hover align-middle">
+                                    <thead><tr><th>When</th><th>Integration</th><th>Error</th></tr></thead>
+                                    <tbody>
+                                        <tr t-if="!state.data.recent_failures.length">
+                                            <td colspan="3" class="text-center text-muted py-4">No failures recorded.</td>
+                                        </tr>
+                                        <tr t-foreach="state.data.recent_failures" t-as="f" t-key="f.id" t-on-click="() => this.openLog(f.id)">
+                                            <td><small t-esc="this.formatRelative(f.create_date)"/></td>
+                                            <td>
+                                                <b t-esc="f.connector"/>
+                                                <small class="d-block text-muted" t-esc="f.endpoint"/>
+                                            </td>
+                                            <td><small class="text-danger" t-esc="f.error"/></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

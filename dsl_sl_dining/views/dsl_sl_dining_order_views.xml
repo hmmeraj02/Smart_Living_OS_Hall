@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ══ LIST ═══════════════════════════════════════════════════ -->
+    <record id="view_dining_order_list" model="ir.ui.view">
+        <field name="name">dsl.sl.dining.order.list</field>
+        <field name="model">dsl.sl.dining.order</field>
+        <field name="arch" type="xml">
+            <list string="Dining Orders" default_order="date desc, id desc"
+                  decoration-success="state == 'ready'"
+                  decoration-info="state == 'submit'"
+                  decoration-muted="state == 'cancel'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="session_id"/>
+                <field name="type_id"/>
+                <field name="total_meal"/>
+                <field name="meal_cost"/>
+                <field name="total_raw_cost"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'ready'"
+                       decoration-info="state == 'submit'"
+                       decoration-warning="state == 'draft'"
+                       decoration-danger="state == 'cancel'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ══ FORM ═══════════════════════════════════════════════════ -->
+    <record id="view_dining_order_form" model="ir.ui.view">
+        <field name="name">dsl.sl.dining.order.form</field>
+        <field name="model">dsl.sl.dining.order</field>
+        <field name="arch" type="xml">
+            <form string="Dining Order">
+                <header>
+                    <!-- Create PO: only in draft state -->
+                    <button name="action_create_po"
+                            string="Create PO"
+                            type="object"
+                            class="btn-primary"
+                            invisible="state != 'draft'"
+                            icon="fa-shopping-cart"
+                            confirm="This will open a wizard to select a vendor and create a Purchase Order with all raw materials. Continue?"/>
+                    <button name="action_submit" string="Submit" type="object"
+                            class="oe_highlight" invisible="state != 'draft'"
+                            confirm="This will validate BoMs and stock availability, then create Manufacturing Orders. Continue?"/>
+                    <button name="action_ready" string="Mark as Ready" type="object"
+                            class="oe_highlight" invisible="state != 'submit'"/>
+                    <button name="action_done" string="Done" type="object"
+                            class="btn-success"
+                            invisible="state != 'ready'"
+                            confirm="This will mark the order as Done and zero out all menu item product stock (food served). Continue?"/>
+                    <button name="action_cancel" string="Cancel" type="object"
+                            class="btn-danger"
+                            invisible="state in ('cancel','ready','done')"/>
+                    <button name="action_draft" string="Re-drft" type="object"
+                            class="btn-danger"
+                            invisible="state in ('draft')"/>
+                    <button name="action_reset_draft" string="Reset to Draft" type="object"
+                            invisible="state != 'cancel'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,submit,ready,done"/>
+                </header>
+                <sheet>
+                    <!-- Smart Buttons -->
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_productions" type="object"
+                                class="oe_stat_button" icon="fa-industry"
+                                invisible="production_count == 0">
+                            <field name="production_count" widget="statinfo"
+                                   string="Productions"/>
+                        </button>
+                        <button name="action_view_purchase_orders" type="object"
+                                class="oe_stat_button" icon="fa-truck"
+                                invisible="purchase_count == 0">
+                            <field name="purchase_count" widget="statinfo"
+                                   string="Purchase Order"/>
+                        </button>
+                    </div>
+
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Order Details">
+                            <field name="date" readonly="state != 'draft'" required="1"/>
+                            <field name="session_id" options="{'no_create': True}"
+                                   readonly="state != 'draft'" required="1"/>
+                            <field name="type_id" options="{'no_create': True}"
+                                   readonly="state != 'draft'" required="1"/>
+                        </group>
+                        <group string="Meal Count">
+                            <field name="total_meal"/>
+                            <field name="menu_id" readonly="1"/>
+                            <field name="meal_cost" readonly="1"/>
+                            <field name="total_raw_cost" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <!-- ── Menu Items (editable in draft) ── -->
+                        <page string="Menu Items">
+                            <field name="line_ids"
+                                   readonly="state != 'draft'"
+                                   nolabel="1">
+                                <list editable="bottom"
+                                      decoration-success="stock_status == 'available'"
+                                      decoration-warning="stock_status == 'low'"
+                                      decoration-danger="stock_status == 'unavailable'">
+                                    <field name="product_id"/>
+                                    <field name="quantity"/>
+                                    <field name="served_qty" string="Served Qty"/>
+                                    <field name="qty_available" string="On Hand" readonly="1"/>
+                                    <field name="stock_status" string="Status"
+                                           widget="badge"
+                                           decoration-success="stock_status == 'available'"
+                                           decoration-warning="stock_status == 'low'"
+                                           decoration-danger="stock_status == 'unavailable'"
+                                           readonly="1"/>
+                                    <field name="cost_price" string="Cost Price" readonly="1"/>
+                                    <field name="sub_total" string="Sub Total" readonly="1" sum="total"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <!-- ── Raw Materials ── -->
+                        <page string="Raw Materials">
+                            <field name="costing_ids" nolabel="1">
+                                <list editable="bottom"
+                                      decoration-success="stock_status == 'available'"
+                                      decoration-warning="stock_status == 'low'"
+                                      decoration-danger="stock_status == 'unavailable'">
+                                    <field name="product_id"/>
+                                    <field name="quantity"/>
+                                    <field name="uom_id"/>
+                                    <field name="qty_available" string="On Hand" readonly="1"/>
+                                    <field name="stock_status" string="Status"
+                                           widget="badge"
+                                           decoration-success="stock_status == 'available'"
+                                           decoration-warning="stock_status == 'low'"
+                                           decoration-danger="stock_status == 'unavailable'"
+                                           readonly="1"/>
+                                    <field name="amount" string="Cost Price"/>
+                                    <field name="sub_total" string="Sub Total" sum="Total"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <!-- ── Registered Users ── -->
+                        <page string="Registered Users">
+                            <field name="registered_user_line_ids" nolabel="1" readonly="1">
+                                <list string="Registered Users">
+                                    <field name="registration_no" string="Reg No"/>
+                                    <field name="user_id" string="User"/>
+                                    <field name="no_of_guest" string="No. of Guests"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <!-- ── Note ── -->
+                        <page string="Note">
+                            <field name="note" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ══ SEARCH ═════════════════════════════════════════════════ -->
+    <record id="view_dining_order_search" model="ir.ui.view">
+        <field name="name">dsl.sl.dining.order.search</field>
+        <field name="model">dsl.sl.dining.order</field>
+        <field name="arch" type="xml">
+            <search string="Search Orders">
+                <field name="name"/>
+                <field name="session_id"/>
+                <field name="type_id"/>
+                <field name="date"/>
+                <filter string="Draft"  name="f_draft"  domain="[('state','=','draft')]"/>
+                <filter string="Submit" name="f_submit" domain="[('state','=','submit')]"/>
+                <filter string="Ready"  name="f_ready"  domain="[('state','=','ready')]"/>
+                <filter string="Cancel" name="f_cancel" domain="[('state','=','cancel')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Session" name="g_sess"  context="{'group_by':'session_id'}"/>
+                    <filter string="Status"  name="g_state" context="{'group_by':'state'}"/>
+                    <filter string="Date"    name="g_date"  context="{'group_by':'date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ══ ACTION: Dining Orders ══════════════════════════════════ -->
+    <record id="action_dining_order" model="ir.actions.act_window">
+        <field name="name">Dining Orders</field>
+        <field name="res_model">dsl.sl.dining.order</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- ══ ACTION: Kitchen MRP Productions (is_dining filtered) ══ -->
+    <record id="action_kitchen_mrp_production" model="ir.actions.act_window">
+        <field name="name">Kitchen Orders</field>
+        <field name="res_model">mrp.production</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_dining', '=', True)]</field>
+        <field name="context">{'default_is_dining': True}</field>
+    </record>
+
+</odoo>

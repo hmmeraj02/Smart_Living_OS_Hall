@@ -1,0 +1,344 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+<!-- ══ 1. SIDEBAR INJECTION — after My Requisitions ══════════════════════ -->
+<template id="portal_notice_sidebar_block" name="Notices Sidebar Block"
+          inherit_id="dsl_sl_core_portal.portal_user_sidebar">
+    <xpath expr="//a[contains(@href,'/my/sl/profile')]" position="before">
+        <t t-if="(partner and partner.sl_partner_type and partner.sl_partner_type != 'student') or (env and env.user.partner_id.sl_partner_type and env.user.partner_id.sl_partner_type != 'student')">
+            <a href="/my/sl/notices"
+               t-attf-class="#{page_name in ('sl_notices', 'sl_notice_detail') and 'active' or ''}">
+                <i class="fa fa-bell nav-icon"/>
+                <span class="nav-text">Notices</span>
+                <t t-if="sl_notice_count">
+                    <span class="nav-badge">
+                        <t t-esc="sl_notice_count"/>
+                    </span>
+                </t>
+            </a>
+        </t>
+    </xpath>
+</template>
+
+
+<!-- ══ 2. DASHBOARD NOTICE BLOCK — inject into user/student home ══════════ -->
+
+<!-- Shared notice block snippet -->
+<template id="portal_notice_dashboard_block" name="Dashboard Notice Block Snippet">
+    <t t-if="sl_notice_count or sl_notices_recent">
+        <div class="ci-table-card" style="margin-top:24px;">
+            <div style="padding:14px 22px;border-bottom:1px solid var(--ci-line);background:#fbfdff;display:flex;align-items:center;justify-content:space-between;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <div style="width:32px;height:32px;border-radius:8px;background:var(--ci-blue-light);color:var(--ci-blue);display:flex;align-items:center;justify-content:center;">
+                        <i class="fa fa-bullhorn" style="font-size:14px;"/>
+                    </div>
+                    <span style="font-size:14px;font-weight:700;color:var(--ci-navy);">Notices &amp; Circulars</span>
+                    <t t-if="sl_notice_count">
+                        <span class="ci-pill ci-pill-amber">
+                            <t t-esc="sl_notice_count"/> active
+                        </span>
+                    </t>
+                </div>
+                <a href="/my/sl/notices" style="font-size:12.5px;font-weight:600;color:var(--ci-blue);text-decoration:none;">
+                    View All <i class="fa fa-arrow-right" style="font-size:10px;"/>
+                </a>
+            </div>
+
+            <div style="padding:12px 20px;">
+                <t t-if="sl_notices_recent">
+                    <t t-foreach="sl_notices_recent" t-as="notice">
+                        <a t-attf-href="/my/sl/notice/#{notice.id}" class="dashboard-notice-item">
+                            <div class="dashboard-notice-dot"/>
+                            <div>
+                                <div class="dashboard-notice-title">
+                                    <t t-esc="notice.name"/>
+                                </div>
+                                <div class="dashboard-notice-date">
+                                    <i class="fa fa-calendar-o" style="margin-right:3px;"/>
+                                    <t t-esc="notice.from_date" t-options='{"widget": "date"}'/> –
+                                    <t t-esc="notice.to_date" t-options='{"widget": "date"}'/>
+                                    <t t-if="notice.attachment_ids">
+                                        <span style="margin-left:8px;color:var(--ci-muted);">
+                                            <i class="fa fa-paperclip"/>
+                                            <t t-esc="len(notice.attachment_ids)"/>
+                                        </span>
+                                    </t>
+                                </div>
+                            </div>
+                        </a>
+                    </t>
+                </t>
+                <t t-else="">
+                    <div style="text-align:center;padding:24px;color:var(--ci-muted);font-size:13px;">
+                        <i class="fa fa-bell-slash-o" style="font-size:22px;margin-bottom:8px;display:block;"/>
+                        No active notices at this time.
+                    </div>
+                </t>
+            </div>
+        </div>
+    </t>
+</template>
+
+<!-- Inject into portal_user_home (sl_partner_type=user) -->
+<template id="portal_notice_block_user_home" name="Notice Block — User Home"
+          inherit_id="dsl_sl_core_portal.portal_user_home">
+    <xpath expr="//div[@class='sl-portal-main']" position="inside">
+        <t t-call="dsl_sl_notice_portal.portal_notice_dashboard_block"/>
+    </xpath>
+</template>
+
+<!-- Inject into portal_student_home (sl_partner_type=student) -->
+<template id="portal_notice_block_student_home" name="Notice Block — Student Home"
+          inherit_id="dsl_sl_core_portal.portal_student_home">
+    <xpath expr="//div[@class='sl-portal-main']" position="inside">
+        <t t-call="dsl_sl_notice_portal.portal_notice_dashboard_block"/>
+    </xpath>
+</template>
+
+
+<!-- ══ 3. NOTICE LIST PAGE ══════════════════════════════════════════════════ -->
+<template id="portal_sl_notice_list" name="Notices">
+    <t t-call="portal.portal_layout">
+        <t t-set="page_name" t-value="'sl_notices'"/>
+        <div class="sidebar-overlay"/>
+        <div class="ci-portal-container">
+            <t t-call="dsl_sl_core_portal.portal_header_bar"/>
+
+            <div class="sl-portal-wrapper">
+                <t t-call="dsl_sl_core_portal.portal_user_sidebar"/>
+
+                <div class="sl-portal-main">
+                    <t t-call="dsl_sl_core_portal.portal_user_breadcrumb_bar">
+                        <li class="active">Notices</li>
+                    </t>
+
+                    <div class="ci-page-header">
+                        <div>
+                            <h1 class="ci-page-title">
+                                <i class="fa fa-bullhorn text-primary me-2"/> Notices &amp; Announcements
+                            </h1>
+                            <p class="ci-page-subtitle">Stay informed about hall updates, circulars, and official announcements</p>
+                        </div>
+                        <t t-if="notice_count">
+                            <span class="ci-pill ci-pill-amber">
+                                <i class="fa fa-bell-o"/> <t t-esc="notice_count"/> Active
+                            </span>
+                        </t>
+                    </div>
+
+                    <!-- Stats bar -->
+                    <div class="ci-sub-stats-grid">
+                        <div class="ci-sub-stat-card">
+                            <div>
+                                <div class="ci-sub-stat-label">Active Notices</div>
+                                <div class="ci-sub-stat-value"><t t-esc="notice_count"/></div>
+                            </div>
+                            <div class="ci-sub-stat-icon amber"><i class="fa fa-bell"/></div>
+                        </div>
+                        <div class="ci-sub-stat-card">
+                            <div>
+                                <div class="ci-sub-stat-label">With Attachments</div>
+                                <div class="ci-sub-stat-value">
+                                    <t t-esc="len([n for n in notices if n.attachment_ids])"/>
+                                </div>
+                            </div>
+                            <div class="ci-sub-stat-icon blue"><i class="fa fa-paperclip"/></div>
+                        </div>
+                    </div>
+
+                    <!-- Notice Grid -->
+                    <t t-if="notices_data">
+                        <div class="ci-notice-grid">
+                            <t t-foreach="notices_data" t-as="nd">
+                                <t t-set="notice" t-value="nd['record']"/>
+                                <t t-set="preview" t-value="nd['preview']"/>
+                                <div class="ci-card-notice">
+                                    <div class="ci-card-notice-header">
+                                        <div class="ci-card-notice-icon">
+                                            <i class="fa fa-bell"/>
+                                        </div>
+                                        <div style="flex:1;min-width:0;">
+                                            <h3 class="ci-card-notice-title">
+                                                <t t-esc="notice.name"/>
+                                            </h3>
+                                            <div class="ci-card-notice-date">
+                                                <i class="fa fa-calendar-o"/>
+                                                <t t-esc="notice.from_date" t-options='{"widget": "date"}'/> –
+                                                <t t-esc="notice.to_date" t-options='{"widget": "date"}'/>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="ci-card-notice-body">
+                                        <t t-if="preview">
+                                            <t t-esc="preview"/>
+                                        </t>
+                                        <t t-else="">
+                                            <span style="color:var(--ci-muted);font-style:italic;">No preview available.</span>
+                                        </t>
+                                    </div>
+
+                                    <div class="ci-card-notice-footer">
+                                        <div style="display:flex;align-items:center;gap:8px;">
+                                            <span class="ci-pill ci-pill-green">Active</span>
+                                            <t t-if="notice.attachment_ids">
+                                                <span style="font-size:11.5px;color:var(--ci-muted);">
+                                                    <i class="fa fa-paperclip me-1"/>
+                                                    <t t-esc="len(notice.attachment_ids)"/> file(s)
+                                                </span>
+                                            </t>
+                                        </div>
+                                        <a t-attf-href="/my/sl/notice/#{notice.id}" class="btn btn-sm btn-outline-primary" style="border-radius:20px;padding:3px 14px;font-size:12px;font-weight:600;">
+                                            Read More <i class="fa fa-arrow-right ms-1"/>
+                                        </a>
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+                    </t>
+                    <t t-else="">
+                        <div class="ci-table-card">
+                            <div class="ci-empty-state">
+                                <i class="fa fa-bell-slash-o"/>
+                                <h3 style="font-size:16px;font-weight:700;color:var(--ci-navy);margin-top:8px;">No Active Notices</h3>
+                                <p>There are currently no notices published for you. Check back later.</p>
+                            </div>
+                        </div>
+                    </t>
+
+                </div><!-- /.sl-portal-main -->
+            </div><!-- /.sl-portal-wrapper -->
+        </div><!-- /.ci-portal-container -->
+    </t>
+</template>
+
+
+<!-- ══ 4. NOTICE DETAIL PAGE ════════════════════════════════════════════════ -->
+<template id="portal_sl_notice_detail" name="Notice Detail">
+    <t t-call="portal.portal_layout">
+        <t t-set="page_name" t-value="'sl_notices'"/>
+        <div class="sidebar-overlay"/>
+        <div class="ci-portal-container">
+            <t t-call="dsl_sl_core_portal.portal_header_bar"/>
+
+            <div class="sl-portal-wrapper">
+                <t t-call="dsl_sl_core_portal.portal_user_sidebar"/>
+
+                <div class="sl-portal-main">
+                    <t t-call="dsl_sl_core_portal.portal_user_breadcrumb_bar">
+                        <li><a href="/my/sl/notices">Notices</a></li>
+                        <li class="separator"><i class="fa fa-chevron-right"/></li>
+                        <li class="active"><t t-esc="notice.name"/></li>
+                    </t>
+
+                    <div class="ci-page-header">
+                        <div>
+                            <h1 class="ci-page-title">
+                                <i class="fa fa-bullhorn text-primary me-2"/> <t t-esc="notice.name"/>
+                            </h1>
+                            <p class="ci-page-subtitle">Notice Details and Official Circular</p>
+                        </div>
+                        <a href="/my/sl/notices" class="btn btn-sm btn-outline-secondary" style="border-radius:20px;padding:6px 16px;font-weight:600;">
+                            <i class="fa fa-arrow-left me-1"/> Back to Notices
+                        </a>
+                    </div>
+
+                    <!-- Notice meta card -->
+                    <div class="ci-table-card" style="margin-bottom:20px;">
+                        <div style="background:linear-gradient(135deg,var(--ci-navy) 0%,var(--ci-blue) 100%);padding:20px 24px;display:flex;align-items:center;gap:14px;color:#fff;">
+                            <div style="width:48px;height:48px;background:rgba(255,255,255,.15);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                <i class="fa fa-bullhorn" style="font-size:20px;color:#fff;"/>
+                            </div>
+                            <div>
+                                <div style="font-size:18px;font-weight:700;line-height:1.3;">
+                                    <t t-esc="notice.name"/>
+                                </div>
+                                <div style="font-size:12.5px;color:rgba(255,255,255,.8);margin-top:3px;">
+                                    <i class="fa fa-calendar-o me-1"/>
+                                    <t t-esc="notice.from_date" t-options='{"widget": "date"}'/> –
+                                    <t t-esc="notice.to_date" t-options='{"widget": "date"}'/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Meta info row -->
+                        <div style="padding:14px 24px;display:flex;flex-wrap:wrap;gap:24px;border-bottom:1px solid #f1f5f9;background:#fbfdff;">
+                            <div>
+                                <div style="font-size:11px;font-weight:700;color:var(--ci-muted);text-transform:uppercase;letter-spacing:.5px;">Status</div>
+                                <span class="ci-pill ci-pill-green" style="margin-top:4px;">Active</span>
+                            </div>
+                            <t t-if="notice.sl_type_id">
+                                <div>
+                                    <div style="font-size:11px;font-weight:700;color:var(--ci-muted);text-transform:uppercase;letter-spacing:.5px;">SL Type</div>
+                                    <div style="font-size:13.5px;font-weight:600;color:var(--ci-navy);margin-top:4px;">
+                                        <t t-esc="notice.sl_type_id.name"/>
+                                    </div>
+                                </div>
+                            </t>
+                            <t t-if="attachments">
+                                <div>
+                                    <div style="font-size:11px;font-weight:700;color:var(--ci-muted);text-transform:uppercase;letter-spacing:.5px;">Attachments</div>
+                                    <div style="font-size:13.5px;font-weight:600;color:var(--ci-navy);margin-top:4px;">
+                                        <t t-esc="len(attachments)"/> file(s)
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+
+                    <!-- Notice content -->
+                    <div class="ci-table-card" style="margin-bottom:20px;">
+                        <div style="padding:14px 22px;border-bottom:1px solid var(--ci-line);background:#fbfdff;display:flex;align-items:center;gap:8px;">
+                            <i class="fa fa-file-text-o text-primary"/>
+                            <span style="font-size:14px;font-weight:700;color:var(--ci-navy);">Notice Content</span>
+                        </div>
+                        <div style="padding:24px;font-size:14px;line-height:1.7;color:var(--ci-ink);">
+                            <t t-if="notice.description">
+                                <t t-out="notice.description"/>
+                            </t>
+                            <t t-else="">
+                                <p style="color:var(--ci-muted);font-style:italic;text-align:center;">No content provided for this notice.</p>
+                            </t>
+                        </div>
+                    </div>
+
+                    <!-- Attachments -->
+                    <t t-if="attachments">
+                        <div class="ci-table-card">
+                            <div style="padding:14px 22px;border-bottom:1px solid var(--ci-line);background:#fbfdff;display:flex;align-items:center;gap:8px;">
+                                <i class="fa fa-paperclip text-primary"/>
+                                <span style="font-size:14px;font-weight:700;color:var(--ci-navy);">Attachments</span>
+                                <span class="ci-pill ci-pill-blue" style="margin-left:auto;">
+                                    <t t-esc="len(attachments)"/>
+                                </span>
+                            </div>
+                            <div style="padding:18px 22px;display:flex;flex-wrap:wrap;gap:12px;">
+                                <t t-foreach="attachments" t-as="att">
+                                    <a t-attf-href="/web/content/#{att.id}?download=true"
+                                       target="_blank"
+                                       style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:#f8fafc;border:1px solid var(--ci-line);border-radius:10px;text-decoration:none;transition:background .15s, border-color .15s;">
+                                        <div style="width:34px;height:34px;background:var(--ci-blue-light);color:var(--ci-blue);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                            <i class="fa fa-file-o"/>
+                                        </div>
+                                        <div>
+                                            <div style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600;color:var(--ci-navy);">
+                                                <t t-esc="att.name"/>
+                                            </div>
+                                            <div style="font-size:11px;color:var(--ci-muted);">
+                                                <t t-esc="att.mimetype or 'file'"/>
+                                            </div>
+                                        </div>
+                                        <i class="fa fa-download text-primary" style="font-size:13px;margin-left:8px;"/>
+                                    </a>
+                                </t>
+                            </div>
+                        </div>
+                    </t>
+
+                </div><!-- /.sl-portal-main -->
+            </div><!-- /.sl-portal-wrapper -->
+        </div><!-- /.ci-portal-container -->
+    </t>
+</template>
+
+</odoo>

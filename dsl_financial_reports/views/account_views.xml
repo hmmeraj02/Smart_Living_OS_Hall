@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_account_form_dsl_layer" model="ir.ui.view">
+        <field name="name">account.account.form.dsl.layer</field>
+        <field name="model">account.account</field>
+        <field name="inherit_id" ref="account.view_account_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='account_type']" position="after">
+                <field name="dsl_layer_id" options="{'no_create': True}"/>
+                <field name="dsl_layer_manual"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_account_list_dsl_layer" model="ir.ui.view">
+        <field name="name">account.account.list.dsl.layer</field>
+        <field name="model">account.account</field>
+        <field name="inherit_id" ref="account.view_account_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='group_id']" position="after">
+                <field name="dsl_layer_id" optional="show" options="{'no_create': True}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_account_search_dsl_layer" model="ir.ui.view">
+        <field name="name">account.account.search.dsl.layer</field>
+        <field name="model">account.account</field>
+        <field name="inherit_id" ref="account.view_account_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <field name="dsl_layer_id"/>
+                <filter name="dsl_unmapped" string="No reporting layer" domain="[('dsl_layer_id', '=', False)]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_account_journal_form_dsl_opening" model="ir.ui.view">
+        <field name="name">account.journal.form.dsl.opening</field>
+        <field name="model">account.journal</field>
+        <field name="inherit_id" ref="account.view_account_journal_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='code']" position="after">
+                <field name="dsl_is_opening" groups="dsl_financial_reports.group_dsl_fin_layer_manager"
+                       invisible="type != 'general'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_move_form_dsl_hall" model="ir.ui.view">
+        <field name="name">account.move.form.dsl.hall</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@id='header_right_group']" position="inside">
+                <field name="dsl_hall_id" options="{'no_create': True}"
+                       groups="dsl_financial_reports.group_dsl_fin_reports"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_account_move_filter_dsl_hall" model="ir.ui.view">
+        <field name="name">account.move.search.dsl.hall</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_account_move_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <field name="dsl_hall_id"/>
+                <filter name="dsl_no_hall" string="No hall (common)" domain="[('dsl_hall_id', '=', False)]"/>
+                <filter name="group_dsl_hall" string="Hall" context="{'group_by': 'dsl_hall_id'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_dsl_resync_halls" model="ir.actions.server">
+        <field name="name">Re-sync hall tags</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="binding_model_id" ref="account.model_account_move"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="groups_id" eval="[(4, ref('dsl_financial_reports.group_dsl_fin_layer_manager'))]"/>
+        <field name="code">
+records = records or model.search([])
+records._compute_dsl_hall_id()
+        </field>
+    </record>
+</odoo>

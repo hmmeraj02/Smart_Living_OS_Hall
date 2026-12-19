@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Room — add is_venue flag after room_type_id field -->
+    <record id="view_dsl_room_core_venue_form_inherit" model="ir.ui.view">
+        <field name="name">dsl.room.form.core.venue.inherit</field>
+        <field name="model">dsl.room</field>
+        <field name="inherit_id" ref="dsl_sl_core.view_dsl_room_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='room_type_id']" position="after">
+                <field name="is_venue"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

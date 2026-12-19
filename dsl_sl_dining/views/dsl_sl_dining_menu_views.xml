@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ══ LIST ═══════════════════════════════════════════════════ -->
+    <record id="view_dining_menu_list" model="ir.ui.view">
+        <field name="name">dsl.sl.dining.menu.list</field>
+        <field name="model">dsl.sl.dining.menu</field>
+        <field name="arch" type="xml">
+            <list string="Food Menus" default_order="name"
+                  decoration-success="state == 'submit'"
+                  decoration-muted="active == False">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="total_profit"/>
+                <field name="total_meal_rate"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'submit'"
+                       decoration-warning="state == 'draft'"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ══ FORM ═══════════════════════════════════════════════════ -->
+    <record id="view_dining_menu_form" model="ir.ui.view">
+        <field name="name">dsl.sl.dining.menu.form</field>
+        <field name="model">dsl.sl.dining.menu</field>
+        <field name="arch" type="xml">
+            <form string="Food Menu">
+                <header>
+                    <button name="action_generate_dates" string="Generate Dates (1-31)"
+                            type="object" class="btn-secondary"
+                            invisible="state != 'draft'"
+                            confirm="This will generate day lines 1 to 31. Already existing days will be skipped. Continue?"/>
+                    <button name="action_compute_products" string="Compute Products"
+                            type="object" class="btn-secondary"
+                            confirm="This will aggregate all food items from daily lines into Product Amounts. Continue?"/>
+                    <button name="action_submit" string="Submit"
+                            type="object" class="oe_highlight"
+                            invisible="state != 'draft'"/>
+                    <button name="action_set_draft" string="Reset to Draft"
+                            type="object"
+                            invisible="state != 'submit'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submit"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Menu Name..."/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code" readonly="1"/>
+                            <field name="active" widget="boolean_toggle"/>
+                        </group>
+                        <group string="Meal Rate">
+                            <field name="total_profit"/>
+                            <field name="total_meal_rate" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Product Amounts">
+                            <field name="menu_product_ids">
+                                <list editable="bottom">
+                                    <field name="available_food_product_ids" column_invisible="1"/>
+                                    <field name="product_id" options="{'no_create': True}"/>
+                                    <field name="quantity" readonly="1"
+                                           help="Auto-computed: sum of this product's quantity across all daily food lines."/>
+                                    <field name="amount" string="Cost Price"
+                                           help="Auto-filled from product cost price. You can override manually."/>
+                                    <field name="profit" sum="total"/>
+                                    <field name="sub_total" readonly="1" sum="total"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Daily Detail">
+                            <field name="line_ids" readonly="0">
+                                <list>
+                                    <field name="date_no"/>
+                                    <field name="food_line_ids" widget="many2many_tags">
+                                        <list editable="bottom">
+                                            <field name="product_id" options="{'no_create': True}"/>
+                                            <field name="quantity"/>
+                                        </list>
+                                    </field>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Note">
+                            <field name="note" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ══ SEARCH ═════════════════════════════════════════════════ -->
+    <record id="view_dining_menu_search" model="ir.ui.view">
+        <field name="name">dsl.sl.dining.menu.search</field>
+        <field name="model">dsl.sl.dining.menu</field>
+        <field name="arch" type="xml">
+            <search string="Search Food Menus">
+                <field name="name"/>
+                <field name="code"/>
+                <filter string="Draft"     name="f_draft"  domain="[('state','=','draft')]"/>
+                <filter string="Submitted" name="f_submit" domain="[('state','=','submit')]"/>
+                <filter string="Archived"  name="f_arch"   domain="[('active','=',False)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Status" name="g_state" context="{'group_by':'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ══ ACTION ═════════════════════════════════════════════════ -->
+    <record id="action_dining_menu" model="ir.actions.act_window">
+        <field name="name">Food Menus</field>
+        <field name="res_model">dsl.sl.dining.menu</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+</odoo>

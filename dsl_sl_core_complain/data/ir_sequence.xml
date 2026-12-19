@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_dsl_sl_core_complain" model="ir.sequence">
+            <field name="name">Smart Living Core Complain</field>
+            <field name="code">dsl.sl.core.complain</field>
+            <field name="prefix">CMP/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="number_increment">1</field>
+        </record>
+        <record id="seq_dsl_sl_core_complain_category" model="ir.sequence">
+            <field name="name">Smart Living Core Complain Category</field>
+            <field name="code">dsl.sl.core.complain.category</field>
+            <field name="prefix">CMPC/</field>
+            <field name="padding">3</field>
+            <field name="number_increment">1</field>
+        </record>
+    </data>
+    <data noupdate="0">
+        <function model="dsl.sl.core.complain" name="_fix_existing_complain_attachments"/>
+    </data>
+</odoo>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Client Action: Daily Collection Report (Interactive View matching Image 1) -->
+    <record id="action_dsl_smart_billing_daily_report_client" model="ir.actions.client">
+        <field name="name">Daily Collection Report</field>
+        <field name="tag">dsl_smart_billing_report.daily_collection_report</field>
+        <field name="context">{'default_report_mode': 'daily'}</field>
+    </record>
+
+    <!-- Client Action: Monthly Collection Report (Interactive View matching Image 1) -->
+    <record id="action_dsl_smart_billing_monthly_report_client" model="ir.actions.client">
+        <field name="name">Monthly Collection Report</field>
+        <field name="tag">dsl_smart_billing_report.monthly_collection_report</field>
+        <field name="context">{'default_report_mode': 'monthly'}</field>
+    </record>
+
+    <!-- Client Action: Due Report / Student Ledger (Interactive View matching Picture 1 & 2) -->
+    <record id="action_dsl_smart_billing_due_report_client" model="ir.actions.client">
+        <field name="name">Due Report</field>
+        <field name="tag">dsl_smart_billing_report.due_report</field>
+        <field name="context">{'default_report_mode': 'due'}</field>
+    </record>
+
+    <!-- Menu Item 1: Daily Collection Report under Smart Billing -> Reports -->
+    <menuitem id="menu_dsl_smart_billing_daily_report"
+              name="Daily Collection Report"
+              parent="dsl_smart_billing.menu_dsl_smart_billing_reports"
+              action="action_dsl_smart_billing_daily_report_client"
+              sequence="20"/>
+
+    <!-- Menu Item 2: Monthly Collection Report under Smart Billing -> Reports -->
+    <menuitem id="menu_dsl_smart_billing_monthly_report"
+              name="Monthly Collection Report"
+              parent="dsl_smart_billing.menu_dsl_smart_billing_reports"
+              action="action_dsl_smart_billing_monthly_report_client"
+              sequence="30"/>
+
+    <!-- Menu Item 3: Due Report under Smart Billing -> Reports -->
+    <menuitem id="menu_dsl_smart_billing_due_report"
+              name="Due Report"
+              parent="dsl_smart_billing.menu_dsl_smart_billing_reports"
+              action="action_dsl_smart_billing_due_report_client"
+              sequence="40"/>
+
+</odoo>

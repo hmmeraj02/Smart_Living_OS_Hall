@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============================================================== -->
+    <!-- DISPOSAL COMMITTEE VIEWS (Page 10)                             -->
+    <!-- ============================================================== -->
+
+    <!-- List View -->
+    <record id="view_disposal_committee_tree" model="ir.ui.view">
+        <field name="name">disposal.committee.list</field>
+        <field name="model">disposal.committee</field>
+        <field name="arch" type="xml">
+            <list string="Disposal Committees">
+                <field name="name" string="Committee Name"/>
+                <field name="category_ids" widget="many2many_tags" string="Product Category"/>
+                <field name="leadership_summary" string="Convenor, Co-Convenor &amp; Secretary" widget="text" class="dsl-pre-line"/>
+                <field name="convenor_id" string="Convenor" optional="hide"/>
+                <field name="co_convenor_id" string="Co-Convenor" optional="hide"/>
+                <field name="member_secretary_id" string="Member Secretary" optional="hide"/>
+                <field name="member_ids" widget="many2many_tags" string="Committee Member"/>
+                <field name="duration" string="Duration"/>
+                <field name="state" string="Status" widget="badge"
+                       decoration-success="state == 'active'"
+                       decoration-muted="state == 'expired'"
+                       decoration-info="state == 'draft'"/>
+                <field name="attachment_file" filename="attachment_filename" widget="binary" string="Attach Hardcopy"/>
+                <field name="attachment_filename" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_disposal_committee_form" model="ir.ui.view">
+        <field name="name">disposal.committee.form</field>
+        <field name="model">disposal.committee</field>
+        <field name="arch" type="xml">
+            <form string="Disposal Committee">
+                <header>
+                    <button name="action_set_active" string="Activate" type="object" class="oe_highlight" invisible="state == 'active'"/>
+                    <button name="action_set_expired" string="Expire / Archive" type="object" invisible="state == 'expired'"/>
+                    <button name="action_set_draft" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,active,expired"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_disposal_approvals"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-recycle"
+                                string="Disposal Approvals"/>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name" string="Committee Name"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. IT Equipment &amp; Furniture Disposal Committee 2026"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Leadership &amp; Term">
+                            <field name="convenor_id" options="{'no_create': True}"/>
+                            <field name="co_convenor_id" options="{'no_create': True}"/>
+                            <field name="member_secretary_id" options="{'no_create': True}"/>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="duration" placeholder="Auto-calculated from dates (e.g. 1 Year)"/>
+                        </group>
+                        <group string="Scope &amp; Official Order">
+                            <field name="category_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="attachment_file" filename="attachment_filename" widget="binary"/>
+                            <field name="attachment_filename" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Committee Members" name="members">
+                            <field name="member_ids">
+                                <list string="Members">
+                                    <field name="name" string="Employee Name"/>
+                                    <field name="department_id" string="Department"/>
+                                    <field name="job_title" string="Designation"/>
+                                    <field name="work_email" string="Email"/>
+                                    <field name="mobile_phone" string="Mobile"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Terms of Reference &amp; Notes" name="notes">
+                            <field name="notes" placeholder="Enter committee scope, responsibilities, evaluation methodology, and mandate..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_disposal_committee_search" model="ir.ui.view">
+        <field name="name">disposal.committee.search</field>
+        <field name="model">disposal.committee</field>
+        <field name="arch" type="xml">
+            <search string="Search Disposal Committees">
+                <field name="name"/>
+                <field name="convenor_id"/>
+                <field name="co_convenor_id"/>
+                <field name="member_secretary_id"/>
+                <filter name="filter_active" string="Active" domain="[('state', '=', 'active')]"/>
+                <filter name="filter_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="filter_expired" string="Expired" domain="[('state', '=', 'expired')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_disposal_committee" model="ir.actions.act_window">
+        <field name="name">Disposal Committee</field>
+        <field name="res_model">disposal.committee</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_filter_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first Disposal Committee!
+            </p>
+            <p>
+                Configure institutional committees to inspect, review, and approve scrap and asset disposals.
+            </p>
+        </field>
+    </record>
+
+</odoo>

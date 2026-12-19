@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+    <record forcecreate="True" id="ir_cron_ssp_review_scheduler_action" model="ir.cron">
+        <field name="name">Sale, Stock, Purchase Review</field>
+        <field name="model_id" ref="model_ssp_review"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_send_ssp_review_email()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+    </record>
+
+    <record forcecreate="True" id="ir_cron_ssp_review_refresh_action" model="ir.cron">
+        <field name="name">SPSA Refresh</field>
+        <field name="model_id" ref="model_ssp_review"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_ssp_review_refresh()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">2</field>
+        <field name="interval_type">hours</field>
+    </record>
+</odoo>

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="dsl_smart_billing.Dashboard" owl="1">
+        <div class="o_action o_view_controller dsl_smart_billing_dashboard">
+            <div class="o_content">
+                <div class="dsl-billing-shell" t-if="state.data">
+                    <div class="dsl-billing-topbar">
+                        <div>
+                            <div class="dsl-kicker">Smart Billing</div>
+                            <h1 t-if="state.data.is_admin">Hall Billing Overview</h1>
+                            <h1 t-else="">Accounts Collection Workspace</h1>
+                            <p>Hall collections, student dues and your next actions across all halls.</p>
+                        </div>
+                        <div class="dsl-actions">
+                            <button t-if="state.data.can_generate" class="btn btn-outline-primary" t-on-click="() => this.openGenerateFees()"><i class="fa fa-magic me-1"/> Generate Fees</button>
+                            <button class="btn dsl-btn-refund" t-on-click="() => this.openCreateRefund()"><i class="fa fa-undo me-1"/> Refund Payment</button>
+                            <button class="btn btn-primary" t-on-click="() => this.openCreateCollection()"><i class="fa fa-plus me-1"/> Collect Payment</button>
+                        </div>
+                    </div>
+                    <div class="dsl-kpi-grid">
+                        <button class="dsl-kpi dsl-kpi-primary" t-on-click="() => this.openCollections('today')">
+                            <span>Collected today</span><strong><t t-esc="this.formatAmount(state.data.today_amount)"/></strong><small><t t-esc="state.data.today_count"/> payments</small>
+                        </button>
+                        <button class="dsl-kpi dsl-kpi-success" t-on-click="() => this.openCollections('mine_today')">
+                            <span>My collections today</span><strong><t t-esc="this.formatAmount(state.data.my_today_amount)"/></strong><small><t t-esc="state.data.my_today_count"/> payments by you</small>
+                        </button>
+                        <button class="dsl-kpi dsl-kpi-warning" t-on-click="() => this.openFees('due')">
+                            <span>Outstanding dues</span><strong><t t-esc="this.formatAmount(state.data.total_due)"/></strong><small><t t-esc="state.data.due_count"/> due records</small>
+                        </button>
+                        <button class="dsl-kpi dsl-kpi-danger" t-on-click="() => this.openFees('overdue')">
+                            <span>Overdue students</span><strong><t t-esc="state.data.overdue_count"/></strong><small>Open follow-up list</small>
+                        </button>
+                    </div>
+                    <div class="dsl-summary-strip">
+                        <span><b><t t-esc="state.data.total_students"/></b> billed students</span>
+                        <span><b><t t-esc="this.formatAmount(state.data.total_billed)"/></b> total billed</span>
+                        <span><b><t t-esc="this.formatAmount(state.data.total_collected)"/></b> collected through this module</span>
+                    </div>
+                    <div class="dsl-work-grid">
+                        <section class="dsl-panel">
+                            <div class="dsl-panel-header"><div><h2>Students with dues</h2><small>Earliest deadlines first</small></div><button class="btn btn-light btn-sm" t-on-click="() => this.openFees('due')">View all</button></div>
+                            <div class="dsl-table-wrap"><table class="table table-hover align-middle"><thead><tr><th>Student / Hall</th><th>Deadline</th><th class="text-end">Due</th></tr></thead><tbody>
+                                <tr t-if="!state.data.due_students.length"><td colspan="3" class="text-center text-muted py-4">No student dues.</td></tr>
+                                <tr t-foreach="state.data.due_students" t-as="fee" t-key="fee.key || fee.id" t-on-click="() => this.openRecord(fee.res_model || 'dsl.smart.billing.fee', fee.id)"><td><b t-esc="fee.student"/><small class="d-block" t-esc="fee.hall"/></td><td t-esc="fee.deadline"/><td class="text-end" t-esc="this.formatAmount(fee.due)"/></tr>
+                            </tbody></table></div>
+                            <div class="dsl-panel-pager">
+                                <span><t t-esc="state.data.due_page"/> / <t t-esc="state.data.due_pages"/></span>
+                                <div class="btn-group" role="group" aria-label="Student dues pages">
+                                    <button class="btn btn-outline-secondary btn-sm" t-att-disabled="state.data.due_page &lt;= 1" t-on-click="() => this.changePage('due', -1)" aria-label="Previous dues page"><i class="fa fa-chevron-left"/></button>
+                                    <button class="btn btn-outline-secondary btn-sm" t-att-disabled="state.data.due_page &gt;= state.data.due_pages" t-on-click="() => this.changePage('due', 1)" aria-label="Next dues page"><i class="fa fa-chevron-right"/></button>
+                                </div>
+                            </div>
+                        </section>
+                        <section class="dsl-panel">
+                            <div class="dsl-panel-header"><div><h2>Recent payments</h2><small>Posted and collected receipts</small></div><button class="btn btn-light btn-sm" t-on-click="() => this.openCollections()">View all</button></div>
+                            <div class="dsl-table-wrap"><table class="table table-hover align-middle"><thead><tr><th>Receipt / Student</th><th>Collector</th><th class="text-end">Amount</th></tr></thead><tbody>
+                                <tr t-if="!state.data.recent_collections.length"><td colspan="3" class="text-center text-muted py-4">No payments yet. Use Collect payment to start.</td></tr>
+                                <tr t-foreach="state.data.recent_collections" t-as="item" t-key="item.id" t-on-click="() => this.openRecord('dsl.smart.billing.collection', item.id)"><td><b t-esc="item.name"/><small class="d-block" t-esc="item.student"/></td><td t-esc="item.collector"/><td class="text-end" t-esc="this.formatAmount(item.amount)"/></tr>
+                            </tbody></table></div>
+                            <div class="dsl-panel-pager">
+                                <span><t t-esc="state.data.payment_page"/> / <t t-esc="state.data.payment_pages"/></span>
+                                <div class="btn-group" role="group" aria-label="Recent payment pages">
+                                    <button class="btn btn-outline-secondary btn-sm" t-att-disabled="state.data.payment_page &lt;= 1" t-on-click="() => this.changePage('payment', -1)" aria-label="Previous payments page"><i class="fa fa-chevron-left"/></button>
+                                    <button class="btn btn-outline-secondary btn-sm" t-att-disabled="state.data.payment_page &gt;= state.data.payment_pages" t-on-click="() => this.changePage('payment', 1)" aria-label="Next payments page"><i class="fa fa-chevron-right"/></button>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

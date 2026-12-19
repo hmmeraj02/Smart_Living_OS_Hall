@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ═══════════════════════════════════════════════════════
+         HALL FAQ VIEWS (dsl.hall.faq)
+    ═══════════════════════════════════════════════════════ -->
+
+    <record id="view_dsl_hall_faq_list" model="ir.ui.view">
+        <field name="name">dsl.hall.faq.list</field>
+        <field name="model">dsl.hall.faq</field>
+        <field name="arch" type="xml">
+            <list string="Hall FAQs">
+                <field name="sequence" widget="handle"/>
+                <field name="code"/>
+                <field name="name" string="Question"/>
+                <field name="is_publish" widget="boolean_toggle"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_dsl_hall_faq_form" model="ir.ui.view">
+        <field name="name">dsl.hall.faq.form</field>
+        <field name="model">dsl.hall.faq</field>
+        <field name="arch" type="xml">
+            <form string="Hall FAQ">
+                <sheet>
+                    <div class="oe_title">
+                        <h2><field name="code"/></h2>
+                        <label for="name" class="oe_edit_only" string="Question"/>
+                        <h1><field name="name" placeholder="e.g. How do I apply for a hall seat?"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="is_publish"/>
+                            <field name="sequence"/>
+                        </group>
+                        <group>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="answer" string="Answer">
+                            <field name="answer" placeholder="Write detailed answer for this FAQ..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_dsl_hall_faq_search" model="ir.ui.view">
+        <field name="name">dsl.hall.faq.search</field>
+        <field name="model">dsl.hall.faq</field>
+        <field name="arch" type="xml">
+            <search string="Search FAQs">
+                <field name="name" string="Question"/>
+                <field name="code"/>
+                <field name="answer"/>
+                <filter string="Published" name="published" domain="[('is_publish', '=', True)]"/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_dsl_hall_faq" model="ir.actions.act_window">
+        <field name="name">FAQs</field>
+        <field name="res_model">dsl.hall.faq</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_dsl_hall_faq_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new Hall FAQ
+            </p>
+            <p>
+                Manage frequently asked questions and answers displayed on the website FAQ page.
+            </p>
+        </field>
+    </record>
+
+</odoo>

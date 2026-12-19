@@ -1,0 +1,431 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Form View -->
+        <record id="view_dsl_general_requisition_form" model="ir.ui.view">
+            <field name="name">dsl.general.requisition.form</field>
+            <field name="model">dsl.general.requisition</field>
+            <field name="arch" type="xml">
+                <form string="Main Requisition">
+                    <header>
+                        <field name="has_pending_receipt" invisible="1"/>
+                        <field name="has_pending_po_receipt" invisible="1"/>
+                        <field name="is_requester" invisible="1"/>
+                        <field name="total_qty_issuable_now" invisible="1"/>
+
+                        <!-- Pull Hall Requisitions & Submit Main Requisition -->
+                        <button name="action_generate_from_core"
+                                string="Pull Hall Requisitions"
+                                type="object"
+                                class="oe_highlight btn-info"
+                                invisible="state != 'draft' or requisition_purpose == 'store_stock'"
+                                groups="dsl_general_requisition.group_requisition_user,dsl_general_requisition.group_requisition_dept_manager,dsl_general_requisition.group_requisition_manager"/>
+
+                        <button name="action_confirm"
+                                string="Submit"
+                                type="object"
+                                class="oe_highlight"
+                                invisible="state != 'draft'"
+                                groups="dsl_general_requisition.group_requisition_user,dsl_general_requisition.group_requisition_verifier,dsl_general_requisition.group_requisition_dept_manager,dsl_general_requisition.group_requisition_manager"/>
+
+                        <!-- Departmental Approval -->
+                        <button name="action_dept_approve"
+                                string="Dept. Approve"
+                                type="object"
+                                class="oe_highlight"
+                                invisible="state != 'confirmed'"
+                                groups="dsl_general_requisition.group_requisition_dept_manager,dsl_general_requisition.group_requisition_manager"/>
+
+                        <!-- Concerned Departmental / Requisition Team Verification -->
+                        <field name="is_team_member" invisible="1"/>
+                        <button name="action_verify"
+                                string="Verify"
+                                type="object"
+                                class="oe_highlight"
+                                invisible="state != 'dept_approved' or (requisition_team_id and not is_team_member)"
+                                groups="dsl_general_requisition.group_requisition_user,dsl_general_requisition.group_requisition_verifier,dsl_general_requisition.group_requisition_dept_manager,dsl_general_requisition.group_requisition_manager"/>
+
+                        <!-- Check Inventory -->
+                        <button name="action_check_inventory"
+                                string="Check Inventory"
+                                type="object"
+                                class="oe_highlight btn-primary"
+                                invisible="state != 'verified'"
+                                groups="dsl_general_requisition.group_requisition_store_keeper,dsl_general_requisition.group_requisition_manager"/>
+
+                        <button name="action_check_inventory"
+                                string="Recheck Inventory"
+                                type="object"
+                                class="btn-secondary"
+                                invisible="state not in ('inventory_checked', 'ci_approved', 'open_pending', 'po_processing', 'received')"
+                                groups="dsl_general_requisition.group_requisition_store_keeper,dsl_general_requisition.group_requisition_purchase_officer,dsl_general_requisition.group_requisition_manager"/>
+
+                        <!-- CI Management Approval (Store / Purchase) -->
+                        <button name="action_ci_store_approve"
+                                string="Approve (Store)"
+                                type="object"
+                                class="oe_highlight btn-success"
+                                invisible="state not in ('inventory_checked', 'verified') or stock_check_status not in ('full', 'fulfilled')"
+                                groups="dsl_general_requisition.group_requisition_manager"/>
+
+                        <button name="action_ci_both_approve"
+                                string="Approve (Store &amp; Purchase)"
+                                type="object"
+                                class="oe_highlight btn-success"
+                                invisible="state not in ('inventory_checked', 'verified') or stock_check_status != 'partial'"
+                                groups="dsl_general_requisition.group_requisition_manager"/>
+
+                        <button name="action_ci_store_approve"
+                                string="Approve Store Only"
+                                type="object"
+                                class="btn-secondary"
+                                invisible="state not in ('inventory_checked', 'verified') or stock_check_status != 'partial'"
+                                groups="dsl_general_requisition.group_requisition_manager"/>
+
+                        <button name="action_ci_purchase_approve"
+                                string="Approve (Purchase)"
+                                type="object"
+                                class="oe_highlight btn-primary"
+                                invisible="state not in ('inventory_checked', 'verified') or stock_check_status != 'none'"
+                                groups="dsl_general_requisition.group_requisition_manager"/>
+
+                        <!-- CI Purchase Approval for Remaining Pending Items -->
+                        <button name="action_ci_purchase_approve"
+                                string="Approve Purchase (Pending Items)"
+                                type="object"
+                                class="oe_highlight btn-primary"
+                                invisible="state not in ('ci_approved', 'open_pending', 'done') or ci_approval_type != 'store' or total_qty_pending &lt;= 0 or stock_check_status in ('full', 'fulfilled')"
+                                groups="dsl_general_requisition.group_requisition_manager"/>
+
+                        <!-- Reopen if closed while pending items remain -->
+                        <button name="action_reopen_pending"
+                                string="Reopen"
+                                type="object"
+                                class="oe_highlight btn-warning"
+                                invisible="state != 'done' or total_qty_pending &lt;= 0"
+                                groups="dsl_general_requisition.group_requisition_store_keeper,dsl_general_requisition.group_requisition_purchase_officer,dsl_general_requisition.group_requisition_manager"/>
+
+                        <!-- Prepare SRF & Issue Stock -->
+                        <button name="action_prepare_srf"
+                                string="Create SRF / Issue Stock"
+                                type="object"
+                                class="oe_highlight btn-success"
+                                invisible="state not in ('ci_approved', 'open_pending', 'po_processing', 'received') or stock_check_status == 'none' or total_qty_pending &lt;= 0 or requisition_purpose == 'store_stock'"
+                                groups="dsl_general_requisition.group_requisition_store_keeper,dsl_general_requisition.group_requisition_manager"/>
+
+                        <!-- Create Purchase Order -->
+                        <button name="action_prepare_po_wizard"
+                                string="Create Purchase Order"
+                                type="object"
+                                class="oe_highlight btn-primary"
+                                invisible="state not in ('ci_approved', 'open_pending', 'po_processing', 'rfq_comparison', 'done') or total_qty_pending &lt;= 0 or stock_check_status in ('full', 'fulfilled')"
+                                groups="dsl_general_requisition.group_requisition_purchase_officer,dsl_general_requisition.group_requisition_manager"/>
+
+                        <!-- Receive PO Items into Central Store -->
+                        <button name="action_receive_po_products"
+                                string="Receive PO Items"
+                                type="object"
+                                class="oe_highlight btn-info"
+                                invisible="not has_pending_po_receipt"
+                                groups="dsl_general_requisition.group_requisition_store_keeper,dsl_general_requisition.group_requisition_manager"/>
+
+                        <!-- Confirm Receipt by Hall Requester -->
+                        <button name="action_confirm_receipt"
+                                string="Confirm Receipt"
+                                type="object"
+                                class="oe_highlight btn-success"
+                                invisible="not has_pending_receipt or not is_requester"
+                                groups="dsl_general_requisition.group_requisition_user,dsl_general_requisition.group_requisition_dept_manager,dsl_general_requisition.group_requisition_manager"/>
+
+                        <!-- Close Requisition -->
+                        <button name="action_done"
+                                string="Close Requisition"
+                                type="object"
+                                class="oe_highlight"
+                                invisible="state in ('draft', 'confirmed', 'dept_approved', 'verified', 'inventory_checked', 'done', 'rejected') or (requisition_purpose == 'store_stock' and total_qty_pending &gt; 0) or (requisition_purpose != 'store_stock' and total_qty_issued &lt; total_qty_required and not (ci_approval_type == 'store' and total_qty_issued &gt; 0 and total_qty_issuable_now &lt;= 0))"
+                                groups="dsl_general_requisition.group_requisition_store_keeper,dsl_general_requisition.group_requisition_manager"/>
+
+                        <!-- Reject -->
+                        <button name="action_reject"
+                                string="Reject"
+                                type="object"
+                                class="btn-danger"
+                                invisible="state not in ('confirmed', 'dept_approved', 'verified', 'inventory_checked')"
+                                groups="dsl_general_requisition.group_requisition_dept_manager,dsl_general_requisition.group_requisition_verifier,dsl_general_requisition.group_requisition_manager"/>
+
+                        <!-- Reset to Draft -->
+                        <button name="action_reset_draft"
+                                string="Reset to Draft"
+                                type="object"
+                                invisible="state != 'rejected'"
+                                groups="dsl_general_requisition.group_requisition_user,dsl_general_requisition.group_requisition_verifier,dsl_general_requisition.group_requisition_dept_manager,dsl_general_requisition.group_requisition_manager"/>
+
+                        <!-- Print PDF Reports -->
+                        <button name="action_print_requisition_form"
+                                string="Print Requisition Form"
+                                type="object"
+                                class="btn-secondary"
+                                invisible="1"/>
+                        <button name="action_print_report"
+                                string="Print Requisition"
+                                type="object"
+                                class="btn-secondary"
+                                invisible="1"/>
+                        <button name="action_print_purchase_report"
+                                string="Print Purchase Report"
+                                type="object"
+                                class="btn-secondary"
+                                invisible="purchase_order_count == 0"/>
+
+
+                        <field name="state"
+                               widget="statusbar"
+                               statusbar_visible="draft,confirmed,dept_approved,verified,inventory_checked,ci_approved,open_pending,po_processing,received,done"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_view_core_requisitions"
+                                    type="object"
+                                    class="oe_stat_button"
+                                    icon="fa-building-o"
+                                    invisible="core_requisition_count == 0">
+                                <field name="core_requisition_count" widget="statinfo" string="Hall Requisitions"/>
+                            </button>
+                            <button name="action_view_issues"
+                                    type="object"
+                                    class="oe_stat_button"
+                                    icon="fa-file-text-o"
+                                    invisible="issue_count == 0">
+                                <field name="issue_count" widget="statinfo" string="SRF / Issues"/>
+                            </button>
+                            <button name="action_view_purchase_orders"
+                                    type="object"
+                                    class="oe_stat_button"
+                                    icon="fa-shopping-cart"
+                                    invisible="purchase_order_count == 0">
+                                <field name="purchase_order_count" widget="statinfo" string="Purchase Orders"/>
+                            </button>
+                            <button name="action_view_pickings"
+                                    type="object"
+                                    class="oe_stat_button"
+                                    icon="fa-truck"
+                                    invisible="picking_count == 0">
+                                <field name="picking_count" widget="statinfo" string="Store Transfers"/>
+                            </button>
+                        </div>
+
+                        <div class="oe_title">
+                            <span class="o_form_label">Main Requisition Reference</span>
+                            <h1>
+                                <field name="name" readonly="1"/>
+                            </h1>
+                        </div>
+
+                        <field name="is_manager" invisible="1"/>
+                        <group>
+                            <group string="Requester &amp; Hall Destination">
+                                <field name="requisition_purpose" readonly="state != 'draft'"/>
+                                <field name="employee_id" readonly="state != 'draft'"/>
+                                <field name="destination_location_id"
+                                       readonly="state != 'draft'"
+                                       invisible="requisition_purpose == 'store_stock'"/>
+                                <field name="reason" readonly="state != 'draft'" placeholder="Enter reason for requisition..."/>
+                                <field name="requisition_team_id"
+                                       readonly="state not in ('draft', 'confirmed')"
+                                       invisible="requisition_purpose == 'store_stock'"
+                                       options="{'no_create': True, 'no_open': True}"/>
+                                <field name="concerned_department_id" invisible="1"/>
+                            </group>
+                            <group string="Central Store &amp; Inventory Status">
+                                <field name="requisition_date" readonly="state != 'draft'"/>
+                                <field name="source_location_id" readonly="state in ('done', 'rejected')"/>
+                                <field name="stock_check_status"
+                                       widget="badge"
+                                       decoration-success="stock_check_status in ('full', 'fulfilled')"
+                                       decoration-warning="stock_check_status == 'partial'"
+                                       decoration-danger="stock_check_status == 'none'"/>
+                                <field name="team_member_ids"
+                                       widget="many2many_tags"
+                                       invisible="not requisition_team_id"/>
+                                <field name="ci_approval_type"
+                                       widget="badge"
+                                       invisible="not ci_approval_type"
+                                       decoration-success="ci_approval_type == 'store'"
+                                       decoration-warning="ci_approval_type == 'both'"
+                                       decoration-info="ci_approval_type == 'purchase'"/>
+                                <field name="central_requisition_id" readonly="1" invisible="not central_requisition_id"/>
+                                <field name="issue_date" readonly="1" invisible="not issue_date"/>
+                            </group>
+                        </group>
+
+                        <notebook>
+                            <page string="Requisition Items &amp; Store Availability" name="products">
+                                <field name="line_ids" readonly="state != 'draft'">
+                                    <list editable="bottom"
+                                          decoration-success="qty_pending == 0"
+                                          decoration-warning="qty_pending &gt; 0 and qty_available &gt; 0"
+                                          decoration-danger="qty_pending &gt; 0 and qty_available &lt;= 0">
+                                        <field name="product_id"
+                                               string="Item"
+                                               domain="[('type', '=', 'consu')]"
+                                               optional="show"/>
+                                        <field name="description" optional="show"/>
+                                        <field name="uom_id" string="UoM" optional="show" width="80px"/>
+                                        <field name="qty_required" string="Required Qty" optional="show" width="110px"/>
+                                        <field name="qty_available" string="In Central Store" optional="show" width="120px"/>
+                                        <field name="qty_issued" string="Issued to Hall (SRF)" optional="show" width="130px"/>
+                                        <field name="qty_pending" string="Pending Qty" optional="show" width="110px"/>
+                                        <field name="qty_received" string="PO Received Qty" optional="show" width="120px"/>
+                                        <field name="purchase_order_id" string="Purchase Order" optional="show" readonly="1"/>
+                                    </list>
+                                </field>
+                                <group class="oe_subtotal_footer oe_right">
+                                    <field name="total_qty_required" string="Total Required Qty"/>
+                                    <field name="total_qty_issued" string="Total Issued to Hall (SRF)"/>
+                                    <field name="total_qty_pending" string="Total Pending Qty" class="oe_subtotal_footer_separator"/>
+                                    <field name="total_qty_received" string="Total Received via PO"/>
+                                </group>
+                                <separator string="Remarks / Special Instructions" invisible="1"/>
+                                <field name="notes" placeholder="Add any remarks or instructions here..." invisible="1"/>
+                            </page>
+
+                            <page string="Hall Sub-Requisitions" name="core_requisitions" invisible="core_requisition_count == 0">
+                                <field name="core_requisition_ids" readonly="1">
+                                    <list>
+                                        <field name="code"/>
+                                        <field name="name"/>
+                                        <field name="sl_id" string="Building"/>
+                                        <field name="room_id" string="Room"/>
+                                        <field name="requisition_date"/>
+                                        <field name="state" widget="badge"/>
+                                    </list>
+                                </field>
+                            </page>
+
+                            <page string="Approval &amp; Audit Info" name="approval">
+                                <group>
+                                    <group string="Submission, Approval &amp; Verification">
+                                        <field name="confirmed_by_id"/>
+                                        <field name="confirmed_date"/>
+                                        <field name="dept_manager_id"/>
+                                        <field name="dept_approval_date"/>
+                                        <field name="verified_by_id"/>
+                                        <field name="verified_date"/>
+                                    </group>
+                                    <group string="Inventory Check, CI Approval &amp; Closure">
+                                        <field name="inventory_checked_by_id"/>
+                                        <field name="inventory_checked_date"/>
+                                        <field name="approved_by_id"/>
+                                        <field name="approved_date"/>
+                                        <field name="ci_approval_type"/>
+                                        <field name="closed_by_id" invisible="not closed_by_id"/>
+                                        <field name="closed_date" invisible="not closed_date"/>
+                                        <field name="rejected_by_id" invisible="not rejected_by_id"/>
+                                        <field name="rejected_date" invisible="not rejected_date"/>
+                                    </group>
+                                </group>
+                                <group invisible="state != 'rejected'">
+                                    <field name="rejection_reason" readonly="state != 'rejected'"/>
+                                </group>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <!-- List View -->
+        <record id="view_dsl_general_requisition_tree" model="ir.ui.view">
+            <field name="name">dsl.general.requisition.list</field>
+            <field name="model">dsl.general.requisition</field>
+            <field name="arch" type="xml">
+                <list string="Main Requisitions"
+                      decoration-danger="state == 'rejected'"
+                      decoration-success="state == 'done'"
+                      decoration-warning="state in ('open_pending', 'po_processing', 'rfq_comparison')"
+                      decoration-info="state in ('dept_approved', 'verified', 'inventory_checked', 'ci_approved', 'quotation_approved', 'received')">
+                    <field name="name"/>
+                    <field name="requisition_purpose"
+                           widget="badge"
+                           decoration-info="requisition_purpose == 'store_stock'"
+                           decoration-primary="requisition_purpose == 'hall_issue'"
+                           optional="show"/>
+                    <field name="employee_id"/>
+                    <field name="destination_location_id"/>
+                    <field name="reason" optional="show"/>
+                    <field name="requisition_team_id" optional="show"/>
+                    <field name="source_location_id" optional="show"/>
+                    <field name="requisition_date"/>
+                    <field name="total_qty_required" string="Required"/>
+                    <field name="total_qty_issued" string="Issued (SRF)"/>
+                    <field name="total_qty_pending" string="Pending"/>
+                    <field name="stock_check_status"
+                           widget="badge"
+                           decoration-success="stock_check_status in ('full', 'fulfilled')"
+                           decoration-warning="stock_check_status == 'partial'"
+                           decoration-danger="stock_check_status == 'none'"
+                           optional="show"/>
+                    <field name="ci_approval_type"
+                           widget="badge"
+                           decoration-success="ci_approval_type == 'store'"
+                           decoration-warning="ci_approval_type == 'both'"
+                           decoration-info="ci_approval_type == 'purchase'"
+                           optional="show"/>
+                    <field name="state" widget="badge"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- Search View -->
+        <record id="view_dsl_general_requisition_search" model="ir.ui.view">
+            <field name="name">dsl.general.requisition.search</field>
+            <field name="model">dsl.general.requisition</field>
+            <field name="arch" type="xml">
+                <search string="Search Main Requisitions">
+                    <field name="name"/>
+                    <field name="requisition_purpose"/>
+                    <field name="employee_id"/>
+                    <field name="destination_location_id"/>
+                    <field name="requisition_team_id"/>
+                    <field name="source_location_id"/>
+                    <filter string="My Requisitions" name="my_requisitions" domain="[('employee_id.user_id', '=', uid)]"/>
+                    <filter string="Forwarded to My Team" name="my_team_requisitions" domain="[('requisition_team_id.member_ids', 'in', [uid])]"/>
+                    <separator/>
+                    <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
+                    <filter string="Submitted" name="confirmed" domain="[('state', '=', 'confirmed')]"/>
+                    <filter string="Dept. Approved" name="dept_approved" domain="[('state', '=', 'dept_approved')]"/>
+                    <filter string="Verified" name="verified" domain="[('state', '=', 'verified')]"/>
+                    <filter string="Inventory Checked" name="inventory_checked" domain="[('state', '=', 'inventory_checked')]"/>
+                    <filter string="CI Approved" name="ci_approved" domain="[('state', '=', 'ci_approved')]"/>
+                    <filter string="Partially Issued" name="open_pending" domain="[('state', '=', 'open_pending')]"/>
+                    <filter string="PO in Progress" name="po_processing" domain="[('state', 'in', ('po_processing', 'rfq_comparison', 'quotation_approved'))]"/>
+                    <filter string="PO Received" name="received" domain="[('state', '=', 'received')]"/>
+                    <filter string="Closed" name="done" domain="[('state', '=', 'done')]"/>
+                    <separator/>
+                    <group expand="0" string="Group By">
+                        <filter string="Employee" name="group_by_employee" context="{'group_by':'employee_id'}"/>
+                        <filter string="Hall Destination" name="group_by_location" context="{'group_by':'destination_location_id'}"/>
+                        <filter string="Status" name="group_by_state" context="{'group_by':'state'}"/>
+                        <filter string="Requisition Month" name="group_by_month" context="{'group_by':'requisition_date:month'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <!-- Action -->
+        <record id="action_dsl_general_requisition" model="ir.actions.act_window">
+            <field name="name">Main Requisitions</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">dsl.general.requisition</field>
+            <field name="view_mode">list,form</field>
+            <field name="search_view_id" ref="view_dsl_general_requisition_search"/>
+            <field name="context">{}</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Create your first Main Requisition!
+                </p>
+            </field>
+        </record>
+    </data>
+</odoo>

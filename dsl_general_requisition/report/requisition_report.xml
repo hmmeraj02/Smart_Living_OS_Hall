@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 1. Single Main Requisition PDF Report -->
+    <record id="action_report_requisition" model="ir.actions.report">
+        <field name="name">Main Requisition Report</field>
+        <field name="model">dsl.general.requisition</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">dsl_general_requisition.report_requisition_template</field>
+        <field name="report_file">dsl_general_requisition.report_requisition_template</field>
+        <field name="print_report_name">'Main Requisition - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="model_dsl_general_requisition"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- 1b. Official Requisition Form (Application) PDF Report -->
+    <record id="action_report_requisition_form" model="ir.actions.report">
+        <field name="name">Requisition Form (Application)</field>
+        <field name="model">dsl.general.requisition</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">dsl_general_requisition.report_requisition_application_form_template</field>
+        <field name="report_file">dsl_general_requisition.report_requisition_application_form_template</field>
+        <field name="print_report_name">'Requisition Form - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="model_dsl_general_requisition"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- Paper Format for Pre-Printed Physical Letterhead Pad (Blank Top 42mm & Bottom 30mm) -->
+    <record id="paperformat_po_letterhead_pad" model="report.paperformat">
+        <field name="name">Work Order — Letterhead Pad (A4)</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="page_height">0</field>
+        <field name="page_width">0</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">42</field>
+        <field name="margin_bottom">30</field>
+        <field name="margin_left">15</field>
+        <field name="margin_right">15</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <!-- 2a. Work Order PDF — Pre-Printed Letterhead Pad (No Header/Footer) -->
+    <record id="action_report_requisition_purchase_order" model="ir.actions.report">
+        <field name="name">Work Order (Letterhead Pad)</field>
+        <field name="model">purchase.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">dsl_general_requisition.report_requisition_po_template</field>
+        <field name="report_file">dsl_general_requisition.report_requisition_po_template</field>
+        <field name="print_report_name">'Work Order (Pad) - %s' % (object.po_ref_number or object.po_official_number or object.name)</field>
+        <field name="paperformat_id" ref="paperformat_po_letterhead_pad"/>
+        <field name="binding_model_id" ref="purchase.model_purchase_order"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- 2b. Work Order PDF — Digital Copy (With Company Header & Footer) -->
+    <record id="action_report_requisition_purchase_order_digital" model="ir.actions.report">
+        <field name="name">Work Order (Digital PDF)</field>
+        <field name="model">purchase.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">dsl_general_requisition.report_requisition_po_digital_template</field>
+        <field name="report_file">dsl_general_requisition.report_requisition_po_digital_template</field>
+        <field name="print_report_name">'Work Order - %s' % (object.po_ref_number or object.po_official_number or object.name)</field>
+        <field name="binding_model_id" ref="purchase.model_purchase_order"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- 3. Filterable Main Requisition Summary & Detail PDF Report (Wizard) -->
+    <record id="action_report_general_requisition_summary" model="ir.actions.report">
+        <field name="name">Main Requisition Summary Report</field>
+        <field name="model">dsl.general.requisition.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">dsl_general_requisition.report_general_requisition_summary</field>
+        <field name="report_file">dsl_general_requisition.report_general_requisition_summary</field>
+    </record>
+
+    <!-- 4. Filterable Requisition Purchase Summary & Detail PDF Report (Wizard) -->
+    <record id="action_report_requisition_purchase_summary" model="ir.actions.report">
+        <field name="name">Requisition Purchase Summary Report</field>
+        <field name="model">dsl.requisition.purchase.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">dsl_general_requisition.report_requisition_purchase_summary</field>
+        <field name="report_file">dsl_general_requisition.report_requisition_purchase_summary</field>
+    </record>
+
+    <!-- 5. Requisition HTML Receipt (Office & Client Copy) -->
+    <record id="action_report_requisition_receipt" model="ir.actions.report">
+        <field name="name">Requisition Receipt (Office &amp; Client)</field>
+        <field name="model">dsl.general.requisition</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">dsl_general_requisition.report_requisition_receipt_template</field>
+        <field name="report_file">dsl_general_requisition.report_requisition_receipt_template</field>
+        <field name="print_report_name">'Receipt - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="model_dsl_general_requisition"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- 6. Store Requisition Form (SRF) PDF Report -->
+    <record id="action_report_srf" model="ir.actions.report">
+        <field name="name">Store Requisition Form (SRF)</field>
+        <field name="model">dsl.product.issue</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">dsl_general_requisition.report_srf_template</field>
+        <field name="report_file">dsl_general_requisition.report_srf_template</field>
+        <field name="print_report_name">'SRF - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="model_dsl_product_issue"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

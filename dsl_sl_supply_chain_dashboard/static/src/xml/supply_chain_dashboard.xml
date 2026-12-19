@@ -1,0 +1,1224 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="dsl_sl_supply_chain_dashboard.MainDashboard">
+        <div class="o_content sc-dashboard-wrapper" tabindex="0">
+            <!-- ── Mobile Sticky Top Navigation Bar ── -->
+            <div class="sc-mobile-top-bar">
+                <div class="sc-mobile-brand">
+                    <div class="sc-mobile-brand-icon">
+                        <i class="fa fa-cubes"/>
+                    </div>
+                    <div class="sc-mobile-brand-info">
+                        <div class="sc-mobile-brand-title">Supply Chain Hub</div>
+                        <div class="sc-mobile-brand-subtitle"><t t-esc="getActiveTabTitle()"/></div>
+                    </div>
+                </div>
+                <div class="sc-mobile-top-actions">
+                    <button type="button" class="sc-mobile-btn-action" t-on-click="openRequisitionModal" title="New Requisition">
+                        <i class="fa fa-plus"/>
+                    </button>
+                    <button type="button" class="sc-mobile-hamburger-btn" t-on-click="toggleMobileMenu" title="Navigation Menu">
+                        <i t-attf-class="fa #{state.isMobileMenuOpen ? 'fa-times' : 'fa-bars'}"/>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ── Mobile Slide-Down Drawer Menu ── -->
+            <div t-attf-class="sc-mobile-drawer #{state.isMobileMenuOpen ? 'open' : ''}">
+                <div class="sc-mobile-drawer-header">
+                    <span class="sc-mobile-drawer-label">SWITCH OPERATIONAL VIEW</span>
+                    <button type="button" class="sc-mobile-drawer-close" t-on-click="closeMobileMenu">×</button>
+                </div>
+                <div class="sc-mobile-drawer-items">
+                    <div t-attf-class="sc-mobile-drawer-item #{state.activeTab === 'overview' ? 'active' : ''}" t-on-click="() => this.setTab('overview')">
+                        <div class="sc-mobile-drawer-item-left">
+                            <i class="fa fa-tachometer sc-drawer-icon"/>
+                            <span>Cockpit Overview</span>
+                        </div>
+                        <i class="fa fa-chevron-right sc-drawer-arrow"/>
+                    </div>
+
+                    <div t-attf-class="sc-mobile-drawer-item #{state.activeTab === 'stock' ? 'active' : ''}" t-on-click="() => this.setTab('stock')">
+                        <div class="sc-mobile-drawer-item-left">
+                            <i class="fa fa-database sc-drawer-icon"/>
+                            <span>Store Inventory Matrix</span>
+                        </div>
+                        <span class="sc-tab-badge"><t t-esc="state.stock_matrix.length"/></span>
+                    </div>
+
+                    <div t-attf-class="sc-mobile-drawer-item #{state.activeTab === 'requisitions' ? 'active' : ''}" t-on-click="() => this.setTab('requisitions')">
+                        <div class="sc-mobile-drawer-item-left">
+                            <i class="fa fa-shopping-cart sc-drawer-icon"/>
+                            <span>Hall Requisitions Pipeline</span>
+                        </div>
+                        <span class="sc-tab-badge"><t t-esc="state.requisition_pipeline.length"/></span>
+                    </div>
+
+                    <div t-attf-class="sc-mobile-drawer-item #{state.activeTab === 'dispatches' ? 'active' : ''}" t-on-click="() => this.setTab('dispatches')">
+                        <div class="sc-mobile-drawer-item-left">
+                            <i class="fa fa-truck sc-drawer-icon"/>
+                            <span>Dispatch &amp; Transit</span>
+                        </div>
+                        <span class="sc-tab-badge sc-badge-amber"><t t-esc="state.dispatch_tracking.length"/></span>
+                    </div>
+
+                    <div t-attf-class="sc-mobile-drawer-item #{state.activeTab === 'custody' ? 'active' : ''}" t-on-click="() => this.setTab('custody')">
+                        <div class="sc-mobile-drawer-item-left">
+                            <i class="fa fa-id-badge sc-drawer-icon"/>
+                            <span>Custody ("Who Received")</span>
+                        </div>
+                        <span class="sc-tab-badge sc-badge-green"><t t-esc="state.custody_ledger.length"/></span>
+                    </div>
+
+                    <div t-attf-class="sc-mobile-drawer-item #{state.activeTab === 'assets' ? 'active' : ''}" t-on-click="() => this.setTab('assets')">
+                        <div class="sc-mobile-drawer-item-left">
+                            <i class="fa fa-bed sc-drawer-icon"/>
+                            <span>Room Asset Registry</span>
+                        </div>
+                        <span class="sc-tab-badge"><t t-esc="state.room_assets.length"/></span>
+                    </div>
+                </div>
+
+                <div class="sc-mobile-drawer-footer">
+                    <button type="button" class="sc-btn sc-btn-sm sc-btn-success w-100 mb-2" t-on-click="exportXLSX">
+                        <i class="fa fa-file-excel-o me-2"/> Export Excel (XLSX)
+                    </button>
+                    <button type="button" class="sc-btn sc-btn-sm sc-btn-danger w-100" t-on-click="exportPDF">
+                        <i class="fa fa-file-pdf-o me-2"/> Download PDF Brief
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Drawer Backdrop Overlay -->
+            <div t-if="state.isMobileMenuOpen" class="sc-mobile-backdrop-overlay" t-on-click="closeMobileMenu"/>
+            <!-- Header Filter Ribbon -->
+            <div class="sc-header-bar">
+                <div class="sc-header-left">
+                    <div class="sc-title-cluster">
+                        <div class="sc-app-badge"><i class="fa fa-cubes me-1"/> Smart Living</div>
+                        <h2 class="sc-main-heading">Supply Chain &amp; Inventory Hub</h2>
+                        <span class="sc-sub-text">Unified Store-to-Hall Dispatch, Stock Situation &amp; Recipient Custody Tracking</span>
+                    </div>
+                </div>
+
+                <div class="sc-header-right">
+                    <!-- Hall Filter -->
+                    <div class="sc-filter-item">
+                        <label class="sc-filter-label"><i class="fa fa-university me-1"/> Hall</label>
+                        <select class="sc-select" t-model="state.selectedHall" t-on-change="onFilterChange">
+                            <option value="all">All Residence Halls</option>
+                            <t t-foreach="state.halls" t-as="h" t-key="h.id">
+                                <option t-att-value="h.id"><t t-esc="h.name"/></option>
+                            </t>
+                        </select>
+                    </div>
+
+                    <!-- Store / Location Filter -->
+                    <div class="sc-filter-item">
+                        <label class="sc-filter-label"><i class="fa fa-archive me-1"/> Store Location</label>
+                        <select class="sc-select" t-model="state.selectedStore" t-on-change="onFilterChange">
+                            <option value="all">All Warehouses &amp; Stores</option>
+                            <t t-foreach="state.stores" t-as="s" t-key="s.id">
+                                <option t-att-value="s.id"><t t-esc="s.name"/></option>
+                            </t>
+                        </select>
+                    </div>
+
+                    <!-- Period Filter -->
+                    <div class="sc-filter-item">
+                        <label class="sc-filter-label"><i class="fa fa-calendar me-1"/> Timeframe</label>
+                        <select class="sc-select" t-model="state.selectedPeriod" t-on-change="onFilterChange">
+                            <option value="today">Today</option>
+                            <option value="this_week">This Week</option>
+                            <option value="this_month">This Month</option>
+                            <option value="this_year">This Year</option>
+                            <option value="all">Lifetime / All Time</option>
+                        </select>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="sc-action-buttons">
+                        <button class="sc-btn sc-btn-secondary" t-on-click="onFilterChange" title="Refresh Live Data">
+                            <i class="fa fa-refresh"/>
+                        </button>
+                        <button class="sc-btn sc-btn-success" t-on-click="exportXLSX" title="Export Full Supply Chain Matrix to Excel">
+                            <i class="fa fa-file-excel-o me-1"/> XLSX
+                        </button>
+                        <button class="sc-btn sc-btn-danger" t-on-click="exportPDF" title="Download Executive PDF Brief">
+                            <i class="fa fa-file-pdf-o me-1"/> PDF
+                        </button>
+                        <button class="sc-btn sc-btn-primary" t-on-click="openRequisitionModal" title="Quick Requisition Demand">
+                            <i class="fa fa-plus me-1"/> Requisition
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Navigation Bar -->
+            <div class="sc-tab-bar">
+                <button t-attf-class="sc-tab-btn #{state.activeTab === 'overview' ? 'active' : ''}" t-on-click="() => this.setTab('overview')">
+                    <i class="fa fa-tachometer me-2"/> Cockpit Overview
+                </button>
+                <button t-attf-class="sc-tab-btn #{state.activeTab === 'stock' ? 'active' : ''}" t-on-click="() => this.setTab('stock')">
+                    <i class="fa fa-database me-2"/> Store Inventory Matrix
+                    <span class="sc-tab-badge"><t t-esc="state.stock_matrix.length"/></span>
+                </button>
+                <button t-attf-class="sc-tab-btn #{state.activeTab === 'requisitions' ? 'active' : ''}" t-on-click="() => this.setTab('requisitions')">
+                    <i class="fa fa-shopping-cart me-2"/> Hall Requisitions Pipeline
+                    <span class="sc-tab-badge"><t t-esc="state.requisition_pipeline.length"/></span>
+                </button>
+                <button t-attf-class="sc-tab-btn #{state.activeTab === 'dispatches' ? 'active' : ''}" t-on-click="() => this.setTab('dispatches')">
+                    <i class="fa fa-truck me-2"/> Dispatch &amp; Transit
+                    <span class="sc-tab-badge sc-badge-amber"><t t-esc="state.dispatch_tracking.length"/></span>
+                </button>
+                <button t-attf-class="sc-tab-btn #{state.activeTab === 'custody' ? 'active' : ''}" t-on-click="() => this.setTab('custody')">
+                    <i class="fa fa-id-badge me-2"/> Handover &amp; Custody ("Who Received That")
+                    <span class="sc-tab-badge sc-badge-green"><t t-esc="state.custody_ledger.length"/></span>
+                </button>
+                <button t-attf-class="sc-tab-btn #{state.activeTab === 'assets' ? 'active' : ''}" t-on-click="() => this.setTab('assets')">
+                    <i class="fa fa-bed me-2"/> Room Asset Registry
+                    <span class="sc-tab-badge"><t t-esc="state.room_assets.length"/></span>
+                </button>
+            </div>
+
+            <!-- Loading Spinner -->
+            <div t-if="state.isLoading" class="sc-loading-state">
+                <div class="sc-spinner"/>
+                <p class="sc-loading-text">Synchronizing Real-Time Supply Chain Data...</p>
+            </div>
+
+            <!-- Main Content Area -->
+            <div t-else="" class="sc-content-area">
+
+                <!-- ══════════════════════════════════════════════════════════════
+                     TAB 1: EXECUTIVE OVERVIEW & COCKPIT
+                     ══════════════════════════════════════════════════════════════ -->
+                <div t-if="state.activeTab === 'overview'" class="sc-tab-pane">
+                    <!-- Bento Metric Grid -->
+                    <div class="sc-bento-grid">
+                        <!-- Card 1: Total Demand -->
+                        <div class="sc-bento-card sc-card-rose">
+                            <div class="sc-bento-header">
+                                <span class="sc-bento-title">Total Material Demand</span>
+                                <div class="sc-bento-icon"><i class="fa fa-file-text-o"/></div>
+                            </div>
+                            <div class="sc-bento-value"><t t-esc="state.kpis.total_demand_qty"/> <span class="sc-bento-unit">Units</span></div>
+                            <div class="sc-bento-sub">
+                                Estimated Value: <strong><t t-esc="state.kpis.currency_symbol"/> <t t-esc="state.kpis.total_demand_value.toLocaleString()"/></strong>
+                            </div>
+                        </div>
+
+                        <!-- Card 2: Central Store On-Hand -->
+                        <div class="sc-bento-card sc-card-blue">
+                            <div class="sc-bento-header">
+                                <span class="sc-bento-title">Central Store On-Hand</span>
+                                <div class="sc-bento-icon"><i class="fa fa-building-o"/></div>
+                            </div>
+                            <div class="sc-bento-value"><t t-esc="state.kpis.central_on_hand_qty"/> <span class="sc-bento-unit">In Stock</span></div>
+                            <div class="sc-bento-sub">
+                                Valuation: <strong><t t-esc="state.kpis.currency_symbol"/> <t t-esc="state.kpis.central_on_hand_value.toLocaleString()"/></strong>
+                            </div>
+                        </div>
+
+                        <!-- Card 3: In-Transit Goods -->
+                        <div class="sc-bento-card sc-card-amber">
+                            <div class="sc-bento-header">
+                                <span class="sc-bento-title">Active In-Transit Goods</span>
+                                <div class="sc-bento-icon"><i class="fa fa-truck"/></div>
+                            </div>
+                            <div class="sc-bento-value"><t t-esc="state.kpis.in_transit_qty"/> <span class="sc-bento-unit">Moving</span></div>
+                            <div class="sc-bento-sub">
+                                Active Challans: <strong><t t-esc="state.kpis.in_transit_count"/> Consignments</strong>
+                            </div>
+                        </div>
+
+                        <!-- Card 4: Pending Fulfillments -->
+                        <div class="sc-bento-card sc-card-purple">
+                            <div class="sc-bento-header">
+                                <span class="sc-bento-title">Pending Backorders</span>
+                                <div class="sc-bento-icon"><i class="fa fa-clock-o"/></div>
+                            </div>
+                            <div class="sc-bento-value"><t t-esc="state.kpis.pending_fulfillments_qty"/> <span class="sc-bento-unit">Pending</span></div>
+                            <div class="sc-bento-sub">
+                                Requisitions waiting for Store Dispatch
+                            </div>
+                        </div>
+
+                        <!-- Card 5: Handover SLA Efficiency -->
+                        <div class="sc-bento-card sc-card-green">
+                            <div class="sc-bento-header">
+                                <span class="sc-bento-title">Fulfillment Efficiency</span>
+                                <div class="sc-bento-icon"><i class="fa fa-check-circle"/></div>
+                            </div>
+                            <div class="sc-bento-value"><t t-esc="state.kpis.fulfillment_efficiency"/>%</div>
+                            <div class="sc-bento-sub">
+                                <strong><t t-esc="state.kpis.total_custody_receipts"/></strong> Verified Custody Receipts
+                            </div>
+                        </div>
+
+                        <!-- Card 6: Critical Stockout Risk -->
+                        <div class="sc-bento-card sc-card-dark">
+                            <div class="sc-bento-header">
+                                <span class="sc-bento-title">Critical Stockouts</span>
+                                <div class="sc-bento-icon"><i class="fa fa-exclamation-triangle"/></div>
+                            </div>
+                            <div class="sc-bento-value"><t t-esc="state.kpis.critical_stockouts_count"/> <span class="sc-bento-unit">SKUs</span></div>
+                            <div class="sc-bento-sub">
+                                Items with Net Deficit or Zero Safety Stock
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Seeder Notification if empty database -->
+                    <div t-if="!state.stock_matrix.length and !state.requisition_pipeline.length" class="sc-empty-banner">
+                        <div class="sc-empty-content">
+                            <i class="fa fa-magic sc-empty-icon"/>
+                            <div>
+                                <h4>No Supply Chain Data Found in Active Database</h4>
+                                <p>Click below to automatically seed realistic university residence hall inventory (Mattresses, LED bulbs, Study Desks, Door locks, Requisitions, In-Transit dispatches, and Handover Custody Sign-offs).</p>
+                            </div>
+                        </div>
+                        <button class="sc-btn sc-btn-primary" t-on-click="seedSampleData">
+                            <i class="fa fa-bolt me-1"/> Seed Sample Supply Chain Data
+                        </button>
+                    </div>
+
+                    <!-- Chart Grid -->
+                    <div class="sc-charts-row">
+                        <!-- Chart 1: Supply vs Demand -->
+                        <div class="sc-chart-card sc-chart-span-2">
+                            <div class="sc-chart-header">
+                                <div>
+                                    <h4 class="sc-chart-title">Supply vs. Demand by Category</h4>
+                                    <span class="sc-chart-subtitle">Direct comparison of Hall Demand (Qty) vs. Central Store Stock</span>
+                                </div>
+                            </div>
+                            <div class="sc-chart-container">
+                                <canvas id="chart_supply_demand"/>
+                            </div>
+                        </div>
+
+                        <!-- Chart 2: Location Distribution -->
+                        <div class="sc-chart-card">
+                            <div class="sc-chart-header">
+                                <div>
+                                    <h4 class="sc-chart-title">Stock by Location</h4>
+                                    <span class="sc-chart-subtitle">Distribution across Stores &amp; In-Transit</span>
+                                </div>
+                            </div>
+                            <div class="sc-chart-container">
+                                <canvas id="chart_location_dist"/>
+                            </div>
+                        </div>
+
+                        <!-- Chart 3: Requisition Pipeline Status -->
+                        <div class="sc-chart-card">
+                            <div class="sc-chart-header">
+                                <div>
+                                    <h4 class="sc-chart-title">Pipeline Stage Velocity</h4>
+                                    <span class="sc-chart-subtitle">Demand -> In-Transit -> Handed Over</span>
+                                </div>
+                            </div>
+                            <div class="sc-chart-container">
+                                <canvas id="chart_pipeline_status"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Urgent Requisitions Table (Strict 4 Rows / Page) -->
+                    <div class="sc-table-card">
+                        <div class="sc-table-header">
+                            <div>
+                                <h4 class="sc-table-title">Urgent Hall Demand Action Queue</h4>
+                                <span class="sc-table-subtitle">Pending requisitions awaiting store picking and dispatch</span>
+                            </div>
+                            <div class="sc-table-actions">
+                                <button class="sc-btn sc-btn-sm sc-btn-primary" t-on-click="openRequisitionModal">
+                                    <i class="fa fa-plus me-1"/> New Requisition
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="sc-table-responsive">
+                            <table class="sc-data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Requisition Ref</th>
+                                        <th>Date</th>
+                                        <th>Destination Hall &amp; Room</th>
+                                        <th>Requested By</th>
+                                        <th>Items Demanded</th>
+                                        <th>Demanded Qty</th>
+                                        <th>Fulfillment</th>
+                                        <th>Status</th>
+                                        <th class="text-center">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-set="pendingReqs" t-value="getFilteredRequisitions()"/>
+                                    <t t-if="pendingReqs.length === 0">
+                                        <tr>
+                                            <td colspan="9" class="sc-no-data">No requisitions currently recorded for this filter.</td>
+                                        </tr>
+                                    </t>
+                                    <t t-foreach="getPaginatedItems(pendingReqs, 'overview_pending')" t-as="r" t-key="r.id">
+                                        <tr>
+                                            <td>
+                                                <a href="#" class="sc-link" t-on-click.prevent="() => this.openRequisitionRecord(r.id)">
+                                                    <t t-esc="r.code"/>
+                                                </a>
+                                            </td>
+                                            <td><t t-esc="r.date"/></td>
+                                            <td>
+                                                <strong><t t-esc="r.hall_name"/></strong>
+                                                <div class="sc-cell-sub"><t t-esc="r.room_name"/></div>
+                                            </td>
+                                            <td><t t-esc="r.requester_name"/></td>
+                                            <td class="sc-cell-bold"><t t-esc="r.products_summary"/></td>
+                                            <td class="sc-cell-numeric"><strong><t t-esc="r.total_requested"/></strong></td>
+                                            <td>
+                                                <div class="sc-progress-bar-wrap">
+                                                    <div class="sc-progress-bar" t-attf-style="width: #{r.fulfillment_pct}%;"/>
+                                                </div>
+                                                <span class="sc-cell-sub"><t t-esc="r.total_received"/> / <t t-esc="r.total_requested"/> (<t t-esc="r.fulfillment_pct"/>%)</span>
+                                            </td>
+                                            <td>
+                                                <span t-if="r.supply_status === 'delivered'" class="sc-badge sc-badge-green">Delivered</span>
+                                                <span t-elif="r.supply_status === 'dispatched'" class="sc-badge sc-badge-blue">In-Transit</span>
+                                                <span t-elif="r.supply_status === 'partial'" class="sc-badge sc-badge-amber">Partial</span>
+                                                <span t-else="" class="sc-badge sc-badge-rose">Demand Raised</span>
+                                            </td>
+                                            <td class="text-center">
+                                                <button t-if="r.supply_status === 'demand'" class="sc-btn sc-btn-xs sc-btn-primary" t-on-click="() => this.openDispatchModal(r)">
+                                                    <i class="fa fa-truck me-1"/> Dispatch
+                                                </button>
+                                                <button t-elif="r.supply_status === 'dispatched'" class="sc-btn sc-btn-xs sc-btn-success" t-on-click="() => this.openCustodyModal(r)">
+                                                    <i class="fa fa-check me-1"/> Receive
+                                                </button>
+                                                <span t-else="" class="text-muted"><i class="fa fa-check-circle text-success"/> Verified</span>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- 4-Rows Pagination Bar -->
+                        <div class="sc-pagination-bar">
+                            <span class="sc-pagination-summary">
+                                Showing <t t-esc="getPaginationStart(pendingReqs, 'overview_pending')"/> to <t t-esc="getPaginationEnd(pendingReqs, 'overview_pending')"/> of <t t-esc="pendingReqs.length"/> entries (4 per page)
+                            </span>
+                            <div class="sc-pagination-controls">
+                                <button class="sc-page-btn" t-att-disabled="getPage('overview_pending') &lt;= 1" t-on-click="() => this.setPage('overview_pending', 1)" title="First Page">«</button>
+                                <button class="sc-page-btn" t-att-disabled="getPage('overview_pending') &lt;= 1" t-on-click="() => this.prevPage('overview_pending')" title="Previous Page">‹</button>
+                                <t t-foreach="getPageNumbers(pendingReqs, 'overview_pending')" t-as="p" t-key="p">
+                                    <button t-attf-class="sc-page-btn #{getPage('overview_pending') === p ? 'active' : ''}" t-att-disabled="p === '...'" t-on-click="() => this.setPage('overview_pending', p)">
+                                        <t t-esc="p"/>
+                                    </button>
+                                </t>
+                                <button class="sc-page-btn" t-att-disabled="getPage('overview_pending') &gt;= getTotalPages(pendingReqs)" t-on-click="() => this.nextPage('overview_pending', pendingReqs)" title="Next Page">›</button>
+                                <button class="sc-page-btn" t-att-disabled="getPage('overview_pending') &gt;= getTotalPages(pendingReqs)" t-on-click="() => this.setPage('overview_pending', getTotalPages(pendingReqs))" title="Last Page">»</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ══════════════════════════════════════════════════════════════
+                     TAB 2: STORE INVENTORY MATRIX ("Which, How Much, Under Where")
+                     ══════════════════════════════════════════════════════════════ -->
+                <div t-if="state.activeTab === 'stock'" class="sc-tab-pane">
+                    <!-- Predictive Stockout Alert Banner -->
+                    <div t-if="state.kpis.low_stock_count &gt; 0 || state.kpis.critical_stockouts_count &gt; 0" class="sc-stockout-alert-banner">
+                        <div class="sc-stockout-banner-left">
+                            <i class="fa fa-exclamation-triangle sc-stockout-icon"/>
+                            <div>
+                                <strong>Automated Restock &amp; Shortfall Alert:</strong>
+                                <span> <t t-esc="state.kpis.low_stock_count"/> item(s) are running critically low or at net deficit against student hall demand.</span>
+                            </div>
+                        </div>
+                        <button class="sc-btn sc-btn-sm sc-btn-danger" t-on-click="() => this.openProcurementModal({})">
+                            <i class="fa fa-bolt me-1"/> Bulk Procurement RFQ
+                        </button>
+                    </div>
+
+                    <div class="sc-table-card">
+                        <div class="sc-table-header">
+                            <div>
+                                <h4 class="sc-table-title">Multi-Location Stock Situation Matrix</h4>
+                                <span class="sc-table-subtitle">Pinpoints which items exist, how much quantity on-hand, and under which store location</span>
+                            </div>
+                            <div class="sc-filter-row">
+                                <input type="text" class="sc-input sc-search-box" placeholder="Search by SKU, Item Name, Category..." t-att-value="state.searchQueries.stock" t-on-input="(ev) => this.onSearchInput('stock', ev)"/>
+                                <select class="sc-select sc-filter-select" t-model="state.statusFilters.stock" t-on-change="(ev) => this.onStatusFilterChange('stock', ev)">
+                                    <option value="all">All Availability Status</option>
+                                    <option value="adequate">Adequate Stock</option>
+                                    <option value="low_stock">Low Stock Alert (&lt; 5)</option>
+                                    <option value="stockout">Critical Stockout</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="sc-table-responsive">
+                            <table class="sc-data-table">
+                                <thead>
+                                    <tr>
+                                        <th>SKU / Item Code</th>
+                                        <th>Product / Material</th>
+                                        <th>Category</th>
+                                        <th>Storage Location</th>
+                                        <th>On-Hand Qty</th>
+                                        <th>Unit</th>
+                                        <th>Demanded</th>
+                                        <th>Net Available</th>
+                                        <th>Stock Valuation</th>
+                                        <th>Status</th>
+                                        <th class="text-center">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-set="stockItems" t-value="getFilteredStock()"/>
+                                    <t t-if="stockItems.length === 0">
+                                        <tr>
+                                            <td colspan="11" class="sc-no-data">No stock items match your search criteria.</td>
+                                        </tr>
+                                    </t>
+                                    <t t-foreach="getPaginatedItems(stockItems, 'stock')" t-as="item" t-key="item.quant_id">
+                                        <tr>
+                                            <td class="sc-cell-mono"><strong><t t-esc="item.sku"/></strong></td>
+                                            <td class="sc-cell-bold"><t t-esc="item.product_name"/></td>
+                                            <td><t t-esc="item.category"/></td>
+                                            <td>
+                                                <i class="fa fa-map-marker text-primary me-1"/>
+                                                <strong><t t-esc="item.location_name"/></strong>
+                                            </td>
+                                            <td class="sc-cell-numeric"><strong><t t-esc="item.qty_on_hand"/></strong></td>
+                                            <td><t t-esc="item.uom"/></td>
+                                            <td class="sc-cell-numeric text-danger"><t t-esc="item.demand_qty"/></td>
+                                            <td class="sc-cell-numeric">
+                                                <strong t-attf-class="#{item.net_free &lt; 0 ? 'text-danger' : 'text-success'}">
+                                                    <t t-esc="item.net_free"/>
+                                                </strong>
+                                            </td>
+                                            <td class="sc-cell-numeric">
+                                                <t t-esc="state.kpis.currency_symbol"/> <t t-esc="item.stock_value.toLocaleString()"/>
+                                            </td>
+                                            <td class="text-center">
+                                                <span t-if="item.reorder_status === 'adequate'" class="sc-badge sc-badge-green">Adequate</span>
+                                                <span t-elif="item.reorder_status === 'low_stock'" class="sc-badge sc-badge-amber">Low Stock</span>
+                                                <span t-else="" class="sc-badge sc-badge-rose">Stockout Risk</span>
+                                            </td>
+                                            <td class="text-center">
+                                                <button t-if="item.reorder_status !== 'adequate'" class="sc-btn sc-btn-xs sc-btn-warning" t-on-click="() => this.openProcurementModal(item)" title="Trigger Restock RFQ">
+                                                    <i class="fa fa-bolt me-1"/> RFQ
+                                                </button>
+                                                <button t-else="" class="sc-btn sc-btn-xs sc-btn-secondary" t-on-click="() => this.openProcurementModal(item)" title="Replenish Item">
+                                                    <i class="fa fa-plus me-1"/> Replenish
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- 4-Rows Pagination Bar -->
+                        <div class="sc-pagination-bar">
+                            <span class="sc-pagination-summary">
+                                Showing <t t-esc="getPaginationStart(stockItems, 'stock')"/> to <t t-esc="getPaginationEnd(stockItems, 'stock')"/> of <t t-esc="stockItems.length"/> items (4 per page)
+                            </span>
+                            <div class="sc-pagination-controls">
+                                <button class="sc-page-btn" t-att-disabled="getPage('stock') &lt;= 1" t-on-click="() => this.setPage('stock', 1)" title="First Page">«</button>
+                                <button class="sc-page-btn" t-att-disabled="getPage('stock') &lt;= 1" t-on-click="() => this.prevPage('stock')" title="Previous Page">‹</button>
+                                <t t-foreach="getPageNumbers(stockItems, 'stock')" t-as="p" t-key="p">
+                                    <button t-attf-class="sc-page-btn #{getPage('stock') === p ? 'active' : ''}" t-att-disabled="p === '...'" t-on-click="() => this.setPage('stock', p)">
+                                        <t t-esc="p"/>
+                                    </button>
+                                </t>
+                                <button class="sc-page-btn" t-att-disabled="getPage('stock') &gt;= getTotalPages(stockItems)" t-on-click="() => this.nextPage('stock', stockItems)" title="Next Page">›</button>
+                                <button class="sc-page-btn" t-att-disabled="getPage('stock') &gt;= getTotalPages(stockItems)" t-on-click="() => this.setPage('stock', getTotalPages(stockItems))" title="Last Page">»</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ══════════════════════════════════════════════════════════════
+                     TAB 3: HALL REQUISITIONS PIPELINE
+                     ══════════════════════════════════════════════════════════════ -->
+                <div t-if="state.activeTab === 'requisitions'" class="sc-tab-pane">
+                    <div class="sc-table-card">
+                        <div class="sc-table-header">
+                            <div>
+                                <h4 class="sc-table-title">Hall Requisitions Lifecycle Pipeline</h4>
+                                <span class="sc-table-subtitle">Tracking demand: Hall Request -> Requested to Store -> Dispatched -> Verified Received</span>
+                            </div>
+                            <div class="sc-filter-row">
+                                <input type="text" class="sc-input sc-search-box" placeholder="Search by Requisition #, Hall, Room, Item..." t-att-value="state.searchQueries.requisitions" t-on-input="(ev) => this.onSearchInput('requisitions', ev)"/>
+                                <select class="sc-select sc-filter-select" t-model="state.statusFilters.requisitions" t-on-change="(ev) => this.onStatusFilterChange('requisitions', ev)">
+                                    <option value="all">All Stages</option>
+                                    <option value="demand">Demand Raised</option>
+                                    <option value="dispatched">In-Transit</option>
+                                    <option value="partial">Partially Delivered</option>
+                                    <option value="delivered">Fully Delivered &amp; Signed</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="sc-table-responsive">
+                            <table class="sc-data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Requisition Ref</th>
+                                        <th>Date</th>
+                                        <th>Destination Hall &amp; Room</th>
+                                        <th>Items Demanded</th>
+                                        <th>Requested</th>
+                                        <th>Dispatched</th>
+                                        <th>Received</th>
+                                        <th>Pending</th>
+                                        <th>Status</th>
+                                        <th>Recipient ("Who Received")</th>
+                                        <th class="text-center">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-set="reqItems" t-value="getFilteredRequisitions()"/>
+                                    <t t-if="reqItems.length === 0">
+                                        <tr>
+                                            <td colspan="11" class="sc-no-data">No requisitions found.</td>
+                                        </tr>
+                                    </t>
+                                    <t t-foreach="getPaginatedItems(reqItems, 'requisitions')" t-as="r" t-key="r.id">
+                                        <tr>
+                                            <td>
+                                                <a href="#" class="sc-link" t-on-click.prevent="() => this.openRequisitionRecord(r.id)">
+                                                    <t t-esc="r.code"/>
+                                                </a>
+                                            </td>
+                                            <td><t t-esc="r.date"/></td>
+                                            <td>
+                                                <strong><t t-esc="r.hall_name"/></strong>
+                                                <div class="sc-cell-sub"><t t-esc="r.room_name"/></div>
+                                            </td>
+                                            <td class="sc-cell-bold"><t t-esc="r.products_summary"/></td>
+                                            <td class="sc-cell-numeric"><strong><t t-esc="r.total_requested"/></strong></td>
+                                            <td class="sc-cell-numeric text-info"><t t-esc="r.total_dispatched"/></td>
+                                            <td class="sc-cell-numeric text-success"><strong><t t-esc="r.total_received"/></strong></td>
+                                            <td class="sc-cell-numeric text-danger"><t t-esc="r.total_pending"/></td>
+                                            <td>
+                                                <span t-if="r.supply_status === 'delivered'" class="sc-badge sc-badge-green">Delivered</span>
+                                                <span t-elif="r.supply_status === 'dispatched'" class="sc-badge sc-badge-blue">In-Transit</span>
+                                                <span t-elif="r.supply_status === 'partial'" class="sc-badge sc-badge-amber">Partial</span>
+                                                <span t-else="" class="sc-badge sc-badge-rose">Demand Raised</span>
+                                            </td>
+                                            <td>
+                                                <t t-if="r.latest_receiver">
+                                                    <i class="fa fa-user-check text-success me-1"/>
+                                                    <strong><t t-esc="r.latest_receiver"/></strong>
+                                                </t>
+                                                <t t-else="">
+                                                    <span class="text-muted"><i class="fa fa-clock-o me-1"/> Awaiting Custody</span>
+                                                </t>
+                                            </td>
+                                            <td class="text-center">
+                                                <button t-if="r.supply_status === 'demand'" class="sc-btn sc-btn-xs sc-btn-primary" t-on-click="() => this.openDispatchModal(r)">
+                                                    <i class="fa fa-truck me-1"/> Dispatch
+                                                </button>
+                                                <button t-elif="r.supply_status === 'dispatched'" class="sc-btn sc-btn-xs sc-btn-success" t-on-click="() => this.openCustodyModal(r)">
+                                                    <i class="fa fa-id-badge me-1"/> Sign-off
+                                                </button>
+                                                <button t-else="" class="sc-btn sc-btn-xs sc-btn-secondary" t-on-click="() => this.openCustodyModal(r)">
+                                                    <i class="fa fa-eye me-1"/> Details
+                                                </button>
+                                                <button t-if="r.total_pending &gt; 0" class="sc-btn sc-btn-xs sc-btn-warning ms-1" t-on-click="() => this.openProcurementModal(r)" title="Trigger Restock RFQ for this deficit">
+                                                    <i class="fa fa-bolt me-1"/> Procure
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- 4-Rows Pagination Bar -->
+                        <div class="sc-pagination-bar">
+                            <span class="sc-pagination-summary">
+                                Showing <t t-esc="getPaginationStart(reqItems, 'requisitions')"/> to <t t-esc="getPaginationEnd(reqItems, 'requisitions')"/> of <t t-esc="reqItems.length"/> requisitions (4 per page)
+                            </span>
+                            <div class="sc-pagination-controls">
+                                <button class="sc-page-btn" t-att-disabled="getPage('requisitions') &lt;= 1" t-on-click="() => this.setPage('requisitions', 1)">«</button>
+                                <button class="sc-page-btn" t-att-disabled="getPage('requisitions') &lt;= 1" t-on-click="() => this.prevPage('requisitions')">‹</button>
+                                <t t-foreach="getPageNumbers(reqItems, 'requisitions')" t-as="p" t-key="p">
+                                    <button t-attf-class="sc-page-btn #{getPage('requisitions') === p ? 'active' : ''}" t-att-disabled="p === '...'" t-on-click="() => this.setPage('requisitions', p)">
+                                        <t t-esc="p"/>
+                                    </button>
+                                </t>
+                                <button class="sc-page-btn" t-att-disabled="getPage('requisitions') &gt;= getTotalPages(reqItems)" t-on-click="() => this.nextPage('requisitions', reqItems)">›</button>
+                                <button class="sc-page-btn" t-att-disabled="getPage('requisitions') &gt;= getTotalPages(reqItems)" t-on-click="() => this.setPage('requisitions', getTotalPages(reqItems))">»</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ══════════════════════════════════════════════════════════════
+                     TAB 4: DISPATCH & TRANSIT TRACKING
+                     ══════════════════════════════════════════════════════════════ -->
+                <div t-if="state.activeTab === 'dispatches'" class="sc-tab-pane">
+                    <div class="sc-table-card">
+                        <div class="sc-table-header">
+                            <div>
+                                <h4 class="sc-table-title">Outbound Dispatch &amp; Campus Logistics Tracking</h4>
+                                <span class="sc-table-subtitle">Delivery challans and campus logistics moving materials between Central Store and Halls</span>
+                            </div>
+                            <div class="sc-filter-row">
+                                <button class="sc-btn sc-btn-sm sc-btn-primary" t-on-click="generateBatchGatePass" title="Consolidate open requisitions into a unified Gate Pass">
+                                    <i class="fa fa-cubes me-1"/> Consolidated Gate Pass
+                                </button>
+                                <input type="text" class="sc-input sc-search-box" placeholder="Search by Challan #, Hall, Driver..." t-att-value="state.searchQueries.dispatches" t-on-input="(ev) => this.onSearchInput('dispatches', ev)"/>
+                                <select class="sc-select sc-filter-select" t-model="state.statusFilters.dispatches" t-on-change="(ev) => this.onStatusFilterChange('dispatches', ev)">
+                                    <option value="all">All Transit Status</option>
+                                    <option value="in_transit">Active In-Transit</option>
+                                    <option value="delivered">Arrived at Hall</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="sc-table-responsive">
+                            <table class="sc-data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Challan / Gate Pass #</th>
+                                        <th>Requisition Ref</th>
+                                        <th>Destination Hall</th>
+                                        <th>Dispatch Datetime</th>
+                                        <th>Driver / Van Details</th>
+                                        <th>Dispatched Consignment</th>
+                                        <th>Qty</th>
+                                        <th>Status</th>
+                                        <th class="text-center">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-set="dispItems" t-value="getFilteredDispatches()"/>
+                                    <t t-if="dispItems.length === 0">
+                                        <tr>
+                                            <td colspan="9" class="sc-no-data">No active dispatches found.</td>
+                                        </tr>
+                                    </t>
+                                    <t t-foreach="getPaginatedItems(dispItems, 'dispatches')" t-as="d" t-key="d.id">
+                                        <tr>
+                                            <td class="sc-cell-mono"><strong><t t-esc="d.challan_no"/></strong></td>
+                                            <td><t t-esc="d.requisition_code"/></td>
+                                            <td><strong><t t-esc="d.hall_name"/></strong></td>
+                                            <td><t t-esc="d.dispatch_date"/></td>
+                                            <td>
+                                                <i class="fa fa-truck text-muted me-1"/>
+                                                <t t-esc="d.driver_info"/>
+                                            </td>
+                                            <td class="sc-cell-bold"><t t-esc="d.items_summary"/></td>
+                                            <td class="sc-cell-numeric"><strong><t t-esc="d.total_dispatched_qty"/></strong></td>
+                                            <td>
+                                                <span t-if="d.status === 'in_transit'" class="sc-badge sc-badge-amber">
+                                                    <i class="fa fa-spinner fa-spin me-1"/> In-Transit
+                                                </span>
+                                                <span t-else="" class="sc-badge sc-badge-green">Delivered</span>
+                                            </td>
+                                            <td class="text-center">
+                                                <button class="sc-btn sc-btn-xs sc-btn-success" t-on-click="() => this.openCustodyModal({ id: d.id, code: d.requisition_code, total_dispatched: d.total_dispatched_qty })">
+                                                    <i class="fa fa-id-badge me-1"/> Confirm Hall Receipt
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- 4-Rows Pagination Bar -->
+                        <div class="sc-pagination-bar">
+                            <span class="sc-pagination-summary">
+                                Showing <t t-esc="getPaginationStart(dispItems, 'dispatches')"/> to <t t-esc="getPaginationEnd(dispItems, 'dispatches')"/> of <t t-esc="dispItems.length"/> dispatches (4 per page)
+                            </span>
+                            <div class="sc-pagination-controls">
+                                <button class="sc-page-btn" t-att-disabled="getPage('dispatches') &lt;= 1" t-on-click="() => this.setPage('dispatches', 1)">«</button>
+                                <button class="sc-page-btn" t-att-disabled="getPage('dispatches') &lt;= 1" t-on-click="() => this.prevPage('dispatches')">‹</button>
+                                <t t-foreach="getPageNumbers(dispItems, 'dispatches')" t-as="p" t-key="p">
+                                    <button t-attf-class="sc-page-btn #{getPage('dispatches') === p ? 'active' : ''}" t-att-disabled="p === '...'" t-on-click="() => this.setPage('dispatches', p)">
+                                        <t t-esc="p"/>
+                                    </button>
+                                </t>
+                                <button class="sc-page-btn" t-att-disabled="getPage('dispatches') &gt;= getTotalPages(dispItems)" t-on-click="() => this.nextPage('dispatches', dispItems)">›</button>
+                                <button class="sc-page-btn" t-att-disabled="getPage('dispatches') &gt;= getTotalPages(dispItems)" t-on-click="() => this.setPage('dispatches', getTotalPages(dispItems))">»</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ══════════════════════════════════════════════════════════════
+                     TAB 5: GOODS RECEIPT & CUSTODY LEDGER ("WHO RECEIVED THAT")
+                     ══════════════════════════════════════════════════════════════ -->
+                <div t-if="state.activeTab === 'custody'" class="sc-tab-pane">
+                    <div class="sc-table-card">
+                        <div class="sc-table-header">
+                            <div>
+                                <h4 class="sc-table-title">Goods Receipt &amp; Custody Handover Ledger</h4>
+                                <span class="sc-table-subtitle">Strict physical accountability answering: <strong>Who received that?</strong> (Staff ID, designation, condition &amp; sign-off)</span>
+                            </div>
+                            <div class="sc-filter-row">
+                                <input type="text" class="sc-input sc-search-box" placeholder="Search Recipient Name, Staff ID, GRN #..." t-att-value="state.searchQueries.custody" t-on-input="(ev) => this.onSearchInput('custody', ev)"/>
+                                <select class="sc-select sc-filter-select" t-model="state.statusFilters.custody" t-on-change="(ev) => this.onStatusFilterChange('custody', ev)">
+                                    <option value="all">All Goods Conditions</option>
+                                    <option value="intact">100% Intact / Verified</option>
+                                    <option value="minor_defect">Minor Cosmetic Defect</option>
+                                    <option value="damaged">Damaged / Discrepancy</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="sc-table-responsive">
+                            <table class="sc-data-table">
+                                <thead>
+                                    <tr>
+                                        <th>GRN #</th>
+                                        <th>Requisition Ref</th>
+                                        <th>Destination Hall &amp; Room</th>
+                                        <th>Recipient Full Name</th>
+                                        <th>Staff / Student ID</th>
+                                        <th>Designation</th>
+                                        <th>Handover Timestamp</th>
+                                        <th>Verified Items</th>
+                                        <th>Goods Condition</th>
+                                        <th>Method</th>
+                                        <th class="text-center">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-set="custodyItems" t-value="getFilteredCustody()"/>
+                                    <t t-if="custodyItems.length === 0">
+                                        <tr>
+                                            <td colspan="11" class="sc-no-data">No custody handover receipts recorded.</td>
+                                        </tr>
+                                    </t>
+                                    <t t-foreach="getPaginatedItems(custodyItems, 'custody')" t-as="c" t-key="c.id">
+                                        <tr>
+                                            <td class="sc-cell-mono">
+                                                <a href="#" class="sc-link" t-on-click.prevent="() => this.openCustodyRecord(c.id)">
+                                                    <t t-esc="c.name"/>
+                                                </a>
+                                            </td>
+                                            <td><t t-esc="c.requisition_code"/></td>
+                                            <td>
+                                                <strong><t t-esc="c.hall_name"/></strong>
+                                                <div class="sc-cell-sub"><t t-esc="c.room_name"/></div>
+                                            </td>
+                                            <td>
+                                                <i class="fa fa-user-circle text-primary me-1"/>
+                                                <strong><t t-esc="c.receiver_name"/></strong>
+                                            </td>
+                                            <td class="sc-cell-mono">
+                                                <span class="sc-tag"><t t-esc="c.receiver_id_card"/></span>
+                                            </td>
+                                            <td><t t-esc="c.receiver_designation"/></td>
+                                            <td><t t-esc="c.handover_date"/></td>
+                                            <td class="sc-cell-bold"><t t-esc="c.items_summary"/></td>
+                                            <td>
+                                                <span t-if="c.goods_condition === 'intact'" class="sc-badge sc-badge-green">
+                                                    <i class="fa fa-check me-1"/> Intact
+                                                </span>
+                                                <span t-elif="c.goods_condition === 'minor_defect'" class="sc-badge sc-badge-amber">
+                                                    <i class="fa fa-warning me-1"/> Minor Defect
+                                                </span>
+                                                <span t-else="" class="sc-badge sc-badge-rose">
+                                                    <i class="fa fa-times me-1"/> Damaged
+                                                </span>
+                                            </td>
+                                            <td><span class="sc-badge sc-badge-blue"><t t-esc="c.verification_method"/></span></td>
+                                            <td class="text-center">
+                                                <button class="sc-btn sc-btn-xs sc-btn-secondary me-1" t-on-click="() => this.printCustodyGRN(c.id)" title="Download Signed Custody Handover GRN PDF">
+                                                    <i class="fa fa-file-pdf-o me-1"/> Print GRN
+                                                </button>
+                                                <button class="sc-btn sc-btn-xs sc-btn-primary" t-on-click="() => this.openAssetModal(c)" title="Deploy received items to student rooms">
+                                                    <i class="fa fa-bed me-1"/> Deploy
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- 4-Rows Pagination Bar -->
+                        <div class="sc-pagination-bar">
+                            <span class="sc-pagination-summary">
+                                Showing <t t-esc="getPaginationStart(custodyItems, 'custody')"/> to <t t-esc="getPaginationEnd(custodyItems, 'custody')"/> of <t t-esc="custodyItems.length"/> handover receipts (4 per page)
+                            </span>
+                            <div class="sc-pagination-controls">
+                                <button class="sc-page-btn" t-att-disabled="getPage('custody') &lt;= 1" t-on-click="() => this.setPage('custody', 1)">«</button>
+                                <button class="sc-page-btn" t-att-disabled="getPage('custody') &lt;= 1" t-on-click="() => this.prevPage('custody')">‹</button>
+                                <t t-foreach="getPageNumbers(custodyItems, 'custody')" t-as="p" t-key="p">
+                                    <button t-attf-class="sc-page-btn #{getPage('custody') === p ? 'active' : ''}" t-att-disabled="p === '...'" t-on-click="() => this.setPage('custody', p)">
+                                        <t t-esc="p"/>
+                                    </button>
+                                </t>
+                                <button class="sc-page-btn" t-att-disabled="getPage('custody') &gt;= getTotalPages(custodyItems)" t-on-click="() => this.nextPage('custody', custodyItems)">›</button>
+                                <button class="sc-page-btn" t-att-disabled="getPage('custody') &gt;= getTotalPages(custodyItems)" t-on-click="() => this.setPage('custody', getTotalPages(custodyItems))">»</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ══════════════════════════════════════════════════════════════
+                     TAB 6: ROOM ASSET ALLOCATION & SCRAP
+                     ══════════════════════════════════════════════════════════════ -->
+                <div t-if="state.activeTab === 'assets'" class="sc-tab-pane">
+                    <div class="sc-table-card">
+                        <div class="sc-table-header">
+                            <div>
+                                <h4 class="sc-table-title">Room Asset Allocation &amp; Scrap Registry</h4>
+                                <span class="sc-table-subtitle">Permanent fixture and furniture deployments in student rooms (Beds, Desks, Chairs, Electrical)</span>
+                            </div>
+                            <div class="sc-filter-row">
+                                <input type="text" class="sc-input sc-search-box" placeholder="Search Asset Tag, Room, Item, Resident..." t-att-value="state.searchQueries.assets" t-on-input="(ev) => this.onSearchInput('assets', ev)"/>
+                                <select class="sc-select sc-filter-select" t-model="state.statusFilters.assets" t-on-change="(ev) => this.onStatusFilterChange('assets', ev)">
+                                    <option value="all">All Deployment States</option>
+                                    <option value="in_use">Active In-Use</option>
+                                    <option value="maintenance">Under Repair</option>
+                                    <option value="scrap">Damaged / Scrap</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="sc-table-responsive">
+                            <table class="sc-data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Asset Tag</th>
+                                        <th>Residence Hall</th>
+                                        <th>Room</th>
+                                        <th>Asset Item</th>
+                                        <th>Allocated Resident</th>
+                                        <th>Deployed Date</th>
+                                        <th>Serial / Batch #</th>
+                                        <th>Status</th>
+                                        <th>Condition</th>
+                                        <th class="text-center">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-set="assetItems" t-value="getFilteredAssets()"/>
+                                    <t t-if="assetItems.length === 0">
+                                        <tr>
+                                            <td colspan="10" class="sc-no-data">No room assets recorded.</td>
+                                        </tr>
+                                    </t>
+                                    <t t-foreach="getPaginatedItems(assetItems, 'assets')" t-as="a" t-key="a.id">
+                                        <tr>
+                                            <td class="sc-cell-mono"><strong><t t-esc="a.name"/></strong></td>
+                                            <td><t t-esc="a.hall_name"/></td>
+                                            <td><strong><t t-esc="a.room_name"/></strong></td>
+                                            <td class="sc-cell-bold"><t t-esc="a.product_name"/></td>
+                                            <td><t t-esc="a.student_name"/></td>
+                                            <td><t t-esc="a.allocation_date"/></td>
+                                            <td class="sc-cell-mono"><t t-esc="a.serial_number"/></td>
+                                            <td>
+                                                <span t-if="a.status === 'in_use'" class="sc-badge sc-badge-green">In-Use</span>
+                                                <span t-elif="a.status === 'maintenance'" class="sc-badge sc-badge-amber">Repair</span>
+                                                <span t-else="" class="sc-badge sc-badge-rose">Scrapped</span>
+                                            </td>
+                                            <td>
+                                                <span t-if="a.condition === 'good'" class="text-success"><i class="fa fa-circle me-1"/> Good</span>
+                                                <span t-elif="a.condition === 'fair'" class="text-warning"><i class="fa fa-circle me-1"/> Fair</span>
+                                                <span t-else="" class="text-danger"><i class="fa fa-circle me-1"/> Poor</span>
+                                            </td>
+                                            <td class="text-center">
+                                                <t t-if="a.status === 'in_use'">
+                                                    <button class="sc-btn sc-btn-xs sc-btn-warning me-1" t-on-click="() => this.returnAssetToStore(a)" title="Return to Central Store for Repair / Maintenance">
+                                                        <i class="fa fa-wrench me-1"/> Repair
+                                                    </button>
+                                                    <button class="sc-btn sc-btn-xs sc-btn-danger" t-on-click="() => this.retireAsset(a)" title="Mark as damaged or scrap">
+                                                        <i class="fa fa-trash me-1"/> Scrap
+                                                    </button>
+                                                </t>
+                                                <span t-else="" class="text-muted"><i class="fa fa-archive me-1"/> Retired / Maintenance</span>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- 4-Rows Pagination Bar -->
+                        <div class="sc-pagination-bar">
+                            <span class="sc-pagination-summary">
+                                Showing <t t-esc="getPaginationStart(assetItems, 'assets')"/> to <t t-esc="getPaginationEnd(assetItems, 'assets')"/> of <t t-esc="assetItems.length"/> room assets (4 per page)
+                            </span>
+                            <div class="sc-pagination-controls">
+                                <button class="sc-page-btn" t-att-disabled="getPage('assets') &lt;= 1" t-on-click="() => this.setPage('assets', 1)">«</button>
+                                <button class="sc-page-btn" t-att-disabled="getPage('assets') &lt;= 1" t-on-click="() => this.prevPage('assets')">‹</button>
+                                <t t-foreach="getPageNumbers(assetItems, 'assets')" t-as="p" t-key="p">
+                                    <button t-attf-class="sc-page-btn #{getPage('assets') === p ? 'active' : ''}" t-att-disabled="p === '...'" t-on-click="() => this.setPage('assets', p)">
+                                        <t t-esc="p"/>
+                                    </button>
+                                </t>
+                                <button class="sc-page-btn" t-att-disabled="getPage('assets') &gt;= getTotalPages(assetItems)" t-on-click="() => this.nextPage('assets', assetItems)">›</button>
+                                <button class="sc-page-btn" t-att-disabled="getPage('assets') &gt;= getTotalPages(assetItems)" t-on-click="() => this.setPage('assets', getTotalPages(assetItems))">»</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ══════════════════════════════════════════════════════════════
+                 MODALS: FAST ACTIONS
+                 ══════════════════════════════════════════════════════════════ -->
+
+            <!-- Modal 1: Quick Requisition -->
+            <div t-if="state.showRequisitionModal" class="sc-modal-backdrop" t-on-click.self="closeRequisitionModal">
+                <div class="sc-modal-card">
+                    <div class="sc-modal-header">
+                        <h4 class="sc-modal-title"><i class="fa fa-plus-circle text-primary me-2"/> Raise Hall Requisition</h4>
+                        <button class="sc-modal-close" t-on-click="closeRequisitionModal">×</button>
+                    </div>
+                    <div class="sc-modal-body">
+                        <div class="sc-form-group">
+                            <label class="sc-form-label">Residence Hall *</label>
+                            <select class="sc-input" t-model="state.modalForm.hall_id">
+                                <t t-foreach="state.halls" t-as="h" t-key="h.id">
+                                    <option t-att-value="h.id"><t t-esc="h.name"/></option>
+                                </t>
+                            </select>
+                        </div>
+                        <div class="sc-form-group">
+                            <label class="sc-form-label">Destination Room (Optional)</label>
+                            <select class="sc-input" t-model="state.modalForm.room_id">
+                                <option value="">General / Hall Common Store</option>
+                                <t t-foreach="getAvailableRooms()" t-as="r" t-key="r.id">
+                                    <option t-att-value="r.id"><t t-esc="r.name"/></option>
+                                </t>
+                            </select>
+                        </div>
+                        <div class="sc-form-group">
+                            <label class="sc-form-label">Item / Material Demanded *</label>
+                            <select class="sc-input" t-model="state.modalForm.product_id">
+                                <t t-foreach="state.products" t-as="p" t-key="p.id">
+                                    <option t-att-value="p.id"><t t-esc="p.name"/> (<t t-esc="p.uom_name"/>)</option>
+                                </t>
+                            </select>
+                        </div>
+                        <div class="sc-form-row">
+                            <div class="sc-form-group sc-col-6">
+                                <label class="sc-form-label">Quantity Demanded *</label>
+                                <input type="number" class="sc-input" min="1" t-model="state.modalForm.quantity"/>
+                            </div>
+                            <div class="sc-form-group sc-col-6">
+                                <label class="sc-form-label">Urgency Level</label>
+                                <select class="sc-input" t-model="state.modalForm.urgency">
+                                    <option value="normal">Normal SLA</option>
+                                    <option value="urgent">Urgent (48h)</option>
+                                    <option value="critical">Critical / Emergency</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="sc-form-group">
+                            <label class="sc-form-label">Internal Note / Justification</label>
+                            <textarea class="sc-input sc-textarea" rows="2" placeholder="Specify reason or damage inspection details..." t-model="state.modalForm.note"/>
+                        </div>
+                    </div>
+                    <div class="sc-modal-footer">
+                        <button class="sc-btn sc-btn-secondary" t-on-click="closeRequisitionModal">Cancel</button>
+                        <button class="sc-btn sc-btn-primary" t-on-click="submitQuickRequisition">
+                            <i class="fa fa-paper-plane me-1"/> Submit Requisition Demand
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal 2: Outbound Store Dispatch -->
+            <div t-if="state.showDispatchModal" class="sc-modal-backdrop" t-on-click.self="closeDispatchModal">
+                <div class="sc-modal-card">
+                    <div class="sc-modal-header">
+                        <h4 class="sc-modal-title"><i class="fa fa-truck text-warning me-2"/> Generate Dispatch Challan &amp; Gate Pass</h4>
+                        <button class="sc-modal-close" t-on-click="closeDispatchModal">×</button>
+                    </div>
+                    <div class="sc-modal-body">
+                        <div class="sc-modal-banner sc-banner-info">
+                            Requisition Ref: <strong><t t-esc="state.modalForm.requisition_code"/></strong>
+                        </div>
+                        <div class="sc-form-group">
+                            <label class="sc-form-label">Challan / Gate Pass Number</label>
+                            <input type="text" class="sc-input" t-model="state.modalForm.challan_no"/>
+                        </div>
+                        <div class="sc-form-group">
+                            <label class="sc-form-label">Dispatched Quantity</label>
+                            <input type="number" class="sc-input" min="1" t-model="state.modalForm.dispatched_qty"/>
+                        </div>
+                        <div class="sc-form-group">
+                            <label class="sc-form-label">Logistics / Driver / Delivery Van Info</label>
+                            <input type="text" class="sc-input" placeholder="e.g. Kawsar Ahmed (Van #DM-GA-5421)" t-model="state.modalForm.driver_info"/>
+                        </div>
+                    </div>
+                    <div class="sc-modal-footer">
+                        <button class="sc-btn sc-btn-secondary" t-on-click="closeDispatchModal">Cancel</button>
+                        <button class="sc-btn sc-btn-warning" t-on-click="submitQuickDispatch">
+                            <i class="fa fa-check me-1"/> Mark Dispatched &amp; In-Transit
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal 3: Custody Handover Sign-off ("Who Received That") -->
+            <div t-if="state.showCustodyModal" class="sc-modal-backdrop" t-on-click.self="closeCustodyModal">
+                <div class="sc-modal-card sc-modal-card-lg">
+                    <div class="sc-modal-header">
+                        <h4 class="sc-modal-title"><i class="fa fa-id-badge text-success me-2"/> Recipient Custody Handover Sign-off</h4>
+                        <button class="sc-modal-close" t-on-click="closeCustodyModal">×</button>
+                    </div>
+                    <div class="sc-modal-body">
+                        <div class="sc-modal-banner sc-banner-success">
+                            Strict Physical Verification: Logging who physically received and inspected the delivered goods.
+                        </div>
+                        <div class="sc-form-row">
+                            <div class="sc-form-group sc-col-6">
+                                <label class="sc-form-label">Recipient Full Name *</label>
+                                <input type="text" class="sc-input" placeholder="e.g. Md. Rafiqul Islam" t-model="state.modalForm.receiver_name"/>
+                            </div>
+                            <div class="sc-form-group sc-col-6">
+                                <label class="sc-form-label">Staff / Student ID Card *</label>
+                                <input type="text" class="sc-input" placeholder="e.g. EMP-9402 or 221-15-4089" t-model="state.modalForm.receiver_id_card"/>
+                            </div>
+                        </div>
+                        <div class="sc-form-row">
+                            <div class="sc-form-group sc-col-6">
+                                <label class="sc-form-label">Designation / Role</label>
+                                <input type="text" class="sc-input" placeholder="e.g. Hall Supervisor / Floor Attendant" t-model="state.modalForm.receiver_designation"/>
+                            </div>
+                            <div class="sc-form-group sc-col-6">
+                                <label class="sc-form-label">Contact Phone</label>
+                                <input type="text" class="sc-input" placeholder="e.g. 017XXXXXXXX" t-model="state.modalForm.receiver_phone"/>
+                            </div>
+                        </div>
+                        <div class="sc-form-row">
+                            <div class="sc-form-group sc-col-6">
+                                <label class="sc-form-label">Quantity Verified &amp; Received</label>
+                                <input type="number" class="sc-input" min="1" t-model="state.modalForm.received_qty"/>
+                            </div>
+                            <div class="sc-form-group sc-col-6">
+                                <label class="sc-form-label">Goods Condition Inspection</label>
+                                <select class="sc-input" t-model="state.modalForm.goods_condition">
+                                    <option value="intact">100% Intact / Verified (No Damage)</option>
+                                    <option value="minor_defect">Minor Cosmetic Flaw / Accepted</option>
+                                    <option value="damaged">Damaged / Discrepancy Flagged</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="sc-form-group">
+                            <label class="sc-form-label">Verification Method</label>
+                            <select class="sc-input" t-model="state.modalForm.verification_method">
+                                <option value="signature">Digital Signature &amp; Handover Stamp</option>
+                                <option value="digital_pin">PIN / OTP Verified</option>
+                                <option value="physical_challan">Signed Physical Challan Scan</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="sc-modal-footer">
+                        <button class="sc-btn sc-btn-secondary" t-on-click="closeCustodyModal">Cancel</button>
+                        <button class="sc-btn sc-btn-success" t-on-click="submitCustodyReceipt">
+                            <i class="fa fa-check-circle me-1"/> Confirm &amp; Sign Custody GRN
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal 4: Room Asset Deployment -->
+            <div t-if="state.showAssetModal" class="sc-modal-backdrop" t-on-click.self="closeAssetModal">
+                <div class="sc-modal-card">
+                    <div class="sc-modal-header">
+                        <h4 class="sc-modal-title"><i class="fa fa-bed text-primary me-2"/> Deploy Item to Room Asset</h4>
+                        <button class="sc-modal-close" t-on-click="closeAssetModal">×</button>
+                    </div>
+                    <div class="sc-modal-body">
+                        <div class="sc-form-group">
+                            <label class="sc-form-label">Destination Hall *</label>
+                            <select class="sc-input" t-model="state.modalForm.hall_id">
+                                <t t-foreach="state.halls" t-as="h" t-key="h.id">
+                                    <option t-att-value="h.id"><t t-esc="h.name"/></option>
+                                </t>
+                            </select>
+                        </div>
+                        <div class="sc-form-group">
+                            <label class="sc-form-label">Room *</label>
+                            <select class="sc-input" t-model="state.modalForm.room_id">
+                                <t t-foreach="getAvailableRooms()" t-as="r" t-key="r.id">
+                                    <option t-att-value="r.id"><t t-esc="r.name"/></option>
+                                </t>
+                            </select>
+                        </div>
+                        <div class="sc-form-group">
+                            <label class="sc-form-label">Item / Product *</label>
+                            <select class="sc-input" t-model="state.modalForm.product_id">
+                                <t t-foreach="state.products" t-as="p" t-key="p.id">
+                                    <option t-att-value="p.id"><t t-esc="p.name"/></option>
+                                </t>
+                            </select>
+                        </div>
+                        <div class="sc-form-group">
+                            <label class="sc-form-label">Asset Tag (Optional, Auto-generated if blank)</label>
+                            <input type="text" class="sc-input" placeholder="e.g. AST-RASG-304-BED-01" t-model="state.modalForm.asset_tag"/>
+                        </div>
+                    </div>
+                    <div class="sc-modal-footer">
+                        <button class="sc-btn sc-btn-secondary" t-on-click="closeAssetModal">Cancel</button>
+                        <button class="sc-btn sc-btn-primary" t-on-click="submitAssetAllocation">
+                            <i class="fa fa-check me-1"/> Deploy to Room
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal 5: Quick Procurement / Replenishment RFQ -->
+            <div t-if="state.showProcurementModal" class="sc-modal-backdrop" t-on-click.self="closeProcurementModal">
+                <div class="sc-modal-card">
+                    <div class="sc-modal-header">
+                        <h4 class="sc-modal-title"><i class="fa fa-shopping-bag text-warning me-2"/> Trigger Restocking RFQ / Purchase Order</h4>
+                        <button class="sc-modal-close" t-on-click="closeProcurementModal">×</button>
+                    </div>
+                    <div class="sc-modal-body">
+                        <div class="sc-modal-banner sc-banner-warning">
+                            Fast Procurement Restock: Creates a draft RFQ in Odoo Purchase module to replenish university hall supplies.
+                        </div>
+                        <div class="sc-form-group">
+                            <label class="sc-form-label">Vendor / Supplier *</label>
+                            <select class="sc-input" t-model="state.modalForm.vendor_id">
+                                <t t-foreach="state.vendors" t-as="v" t-key="v.id">
+                                    <option t-att-value="v.id"><t t-esc="v.name"/></option>
+                                </t>
+                            </select>
+                        </div>
+                        <div class="sc-form-group">
+                            <label class="sc-form-label">Product / Material *</label>
+                            <select class="sc-input" t-model="state.modalForm.product_id">
+                                <t t-foreach="state.products" t-as="p" t-key="p.id">
+                                    <option t-att-value="p.id"><t t-esc="p.name"/> (<t t-esc="p.uom_name"/>)</option>
+                                </t>
+                            </select>
+                        </div>
+                        <div class="sc-form-group">
+                            <label class="sc-form-label">Replenishment Quantity *</label>
+                            <input type="number" class="sc-input" min="1" t-model="state.modalForm.quantity"/>
+                        </div>
+                        <div class="sc-form-group">
+                            <label class="sc-form-label">Procurement Reason / Notes</label>
+                            <textarea class="sc-input sc-textarea" rows="2" placeholder="e.g. Critical stockout restock for academic session intake" t-model="state.modalForm.note"/>
+                        </div>
+                    </div>
+                    <div class="sc-modal-footer">
+                        <button class="sc-btn sc-btn-secondary" t-on-click="closeProcurementModal">Cancel</button>
+                        <button class="sc-btn sc-btn-warning" t-on-click="submitProcurement">
+                            <i class="fa fa-bolt me-1"/> Generate Draft Purchase Order (RFQ)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </t>
+</templates>

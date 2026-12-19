@@ -1,0 +1,404 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- List View -->
+    <record id="dsl_employee_onboarding_view_list" model="ir.ui.view">
+        <field name="name">dsl.employee.onboarding.list</field>
+        <field name="model">dsl.employee.onboarding</field>
+        <field name="arch" type="xml">
+            <list string="Employee Onboarding"
+                  decoration-info="state == 'draft'"
+                  decoration-warning="state == 'overview'"
+                  decoration-success="state == 'validated'">
+                <field name="display_title" string="Employee"/>
+                <field name="employee_code" optional="show"/>
+                <field name="login_email"/>
+                <field name="security_role_ids" widget="many2many_tags"/>
+                <field name="department_id" optional="show"/>
+                <field name="job_id" optional="show"/>
+                <field name="date_start"/>
+                <field name="payment_type" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="wage" widget="monetary" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-warning="state == 'overview'"
+                       decoration-success="state == 'validated'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="dsl_employee_onboarding_view_search" model="ir.ui.view">
+        <field name="name">dsl.employee.onboarding.search</field>
+        <field name="model">dsl.employee.onboarding</field>
+        <field name="arch" type="xml">
+            <search string="Search Employee Onboarding">
+                <field name="employee_name"/>
+                <field name="user_name"/>
+                <field name="employee_code"/>
+                <field name="login_email"/>
+                <field name="department_id"/>
+                <field name="job_id"/>
+                <field name="security_role_ids"/>
+                <filter string="Draft" name="filter_draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Overview" name="filter_overview" domain="[('state', '=', 'overview')]"/>
+                <filter string="Validated" name="filter_validated" domain="[('state', '=', 'validated')]"/>
+                <separator/>
+                <filter string="My Onboardings" name="filter_my" domain="[('create_uid', '=', uid)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Department" name="group_department" context="{'group_by': 'department_id'}"/>
+                    <filter string="Payment Type" name="group_payment_type" context="{'group_by': 'payment_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Multi-Step Form View (Completely standalone; does not touch res.users, hr.employee, or hr.contract views) -->
+    <record id="dsl_employee_onboarding_view_form" model="ir.ui.view">
+        <field name="name">dsl.employee.onboarding.form</field>
+        <field name="model">dsl.employee.onboarding</field>
+        <field name="arch" type="xml">
+            <form string="Employee Onboarding">
+                <header>
+                    <button name="action_validate"
+                            type="object"
+                            string="Validate"
+                            class="btn-primary"
+                            invisible="state != 'overview'"
+                            confirm="Are you sure you want to validate? This will create the User (and send an invitation email), Employee, and Running Contract."/>
+                    <button name="action_back_to_draft"
+                            type="object"
+                            string="Back to Draft"
+                            class="btn-secondary"
+                            invisible="state != 'overview'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,overview,validated"/>
+                </header>
+
+                <sheet class="dsl_onboarding_sheet">
+                    <field name="wizard_step" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+
+                    <!-- Smart Buttons after Validation (Visible to both User and Manager) -->
+                    <div class="oe_button_box" name="button_box" invisible="state != 'validated'">
+                        <button name="action_open_created_user"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-user"
+                                invisible="not created_user_id">
+                            <span class="o_stat_text">User</span>
+                        </button>
+                        <button name="action_open_created_employee"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-id-card"
+                                invisible="not created_employee_id">
+                            <span class="o_stat_text">Employee</span>
+                        </button>
+                        <button name="action_open_created_contract"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-file-text-o"
+                                invisible="not created_contract_id">
+                            <span class="o_stat_text">Contract</span>
+                        </button>
+                    </div>
+
+                    <!-- Stepper Header in Draft Stage -->
+                    <div class="dsl_onboarding_stepper" invisible="state != 'draft'">
+                        <div class="dsl_step_item"
+                             invisible="wizard_step != 'user'">
+                            <span class="dsl_step_pill dsl_step_active">1. User Information</span>
+                            <span class="dsl_step_sep">→</span>
+                            <span class="dsl_step_pill">2. Employee Information</span>
+                            <span class="dsl_step_sep">→</span>
+                            <span class="dsl_step_pill">3. Contract Information</span>
+                        </div>
+                        <div class="dsl_step_item"
+                             invisible="wizard_step != 'employee'">
+                            <span class="dsl_step_pill dsl_step_done">✓ 1. User Information</span>
+                            <span class="dsl_step_sep">→</span>
+                            <span class="dsl_step_pill dsl_step_active">2. Employee Information</span>
+                            <span class="dsl_step_sep">→</span>
+                            <span class="dsl_step_pill">3. Contract Information</span>
+                        </div>
+                        <div class="dsl_step_item"
+                             invisible="wizard_step != 'contract'">
+                            <span class="dsl_step_pill dsl_step_done">✓ 1. User Information</span>
+                            <span class="dsl_step_sep">→</span>
+                            <span class="dsl_step_pill dsl_step_done">✓ 2. Employee Information</span>
+                            <span class="dsl_step_sep">→</span>
+                            <span class="dsl_step_pill dsl_step_active">3. Contract Information</span>
+                        </div>
+                    </div>
+
+                    <!-- Overview Banner -->
+                    <div class="alert alert-info mb-3" role="status" invisible="state != 'overview'">
+                        <strong>Overview &amp; Verification:</strong>
+                        Please review all details below. You can still edit any field directly on this page, then click <strong>Validate</strong> to create the User, Employee, and Running Contract.
+                    </div>
+
+                    <!-- Validated Success Banner -->
+                    <div class="alert alert-success mb-3" role="status" invisible="state != 'validated'">
+                        <strong>Onboarding Validated!</strong>
+                        User (with invitation email), Employee, and Running Contract have been successfully created.
+                    </div>
+
+                    <!-- ===================================================== -->
+                    <!-- SECTION 1: USER INFORMATION                           -->
+                    <!-- ===================================================== -->
+                    <div class="dsl_onboarding_section" invisible="state == 'draft' and wizard_step != 'user'">
+                        <div class="dsl_onboarding_section_title">
+                            <span>1. User Information</span>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="user_name"
+                                       placeholder="e.g. Md. Rafiqul Islam"
+                                       required="1"
+                                       readonly="state == 'validated'"/>
+                                <field name="login_email"
+                                       placeholder="e.g. rafiqul@daffodil.group"
+                                       widget="email"
+                                       required="1"
+                                       readonly="state == 'validated'"/>
+                            </group>
+                            <group>
+                                <field name="security_role_ids"
+                                       widget="many2many_tags"
+                                       options="{'no_create': True}"
+                                       required="1"
+                                       readonly="state == 'validated'"/>
+                                <field name="company_id"
+                                       options="{'no_create': True}"
+                                       readonly="state == 'validated'"/>
+                            </group>
+                        </group>
+                        <div class="text-muted small mb-2" invisible="state == 'validated'">
+                            <i class="fa fa-envelope-o me-1"/>
+                            An automatic invitation email will be sent to the user's email address upon validation.
+                        </div>
+                    </div>
+
+                    <!-- ===================================================== -->
+                    <!-- SECTION 2: EMPLOYEE INFORMATION                       -->
+                    <!-- ===================================================== -->
+                    <div class="dsl_onboarding_section" invisible="state == 'draft' and wizard_step != 'employee'">
+                        <div class="dsl_onboarding_section_title">
+                            <span>2. Employee Information</span>
+                        </div>
+                        <div class="dsl_onboarding_emp_header">
+                            <div class="dsl_onboarding_emp_avatar">
+                                <field name="image_1920"
+                                       widget="image"
+                                       class="oe_avatar"
+                                       readonly="state == 'validated'"/>
+                            </div>
+                            <div class="dsl_onboarding_emp_main">
+                                <div class="dsl_onboarding_emp_field dsl_onboarding_emp_name_col">
+                                    <label for="employee_name" string="Employee Name" class="dsl_onboarding_mini_label"/>
+                                    <field name="employee_name"
+                                           nolabel="1"
+                                           class="dsl_onboarding_emp_name_input"
+                                           placeholder="Employee full name"
+                                           readonly="state == 'validated'"/>
+                                </div>
+                                <div class="dsl_onboarding_emp_field dsl_onboarding_emp_type_col">
+                                    <label for="contract_type_id" string="Contract Type" class="dsl_onboarding_mini_label"/>
+                                    <field name="contract_type_id"
+                                           nolabel="1"
+                                           class="dsl_onboarding_emp_type_input"
+                                           options="{'no_create': True}"
+                                           placeholder="Select contract type..."
+                                           readonly="state == 'validated'"/>
+                                </div>
+                            </div>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="employee_code"
+                                       string="Employee ID"
+                                       placeholder="e.g. EMP-1045"
+                                       readonly="state == 'validated'"/>
+                                <field name="department_id"
+                                       options="{'no_create': True}"
+                                       readonly="state == 'validated'"/>
+                                <field name="job_id"
+                                       options="{'no_create': True}"
+                                       readonly="state == 'validated'"/>
+                                <field name="work_phone"
+                                       widget="phone"
+                                       placeholder="e.g. +880 17..."
+                                       readonly="state == 'validated'"/>
+                            </group>
+                            <group>
+                                <field name="address_id"
+                                       string="Work Address"
+                                       options="{'no_create': True}"
+                                       readonly="state == 'validated'"/>
+                                <field name="leave_validation_level"
+                                       readonly="state == 'validated'"/>
+                                <field name="parent_id"
+                                       string="Supervisor"
+                                       options="{'no_create': True}"
+                                       readonly="state == 'validated'"/>
+                                <field name="approver_id"
+                                       string="Approver"
+                                       options="{'no_create': True}"
+                                       invisible="leave_validation_level != '2_layer'"
+                                       readonly="state == 'validated'"/>
+                            </group>
+                        </group>
+                    </div>
+
+                    <!-- ===================================================== -->
+                    <!-- SECTION 3: CONTRACT INFORMATION                       -->
+                    <!-- ===================================================== -->
+                    <div class="dsl_onboarding_section" invisible="state == 'draft' and wizard_step != 'contract'">
+                        <div class="dsl_onboarding_section_title">
+                            <span>3. Contract Information</span>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="contract_name"
+                                       string="Contract Reference"
+                                       placeholder="Automatically filled from Employee Name"
+                                       readonly="state == 'validated'"/>
+                                <field name="date_start"
+                                       string="Joining Date"
+                                       readonly="state == 'validated'"/>
+                                <field name="resource_calendar_id"
+                                       string="Working Schedule"
+                                       options="{'no_create': True}"
+                                       readonly="state == 'validated'"/>
+                                <field name="bank_id"
+                                       string="Bank"
+                                       options="{'no_create': True}"
+                                       invisible="payment_type != 'bank'"
+                                       readonly="state == 'validated'"/>
+                            </group>
+                            <group>
+                                <field name="structure_type_id"
+                                       string="Salary Structure Type"
+                                       options="{'no_create': True}"
+                                       readonly="state == 'validated'"/>
+                                <field name="struct_id"
+                                       string="Salary Structure"
+                                       options="{'no_create': True}"
+                                       readonly="state == 'validated'"/>
+                                <field name="payment_type"
+                                       string="Payment Type"
+                                       readonly="state == 'validated'"/>
+                                <field name="bank_acc_number"
+                                       string="Bank Account Number"
+                                       placeholder="Enter bank account number"
+                                       invisible="payment_type != 'bank'"
+                                       readonly="state == 'validated'"/>
+                            </group>
+                        </group>
+
+                        <separator string="Salary Information"/>
+                        <group>
+                            <group>
+                                <field name="wage"
+                                       string="Gross Salary"
+                                       widget="monetary"
+                                       readonly="state == 'validated'"/>
+                            </group>
+                            <group/>
+                        </group>
+                    </div>
+
+                    <!-- Validated Record Summary Footer -->
+                    <div class="dsl_onboarding_section" invisible="state != 'validated'">
+                        <div class="dsl_onboarding_section_title">
+                            <span>Validation Summary</span>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="created_user_id" readonly="1" options="{'no_open': True}"/>
+                                <field name="created_employee_id" readonly="1" options="{'no_open': True}"/>
+                                <field name="created_contract_id" readonly="1" options="{'no_open': True}"/>
+                            </group>
+                            <group>
+                                <field name="validated_by_id" readonly="1" options="{'no_open': True}"/>
+                                <field name="validated_date" readonly="1"/>
+                            </group>
+                        </group>
+                    </div>
+
+                    <!-- ===================================================== -->
+                    <!-- STEP NAVIGATION FOOTER BAR                            -->
+                    <!-- ===================================================== -->
+                    <div class="dsl_onboarding_nav_bar" invisible="state != 'draft' or wizard_step != 'user'">
+                        <div/>
+                        <button name="action_next_to_employee"
+                                type="object"
+                                string="Go Next →"
+                                class="btn btn-primary"/>
+                    </div>
+
+                    <div class="dsl_onboarding_nav_bar" invisible="state != 'draft' or wizard_step != 'employee'">
+                        <button name="action_prev_to_user"
+                                type="object"
+                                string="← Previous"
+                                class="btn btn-secondary"/>
+                        <button name="action_next_to_contract"
+                                type="object"
+                                string="Go Next →"
+                                class="btn btn-primary"/>
+                    </div>
+
+                    <div class="dsl_onboarding_nav_bar" invisible="state != 'draft' or wizard_step != 'contract'">
+                        <button name="action_prev_to_employee"
+                                type="object"
+                                string="← Previous"
+                                class="btn btn-secondary"/>
+                        <button name="action_submit_overview"
+                                type="object"
+                                string="Submit &amp; Next →"
+                                class="btn btn-primary"/>
+                    </div>
+
+                    <div class="dsl_onboarding_nav_bar" invisible="state != 'overview'">
+                        <button name="action_back_to_draft"
+                                type="object"
+                                string="← Back to Draft"
+                                class="btn btn-secondary"/>
+                        <button name="action_validate"
+                                type="object"
+                                string="Validate"
+                                class="btn btn-success"
+                                confirm="Are you sure you want to validate? This will create the User (and send an invitation email), Employee, and Running Contract."/>
+                    </div>
+                </sheet>
+
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="dsl_employee_onboarding_action" model="ir.actions.act_window">
+        <field name="name">Employee Onboarding</field>
+        <field name="res_model">dsl.employee.onboarding</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="dsl_employee_onboarding_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Start a new Employee Onboarding
+            </p>
+            <p>
+                Fill out User Information, Employee Information, and Contract Information step by step, review in Overview, and Validate to create everything automatically.
+            </p>
+        </field>
+    </record>
+
+    <!-- Menu Item under Access Control (Sequence 15: right after Dashboard, visible to User & Manager) -->
+    <menuitem id="menu_dsl_employee_onboarding"
+              name="Employee Onboarding"
+              parent="dsl_security_user_roles.menu_dsl_security_root"
+              action="dsl_employee_onboarding_action"
+              sequence="15"
+              groups="dsl_security_user_roles.group_access_control_user"/>
+</odoo>

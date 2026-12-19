@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="creative_layout_support_ticket" inherit_id="dsl_creative_website.creative_website_layout" name="Creative Layout Support Ticket Link" priority="110">
+        <!-- Update Support -> Help & Support header menu link to point to /support_ticket -->
+        <xpath expr="//div[@class='ci-submenu']/a[@href='/support']" position="attributes">
+            <attribute name="href">/support_ticket</attribute>
+        </xpath>
+
+        <!-- Update Support parent dropdown button to point to /support_ticket -->
+        <xpath expr="//li[hasclass('ci-has-submenu')]/a[@href='/support']" position="attributes">
+            <attribute name="href">/support_ticket</attribute>
+        </xpath>
+
+        <!-- Update footer Help & Support link to point to /support_ticket -->
+        <xpath expr="//div[h5[text()='Support']]/a[@href='/support']" position="attributes">
+            <attribute name="href">/support_ticket</attribute>
+        </xpath>
+    </template>
+</odoo>

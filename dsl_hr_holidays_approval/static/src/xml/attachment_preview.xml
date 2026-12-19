@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- Override Many2ManyBinaryField attachment card to open Popup Preview instead of auto-downloading -->
+    <t t-name="dsl_hr_holidays_approval.Many2ManyBinaryField.attachment_preview"
+       t-inherit="web.Many2ManyBinaryField.attachment_preview"
+       t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o_image_box')]" position="replace">
+            <div class="o_image_box float-start" t-att-data-tooltip="'Preview ' + file.name">
+                <a href="#" aria-label="Preview" t-on-click.prevent.stop="(ev) => this.onFilePreview(file, ev)">
+                    <span class="o_image o_hover" t-att-data-mimetype="file.mimetype" t-att-data-ext="ext" role="img"/>
+                </a>
+            </div>
+        </xpath>
+        <xpath expr="//div[hasclass('caption')][1]" position="replace">
+            <div class="caption">
+                <a href="#" class="ml4" t-att-data-tooltip="'Preview ' + file.name" t-on-click.prevent.stop="(ev) => this.onFilePreview(file, ev)">
+                    <t t-esc="file.name"/>
+                </a>
+            </div>
+        </xpath>
+        <xpath expr="//div[hasclass('caption') and hasclass('small')]/a" position="replace">
+            <a href="#" class="ml4 small text-uppercase" t-att-data-tooltip="'Preview ' + file.name" t-on-click.prevent.stop="(ev) => this.onFilePreview(file, ev)">
+                <b><t t-esc="ext"/></b>
+            </a>
+        </xpath>
+    </t>
+
+    <!-- Popup Preview Dialog (View Only) -->
+    <t t-name="dsl_hr_holidays_approval.AttachmentPreviewDialog">
+        <Dialog title="title"
+                size="dialogSize"
+                close="props.close"
+                contentClass="'o_dsl_attachment_preview_dialog_content'"
+                bodyClass="bodyClass">
+            <t t-set-slot="header">
+                <div class="d-flex align-items-center flex-grow-1 overflow-hidden me-2">
+                    <i t-if="isPdf" class="fa fa-file-pdf-o text-danger fs-5 me-2" role="img" title="PDF"/>
+                    <i t-elif="isImage" class="fa fa-file-image-o text-primary fs-5 me-2" role="img" title="Image"/>
+                    <i t-else="" class="fa fa-file-text-o text-secondary fs-5 me-2" role="img" title="Document"/>
+                    <h5 class="modal-title text-truncate mb-0 me-2" t-esc="title"/>
+                    <span t-if="props.files.length > 1" class="badge text-bg-secondary ms-1">
+                        <t t-esc="state.index + 1"/> / <t t-esc="props.files.length"/>
+                    </span>
+                </div>
+
+                <!-- Image Zoom & Rotate Controls -->
+                <div t-if="isImage" class="d-flex align-items-center gap-1 me-3">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" t-on-click="zoomOut" title="Zoom Out (-)">
+                        <i class="fa fa-search-minus"/>
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" t-on-click="resetZoom" title="Reset Zoom">
+                        <t t-esc="zoomPercent"/>%
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" t-on-click="zoomIn" title="Zoom In (+)">
+                        <i class="fa fa-search-plus"/>
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" t-on-click="rotate" title="Rotate">
+                        <i class="fa fa-repeat"/>
+                    </button>
+                </div>
+
+                <!-- Navigation Controls when multiple files exist -->
+                <div t-if="props.files.length > 1" class="d-flex align-items-center gap-1 me-2">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" t-on-click="previousFile" title="Previous Document">
+                        <i class="fa fa-chevron-left"/>
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" t-on-click="nextFile" title="Next Document">
+                        <i class="fa fa-chevron-right"/>
+                    </button>
+                </div>
+
+                <!-- Maximize / Restore Button -->
+                <button type="button"
+                        class="btn btn-link text-secondary p-1 me-2 shadow-none"
+                        t-on-click="toggleMaximize"
+                        t-att-title="state.isMaximized ? 'Restore' : 'Maximize'">
+                    <i t-att-class="state.isMaximized ? 'fa fa-compress' : 'fa fa-expand'"/>
+                </button>
+                <button type="button" class="btn-close" aria-label="Close" t-on-click="props.close"/>
+            </t>
+
+            <!-- PDF Preview -->
+            <div t-if="isPdf" class="o_dsl_preview_container w-100 h-100">
+                <iframe class="w-100 h-100 border-0"
+                        allowfullscreen="allowfullscreen"
+                        t-att-src="pdfViewerUrl"
+                        t-on-load="onPdfIframeLoad"/>
+            </div>
+
+            <!-- Image Preview -->
+            <div t-elif="isImage"
+                 class="o_dsl_preview_container o_dsl_image_preview_container d-flex align-items-center justify-content-center w-100 h-100 overflow-auto"
+                 t-on-wheel.prevent="onWheelImage">
+                <img t-att-src="imageUrl"
+                     t-att-style="imageStyle"
+                     class="o_dsl_preview_image"
+                     oncontextmenu="return false;"
+                     draggable="false"
+                     t-att-alt="title"/>
+            </div>
+
+            <!-- Video / Audio Preview -->
+            <div t-elif="isVideo"
+                 class="o_dsl_preview_container d-flex align-items-center justify-content-center w-100 h-100 bg-dark">
+                <video class="mw-100 mh-100" controls="controls" controlsList="nodownload" oncontextmenu="return false;">
+                    <source t-att-src="contentUrl" t-att-type="effectiveMimetype"/>
+                </video>
+            </div>
+
+            <!-- Text / Other Inline Preview -->
+            <div t-else="" class="o_dsl_preview_container w-100 h-100 bg-white">
+                <iframe class="w-100 h-100 border-0"
+                        t-att-src="contentUrl"/>
+            </div>
+
+            <t t-set-slot="footer">
+                <div t-if="props.files.length > 1" class="me-auto d-flex gap-2">
+                    <button type="button" class="btn btn-secondary" t-on-click="previousFile">
+                        <i class="fa fa-chevron-left me-1"/> Previous
+                    </button>
+                    <button type="button" class="btn btn-secondary" t-on-click="nextFile">
+                        Next <i class="fa fa-chevron-right ms-1"/>
+                    </button>
+                </div>
+                <button type="button" class="btn btn-primary ms-auto" t-on-click="props.close">
+                    Close
+                </button>
+            </t>
+        </Dialog>
+    </t>
+
+</templates>
+

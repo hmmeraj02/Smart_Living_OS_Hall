@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ── Root Menu ──────────────────────────────────────────────────────── -->
+    <menuitem id="menu_dsl_subject_root"
+              name="Faculty"
+              web_icon="dsl_subject,static/description/icon.png"
+              sequence="55"/>
+
+    <!-- ── Faculty ────────────────────────────────────────────────────────── -->
+    <menuitem id="menu_dsl_department"
+              name="Faculties"
+              parent="menu_dsl_subject_root"
+              action="action_dsl_department"
+              sequence="10"/>
+
+    <!-- ── Program ────────────────────────────────────────────────────────── -->
+    <menuitem id="menu_dsl_subject"
+              name="Programs"
+              parent="menu_dsl_subject_root"
+              action="action_dsl_subject"
+              sequence="20"/>
+
+</odoo>

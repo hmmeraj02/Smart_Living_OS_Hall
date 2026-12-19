@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <!-- Form View -->
+        <record id="opd_student_give_clearance_wizard_form_view" model="ir.ui.view">
+            <field name="name">opd.give.clearance.wizard.line.form.view</field>
+            <field name="model">opd.student.clearance.line</field>
+            <field name="priority" eval="7" />
+            <field name="arch" type="xml">
+                <form string="Clearance Form">
+                    <group>
+                        <field name="studentId" readonly="True" context="{'studentId': studentId}"/>
+                    </group>
+
+                    <group string="Semester Id" col="4">
+                        <field name="semesterId" readonly="True" context="{'semesterId': semesterId}"/>
+                        <field name="semesterName" readonly="True" context="{'semesterName': semesterName}"/>
+                    </group>
+
+                    <field name="regClearance" readonly="True" invisible="1" context="{'regClearance': regClearance}"/>
+                    <field name="midClearance" readonly="True" invisible="1" context="{'midClearance': midClearance}"/>
+                    <field name="finalClearance" readonly="True" invisible="1" context="{'finalClearance': finalClearance}"/>
+
+                    <group string="Clearance" col="4">
+                        <field name="regClearanceNote" readonly="True" context="{'regClearanceNote': regClearanceNote}"/>
+                        <button type="object"
+                            class="btn-success"
+                            string="Registration Clearance"
+                            name="give_registration_clearance"
+                            default_focus="1"/>
+                        <button type="object"
+                            class="btn-primary"
+                            string="Registration Print"
+                            name="print_registration_clearance"
+                            default_focus="1"/>
+
+                        <field name="midClearanceNote" readonly="True" context="{'midClearanceNote': midClearanceNote}"/>
+                        <button type="object"
+                            class="btn-success"
+                            string="Mid Clearance"
+                            name="give_mid_clearance"
+                            default_focus="1"/>
+                        <button type="object"
+                            class="btn-primary"
+                            string="Mid Print"
+                            name="print_mid_clearance"
+                            default_focus="1"/>
+
+                        <field name="finalClearanceNote" readonly="True" context="{'finalClearanceNote': finalClearanceNote}"/>
+                        <button type="object"
+                            class="btn-success"
+                            string="Final Clearance"
+                            name="give_final_clearance"
+                            default_focus="1"/>
+                        <button type="object"
+                            class="btn-primary"
+                            string="Final Print"
+                            name="print_final_clearance"
+                            default_focus="1"/>
+                    </group>
+
+<!--                    <footer>-->
+<!--                        <button string="Cancel" class="oe_link" special="cancel"/>-->
+<!--                    </footer>-->
+                </form>
+            </field>
+        </record>
+
+         <!-- Act Window & Menu Configuration -->
+        <record id="action_opd_student_give_clearance_wizard" model="ir.actions.act_window">
+            <field name="name">Give Clearance</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">opd.student.clearance.line</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+
+    </data>
+</odoo>

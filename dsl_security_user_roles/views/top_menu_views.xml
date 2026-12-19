@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Consolidate Access Manager under Access Control (Manager only) -->
+        <record id="om_access_manager.om_access_root_menu" model="ir.ui.menu">
+            <field name="parent_id" ref="dsl_security_user_roles.menu_dsl_security_root"/>
+            <field name="sequence">40</field>
+            <field name="web_icon" eval="False"/>
+            <field name="groups_id" eval="[(6, 0, [ref('dsl_security_user_roles.group_user_role_manager')])]"/>
+        </record>
+
+        <!-- Consolidate User Audit under Access Control (Manager only) -->
+        <record id="om_user_audit.menu_om_user_audit_root" model="ir.ui.menu">
+            <field name="parent_id" ref="dsl_security_user_roles.menu_dsl_security_root"/>
+            <field name="sequence">50</field>
+            <field name="web_icon" eval="False"/>
+            <field name="groups_id" eval="[(6, 0, [ref('dsl_security_user_roles.group_user_role_manager')])]"/>
+        </record>
+
+        <!-- Grant User Audit actions to Access Control Manager -->
+        <record id="om_user_audit.om_user_audit_session_end_action" model="ir.actions.server">
+            <field name="groups_id" eval="[(4, ref('dsl_security_user_roles.group_user_role_manager'))]"/>
+        </record>
+
+        <record id="om_user_audit.om_user_audit_report_wizard_action" model="ir.actions.act_window">
+            <field name="groups_id" eval="[(4, ref('dsl_security_user_roles.group_user_role_manager'))]"/>
+        </record>
+
+        <!-- User Activity Report Menu Label -->
+        <record id="om_user_audit.menu_om_user_audit_report" model="ir.ui.menu">
+            <field name="name">User Activity Report</field>
+        </record>
+
+        <record id="base.menu_grant_menu_access" model="ir.ui.menu">
+            <field name="parent_id" ref="base.menu_administration"/>
+        </record>
+
+        <record id="app_edit_menu" model="ir.ui.view">
+            <field name="name">app.ir.ui.menu.tree</field>
+            <field name="model">ir.ui.menu</field>
+            <field name="inherit_id" ref="base.edit_menu"/>
+            <field name="arch" type="xml">
+                <xpath expr="//list" position="attributes">
+                    <multi_edit eval="True"/>
+                </xpath>
+                <field name="complete_name" position="after">
+                    <field name="name"/>
+                    <field name="parent_id"/>
+                </field>
+            </field>
+        </record>
+
+        <record id="app_edit_menu_access_search" model="ir.ui.view">
+            <field name="name">app.ir.ui.menu.search</field>
+            <field name="model">ir.ui.menu</field>
+            <field name="inherit_id" ref="base.edit_menu_access_search"/>
+            <field name="arch" type="xml">
+                <filter name="inactive" position="before">
+                    <filter string="Top Menu" name="root_menu" domain="[('parent_id', '=', False)]"/>
+                </filter>
+            </field>
+        </record>
+
+        <record id="base.grant_menu_access" model="ir.actions.act_window">
+            <field name="context">{'ir.ui.menu.full_list': True}</field>
+        </record>
+    </data>
+</odoo>

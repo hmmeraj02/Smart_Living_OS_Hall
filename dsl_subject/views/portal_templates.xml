@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!--
+        Inherit the portal defense application detail template to inject
+        Department and Subject rows in the right-column "Details" card,
+        immediately after the Student row.
+
+        Xpath targets the exact <div class="dmp-info-row"> whose first child
+        <div class="dmp-info-label"> contains the text "Student".
+    -->
+    <template id="portal_defense_application_detail_dept_ext"
+              inherit_id="dsl_defense_management_portal.portal_defense_application_detail"
+              name="Defense Application: Faculty &amp; Program">
+
+        <xpath expr="//div[contains(@class,'dmp-info-row')][div[contains(@class,'dmp-info-label')][text()='Student']]"
+               position="after">
+
+            <!-- Faculty row — only rendered when department is set -->
+            <t t-if="application.department_id">
+                <div class="dmp-info-row">
+                    <div class="dmp-info-label">Faculty</div>
+                    <div class="dmp-info-value">
+                        <t t-if="application.department_id.department_code">
+                            <span style="background:#e0e7ff;color:#3730a3;padding:1px 7px;border-radius:4px;font-size:11px;font-weight:600;margin-right:6px;">
+                                <t t-esc="application.department_id.department_code"/>
+                            </span>
+                        </t>
+                        <t t-esc="application.department_id.name"/>
+                    </div>
+                </div>
+            </t>
+
+            <!-- Subject row removed: dsl.defense.application has no subject_id field.
+                 The thesis topic is stored in application.name and shown in the page header. -->
+
+        </xpath>
+    </template>
+
+</odoo>

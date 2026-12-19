@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Pre-seeded weekday records (weekday_no = Python weekday: 0=Mon..6=Sun) -->
+    <record id="weekday_monday"    model="dsl.sl.dining.weekday">
+        <field name="name">Monday</field>
+        <field name="weekday_no">0</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="weekday_tuesday"   model="dsl.sl.dining.weekday">
+        <field name="name">Tuesday</field>
+        <field name="weekday_no">1</field>
+        <field name="sequence">2</field>
+    </record>
+    <record id="weekday_wednesday" model="dsl.sl.dining.weekday">
+        <field name="name">Wednesday</field>
+        <field name="weekday_no">2</field>
+        <field name="sequence">3</field>
+    </record>
+    <record id="weekday_thursday"  model="dsl.sl.dining.weekday">
+        <field name="name">Thursday</field>
+        <field name="weekday_no">3</field>
+        <field name="sequence">4</field>
+    </record>
+    <record id="weekday_friday"    model="dsl.sl.dining.weekday">
+        <field name="name">Friday</field>
+        <field name="weekday_no">4</field>
+        <field name="sequence">5</field>
+    </record>
+    <record id="weekday_saturday"  model="dsl.sl.dining.weekday">
+        <field name="name">Saturday</field>
+        <field name="weekday_no">5</field>
+        <field name="sequence">6</field>
+    </record>
+    <record id="weekday_sunday"    model="dsl.sl.dining.weekday">
+        <field name="name">Sunday</field>
+        <field name="weekday_no">6</field>
+        <field name="sequence">7</field>
+    </record>
+</odoo>

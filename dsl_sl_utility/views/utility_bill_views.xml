@@ -1,0 +1,274 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ══ List View ══ -->
+    <record id="view_dsl_sl_utility_bill_tree" model="ir.ui.view">
+        <field name="name">dsl.sl.utility.bill.list</field>
+        <field name="model">dsl.sl.utility.bill</field>
+        <field name="arch" type="xml">
+            <list string="Monthly Bills" decoration-success="is_bonus_eligible == True" decoration-danger="bonus_status == 'increased'">
+                <field name="name"/>
+                <field name="sl_id"/>
+                <field name="partner_id" optional="show"/>
+                <field name="year"/>
+                <field name="month"/>
+                <field name="hall_responsible_id" widget="many2one_avatar_user"/>
+                <field name="bill_amount" sum="Total Bill This Month (৳)"/>
+                <field name="previous_bill_amount"/>
+                <field name="saving_amount"/>
+                <field name="saving_percentage" string="Saving (%)"/>
+                <field name="bonus_percentage" string="Bonus (%)"/>
+                <field name="bonus_amount" sum="Total Bonus Benefit (৳)" widget="monetary" decoration-success="is_bonus_eligible == True"/>
+                <field name="is_bonus_eligible" invisible="1"/>
+                <field name="bonus_status" widget="badge" decoration-success="bonus_status == 'eligible'" decoration-info="bonus_status == 'standard'" decoration-danger="bonus_status == 'increased'"/>
+                <field name="move_id" optional="show"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-warning="state == 'confirmed'" decoration-primary="state == 'feedback'" decoration-success="state == 'paid'" decoration-muted="state == 'cancel'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ══ Form View ══ -->
+    <record id="view_dsl_sl_utility_bill_form" model="ir.ui.view">
+        <field name="name">dsl.sl.utility.bill.form</field>
+        <field name="model">dsl.sl.utility.bill</field>
+        <field name="arch" type="xml">
+            <form string="Monthly Utility Bill">
+                <header>
+                    <button name="action_confirm" string="Audit &amp; Confirm" type="object" class="oe_highlight" invisible="state != 'draft'" groups="dsl_sl_utility.group_utility_accountant"/>
+                    <button name="action_request_feedback" string="Request Hall Feedback" type="object" class="oe_highlight" invisible="state != 'confirmed'" groups="dsl_sl_utility.group_utility_accountant"/>
+                    <button name="action_submit_feedback" string="Submit Hall Feedback" type="object" class="oe_highlight" invisible="state != 'feedback' or feedback_status == 'submitted'"/>
+                    <button name="action_create_vendor_bill" string="Generate Vendor Bill" type="object" class="oe_highlight" invisible="move_id or state in ('draft', 'cancel')" groups="dsl_sl_utility.group_utility_accountant"/>
+                    <button name="action_paid" string="Approve / Mark as Paid" type="object" class="oe_highlight" groups="dsl_sl_utility.group_utility_accountant" invisible="state not in ('confirmed', 'feedback')"/>
+                    <button name="action_cancel" string="Cancel Bill" type="object" groups="dsl_sl_utility.group_utility_accountant" invisible="state not in ('draft', 'confirmed', 'feedback')"/>
+                    <button name="action_reset_draft" string="Reset to Draft" type="object" groups="dsl_sl_utility.group_utility_accountant" invisible="state not in ('confirmed', 'feedback', 'paid', 'cancel')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,feedback,paid"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_vendor_bill"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-pencil-square-o"
+                                invisible="not move_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Vendor Bill</span>
+                                <field name="vendor_bill_payment_state" widget="badge" decoration-success="vendor_bill_payment_state in ('paid', 'in_payment')" decoration-warning="vendor_bill_payment_state in ('not_paid', 'partial')" decoration-info="vendor_bill_payment_state == 'reversed'"/>
+                            </div>
+                        </button>
+                    </div>
+
+                    <!-- Hall Feedback Action Banner: Pending -->
+                    <div class="alert alert-warning d-flex align-items-center justify-content-between" role="alert" invisible="state != 'feedback' or feedback_status == 'submitted'" style="margin-bottom: 16px; font-weight: 600;">
+                        <div>
+                            <i class="fa fa-exclamation-circle me-2" title="Pending Feedback"/> <strong>Awaiting Hall Feedback:</strong>
+                            Please inspect the official bill copy and previous month comparison below, then complete the <strong>Reason / Observations</strong> and <strong>Action Plan</strong> in the Hall Feedback tab.
+                        </div>
+                        <button name="action_submit_feedback" string="Submit Feedback Now" type="object" class="btn btn-warning btn-sm fw-bold ms-3"/>
+                    </div>
+
+                    <!-- Hall Feedback Action Banner: Submitted -->
+                    <div class="alert alert-info d-flex align-items-center" role="alert" invisible="state != 'feedback' or feedback_status != 'submitted'" style="margin-bottom: 16px; font-weight: 600;">
+                        <i class="fa fa-check-circle me-2" title="Feedback Submitted"/>
+                        <div>
+                            <strong>Hall Feedback Submitted:</strong> Feedback provided by <field name="feedback_user_id" readonly="1" class="oe_inline"/> on <field name="feedback_date" readonly="1" class="oe_inline"/>. Awaiting accountant approval.
+                        </div>
+                    </div>
+
+                    <!-- Bonus Notification Banner -->
+                    <div class="alert alert-success" role="alert" invisible="not is_bonus_eligible" style="margin-bottom: 16px; font-size: 13px; font-weight: 600;">
+                        <i class="fa fa-trophy me-2" title="Bonus Qualified"/> <strong>Salary Bonus Qualified!</strong> This building achieved <field name="saving_percentage" readonly="1"/>% bill savings (&gt;= <field name="target_saving_percentage" readonly="1" force_save="1"/>%), qualifying <field name="hall_responsible_id" readonly="1" options="{'no_open': True}"/> for a <strong>+<field name="bonus_percentage" readonly="1"/>% monthly salary bonus (<field name="bonus_amount" readonly="1" widget="monetary"/>)</strong> calculated against Policy Base Amount ৳ <field name="base_amount" readonly="1" force_save="1"/>.
+                    </div>
+
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only" string="Bill Reference"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+
+                    <group>
+                        <!-- Left Group: Building & Period -->
+                        <group string="Building &amp; Period">
+                            <field name="sl_id" readonly="state in ('feedback', 'paid')" options="{'no_create': True}"/>
+                            <field name="month" readonly="state in ('feedback', 'paid')"/>
+                            <field name="year" readonly="state in ('feedback', 'paid')"/>
+                            <field name="bill_date" readonly="state in ('feedback', 'paid')"/>
+                            <field name="hall_responsible_id" readonly="state in ('feedback', 'paid')" widget="many2one_avatar_user"/>
+                        </group>
+
+                        <!-- Right Group: Monthly Bill & Attachment -->
+                        <group string="Bill Information &amp; Copy">
+                            <field name="partner_id" widget="res_partner_many2one" context="{'res_partner_search_mode': 'supplier', 'show_vat': True}" readonly="move_id or state in ('feedback', 'paid')" placeholder="e.g. DESCO, DPDC, WASA"/>
+                            <field name="bill_amount" widget="monetary" readonly="state in ('feedback', 'paid')"/>
+                            <field name="previous_bill_amount" widget="monetary" readonly="1" force_save="1" string="Benchmark / Last Month (৳)"/>
+                            <field name="base_amount" widget="monetary" readonly="1" force_save="1" string="Policy Base Amount (৳)"/>
+                            <field name="bill_filename" invisible="1"/>
+                            <field name="bill_attachment" filename="bill_filename" readonly="state in ('feedback', 'paid')"/>
+                            <field name="move_id" readonly="1" invisible="not move_id"/>
+                            <field name="incentive_id" readonly="1" force_save="1" options="{'no_open': False}"/>
+                            <field name="target_saving_percentage" invisible="1" force_save="1"/>
+                            <field name="bonus_award_percentage" invisible="1" force_save="1"/>
+                        </group>
+                    </group>
+
+                    <!-- Comparative Savings & Bonus Card Section -->
+                    <group string="Utility Saving &amp; Salary Bonus Comparison">
+                        <group string="Month-over-Month Comparison (৳)">
+                            <field name="previous_bill_amount" readonly="1" force_save="1" widget="monetary" string="Comparison Benchmark (৳)"/>
+                            <field name="saving_amount" readonly="1" widget="monetary" decoration-success="saving_amount &gt; 0" decoration-danger="saving_amount &lt; 0"/>
+                            <field name="saving_percentage" readonly="1" string="Saving (%)" decoration-success="saving_percentage &gt;= 20" decoration-danger="saving_percentage &lt; 0"/>
+                        </group>
+                        <group string="Salary Bonus Benefit (5%)">
+                            <field name="base_amount" readonly="1" force_save="1" widget="monetary" string="Policy Base Amount (৳)"/>
+                            <field name="is_bonus_eligible" invisible="1"/>
+                            <field name="bonus_status" widget="badge" decoration-success="bonus_status == 'eligible'" decoration-info="bonus_status == 'standard'" decoration-danger="bonus_status == 'increased'"/>
+                            <field name="bonus_percentage" readonly="1" string="Salary Bonus (%)"/>
+                            <field name="bonus_amount" readonly="1" widget="monetary" decoration-success="is_bonus_eligible == True" style="font-weight: bold; font-size: 1.1em; color: #16a34a;"/>
+                        </group>
+                    </group>
+
+                    <!-- Notebook Tabs -->
+                    <notebook>
+                        <!-- Tab 1: Level Wise Breakdown -->
+                        <page string="Level Wise" name="level_wise">
+                            <field name="line_ids" readonly="state in ('feedback', 'paid')">
+                                <list editable="bottom">
+                                    <field name="level_id" options="{'no_create': True}"/>
+                                    <field name="responsible_user_ids" widget="many2many_tags" string="Level Responsible"/>
+                                    <field name="level_bill_amount" sum="Total Level Bills (৳)"/>
+                                    <field name="previous_level_bill" readonly="1" force_save="1"/>
+                                    <field name="saving_amount"/>
+                                    <field name="saving_percentage" string="Saving (%)"/>
+                                    <field name="bonus_percentage" string="Bonus (%)"/>
+                                    <field name="bonus_amount" sum="Total Level Bonus (৳)" widget="monetary" decoration-success="is_bonus_eligible == True"/>
+                                    <field name="bonus_status" widget="badge" decoration-success="bonus_status == 'eligible'" decoration-info="bonus_status == 'standard'" decoration-danger="bonus_status == 'increased'"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <!-- Tab 2: Hall Feedback & Action Plan -->
+                        <page string="Hall Feedback &amp; Action Plan" name="hall_feedback" invisible="state == 'draft'">
+                            <div class="alert alert-info" role="alert" invisible="feedback_status == 'submitted'" style="margin-bottom: 16px; font-weight: 500;">
+                                <i class="fa fa-pencil-square-o me-2" title="Action Required"/> <strong>Hall Responsible Action Required:</strong> Provide the operational explanation (Reason) and forward-looking energy reduction measures (Action Plan) for this building.
+                            </div>
+                            <div class="alert alert-success" role="alert" invisible="feedback_status != 'submitted'" style="margin-bottom: 16px; font-weight: 500;">
+                                <i class="fa fa-check-circle me-2" title="Feedback Completed"/> <strong>Feedback Completed:</strong> Submitted by <field name="feedback_user_id" readonly="1"/> on <field name="feedback_date" readonly="1"/>.
+                            </div>
+                            <group>
+                                <group string="1. Reason / Consumption Factors">
+                                    <field name="feedback_reason" placeholder="Explain the factors influencing this month's utility bill (e.g. seasonal weather, exam period load, AC usage, kitchen equipment, or maintenance issues)..." readonly="state == 'paid'" required="state == 'feedback'"/>
+                                </group>
+                                <group string="2. Energy Conservation Action Plan">
+                                    <field name="action_plan" placeholder="Specify concrete steps for the upcoming month (e.g. strict 11 PM common area switch-off, AC set to 25°C, floor monitor inspections, water valve repairs)..." readonly="state == 'paid'" required="state == 'feedback'"/>
+                                </group>
+                            </group>
+                            <group string="Audit &amp; Submission Record">
+                                <group>
+                                    <field name="feedback_status" widget="badge" decoration-warning="feedback_status == 'pending'" decoration-success="feedback_status == 'submitted'"/>
+                                </group>
+                                <group>
+                                    <field name="feedback_user_id" readonly="1"/>
+                                    <field name="feedback_date" readonly="1"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <!-- Tab 3: Bill Copy Preview -->
+                        <page string="Bill Copy Preview" name="attachment_preview" invisible="not bill_attachment">
+                            <div style="padding: 10px; text-align: center;">
+                                <field name="bill_attachment" widget="image" style="max-width: 750px; max-height: 900px; width: auto; height: auto;" options="{'zoom': true}" nolabel="1" readonly="1"/>
+                            </div>
+                        </page>
+
+                        <!-- Tab 4: Remarks & Notes -->
+                        <page string="Remarks &amp; Notes" name="notes">
+                            <field name="notes" placeholder="Notes on energy conservation measures, billing observations, or staff bonus details..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ══ Graph View ══ -->
+    <record id="view_dsl_sl_utility_bill_graph" model="ir.ui.view">
+        <field name="name">dsl.sl.utility.bill.graph</field>
+        <field name="model">dsl.sl.utility.bill</field>
+        <field name="arch" type="xml">
+            <graph string="Monthly Utility Bills" type="bar">
+                <field name="sl_id"/>
+                <field name="bill_amount" type="measure"/>
+                <field name="saving_amount" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- ══ Pivot View ══ -->
+    <record id="view_dsl_sl_utility_bill_pivot" model="ir.ui.view">
+        <field name="name">dsl.sl.utility.bill.pivot</field>
+        <field name="model">dsl.sl.utility.bill</field>
+        <field name="arch" type="xml">
+            <pivot string="Monthly Bills Analysis">
+                <field name="sl_id" type="row"/>
+                <field name="year" type="col"/>
+                <field name="month" type="col"/>
+                <field name="bill_amount" type="measure"/>
+                <field name="saving_amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- ══ Search View ══ -->
+    <record id="view_dsl_sl_utility_bill_search" model="ir.ui.view">
+        <field name="name">dsl.sl.utility.bill.search</field>
+        <field name="model">dsl.sl.utility.bill</field>
+        <field name="arch" type="xml">
+            <search string="Search Monthly Bills">
+                <field name="name"/>
+                <field name="sl_id"/>
+                <field name="partner_id"/>
+                <field name="hall_responsible_id"/>
+                <field name="move_id"/>
+                <field name="year"/>
+                <field name="month"/>
+
+                <filter string="Bonus Qualified (&gt;= 20% Saving)" name="filter_bonus_eligible" domain="[('is_bonus_eligible', '=', True)]"/>
+                <separator/>
+                <filter string="Vendor Bill Created" name="filter_vendor_bill" domain="[('move_id', '!=', False)]"/>
+                <separator/>
+                <filter string="Draft" name="filter_draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Confirmed" name="filter_confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter string="Hall Feedback" name="filter_feedback" domain="[('state', '=', 'feedback')]"/>
+                <filter string="Approved / Paid" name="filter_paid" domain="[('state', '=', 'paid')]"/>
+
+                <group expand="0" string="Group By">
+                    <filter string="Building" name="group_by_building" context="{'group_by': 'sl_id'}"/>
+                    <filter string="Year" name="group_by_year" context="{'group_by': 'year'}"/>
+                    <filter string="Month" name="group_by_month" context="{'group_by': 'month'}"/>
+                    <filter string="Hall Responsible" name="group_by_responsible" context="{'group_by': 'hall_responsible_id'}"/>
+                    <filter string="Bonus Status" name="group_by_bonus_status" context="{'group_by': 'bonus_status'}"/>
+                    <filter string="Status" name="group_by_state" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ══ Action ══ -->
+    <record id="action_dsl_sl_utility_bill" model="ir.actions.act_window">
+        <field name="name">Monthly Bills</field>
+        <field name="res_model">dsl.sl.utility.bill</field>
+        <field name="view_mode">list,form,graph,pivot</field>
+        <field name="search_view_id" ref="view_dsl_sl_utility_bill_search"/>
+        <field name="context">{'search_default_group_by_building': 1, 'search_default_group_by_year': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Record monthly utility bills by selecting Building &gt; Month &gt; Bill Amount &gt; Bill Copy Attachment.
+            </p>
+            <p>
+                The system automatically loads the previous month bill (or baseline amount), calculates 20% bill savings for a 5% salary bonus, and breaks down the bill across all levels!
+            </p>
+        </field>
+    </record>
+
+</odoo>
+

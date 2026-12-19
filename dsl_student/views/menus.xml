@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Top-level menu -->
+    <menuitem
+        id="menu_dsl_student_root"
+        name="Students"
+        sequence="10"
+        web_icon="dsl_student,static/description/icon.png"
+    />
+
+    <!-- Students submenu -->
+    <menuitem
+        id="menu_dsl_student_students"
+        name="Students"
+        parent="menu_dsl_student_root"
+        action="action_dsl_student"
+        sequence="10"
+    />
+
+</odoo>

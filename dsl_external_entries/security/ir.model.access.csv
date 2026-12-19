@@ -1,0 +1,13 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_internal_transfer_manager,internal_transfer.manager,model_internal_transfer,account.group_account_manager,1,1,1,1
+access_internal_transfer_user,internal_transfer.user,model_internal_transfer,base.group_user,1,1,1,0
+access_income_entries_manager,income_entries.manager,model_income_entries,account.group_account_manager,1,1,1,1
+access_income_entries_user,income_entries.user,model_income_entries,base.group_user,1,1,1,0
+access_expense_entries_manager,expense.entries.manager,model_expense_entries,account.group_account_manager,1,1,1,1
+access_expense_entries_user,expense.entries.user,model_expense_entries,base.group_user,1,1,1,0
+access_expense_entries_line_manager,expense.entries.line.manager,model_expense_entries_line,account.group_account_manager,1,1,1,1
+access_expense_entries_line_user,expense.entries.line.user,model_expense_entries_line,base.group_user,1,1,1,1
+access_multi_expense_entries_line_manager,multi_expense.entries.line.manager,model_multi_expense_entries_line,account.group_account_manager,1,1,1,1
+access_multi_expense_entries_line_user,multi_expense.entries.line.user,model_multi_expense_entries_line,base.group_user,1,1,1,1
+access_multi_income_entries_line_manager,multi_income.entries.line.manager,model_multi_income_entries_line,account.group_account_manager,1,1,1,1
+access_multi_income_entries_line_user,multi_income.entries.line.user,model_multi_income_entries_line,base.group_user,1,1,1,1

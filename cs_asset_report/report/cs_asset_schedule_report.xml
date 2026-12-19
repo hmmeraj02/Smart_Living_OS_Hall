@@ -1,0 +1,339 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- ══════════════════════════════════════════════════════════════
+             Paper Format  –  A4 Landscape  (must come BEFORE <report>)
+        ══════════════════════════════════════════════════════════════════ -->
+        <record id="paperformat_cs_asset_landscape" model="report.paperformat">
+            <field name="name">CS Asset Schedule – A4 Landscape</field>
+            <field name="default" eval="False"/>
+            <field name="format">A4</field>
+            <field name="orientation">Landscape</field>
+            <field name="margin_top">10</field>
+            <field name="margin_bottom">10</field>
+            <field name="margin_left">7</field>
+            <field name="margin_right">7</field>
+            <field name="header_line" eval="False"/>
+            <field name="header_spacing">3</field>
+            <field name="dpi">96</field>
+        </record>
+
+        <!-- ══════════════════════════════════════════════════════════════
+             Report Action  –  PDF  (qweb-pdf)
+        ══════════════════════════════════════════════════════════════════ -->
+        <record id="action_report_cs_asset_schedule" model="ir.actions.report">
+            <field name="name">Fixed Assets Schedule (PDF)</field>
+            <field name="model">cs.asset.schedule.report</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">cs_asset_report.report_cs_asset_schedule_template</field>
+            <field name="report_file">cs_asset_report.report_cs_asset_schedule_template</field>
+            <field name="print_report_name">'Fixed Assets Schedule'</field>
+            <field name="paperformat_id" ref="paperformat_cs_asset_landscape"/>
+        </record>
+
+        <!-- ══════════════════════════════════════════════════════════════
+             Report Action  –  Preview  (qweb-html)
+        ══════════════════════════════════════════════════════════════════ -->
+        <record id="action_report_cs_asset_schedule_preview" model="ir.actions.report">
+            <field name="name">Fixed Assets Schedule (Preview)</field>
+            <field name="model">cs.asset.schedule.report</field>
+            <field name="report_type">qweb-html</field>
+            <field name="report_name">cs_asset_report.report_cs_asset_schedule_template</field>
+            <field name="report_file">cs_asset_report.report_cs_asset_schedule_template</field>
+            <field name="print_report_name">'Fixed Assets Schedule'</field>
+        </record>
+
+        <!-- ══════════════════════════════════════════════════════════════
+             QWeb Template
+        ══════════════════════════════════════════════════════════════════ -->
+        <template id="report_cs_asset_schedule_template">
+            <t t-call="web.html_container">
+                <t t-call="web.external_layout">
+
+                    <!-- ── Inline CSS ─────────────────────────────────── -->
+                    <style type="text/css">
+                        /* ── Page shell ─────────────────────────────── */
+                        .cs-asset-page {
+                            font-family: Arial, Helvetica, sans-serif;
+                            font-size: 8.5px;
+                            color: #000;
+                        }
+
+                        /* ── Title block ────────────────────────────── */
+                        .cs-title-block {
+                            text-align: center;
+                            margin-bottom: 6px;
+                        }
+                        .cs-title-block .company-name {
+                            font-size: 13px;
+                            font-weight: bold;
+                            display: block;
+                        }
+                        .cs-title-block .report-name {
+                            font-size: 11px;
+                            font-weight: bold;
+                            display: block;
+                        }
+                        .cs-title-block .report-date {
+                            font-size: 9.5px;
+                            display: block;
+                        }
+
+                        /* ── Main table ─────────────────────────────── */
+                        .cs-table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            margin-top: 6px;
+                        }
+                        .cs-table th,
+                        .cs-table td {
+                            border: 1px solid #555;
+                            padding: 3px 4px;
+                            vertical-align: middle;
+                        }
+
+                        /* ── Group header row ───────────────────────── */
+                        .cs-table thead tr.group-header th {
+                            background-color: #d9e1f2;
+                            font-weight: bold;
+                            text-align: center;
+                            font-size: 8.5px;
+                        }
+
+                        /* ── Sub-header row ─────────────────────────── */
+                        .cs-table thead tr.sub-header th {
+                            background-color: #e9eff9;
+                            font-size: 7.5px;
+                            text-align: center;
+                            font-weight: bold;
+                        }
+
+                        /* ── Particulars column ─────────────────────── */
+                        .cs-table .col-particular {
+                            text-align: left;
+                            min-width: 100px;
+                        }
+
+                        /* ── Numeric columns ────────────────────────── */
+                        .cs-table .col-num {
+                            text-align: right;
+                            white-space: nowrap;
+                            min-width: 70px;
+                        }
+
+                        /* ── Rate column ────────────────────────────── */
+                        .cs-table .col-rate {
+                            text-align: center;
+                            min-width: 38px;
+                        }
+
+                        /* ── WDV column  ────────────────────────────── */
+                        .cs-table .col-wdv {
+                            text-align: right;
+                            font-weight: bold;
+                            white-space: nowrap;
+                            min-width: 70px;
+                        }
+
+                        /* ── Totals row ─────────────────────────────── */
+                        .cs-table tfoot tr td {
+                            font-weight: bold;
+                            background-color: #f2f2f2;
+                        }
+                        .cs-table tfoot tr.wdv-row td {
+                            background-color: #fffacd;
+                        }
+
+                        /* ── Zero suppression ───────────────────────── */
+                        .zero { color: #888; }
+                    </style>
+
+                    <div class="cs-asset-page">
+
+                        <!-- ── Title ───────────────────────────────── -->
+                        <div class="cs-title-block">
+                            <span class="company-name">
+                                <t t-esc="docs[0].company_id.name"/>
+                            </span>
+                            <span class="report-name">Fixed Assets Schedule</span>
+                            <span class="report-date">
+                                As at
+                                <t t-esc="docs[0].date_to.strftime('%d %B %Y') if docs[0].date_to else ''"/>
+                            </span>
+                        </div>
+
+                        <!-- ── Table ───────────────────────────────── -->
+                        <table class="cs-table">
+                            <thead>
+                                <!-- Group header row -->
+                                <tr class="group-header">
+                                    <th rowspan="2" class="col-particular">Particulars</th>
+
+                                    <!-- Historical Cost span -->
+                                    <th colspan="4">Historical Cost</th>
+
+                                    <!-- Rate -->
+                                    <th rowspan="2" class="col-rate">Dep rate<br/>(%)</th>
+
+                                    <!-- Depreciation span -->
+                                    <th colspan="4">Depreciation</th>
+
+                                    <!-- Annexure-A / WDV -->
+                                    <th rowspan="2" class="col-wdv">
+                                        Annexure-A<br/>
+                                        Written<br/>Down Value<br/>as at<br/>
+                                        <t t-esc="docs[0].date_to.strftime('%d %b %Y') if docs[0].date_to else ''"/>
+                                    </th>
+                                </tr>
+
+                                <!-- Sub-header row -->
+                                <tr class="sub-header">
+                                    <!-- Cost sub-headers -->
+                                    <th class="col-num">
+                                        Opening<br/>Balance as at<br/>
+                                        <t t-esc="docs[0].date_from.strftime('%d %b %Y') if docs[0].date_from else ''"/>
+                                    </th>
+                                    <th class="col-num">
+                                        Addition<br/>during the<br/>year
+                                    </th>
+                                    <th class="col-num">
+                                        Disposal<br/>during the<br/>year
+                                    </th>
+                                    <th class="col-num">
+                                        Closing<br/>Balance as at<br/>
+                                        <t t-esc="docs[0].date_to.strftime('%d %b %Y') if docs[0].date_to else ''"/>
+                                    </th>
+
+                                    <!-- Dep sub-headers -->
+                                    <th class="col-num">
+                                        Opening<br/>Balance as at<br/>
+                                        <t t-esc="docs[0].date_from.strftime('%d %b %Y') if docs[0].date_from else ''"/>
+                                    </th>
+                                    <th class="col-num">
+                                        Depreciation<br/>Charge<br/>during the year
+                                    </th>
+                                    <th class="col-num">
+                                        Adjustment<br/>during the<br/>year
+                                    </th>
+                                    <th class="col-num">
+                                        Closing<br/>Balance as at<br/>
+                                        <t t-esc="docs[0].date_to.strftime('%d %b %Y') if docs[0].date_to else ''"/>
+                                    </th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                <t t-foreach="docs" t-as="line">
+                                    <tr>
+                                        <!-- Particulars -->
+                                        <td class="col-particular">
+                                            <t t-esc="line.category_id.name"/>
+                                        </td>
+
+                                        <!-- Historical Cost -->
+                                        <td class="col-num">
+                                            <t t-esc="'{:,.0f}'.format(line.hist_opening)"/>
+                                        </td>
+                                        <td class="col-num">
+                                            <t t-if="line.hist_addition">
+                                                <t t-esc="'{:,.0f}'.format(line.hist_addition)"/>
+                                            </t>
+                                            <t t-else="">
+                                                <span class="zero">-</span>
+                                            </t>
+                                        </td>
+                                        <td class="col-num">
+                                            <t t-if="line.hist_disposal">
+                                                <t t-esc="'{:,.0f}'.format(line.hist_disposal)"/>
+                                            </t>
+                                            <t t-else="">
+                                                <span class="zero">-</span>
+                                            </t>
+                                        </td>
+                                        <td class="col-num">
+                                            <t t-esc="'{:,.0f}'.format(line.hist_closing)"/>
+                                        </td>
+
+                                        <!-- Rate -->
+                                        <td class="col-rate">
+                                            <t t-if="line.dep_rate">
+                                                <t t-esc="'{:.0f}%'.format(line.dep_rate)"/>
+                                            </t>
+                                            <t t-else="">0%</t>
+                                        </td>
+
+                                        <!-- Depreciation -->
+                                        <td class="col-num">
+                                            <t t-esc="'{:,.0f}'.format(line.dep_opening)"/>
+                                        </td>
+                                        <td class="col-num">
+                                            <t t-esc="'{:,.0f}'.format(line.dep_charge)"/>
+                                        </td>
+                                        <td class="col-num">
+                                            <t t-if="line.dep_adjustment">
+                                                <t t-esc="'{:,.0f}'.format(line.dep_adjustment)"/>
+                                            </t>
+                                            <t t-else="">
+                                                <span class="zero">-</span>
+                                            </t>
+                                        </td>
+                                        <td class="col-num">
+                                            <t t-esc="'{:,.0f}'.format(line.dep_closing)"/>
+                                        </td>
+
+                                        <!-- WDV -->
+                                        <td class="col-wdv">
+                                            <t t-esc="'{:,.0f}'.format(line.wdv)"/>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+
+                            <!-- ── Totals ────────────────────────────── -->
+                            <tfoot>
+                                <!-- W.D.V. period-end total row -->
+                                <tr class="wdv-row">
+                                    <td class="col-particular">
+                                        W.D.V.
+                                        <t t-esc="docs[0].date_to.strftime('%d %b %Y') if docs[0].date_to else ''"/>
+                                    </td>
+                                    <td class="col-num">
+                                        <t t-esc="'{:,.0f}'.format(sum(l.hist_opening  for l in docs))"/>
+                                    </td>
+                                    <td class="col-num">
+                                        <t t-esc="'{:,.0f}'.format(sum(l.hist_addition for l in docs))"/>
+                                    </td>
+                                    <td class="col-num">
+                                        <t t-esc="'{:,.0f}'.format(sum(l.hist_disposal for l in docs))"/>
+                                    </td>
+                                    <td class="col-num">
+                                        <t t-esc="'{:,.0f}'.format(sum(l.hist_closing  for l in docs))"/>
+                                    </td>
+                                    <td class="col-rate"></td>
+                                    <td class="col-num">
+                                        <t t-esc="'{:,.0f}'.format(sum(l.dep_opening    for l in docs))"/>
+                                    </td>
+                                    <td class="col-num">
+                                        <t t-esc="'{:,.0f}'.format(sum(l.dep_charge     for l in docs))"/>
+                                    </td>
+                                    <td class="col-num">
+                                        <t t-esc="'{:,.0f}'.format(sum(l.dep_adjustment for l in docs))"/>
+                                    </td>
+                                    <td class="col-num">
+                                        <t t-esc="'{:,.0f}'.format(sum(l.dep_closing    for l in docs))"/>
+                                    </td>
+                                    <td class="col-wdv">
+                                        <t t-esc="'{:,.0f}'.format(sum(l.wdv for l in docs))"/>
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+
+                    </div><!-- /cs-asset-page -->
+                </t>
+            </t>
+        </template>
+
+    </data>
+</odoo>

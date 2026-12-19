@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <record id="connector_eduerp_payment_sync" model="dsl.api.connector">
+            <field name="code">eduerp_payment_sync</field>
+            <field name="name">EduERP - Hall Payment Sync</field>
+            <field name="module_name">daffodil_edu_erp_api</field>
+            <field name="base_url">http://apps.diu.edu.bd:8043/rest</field>
+            <field name="auth_type">custom_header</field>
+            <field name="extra_headers_json">{"clientId": "6ea9ab1baa0efb9e19094440c317e21b", "clientSecret": "bf222fb5-b155-50d5-b8c9-940df99dc580", "Content-Type": "application/json;charset=UTF-8"}</field>
+            <field name="config_json">{"created_by": "710002592", "test_method": "GET", "test_path": "/hall/v1/payment-collection/get-due/student/DEMO-REG-008"}</field>
+            <field name="timeout">20</field>
+        </record>
+
+        <record id="connector_eduerp_student_profile" model="dsl.api.connector">
+            <field name="code">eduerp_student_profile</field>
+            <field name="name">EduERP - Student Profile Sync</field>
+            <field name="module_name">daffodil_edu_erp_api</field>
+            <field name="base_url">http://apps.diu.edu.bd:8021/rest</field>
+            <field name="auth_type">none</field>
+            <field name="config_json">{"test_method": "GET", "test_path": "/v4/student/basic-info/DEMO-008"}</field>
+            <field name="timeout">20</field>
+        </record>
+
+        <record id="connector_eduerp_hall_ledger_details" model="dsl.api.connector">
+            <field name="code">eduerp_hall_ledger_details</field>
+            <field name="name">EduERP - Hall Ledger Details</field>
+            <field name="module_name">daffodil_edu_erp_api</field>
+            <field name="base_url">http://billapi.daffodilvarsity.edu.bd</field>
+            <field name="auth_type">none</field>
+            <field name="config_json">{"access_key": "$2a$04$egJTWBpqdzgeXDYkym/0l.l7aZCF8b4b9rPFji3E2zZHZiNc.f.z2", "test_method": "GET", "test_path": "/smallp/api/StudentHallLedgerAPI", "test_params": {"accessKey": "$2a$04$egJTWBpqdzgeXDYkym/0l.l7aZCF8b4b9rPFji3E2zZHZiNc.f.z2", "StudentID": "DEMO-008"}}</field>
+            <field name="timeout">20</field>
+        </record>
+
+        <record id="connector_eduerp_student_details" model="dsl.api.connector">
+            <field name="code">eduerp_student_details</field>
+            <field name="name">EduERP - Student Details (Photo)</field>
+            <field name="module_name">daffodil_edu_erp_api</field>
+            <field name="base_url">http://api.diu.edu.bd/api/v1</field>
+            <field name="auth_type">none</field>
+            <!-- Set Username = clientId and Password = clientSecret on the connector form (system users only).
+                 Secrets are intentionally NOT shipped in this file. -->
+            <field name="username">kpiApp</field>
+            <field name="config_json">{"test_method": "GET", "test_path": "/studentDetails"}</field>
+            <field name="timeout">20</field>
+        </record>
+
+    </data>
+</odoo>

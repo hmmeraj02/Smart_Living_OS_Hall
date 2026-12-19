@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_dsl_sl_list_inherit_hall" model="ir.ui.view">
+        <field name="name">dsl.sl.list.inherit.hall</field>
+        <field name="model">dsl.sl</field>
+        <field name="inherit_id" ref="dsl_sl_core.view_dsl_sl_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='capacity']" position="after">
+                <field name="total_allocated" sum="total" groups="dsl_hall_core.group_accounts_officer,dsl_hall_core.group_hall_officer,dsl_hall_core.group_hall_provost,dsl_hall_core.group_hall_admin"/>
+                <field name="available_count" sum="total" groups="dsl_hall_core.group_accounts_officer,dsl_hall_core.group_hall_officer,dsl_hall_core.group_hall_provost,dsl_hall_core.group_hall_admin"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_dsl_sl_form_inherit_hall" model="ir.ui.view">
+        <field name="name">dsl.sl.form.inherit.hall</field>
+        <field name="model">dsl.sl</field>
+        <field name="inherit_id" ref="dsl_sl_core.view_dsl_sl_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='capacity']" position="after">
+                <field name="total_allocated" groups="dsl_hall_core.group_accounts_officer,dsl_hall_core.group_hall_officer,dsl_hall_core.group_hall_provost,dsl_hall_core.group_hall_admin"/>
+                <field name="available_count" groups="dsl_hall_core.group_accounts_officer,dsl_hall_core.group_hall_officer,dsl_hall_core.group_hall_provost,dsl_hall_core.group_hall_admin"/>
+            </xpath>
+
+<!--            <xpath expr="//field[@name='sl_type_id']" position="attributes">-->
+<!--                <attribute name="domain">[('search_code', '=', 'SH')]</attribute>-->
+<!--            </xpath>-->
+
+            <xpath expr="//page[@name='notes']" position="before">
+                <page string="Responsibles" groups="dsl_hall_core.group_accounts_officer,dsl_hall_core.group_hall_officer,dsl_hall_core.group_hall_provost,dsl_hall_core.group_hall_admin">
+                    <group>
+                        <field name="responsible_sl_officer_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
+                        <field name="responsible_provost_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+
+</odoo>

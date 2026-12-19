@@ -1,0 +1,379 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_payable_voucher">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.basic_layout">
+                    <div class="budget-form">
+                        <div class="budget-form">
+                            <div style="text-align: center; border: 2px solid #000; padding: 5px; margin: 0 auto 10px; width: 20%; font-weight: bold;">
+                                Adjustment Voucher
+                            </div>
+
+                            <p style="text-align: center; font-size: medium;">
+                                <strong>Project:
+                                    <t t-esc="doc.company_id.name"/>
+                                </strong>
+                            </p>
+                        </div>
+
+                        <div>
+                            <p style="float: left; font-weight: bold;">Voucher No:
+                                <span style="font-weight: normal;">
+                                    <t t-esc="doc.name"/>
+                                </span>
+                            </p>
+
+                            <p style="float: right; font-weight: bold;">Date:
+                                <span style="font-weight: normal;">
+                                    <t t-esc="doc.invoice_date or doc.date"/>
+                                </span>
+                            </p>
+                        </div>
+                        <hr style="clear: both; margin-top: 20px; margin-bottom: 20px;"/>
+                        <table class="table table-sm table-bordered" style="margin-top: 8px; width: 100%; font-size: 13px; page-break-inside: auto;">
+                            <thead>
+                                <tr>
+                                    <th style="text-align: center; width: 25%; padding: 6px 5px;">
+                                        Account Head
+                                    </th>
+                                    <th style="text-align: center; width: 15%; padding: 6px 5px;">
+                                        Cheque No
+                                    </th>
+                                    <th style="text-align: center; width: 20%; padding: 6px 5px;">
+                                        Description
+                                    </th>
+                                    <th style="text-align: center; width: 20%; padding: 6px 5px;">
+                                        Dr
+                                    </th>
+                                    <th style="text-align: center; width: 20%; padding: 6px 5px;">
+                                        Cr
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-set="sn" t-value="1"/>
+                                <t t-foreach="doc.line_ids" t-as="line">
+                                    <t t-if="line.debit != 0 or line.credit != 0">
+                                        <tr>
+                                            <td style="padding: 6px 5px; font-weight: normal;">
+                                                <t t-esc="line.account_id.name"/>
+                                            </td>
+                                            <td style="padding: 6px 5px; font-weight: normal;">
+                                                <t t-esc="doc.cheque"/>
+                                            </td>
+                                            <td style="padding: 6px 5px; font-weight: normal;">
+                                                <t t-esc="line.partner_id.name or doc.partner_id.name or doc.line_ids.partner_id[:1].name or (line.name if line.name != '/' else '')"/>
+                                            </td>
+                                            <td style="padding: 6px 5px; font-weight: normal; text-align: center;">
+                                                <t t-esc="line.debit"/>
+                                            </td>
+                                            <td style="padding: 6px 5px; font-weight: normal; text-align: center;">
+                                                <t t-esc="line.credit"/>
+                                            </td>
+                                        </tr>
+                                        <t t-set="sn" t-value="sn + 1"/>
+                                    </t>
+                                </t>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td style="padding: 6px 5px; border-right:1px solid white;"></td>
+                                    <td style="padding: 6px 5px; border-right:1px solid white;"></td>
+                                    <td style="padding: 6px 5px; text-align: right; font-weight: bold; ">
+                                        Total
+                                    </td>
+                                    <td style="padding: 6px 5px; text-align: center; ">
+                                        <t t-esc="'{:,.0f}'.format(sum(doc.line_ids.mapped('debit')))"/>
+                                    </td>
+                                    <td style="padding: 6px 5px; text-align: center; ">
+                                        <t t-esc="'{:,.0f}'.format(sum(doc.line_ids.mapped('credit')))"/>
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        <br/>
+                        <p t-if="doc.amount_in_words">
+                            In Words:
+                            <span t-esc="doc.amount_in_words"/>
+                        </p>
+<!--                        <tr>-->
+<!--                            <td colspan="5" style="text-align: right; font-weight: bold;">-->
+<!--                                In Words:-->
+<!--                                <span t-esc="doc._get_total_debit_amount_words()"/>-->
+<!--                            </td>-->
+<!--                        </tr>-->
+<!--                        <br/>-->
+                        <br/>
+                        <p>
+                            <strong>Narration:</strong>
+                            <span style="font-weight: normal;">
+                                <t t-if="doc.narration and not doc.narration.striptags().strip() == ''" t-out="doc.narration"/>
+                                <t t-else="" t-out="doc.ref or doc.payment_reference or ', '.join(n for n in doc.line_ids.mapped('name') if n and n != '/')"/>
+                            </span>
+                        </p>
+
+                        <div style="margin-top: 30px;">
+                            <p style="font-weight: bold; display: inline-block; margin-right: 10px;">Received By:</p>
+                            <hr style="display: inline-block; width: 80%; border-top: 1px solid black; margin: 0; vertical-align: middle;"/>
+                        </div>
+                        <br/>
+
+
+                        <!-- Add other specific concerns following similar structure -->
+                        <t t-if="doc.company_id.concern_type in (False, 'specific_concern_1')">
+                            <div style="margin-top: 50px; text-align: center;">
+                                <div style="width: 18%; display: inline-block; vertical-align: top; margin-right: 1%;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 5px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap;">Prepared by</p>
+                                </div>
+                                <div style="width: 18%; display: inline-block; vertical-align: top; margin-right: 1%;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 5px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap;">Checked by</p>
+                                </div>
+                                <div style="width: 18%; display: inline-block; vertical-align: top; margin-right: 1%;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 5px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap;">Additional Director</p>
+                                </div>
+                                <div style="width: 18%; display: inline-block; vertical-align: top; margin-right: 1%;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 5px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap;">Director</p>
+                                </div>
+                                <div style="width: 18%; display: inline-block; vertical-align: top;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 5px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap;">Chairman</p>
+                                </div>
+                            </div>
+                        </t>
+
+                        <t t-if="doc.company_id.concern_type == 'specific_concern_2'">
+                            <div style="margin-top: 50px; text-align: center;">
+                                <div style="width: 23%; display: inline-block; margin-right: 1%;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 5px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap;">Prepared by</p>
+                                </div>
+                                <div style="width: 23%; display: inline-block; margin-right: 1%;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 5px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap;">Manager(F &amp; A)</p>
+                                </div>
+                                <div style="width: 23%; display: inline-block; margin-right: 1%;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 5px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap;">CFO</p>
+                                </div>
+                                <div style="width: 23%; display: inline-block;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 5px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap;">COO Compliance Officer</p>
+                                </div>
+                            </div>
+                        </t>
+
+                        <t t-if="doc.company_id.concern_type == 'specific_concern_3'">
+                            <div style="margin-top: 50px; text-align: left;">
+                                <div style="width: 18%; display: inline-block; vertical-align: top; margin-right: 1%;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 5px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap;">Prepared by</p>
+                                </div>
+                                <div style="width: 18%; display: inline-block; vertical-align: top; margin-right: 1%;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 5px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap;">Accounts</p>
+                                </div>
+                                <div style="width: 18%; display: inline-block; vertical-align: top; margin-right: 1%;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 5px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap;">Forwarded by</p>
+                                </div>
+                                <div style="width: 18%; display: inline-block; vertical-align: top; margin-right: 1%;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 5px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap;">Checked by</p>
+                                </div>
+                                <div style="width: 18%; display: inline-block; vertical-align: top;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 5px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap;">Approved by</p>
+                                </div>
+                            </div>
+                        </t>
+
+                        <t t-if="doc.company_id.concern_type == 'specific_concern_4'">
+                            <div style="margin-top: 50px; text-align: left;">
+                                <div style="width: 24%; display: inline-block; margin-right: 1%;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 5px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap;">Prepared by</p>
+                                </div>
+                                <div style="width: 24%; display: inline-block; margin-right: 1%;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 5px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap;">Manager(F &amp; A)</p>
+                                </div>
+                                <div style="width: 24%; display: inline-block; margin-right: 1%;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 5px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap;">DGM(F &amp; A)</p>
+                                </div>
+                                <div style="width: 24%; display: inline-block;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 5px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap;">General Manager</p>
+                                </div>
+                            </div>
+                        </t>
+
+                        <t t-if="doc.company_id.concern_type == 'specific_concern_5'">
+                            <div style="margin-top: 50px; text-align: center;">
+                                <div style="width: 20%; display: inline-block; margin-right: 2%;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 15px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap; text-align: center;">Prepared by</p>
+                                </div>
+                                <div style="width: 20%; display: inline-block; margin-right: 2%;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 15px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap; text-align: center;">Checked by</p>
+                                </div>
+                                <div style="width: 20%; display: inline-block; margin-right: 2%;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 15px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap; text-align: center;">Forwarded
+                                        by
+                                    </p>
+                                </div>
+                                <div style="width: 20%; display: inline-block;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 15px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap; text-align: center;">Approved by</p>
+                                </div>
+                            </div>
+                        </t>
+
+                        <t t-if="doc.company_id.concern_type == 'specific_concern_6'">
+                            <div style="margin-top: 50px; text-align: left;">
+                                <div style="width: 16%; display: inline-block; margin-right: 1%;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 5px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap;">Accounts Officer</p>
+                                </div>
+                                <div style="width: 16%; display: inline-block; margin-right: 1%;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 5px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap;">Deputy Director</p>
+                                </div>
+                                <div style="width: 16%; display: inline-block; margin-right: 1%;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 5px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap;">Executive Director</p>
+                                </div>
+                                <div style="width: 16%; display: inline-block; margin-right: 1%;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 5px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap;">Managing Director</p>
+                                </div>
+                                <div style="width: 16%; display: inline-block; margin-right: 1%;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 5px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap;">CEO</p>
+                                </div>
+                                <div style="width: 16%; display: inline-block;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 5px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap;">Chairman</p>
+                                </div>
+                            </div>
+                        </t>
+
+                        <t t-if="doc.company_id.concern_type == 'specific_concern_7'">
+                            <div style="margin-top: 50px; text-align: center;">
+                                <div style="width: 32%; display: inline-block; margin-right: 2%;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 5px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap;">Prepared by</p>
+                                </div>
+                                <div style="width: 32%; display: inline-block; margin-right: 2%;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 5px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap;">Principal</p>
+                                </div>
+                                <div style="width: 32%; display: inline-block;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 5px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap;">Deputy Director</p>
+                                </div>
+                            </div>
+                        </t>
+
+                        <t t-if="doc.company_id.concern_type == 'specific_concern_8'">
+                            <div style="margin-top: 50px; text-align: center;">
+                                <div style="width: 23%; display: inline-block; margin-right: 1%;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 5px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap;">Prepared by</p>
+                                </div>
+                                <div style="width: 23%; display: inline-block; margin-right: 1%;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 5px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap;">Manager(F &amp; A)</p>
+                                </div>
+                                <div style="width: 23%; display: inline-block; margin-right: 1%;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 5px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap;">Checked by</p>
+                                </div>
+                                <div style="width: 23%; display: inline-block;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 5px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap;">Chairman</p>
+                                </div>
+                            </div>
+                        </t>
+
+                        <t t-if="doc.company_id.concern_type == 'specific_concern_9'">
+                            <div style="margin-top: 50px; text-align: center;">
+                                <div style="width: 16%; display: inline-block; margin-right: 1%;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 5px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap;">Accounts Officer</p>
+                                </div>
+                                <div style="width: 16%; display: inline-block; margin-right: 1%;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 5px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap;">Sr.Asst.Director</p>
+                                </div>
+                                <div style="width: 16%; display: inline-block; margin-right: 1%;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 5px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap;">DGM</p>
+                                </div>
+                                <div style="width: 16%; display: inline-block; margin-right: 1%;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 5px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap;">Principal(Acting)</p>
+                                </div>
+                                <div style="width: 16%; display: inline-block; margin-right: 1%;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 5px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap;">Executive Director</p>
+                                </div>
+                                <div style="width: 16%; display: inline-block;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 5px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap;">Chairman</p>
+                                </div>
+                            </div>
+                        </t>
+
+                        <t t-if="doc.company_id.concern_type == 'specific_concern_10'">
+                            <div style="margin-top: 50px; text-align: center;">
+                                <div style="width: 18%; display: inline-block; vertical-align: top; margin-right: 1%;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 5px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap;">Accounts Officer</p>
+                                </div>
+                                <div style="width: 18%; display: inline-block; vertical-align: top; margin-right: 1%;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 5px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap;">Sr.Asst.Director</p>
+                                </div>
+                                <div style="width: 18%; display: inline-block; vertical-align: top; margin-right: 1%;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 5px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap;">DGM</p>
+                                </div>
+                                <div style="width: 18%; display: inline-block; vertical-align: top; margin-right: 1%;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 5px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap;">Executive Director</p>
+                                </div>
+                                <div style="width: 18%; display: inline-block; vertical-align: top;">
+                                    <p style="border-bottom: 1px solid black; padding-bottom: 5px; margin-bottom: 0;"></p>
+                                    <p style="margin: 5px 0 0 0; font-weight: bold; font-size: 12px; white-space: nowrap;">Chairman</p>
+                                </div>
+                            </div>
+                        </t>
+
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_invoice_payable_report_voucher" model="ir.actions.report">
+        <field name="name">Adjustment Voucher</field>
+        <field name="model">account.move</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">dsl_bill_and_budget.report_payable_voucher</field>
+        <field name="report_file">dsl_bill_and_budget.report_payable_voucher</field>
+        <field name="binding_model_id" ref="account.model_account_move"/>
+        <field name="binding_type">report</field>
+        <field name="binding_view_types">list,form</field>
+        <field name="groups_id" eval="[(5, 0, 0)]"/>
+        <field name="paperformat_id" ref="dsl_bill_and_budget.paperformat_portrait_custom"/>
+    </record>
+
+</odoo>

@@ -1,0 +1,124 @@
+/* =============================================================
+   DSL Faculty – Kanban & Form Styles
+   ============================================================= */
+
+/* ── Kanban: force a clean grid (no grouped columns) ── */
+.o_dsl_faculty_kanban .o_kanban_renderer {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+    padding: 16px;
+    align-content: start;
+}
+
+/* ── Each card wrapper ── */
+.dsl_fac_card {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 14px;
+    background: #ffffff;
+    border: 1px solid #dde2e8;
+    border-radius: 8px;
+    padding: 14px 16px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    transition: box-shadow 0.2s ease, transform 0.15s ease;
+    cursor: pointer;
+    min-height: 100px;
+}
+
+.dsl_fac_card:hover {
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+    transform: translateY(-2px);
+}
+
+/* Archived cards – slightly faded */
+.dsl_fac_card.dsl_fac_archived {
+    opacity: 0.65;
+    background: #f8f9fa;
+}
+
+/* ── Avatar (square with soft rounding) ── */
+.dsl_fac_avatar_wrap {
+    flex-shrink: 0;
+    width: 68px;
+    height: 68px;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid #d1d8e0;
+    background: #eef2f7;
+}
+
+.dsl_fac_avatar_wrap img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover;
+}
+
+/* ── Right-side content area ── */
+.dsl_fac_info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+/* Faculty full name – green bold ── */
+.dsl_fac_name {
+    font-weight: 700;
+    font-size: 0.97rem;
+    color: #2e7d32;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Address / detail rows ── */
+.dsl_fac_detail {
+    font-size: 0.82rem;
+    color: #546e7a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.5;
+}
+
+/* Email – green color ── */
+.dsl_fac_email {
+    color: #2e7d32;
+    font-size: 0.82rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Archived badge ── */
+.dsl_fac_archived_badge {
+    font-size: 0.7rem;
+    padding: 1px 7px;
+    border-radius: 10px;
+    background: #ffc107;
+    color: #5d4037;
+    font-weight: 600;
+    align-self: flex-start;
+    margin-top: 2px;
+}
+
+/* =============================================================
+   DSL Faculty – Form View Styles
+   ============================================================= */
+
+/* Colour the faculty code badge in the form title area */
+.dsl_form_fac_badge {
+    display: inline-block;
+    background: #e8f5e9;
+    color: #1b5e20;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 2px 10px;
+    border-radius: 12px;
+    margin-left: 8px;
+    vertical-align: middle;
+}

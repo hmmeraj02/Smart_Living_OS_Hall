@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Requisition Team Form View -->
+        <record id="view_dsl_requisition_team_form" model="ir.ui.view">
+            <field name="name">dsl.requisition.team.form</field>
+            <field name="model">dsl.requisition.team</field>
+            <field name="arch" type="xml">
+                <form string="Requisition Team">
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_open_requisitions"
+                                    type="object"
+                                    class="oe_stat_button"
+                                    icon="fa-cubes">
+                                <field name="requisition_count" widget="statinfo" string="Requisitions"/>
+                            </button>
+                        </div>
+                        <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                        <div class="oe_title">
+                            <label for="name" string="Team Name"/>
+                            <h1>
+                                <field name="name" placeholder="e.g. IT Team, Electrical Team, Maintenance Team..."/>
+                            </h1>
+                        </div>
+                        <group>
+                            <group string="Team Details">
+                                <field name="member_ids" widget="many2many_tags" options="{'no_create': True, 'no_open': True}"/>
+                                <field name="sequence"/>
+                                <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/>
+                            </group>
+                            <group string="Status &amp; Description">
+                                <field name="active" widget="boolean_toggle"/>
+                                <field name="note" placeholder="Describe the team's verification scope..."/>
+                            </group>
+                        </group>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <!-- Requisition Team List View -->
+        <record id="view_dsl_requisition_team_list" model="ir.ui.view">
+            <field name="name">dsl.requisition.team.list</field>
+            <field name="model">dsl.requisition.team</field>
+            <field name="arch" type="xml">
+                <list string="Requisition Teams">
+                    <field name="sequence" widget="handle"/>
+                    <field name="name"/>
+                    <field name="member_ids" widget="many2many_tags"/>
+                    <field name="requisition_count" string="Requisitions"/>
+                    <field name="company_id" groups="base.group_multi_company" optional="show"/>
+                    <field name="active" widget="boolean_toggle" optional="hide"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- Requisition Team Search View -->
+        <record id="view_dsl_requisition_team_search" model="ir.ui.view">
+            <field name="name">dsl.requisition.team.search</field>
+            <field name="model">dsl.requisition.team</field>
+            <field name="arch" type="xml">
+                <search string="Search Requisition Teams">
+                    <field name="name" string="Team Name"/>
+                    <field name="member_ids" string="Team Member"/>
+                    <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+                    <group expand="0" string="Group By">
+                        <filter string="Company" name="group_company" context="{'group_by': 'company_id'}" groups="base.group_multi_company"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <!-- Requisition Team Action -->
+        <record id="action_dsl_requisition_team" model="ir.actions.act_window">
+            <field name="name">Requisition Teams</field>
+            <field name="res_model">dsl.requisition.team</field>
+            <field name="view_mode">list,form</field>
+            <field name="search_view_id" ref="view_dsl_requisition_team_search"/>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Create a new Requisition Team!
+                </p>
+                <p>
+                    Configure Requisition Teams and their Team Members. When a Requisition Team is selected on a Main Requisition, it will be forwarded to that team's members after Departmental Approval.
+                </p>
+            </field>
+        </record>
+    </data>
+</odoo>

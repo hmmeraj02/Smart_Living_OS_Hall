@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <record id="sl_type_student_hall" model="dsl.sl.type">
+            <field name="name">Student Hall</field>
+            <field name="search_code">SH</field>
+            <field name="active">False</field>
+        </record>
+
+        <record id="sl_type_university_residence" model="dsl.sl.type">
+            <field name="name">University Residence</field>
+            <field name="search_code">UR</field>
+            <field name="active">False</field>
+        </record>
+
+        <record id="sl_type_hostel" model="dsl.sl.type">
+            <field name="name">Hostel</field>
+            <field name="search_code">HO</field>
+            <field name="active">False</field>
+        </record>
+
+        <record id="sl_type_hotel" model="dsl.sl.type">
+            <field name="name">Hotel</field>
+            <field name="search_code">HT</field>
+            <field name="active">False</field>
+        </record>
+
+        <record id="sl_type_apartment" model="dsl.sl.type">
+            <field name="name">Apartment</field>
+            <field name="search_code">AP</field>
+            <field name="active">False</field>
+        </record>
+
+        <record id="sl_type_co_living" model="dsl.sl.type">
+            <field name="name">Co-Living</field>
+            <field name="search_code">CL</field>
+            <field name="active">False</field>
+        </record>
+
+        <record id="sl_type_service_apartment" model="dsl.sl.type">
+            <field name="name">Service Apartment</field>
+            <field name="search_code">SA</field>
+            <field name="active">False</field>
+        </record>
+
+        <record id="sl_type_residential_township" model="dsl.sl.type">
+            <field name="name">Residential Township</field>
+            <field name="search_code">RT</field>
+            <field name="active">False</field>
+        </record>
+
+        <record id="sl_type_institutional_housing" model="dsl.sl.type">
+            <field name="name">Institutional Housing</field>
+            <field name="search_code">IH</field>
+            <field name="active">False</field>
+        </record>
+
+        <record id="sl_type_corporate_housing" model="dsl.sl.type">
+            <field name="name">Corporate Housing</field>
+            <field name="search_code">CH</field>
+            <field name="active">False</field>
+        </record>
+
+        <record id="sl_type_smart_residential_complex" model="dsl.sl.type">
+            <field name="name">Smart Residential Complex</field>
+            <field name="search_code">SRC</field>
+            <field name="active">False</field>
+        </record>
+
+    </data>
+</odoo>

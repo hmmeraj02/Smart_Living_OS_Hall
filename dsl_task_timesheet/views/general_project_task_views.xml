@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<odoo>
+    <data>
+
+        <record id="action_general_project_task_python" model="ir.actions.server">
+            <field name="name">General Task</field>
+            <field name="model_id" ref="project.model_project_task"/>
+            <field name="state">code</field>
+            <field name="code">action = model.view_general_tasks()</field>
+        </record>
+
+        <record id="action_value_addition_project_task_python" model="ir.actions.server">
+            <field name="name">Value Added Task</field>
+            <field name="model_id" ref="project.model_project_task"/>
+            <field name="state">code</field>
+            <field name="code">action = model.view_value_addition_tasks()</field>
+        </record>
+    </data>
+
+    <data noupdate="1">
+        <menuitem action="action_general_project_task_python" id="create_general_task" name="General Tasks" parent="project.menu_main_pm" sequence="2"/>
+        <menuitem action="action_value_addition_project_task_python" id="create_value_addition_task" name="Value Added Tasks" parent="project.menu_main_pm" sequence="2"/>
+    </data>
+
+</odoo>

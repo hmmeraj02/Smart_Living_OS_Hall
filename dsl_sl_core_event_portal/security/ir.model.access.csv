@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_event_event_portal_user,event.event portal user,event.model_event_event,base.group_portal,1,0,0,0
+access_event_registration_portal_user,event.registration portal user,event.model_event_registration,base.group_portal,1,1,1,0

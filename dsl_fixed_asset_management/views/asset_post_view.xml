@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <record id="action_asset_post_wizard_form" model="ir.ui.view">
+            <field name="name">asset.post.wizard.form</field>
+            <field name="model">asset.post.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Post Depreciation Journal Entries">
+                    <group>
+                        <field name="date"/>
+                    </group>
+                    <footer>
+                        <button name="action_asset_post_button"
+                                type="object"
+                                string="Post Entries"
+                                class="btn-primary"/>
+                        <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_asset_post_wizard" model="ir.actions.act_window">
+            <field name="name">Post Asset Entries</field>
+            <field name="res_model">asset.post.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+
+    </data>
+</odoo>

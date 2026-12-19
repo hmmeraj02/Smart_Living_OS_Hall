@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ai_config_user,ai.config.user,model_ai_config,base.group_user,1,0,0,0
+access_ai_config_admin,ai.config.admin,model_ai_config,base.group_system,1,1,1,1
+access_ai_bot_user,ai.bot.user,model_ai_bot,base.group_user,1,0,0,0
+access_ai_bot_admin,ai.bot.admin,model_ai_bot,base.group_system,1,1,1,1
+access_ai_message_handler_user,ai.message.handler.user,model_ai_message_handler,base.group_user,1,1,1,0
+access_ai_message_handler_admin,ai.message.handler.admin,model_ai_message_handler,base.group_system,1,1,1,1
+access_ai_test_wizard,ai.test.wizard,model_ai_test_wizard,base.group_user,1,1,1,1

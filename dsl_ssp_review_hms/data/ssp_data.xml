@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+    <data noupdate="1">
+        <record id="ssp_review_default" model="ssp.review">
+            <field name="name">Sale Purchase Stock Review</field>
+            <field name="user_ids" eval="[(4, ref('base.user_root'))]"/>
+            <field name="next_run_date" eval="(DateTime.now() + timedelta(days=1)).strftime('%Y-%m-%d')"/>
+        </record>
+        
+        <record id="ssp_review_dashboard_daily" model="ssp.review.dashboard">
+            <field name="name">SSP Review Dashboard Daily</field>
+            <field name="periodicity">daily</field>
+        </record>
+    </data>
+</odoo>

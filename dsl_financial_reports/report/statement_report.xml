@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_dsl_fin_statement" model="report.paperformat">
+        <field name="name">DSL Financial Statement (A4)</field>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">14</field>
+        <field name="margin_bottom">14</field>
+        <field name="margin_left">10</field>
+        <field name="margin_right">10</field>
+        <field name="header_spacing">0</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_dsl_statement" model="ir.actions.report">
+        <field name="name">Hall Financial Statement</field>
+        <field name="model">res.users</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">dsl_financial_reports.statement</field>
+        <field name="report_file">dsl_financial_reports.statement</field>
+        <field name="paperformat_id" ref="paperformat_dsl_fin_statement"/>
+    </record>
+
+    <template id="statement">
+        <t t-call="web.basic_layout">
+            <style>
+                .dsl-fin { font-family: Helvetica, Arial, sans-serif; font-size: 9.5pt; color: #0f172a; }
+                .dsl-fin h1 { font-size: 16pt; margin: 0; color: #0b1e36; }
+                .dsl-fin .sub { color: #475569; font-size: 9pt; margin-top: 2px; }
+                .dsl-fin table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+                .dsl-fin th { background: #0b1e36; color: #fff; padding: 5px 6px; font-size: 8.5pt; text-align: left; }
+                .dsl-fin th.num, .dsl-fin td.num { text-align: right; white-space: nowrap; }
+                .dsl-fin td { padding: 3px 6px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+                .dsl-fin tr.group td { background: #e8eef7; font-weight: bold; }
+                .dsl-fin tr.layer td { background: #f6f8fb; font-weight: 600; }
+                .dsl-fin tr.subtotal td { font-weight: bold; border-top: 1px solid #94a3b8; background: #f1f5f9; }
+                .dsl-fin tr.total td { font-weight: bold; border-top: 2px solid #0b1e36; border-bottom: 2px solid #0b1e36; background: #e8eef7; }
+                .dsl-fin tr { page-break-inside: avoid; }
+                .dsl-fin .foot { margin-top: 10px; font-size: 8pt; color: #64748b; }
+            </style>
+            <div class="dsl-fin">
+                <h1><t t-esc="table['title']"/></h1>
+                <div class="sub"><strong t-esc="table['company']"/> &#8226; <span t-esc="table['subtitle']"/></div>
+                <div class="sub">Halls: <span t-esc="table['halls_text']"/>
+                    &#8226; <t t-if="table['posted_only']">Posted entries only</t><t t-else="">Including draft entries</t>
+                    &#8226; Amounts in <span t-esc="table['currency']"/></div>
+                <table>
+                    <thead>
+                        <tr>
+                            <t t-foreach="table['headers']" t-as="h">
+                                <th t-att-class="'num' if h_index &gt;= num_start else ''"><t t-esc="h"/></th>
+                            </t>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="rows" t-as="r">
+                            <tr t-att-class="r['cls']">
+                                <t t-foreach="r['cells']" t-as="c">
+                                    <td t-att-class="'num' if c_index &gt;= num_start else ''"
+                                        t-att-style="('padding-left:%dpx' % (6 + r['lvl'] * 14)) if (c_index == num_start - 1 or (num_start == 1 and c_index == 0)) else ''">
+                                        <t t-esc="c"/>
+                                    </td>
+                                </t>
+                            </tr>
+                        </t>
+                    </tbody>
+                </table>
+                <div class="foot">Generated from the live ledger. Hall-wise statements; unassigned entries are common / head-office items.</div>
+            </div>
+        </t>
+    </template>
+</odoo>

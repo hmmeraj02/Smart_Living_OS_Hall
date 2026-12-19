@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ───────────────────────────────────────────────
+         Form View
+    ─────────────────────────────────────────────────── -->
+    <record id="view_dsl_sl_form" model="ir.ui.view">
+        <field name="name">dsl.sl.form</field>
+        <field name="model">dsl.sl</field>
+        <field name="priority">1</field>
+        <field name="arch" type="xml">
+            <form string="Building">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="toggle_active" type="object"
+                                class="oe_stat_button" icon="fa-archive" invisible="not active"
+                                help="Archive this Building">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">Archive</span>
+                            </div>
+                        </button>
+                        <button name="toggle_active" type="object"
+                                class="oe_stat_button" icon="fa-archive" invisible="active"
+                                help="Restore this Building">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">Unarchive</span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <field name="picture" widget="image" class="oe_avatar" options="{'size': [128, 128]}"/>
+                    <div class="oe_title">
+                        <h2>
+                            <field name="code"/>
+                        </h2>
+                        <label for="name" class="oe_edit_only" string="Building Name"/>
+                        <h1>
+                            <field name="name" placeholder="Building Name"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="sl_type" required="1"/>
+                            <field name="sl_type_id"/>
+                            <field name="capacity"/>
+
+                        </group>
+                        <group>
+                            <field name="level_count"/>
+                            <field name="room_count"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Levels">
+                            <field name="level_ids">
+                                <list string="Levels">
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="capacity"/>
+                                    <field name="room_count"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Rooms">
+                            <field name="room_ids">
+                                <list string="Rooms">
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="level_id"/>
+                                    <field name="room_type_id"/>
+                                    <field name="capacity"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="gallery" string="Gallery">
+                            <field name="image_ids" mode="kanban">
+                                <kanban string="Images">
+                                    <field name="id"/>
+                                    <field name="name"/>
+                                    <field name="image"/>
+                                    <templates>
+                                        <t t-name="card">
+                                            <div class="oe_kanban_global_click d-flex flex-column align-items-center">
+                                                <field name="image" widget="image" options="{'preview_image': 'image', 'size': [150, 150]}"/>
+                                                <div class="mt-2 text-center text-truncate w-100 fw-bold">
+                                                    <field name="name"/>
+                                                </div>
+                                            </div>
+                                        </t>
+                                    </templates>
+                                </kanban>
+                                <form>
+                                    <sheet>
+                                        <group>
+                                            <field name="name"/>
+                                            <field name="sequence"/>
+                                        </group>
+                                        <field name="image" widget="image"/>
+                                    </sheet>
+                                </form>
+                            </field>
+                        </page>
+                        <page name="notes" string="Notes">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ───────────────────────────────────────────────
+         List View
+    ─────────────────────────────────────────────────── -->
+    <record id="view_dsl_sl_list" model="ir.ui.view">
+        <field name="name">dsl.sl.list</field>
+        <field name="model">dsl.sl</field>
+        <field name="priority">1</field>
+        <field name="arch" type="xml">
+            <list string="Building">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="sl_type"/>
+                <field name="level_count"/>
+                <field name="room_count"/>
+                <field name="capacity" sum="total"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ───────────────────────────────────────────────
+         Kanban View
+    ─────────────────────────────────────────────────── -->
+    <record id="view_dsl_sl_kanban" model="ir.ui.view">
+        <field name="name">dsl.sl.kanban</field>
+        <field name="model">dsl.sl</field>
+        <field name="priority">1</field>
+        <field name="arch" type="xml">
+            <kanban class="o_dsl_kanban">
+                <field name="id"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="sl_type"/>
+                <field name="capacity"/>
+                <field name="picture"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_global_click">
+                            <div class="o_kanban_image">
+                                <field name="picture" widget="image" options="{'preview_image': 'picture', 'size': [64, 64]}"/>
+                            </div>
+                            <div class="oe_kanban_details">
+                                <strong class="o_kanban_record_title"><field name="name"/></strong>
+                                <div class="o_kanban_record_subtitle">
+                                    <field name="code"/>
+                                </div>
+                                <div>
+                                    Type: <field name="sl_type"/><br/>
+                                    Capacity: <field name="capacity"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ───────────────────────────────────────────────
+         Search View
+    ─────────────────────────────────────────────────── -->
+    <record id="view_dsl_sl_search" model="ir.ui.view">
+        <field name="name">dsl.sl.search</field>
+        <field name="model">dsl.sl</field>
+        <field name="arch" type="xml">
+            <search string="Search Building">
+                <field name="name"/>
+                <field name="code"/>
+                <filter string="Male Building" name="filter_male" domain="[('sl_type','=','male')]"/>
+                <filter string="Female Building" name="filter_female" domain="[('sl_type','=','female')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Building Type" name="group_type" context="{'group_by': 'sl_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ───────────────────────────────────────────────
+         Action
+    ─────────────────────────────────────────────────── -->
+    <record id="action_dsl_sl" model="ir.actions.act_window">
+        <field name="name">Building</field>
+        <field name="res_model">dsl.sl</field>
+        <field name="view_mode">kanban,list,form</field>
+    </record>
+
+</odoo>

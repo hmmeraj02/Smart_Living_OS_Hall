@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ── Relationship Tree ── -->
+    <record id="view_dsl_sl_relationship_tree" model="ir.ui.view">
+        <field name="name">dsl.sl.relationship.tree</field>
+        <field name="model">dsl.sl.relationship</field>
+        <field name="arch" type="xml">
+            <list string="Relationship Types" editable="bottom">
+                <field name="code" readonly="1" string="Code"/>
+                <field name="name"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ── Relationship Form ── -->
+    <record id="view_dsl_sl_relationship_form" model="ir.ui.view">
+        <field name="name">dsl.sl.relationship.form</field>
+        <field name="model">dsl.sl.relationship</field>
+        <field name="arch" type="xml">
+            <form string="Relationship Type">
+                <sheet>
+                    <div class="oe_title">
+                        <div style="font-size:12px;color:#6c757d;font-weight:600;margin-bottom:4px;">
+                            <field name="code" readonly="1"/>
+                        </div>
+                        <h1><field name="name" placeholder="Relationship Name"/></h1>
+                    </div>
+                    <group>
+                        <field name="active"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ── Action ── -->
+    <record id="action_dsl_sl_relationship" model="ir.actions.act_window">
+        <field name="name">Relationship Types</field>
+        <field name="res_model">dsl.sl.relationship</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

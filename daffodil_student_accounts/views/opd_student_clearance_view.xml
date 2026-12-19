@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <!-- Search View -->
+        <record id="student_accounts_opd_student_clearance_search_view" model="ir.ui.view">
+            <field name="name">opd.student.clearance.search.view</field>
+            <field name="model">opd.student.clearance</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="name"/>
+                    <field name="student_id_string"/>
+                    <field name="semester_code"/>
+                    <field name="clearance_type"/>
+                </search>
+            </field>
+        </record>
+
+
+         <!-- Tree View -->
+        <record id="student_accounts_opd_student_clearance_tree_view" model="ir.ui.view">
+            <field name="name">opd.student.clearance.tree.view</field>
+            <field name="model">opd.student.clearance</field>
+            <field name="arch" type="xml">
+                <tree string="Student Clearance" create="false" delete="false">
+                    <field name="name"/>
+                    <field name="student_id_string"/>
+                    <field name="semester_code"/>
+                    <field name="clearance_type"/>
+                </tree>
+            </field>
+        </record>
+
+
+        <!-- Form View -->
+        <record id="student_accounts_opd_student_clearance_form_view" model="ir.ui.view">
+            <field name="name">opd.student.clearance.form.view</field>
+            <field name="model">opd.student.clearance</field>
+            <field name="priority" eval="7"/>
+            <field name="arch" type="xml">
+                <form string="Student Clearance Form"  create="false" delete="false" edit="false" >
+                    <header>
+<!--                        <button type="object"-->
+<!--                                class="oe_highlight"-->
+<!--                                string="Validate"-->
+<!--                                name="action_validate"-->
+<!--                                invisible="state == 'validate'" />-->
+<!--                        <button type="object"-->
+<!--                                string="cancel"-->
+<!--                                name="action_cancel"-->
+<!--                                invisible="state == 'submit'" />-->
+                        <field name="state" widget="statusbar"/>
+
+                    </header>
+                    <sheet string="Student Clearance">
+                        <widget name="web_ribbon" title="Archived" bg_color="bg-danger" invisible="active == True"/>
+                        <div class="oe_button_box" name="button_box">
+                            <button type="object" name="toggle_active" class="oe_stat_button" icon="fa-archive">
+                                <field name="active" widget="boolean_button" options="{'terminology': 'archive'}" invisible="1"/>
+                                <span name="active" class="o_stat_text text-success" invisible="active == False">Active</span>
+                                <span name="active" class="o_stat_text text-danger" invisible="active == True">Deactive</span>
+                            </button>
+                        </div>
+                        <div class="oe_title">
+                            <h1>
+                                <label for="name"/>
+                                <field name="name" readonly="True"/>
+                            </h1>
+                            <h1>
+                                <label for="student_id"/><br/>
+                                <field name="student_id" required="True" readonly="state in 'validate'"/>
+                            </h1>
+                        </div>
+                        <group>
+                            <field name="student_id_string" readonly="True"/>
+                        </group>
+                        <group col="6">
+                            <field name="semester_code" readonly="True"/>
+                            <field name="semester_id" readonly="True" invisible="semester_id == False"/>
+                            <field name="semester_year_string" readonly="True"/>
+                        </group>
+                        <group col="6">
+                            <field name="employee_id"/>
+                            <field name="employee_id_id"/>
+                            <field name="clearance_type"/>
+                        </group>
+                        <group>
+                            <field name="note"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+
+        <!-- Actions -->
+        <record id="action_student_accounts_opd_student_clearance" model="ir.actions.act_window">
+            <field name="name">Student Clearance</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">opd.student.clearance</field>
+            <field name="domain">[]</field>
+            <field name="view_mode">tree,form</field>
+            <field name="view_id" ref="student_accounts_opd_student_clearance_tree_view"/>
+        </record>
+
+    </data>
+</odoo>

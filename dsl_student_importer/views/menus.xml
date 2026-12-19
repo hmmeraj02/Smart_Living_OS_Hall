@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Menu item in Student module after students list -->
+    <menuitem
+        id="menu_dsl_student_import"
+        name="Import Students"
+        parent="dsl_student.menu_dsl_student_root"
+        action="action_dsl_student_import_wizard"
+        sequence="20"
+    />
+
+</odoo>

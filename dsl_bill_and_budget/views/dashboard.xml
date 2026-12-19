@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Kanban View for Bill and Budget Approval Dashboard -->
+    <record id="view_bill_budget_dashboard_kanban" model="ir.ui.view">
+        <field name="name">bill.budget.dashboard.kanban</field>
+        <field name="model">bill.budget.dashboard</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_dashboard bill_kanban" create="false" edit="false">
+                <field name="name"/>
+                <field name="total_cost_centers"/>
+                <field name="total_jobs"/>
+                <field name="total_budget_summaries"/>
+                <field name="work_orders_today"/>
+                <field name="pending_advance_requests"/>
+                <field name="total_advance_summaries"/>
+                <field name="total_bill_adjustments"/>
+                <field name="total_amount_limits"/>
+                <templates>
+                    <t t-name="card">
+                        <div id="bill_dashboard" class="container-fluid py-3 px-2 px-md-4">
+                            <!-- Title Section -->
+                            <div class="row text-center mb-4 mt-2">
+                                <div class="col-12">
+                                    <h1 class="dashboard-title">Bill and Budget Dashboard</h1>
+                                </div>
+                            </div>
+
+                            <!-- Responsive Grid of Cards -->
+                            <div class="row justify-content-center g-3 g-md-4">
+                                <!-- Card 1: Cost Centers -->
+                                <div class="col-12 col-sm-6 col-lg-6 col-xl-3 mb-3">
+                                    <div class="card-bill card-bill-red card h-100">
+                                        <div class="card-body d-flex flex-column justify-content-between p-3 p-xl-4">
+                                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                                <h2 class="title-text">Cost Centers</h2>
+                                                <div class="card-icon">
+                                                    <i class="fa fa-building-o"/>
+                                                </div>
+                                            </div>
+                                            <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 pt-2">
+                                                <div class="number-text">
+                                                    <field name="total_cost_centers"/>
+                                                </div>
+                                                <div class="action-btn">
+                                                    <button type="object" name="action_open_cost_center" class="btn btn-custom">
+                                                        <span>Open/Create</span>
+                                                        <i class="fa fa-arrow-right ms-1"/>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Card 2: Job Centers -->
+                                <div class="col-12 col-sm-6 col-lg-6 col-xl-3 mb-3">
+                                    <div class="card-bill card-bill-orange card h-100">
+                                        <div class="card-body d-flex flex-column justify-content-between p-3 p-xl-4">
+                                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                                <h2 class="title-text">Job Centers</h2>
+                                                <div class="card-icon">
+                                                    <i class="fa fa-briefcase"/>
+                                                </div>
+                                            </div>
+                                            <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 pt-2">
+                                                <div class="number-text">
+                                                    <field name="total_jobs"/>
+                                                </div>
+                                                <div class="action-btn">
+                                                    <button type="object" name="action_open_job_create" class="btn btn-custom">
+                                                        <span>Open/Create</span>
+                                                        <i class="fa fa-arrow-right ms-1"/>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Card 3: Budget Summary -->
+                                <div class="col-12 col-sm-6 col-lg-6 col-xl-3 mb-3">
+                                    <div class="card-bill card-bill-green card h-100">
+                                        <div class="card-body d-flex flex-column justify-content-between p-3 p-xl-4">
+                                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                                <h2 class="title-text">Budget Summary</h2>
+                                                <div class="card-icon">
+                                                    <i class="fa fa-bar-chart"/>
+                                                </div>
+                                            </div>
+                                            <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 pt-2">
+                                                <div class="number-text">
+                                                    <field name="total_budget_summaries"/>
+                                                </div>
+                                                <div class="action-btn">
+                                                    <button type="object" name="action_open_budget_summary" class="btn btn-custom">
+                                                        <span>Open/Create</span>
+                                                        <i class="fa fa-arrow-right ms-1"/>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Card 4: Work Orders -->
+                                <div class="col-12 col-sm-6 col-lg-6 col-xl-3 mb-3">
+                                    <div class="card-bill card-bill-blue card h-100">
+                                        <div class="card-body d-flex flex-column justify-content-between p-3 p-xl-4">
+                                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                                <h2 class="title-text">Work Orders</h2>
+                                                <div class="card-icon">
+                                                    <i class="fa fa-clipboard"/>
+                                                </div>
+                                            </div>
+                                            <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 pt-2">
+                                                <div class="number-text">
+                                                    <field name="work_orders_today"/>
+                                                </div>
+                                                <div class="action-btn">
+                                                    <button type="object" name="action_open_work_order" class="btn btn-custom">
+                                                        <span>Open/Create</span>
+                                                        <i class="fa fa-arrow-right ms-1"/>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Card 5: Advance Requests -->
+                                <div class="col-12 col-sm-6 col-lg-6 col-xl-3 mb-3">
+                                    <div class="card-bill card-bill-yellow card h-100">
+                                        <div class="card-body d-flex flex-column justify-content-between p-3 p-xl-4">
+                                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                                <h2 class="title-text">Advance Requests</h2>
+                                                <div class="card-icon">
+                                                    <i class="fa fa-hourglass-half"/>
+                                                </div>
+                                            </div>
+                                            <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 pt-2">
+                                                <div class="number-text">
+                                                    <field name="pending_advance_requests"/>
+                                                </div>
+                                                <div class="action-btn">
+                                                    <button type="object" name="action_open_advance_request" class="btn btn-custom">
+                                                        <span>Open/Create</span>
+                                                        <i class="fa fa-arrow-right ms-1"/>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Card 6: Approved Advances (Temporarily Hidden) -->
+                                <!--
+                                <div class="col-12 col-sm-6 col-lg-6 col-xl-3 mb-3">
+                                    <div class="card-bill card-bill-gray card h-100">
+                                        <div class="card-body d-flex flex-column justify-content-between p-3 p-xl-4">
+                                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                                <h2 class="title-text">Approved Advances</h2>
+                                                <div class="card-icon">
+                                                    <i class="fa fa-check-circle-o"/>
+                                                </div>
+                                            </div>
+                                            <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 pt-2">
+                                                <div class="number-text">
+                                                    <field name="total_advance_summaries"/>
+                                                </div>
+                                                <div class="action-btn">
+                                                    <button type="object" name="action_open_advance_summary" class="btn btn-custom">
+                                                        <span>Open/Create</span>
+                                                        <i class="fa fa-arrow-right ms-1"/>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                -->
+
+                                <!-- Card 7: Bills & Adjustments -->
+                                <div class="col-12 col-sm-6 col-lg-6 col-xl-3 mb-3">
+                                    <div class="card-bill card-bill-crimson card h-100">
+                                        <div class="card-body d-flex flex-column justify-content-between p-3 p-xl-4">
+                                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                                <h2 class="title-text">Bills &amp; Adjustments</h2>
+                                                <div class="card-icon">
+                                                    <i class="fa fa-file-text-o"/>
+                                                </div>
+                                            </div>
+                                            <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 pt-2">
+                                                <div class="number-text">
+                                                    <field name="total_bill_adjustments"/>
+                                                </div>
+                                                <div class="action-btn">
+                                                    <button type="object" name="action_open_bill_adjustments" class="btn btn-custom">
+                                                        <span>Open/Create</span>
+                                                        <i class="fa fa-arrow-right ms-1"/>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Card 8: Amount Limits -->
+                                <div class="col-12 col-sm-6 col-lg-6 col-xl-3 mb-3" groups="dsl_bill_and_budget.bill_and_budget_manager">
+                                    <div class="card-bill card-bill-teal card h-100">
+                                        <div class="card-body d-flex flex-column justify-content-between p-3 p-xl-4">
+                                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                                <h2 class="title-text">Amount Limits</h2>
+                                                <div class="card-icon">
+                                                    <i class="fa fa-sliders"/>
+                                                </div>
+                                            </div>
+                                            <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 pt-2">
+                                                <div class="number-text">
+                                                    <field name="total_amount_limits"/>
+                                                </div>
+                                                <div class="action-btn">
+                                                    <button type="object" name="action_open_amount_limit" class="btn btn-custom">
+                                                        <span>Open/Create</span>
+                                                        <i class="fa fa-arrow-right ms-1"/>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Quote Section -->
+                            <div class="row mt-4 pt-2">
+                                <div class="col-12 text-center">
+                                    <p class="quote-text">"Budgeting is the key to achieving financial freedom." – Anonymous</p>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+
+
+
+    <record id="bill_budget_dashboard_default" model="bill.budget.dashboard">
+        <field name="name">Main Dashboard</field>
+    </record>
+
+    <record id="action_bill_budget_dashboard" model="ir.actions.act_window">
+        <field name="name">Bill &amp; Budget Approval Dashboard</field>
+        <field name="res_model">bill.budget.dashboard</field>
+        <field name="view_mode">kanban</field>
+        <field name="view_id" ref="view_bill_budget_dashboard_kanban"/>
+        <field name="target">current</field>
+    </record>
+</odoo>

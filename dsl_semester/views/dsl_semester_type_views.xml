@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ───────────────────────────────────────────────
+         Semester Type — Form View
+    ─────────────────────────────────────────────────── -->
+    <record id="view_dsl_semester_type_form" model="ir.ui.view">
+        <field name="name">dsl.semester.type.form</field>
+        <field name="model">dsl.semester.type</field>
+        <field name="arch" type="xml">
+            <form string="Semester Type">
+                <sheet>
+
+                    <div class="oe_button_box" name="button_box">
+                        <button name="toggle_active" type="object"
+                                class="oe_stat_button" icon="fa-archive" invisible="not active"
+                                help="Archive this semester type">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">Archive</span>
+                            </div>
+                        </button>
+                        <button name="toggle_active" type="object"
+                                class="oe_stat_button" icon="fa-archive" invisible="active"
+                                help="Restore this semester type">
+                            <div class="o_field_widget o_stat_info">
+                                <span class="o_stat_text">Unarchive</span>
+                            </div>
+                        </button>
+                        <button name="action_open_semesters" type="object"
+                                class="oe_stat_button" icon="fa-calendar"
+                                invisible="not semester_ids">
+                            <field name="semester_count" widget="statinfo" string="Semesters"/>
+                        </button>
+                    </div>
+
+                    <div class="oe_title">
+                        <label for="code" class="text-muted small" string="Code: "/>
+                        <field name="code" readonly="1"/>
+                        <br/>
+                        <label for="name" string="Semester Type"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. Tri-Semester"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <field name="note" placeholder="Optional notes..."/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ───────────────────────────────────────────────
+         Semester Type — List View
+    ─────────────────────────────────────────────────── -->
+    <record id="view_dsl_semester_type_list" model="ir.ui.view">
+        <field name="name">dsl.semester.type.list</field>
+        <field name="model">dsl.semester.type</field>
+        <field name="arch" type="xml">
+            <list string="Semester Types" decoration-muted="not active">
+                <field name="active" column_invisible="1"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="semester_count" string="Semesters"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ───────────────────────────────────────────────
+         Semester Type — Search View
+    ─────────────────────────────────────────────────── -->
+    <record id="view_dsl_semester_type_search" model="ir.ui.view">
+        <field name="name">dsl.semester.type.search</field>
+        <field name="model">dsl.semester.type</field>
+        <field name="arch" type="xml">
+            <search string="Search Semester Types">
+                <field name="name" string="Name"/>
+                <separator/>
+                <filter string="Active" name="filter_active" domain="[('active','=',True)]"/>
+                <filter string="Archived" name="filter_archived" domain="[('active','=',False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- ───────────────────────────────────────────────
+         Semester Type — Action
+    ─────────────────────────────────────────────────── -->
+    <record id="action_dsl_semester_type" model="ir.actions.act_window">
+        <field name="name">Semester Types</field>
+        <field name="res_model">dsl.semester.type</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_dsl_semester_type_search"/>
+        <field name="context">{'search_default_filter_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first semester type!
+            </p>
+        </field>
+    </record>
+
+</odoo>

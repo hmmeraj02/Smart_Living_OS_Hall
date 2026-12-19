@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- View definition for displaying Attendance Regular records in a list view -->
+    <record id="attendance_regular_view_tree" model="ir.ui.view">
+        <field name="name">attendance.regular.view.list</field>
+        <field name="model">attendance.regular</field>
+        <field name="priority" eval="8"/>
+        <field name="arch" type="xml">
+            <list string="Manual Attendance">
+                <field name="employee_id"/>
+                <field name="reg_category" string="Type"/>
+                <field name="location_id" string="Location"/>
+                <field name="from_date" string="Check In"/>
+                <field name="reg_reason"/>
+                <field name="to_date" string="Check Out"/>
+                <field name="state_select" widget="badge"
+                       decoration-info="state_select == 'draft'" decoration-success="state_select == 'approved'" decoration-primary="state_select == 'requested'" decoration-warning="state_select == 'reject'"/>
+            </list>
+        </field>
+    </record>
+    <!-- View definition for approving Attendance Regular records in a form view -->
+    <record id="attendance_regular_approve_view_form" model="ir.ui.view">
+        <field name="name">attend.regular.approve.view.form</field>
+        <field name="model">attendance.regular</field>
+        <field name="arch" type="xml">
+            <form string="Manual Attendance" duplicate="0">
+                <header>
+                    <button name="action_submit_reg" string="Submit"
+                            type="object" class="btn-primary"
+                            invisible="state_select != 'draft'"/>
+                    <button name="action_delete_reg" string="Delete"
+                            type="object" class="btn-danger" close="1"
+                            confirm="Are you sure you want to delete this record?"
+                            invisible="state_select != 'draft' or not id"/>
+                    <button name="action_regular_approval" type="object"
+                            string="Approve" class="oe_highlight"
+                            invisible="state_select != 'requested' or not is_supervisor"/>
+                    <button name="action_regular_rejection" type="object"
+                            string="Reject" class="oe_highlight"
+                            invisible="state_select != 'requested' or not is_supervisor"/>
+                    <button name="action_reset_to_draft" type="object"
+                            string="Reset to Draft" class="btn-secondary"
+                            invisible="state_select in ('draft', 'approved')"/>
+                    <field name="state_select" widget="statusbar"
+                           statusbar_visible="draft,requested,approved"/>
+                </header>
+                <sheet>
+                    <group col="4" colspan="4">
+                        <field name="reg_category" string="Type"
+                               readonly="state_select == 'approved'"/>
+                        <field name="location_id" string="Location"
+                               readonly="state_select == 'approved'"/>
+                        <field name="from_date" string="Check In"
+                               readonly="state_select == 'approved'"/>
+                        <field name="to_date" string="Check Out"
+                               readonly="state_select == 'approved'"/>
+                        <field name="reg_reason"
+                               readonly="state_select == 'approved'"/>
+                        <field name="employee_id"
+                               readonly="state_select == 'approved'"/>
+                        <field name="is_supervisor" invisible="1"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <!-- Action definition for navigating to the Attendance Approval records -->
+    <record id="attendance_regular_action" model="ir.actions.act_window">
+        <field name="name">Attendance Approval</field>
+        <field name="res_model">attendance.regular</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[]</field>
+        <field name="context">{'create': False}</field>
+        <field name="help" type="html">
+            <p class="oe_view_no_content_create">Create new Request
+            </p>
+        </field>
+    </record>
+    <!-- Action definition for adding Manual Entry records -->
+    <record id="attendance_regular_approve_action"
+            model="ir.actions.act_window">
+        <field name="name">Add Manual Entry</field>
+        <field name="res_model">attendance.regular</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">
+            [('state_select','!=','approved'),('state_select','!=','reject')]
+        </field>
+        <field name="help" type="html">
+            <p class="oe_view_no_content_create">Create new Record
+            </p>
+        </field>
+    </record>
+    <!-- Menu item for Manual Attendance in the HR Attendance menu -->
+    <menuitem id="attendance_regular_menu_root"
+              name="Manual Attendance"
+              parent="hr_attendance.menu_hr_attendance_root"
+              groups="base.group_user"/>
+    <!-- Submenu item for Attendance Approval -->
+    <menuitem id="attendance_regular_menu_regularization"
+              name="Attendance Approval"
+              parent="attendance_regular_menu_root"
+              sequence="15" groups="base.group_user"
+              action="attendance_regular_action"/>
+    <!-- Submenu item for Add Manual Entry -->
+    <menuitem id="attendance_regular_menu_approval"
+              name="Add Manual Entry"
+              parent="attendance_regular_menu_root"
+              sequence="10"
+              action="attendance_regular_approve_action"
+              groups="base.group_user"/>
+</odoo>

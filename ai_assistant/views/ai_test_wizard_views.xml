@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <record id="view_ai_test_wizard_form" model="ir.ui.view">
+        <field name="name">ai.test.wizard.form</field>
+        <field name="model">ai.test.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Test AI Assistant">
+                <group>
+                    <field name="query" placeholder="Enter your test query here..."/>
+                    <field name="channel_id"/>
+                </group>
+                <group>
+                    <field name="response" placeholder="AI response will appear here..." invisible="response == False"/>
+                </group>
+                <footer>
+                    <button name="test_ai" type="object" string="Test AI Directly" class="btn-primary"/>
+                    <button name="test_in_channel" type="object" string="Test in Channel" class="btn-secondary"/>
+                    <button string="Close" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    
+    <record id="action_ai_test_wizard" model="ir.actions.act_window">
+        <field name="name">Test AI Assistant</field>
+        <field name="res_model">ai.test.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+    
+    <menuitem id="menu_ai_test" 
+              name="Test AI" 
+              parent="menu_ai_assistant_root" 
+              action="action_ai_test_wizard" 
+              sequence="5"/>
+    
+</odoo>

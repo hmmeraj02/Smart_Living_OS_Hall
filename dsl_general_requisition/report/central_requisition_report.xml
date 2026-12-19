@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_central_requisition" model="ir.actions.report">
+        <field name="name">Central Requisition Hard Copy</field>
+        <field name="model">dsl.central.requisition</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">dsl_general_requisition.report_central_requisition_template</field>
+        <field name="report_file">dsl_general_requisition.report_central_requisition_template</field>
+        <field name="print_report_name">'Central Requisition - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="model_dsl_central_requisition"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

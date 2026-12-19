@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <record model="ir.sequence" id="expense_entries_sequence">
+            <field name="name">Sequence For Expense Entries</field>
+            <field name="code">expense.entries</field>
+            <field name="implementation">standard</field>
+            <field name="active" eval="True"/>
+            <field name="prefix">Expense/</field>
+            <field name="padding">5</field>
+            <field name="number_increment">1</field>
+            <field name="number_next_actual">1</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record model="ir.sequence" id="internal_transfer_sequence">
+            <field name="name">Sequence For Internal Transfer</field>
+            <field name="code">internal.transfer</field>
+            <field name="implementation">standard</field>
+            <field name="active" eval="True"/>
+            <field name="prefix">Int.Trns/</field>
+            <field name="padding">5</field>
+            <field name="number_increment">1</field>
+            <field name="number_next_actual">1</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record model="ir.sequence" id="income_entries_sequence">
+            <field name="name">Sequence For Income Entries</field>
+            <field name="code">income.entries</field>
+            <field name="implementation">standard</field>
+            <field name="active" eval="True"/>
+            <field name="prefix">INCOME/</field>
+            <field name="padding">5</field>
+            <field name="number_increment">1</field>
+            <field name="number_next_actual">1</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         SL Events menu under Smart Living root
+         Parent: dsl_sl_core.menu_dsl_sl_core_root
+         Removed from event.event_main_menu
+    ══════════════════════════════════════════════════════════════ -->
+    <menuitem id="menu_dsl_sl_core_events"
+              name="Events"
+              parent="dsl_sl_core.menu_dsl_sl_core_root"
+              action="dsl_sl_core_event.action_sl_core_events"
+              sequence="20"
+              groups="event.group_event_manager"/>
+
+</odoo>

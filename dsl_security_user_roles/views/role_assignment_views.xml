@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Standalone List View for Role Assignment (Does NOT modify base.view_users_tree / base.view_users_form) -->
+    <record id="view_users_role_assignment_list" model="ir.ui.view">
+        <field name="name">res.users.role.assignment.list</field>
+        <field name="model">res.users</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list string="Change User Roles" create="0" edit="0" delete="0">
+                <field name="name" string="User Name"/>
+                <field name="login" string="Email / Login"/>
+                <field name="employee_id" string="Employee" optional="show"/>
+                <field name="department_id" string="Department" optional="show"/>
+                <field name="security_role_ids" string="Assigned Role(s)" widget="many2many_tags"/>
+                <button name="action_open_change_role_wizard"
+                        type="object"
+                        string="Change Role"
+                        icon="fa-exchange"
+                        class="btn btn-sm btn-primary"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Dedicated Search View for Role Assignment -->
+    <record id="view_users_role_assignment_search" model="ir.ui.view">
+        <field name="name">res.users.role.assignment.search</field>
+        <field name="model">res.users</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <search string="Search Users">
+                <field name="name"/>
+                <field name="login"/>
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <field name="security_role_ids"/>
+                <filter string="With Roles" name="filter_with_roles" domain="[('security_role_ids', '!=', False)]"/>
+                <filter string="Without Roles" name="filter_without_roles" domain="[('security_role_ids', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Department" name="group_department" context="{'group_by': 'department_id'}"/>
+                    <filter string="Company" name="group_company" context="{'group_by': 'company_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action: Change User Roles (List-only so HR never opens raw res.users admin form) -->
+    <record id="action_dsl_role_assignment" model="ir.actions.act_window">
+        <field name="name">Change User Roles</field>
+        <field name="res_model">res.users</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_users_role_assignment_list"/>
+        <field name="search_view_id" ref="view_users_role_assignment_search"/>
+        <field name="domain">[('share', '=', False)]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No internal users found
+            </p>
+            <p>
+                Click "Change Role" on any user row to update their assigned User Role(s).
+            </p>
+        </field>
+    </record>
+
+    <!-- Popup Wizard Form View: Change User Role -->
+    <record id="dsl_user_role_change_wizard_view_form" model="ir.ui.view">
+        <field name="name">dsl.user.role.change.wizard.form</field>
+        <field name="model">dsl.user.role.change.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Change User Role">
+                <group>
+                    <group>
+                        <field name="user_id" readonly="1" options="{'no_open': True}"/>
+                        <field name="user_login" readonly="1"/>
+                    </group>
+                    <group>
+                        <field name="employee_id" readonly="1" options="{'no_open': True}" invisible="not employee_id"/>
+                        <field name="department_id" readonly="1" options="{'no_open': True}" invisible="not department_id"/>
+                    </group>
+                </group>
+                <separator string="Role Update"/>
+                <group>
+                    <field name="current_role_ids"
+                           widget="many2many_tags"
+                           readonly="1"/>
+                    <field name="new_role_ids"
+                           widget="many2many_tags"
+                           options="{'no_create': True}"
+                           required="1"
+                           placeholder="Select new role(s)..."/>
+                    <field name="reason"
+                           placeholder="Optional reason or note for this role change..."/>
+                </group>
+                <footer>
+                    <button name="action_apply_role_change"
+                            type="object"
+                            string="Apply Role Change"
+                            class="btn-primary"/>
+                    <button string="Cancel"
+                            class="btn-secondary"
+                            special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Role Change History List View -->
+    <record id="dsl_user_role_change_log_view_list" model="ir.ui.view">
+        <field name="name">dsl.user.role.change.log.list</field>
+        <field name="model">dsl.user.role.change.log</field>
+        <field name="arch" type="xml">
+            <list string="Role Change History" create="0" edit="0" delete="0">
+                <field name="changed_date"/>
+                <field name="user_id" options="{'no_open': True}"/>
+                <field name="user_login" optional="show"/>
+                <field name="employee_id" optional="show"/>
+                <field name="department_id" optional="show"/>
+                <field name="previous_role_ids" widget="many2many_tags"/>
+                <field name="new_role_ids" widget="many2many_tags"/>
+                <field name="reason" optional="show"/>
+                <field name="changed_by_id" options="{'no_open': True}"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Role Change History Search View -->
+    <record id="dsl_user_role_change_log_view_search" model="ir.ui.view">
+        <field name="name">dsl.user.role.change.log.search</field>
+        <field name="model">dsl.user.role.change.log</field>
+        <field name="arch" type="xml">
+            <search string="Search Role Change History">
+                <field name="user_id"/>
+                <field name="user_login"/>
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <field name="previous_role_ids"/>
+                <field name="new_role_ids"/>
+                <field name="changed_by_id"/>
+                <group expand="0" string="Group By">
+                    <filter string="User" name="group_user" context="{'group_by': 'user_id'}"/>
+                    <filter string="Changed By" name="group_changed_by" context="{'group_by': 'changed_by_id'}"/>
+                    <filter string="Department" name="group_department" context="{'group_by': 'department_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action: Role Change History -->
+    <record id="action_dsl_user_role_change_log" model="ir.actions.act_window">
+        <field name="name">Role Change History</field>
+        <field name="res_model">dsl.user.role.change.log</field>
+        <field name="view_mode">list</field>
+        <field name="search_view_id" ref="dsl_user_role_change_log_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No role changes recorded yet
+            </p>
+            <p>
+                Every user role update performed from Role Assignment is automatically logged here.
+            </p>
+        </field>
+    </record>
+
+    <!-- Top Bar Dropdown Menu: Role Assignment (HR & Manager, Sequence 25 right after User Roles) -->
+    <menuitem id="menu_dsl_role_assignment_root"
+              name="Role Assignment"
+              parent="dsl_security_user_roles.menu_dsl_security_root"
+              sequence="25"
+              groups="dsl_security_user_roles.group_access_control_hr"/>
+
+    <menuitem id="menu_dsl_role_assignment_list"
+              name="Change User Roles"
+              parent="menu_dsl_role_assignment_root"
+              action="action_dsl_role_assignment"
+              sequence="10"
+              groups="dsl_security_user_roles.group_access_control_hr"/>
+
+    <menuitem id="menu_dsl_role_change_log"
+              name="Role Change History"
+              parent="menu_dsl_role_assignment_root"
+              action="action_dsl_user_role_change_log"
+              sequence="20"
+              groups="dsl_security_user_roles.group_access_control_hr"/>
+</odoo>

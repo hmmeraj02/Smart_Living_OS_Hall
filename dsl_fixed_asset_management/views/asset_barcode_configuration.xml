@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <!-- List View -->
+        <record id="asset_barcode_configuration_tree_view" model="ir.ui.view">
+            <field name="name">asset.barcode.configuration.view</field>
+            <field name="model">asset.barcode.configuration</field>
+            <field name="priority" eval="7" />
+            <field name="arch" type="xml">
+                <list string="Asset Barcode Configuration">
+                    <field name="barcode_generate_type"/>
+                    <field name="company_id"/>
+                </list>
+            </field>
+        </record>
+
+
+        <!-- Form View -->
+        <record id="asset_barcode_configuration_form_view" model="ir.ui.view">
+            <field name="name">asset.barcode.configuration.form.view</field>
+            <field name="model">asset.barcode.configuration</field>
+            <field name="priority" eval="7" />
+            <field name="arch" type="xml">
+                <form string="Asset Barcode Configuration Form">
+                    <sheet string="Asset Barcode Configuration">
+                        <h3>Barcode Configuration</h3>
+                        <group>
+                            <group>
+                                <field name="barcode_generate_type"/>
+                            </group>
+                            <group>
+                                <field name="company_id"/>
+                            </group>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+
+        <!-- Act Window & Menu Configuration -->
+        <record id="action_asset_barcode_configuration_view" model="ir.actions.act_window">
+            <field name="name">Asset Barcode Configuration</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">asset.barcode.configuration</field>
+            <field name="view_mode">list,form</field>
+            <field name="view_id" ref="asset_barcode_configuration_tree_view"/>
+        </record>
+
+    </data>
+</odoo>

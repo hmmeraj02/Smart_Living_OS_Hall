@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_dining_registration_portal,dsl.sl.dining.registration portal,dsl_sl_dining.model_dsl_sl_dining_registration,base.group_portal,1,0,1,0
+access_dining_guest_meal_portal,dsl.sl.dining.guest.meal portal,dsl_sl_dining.model_dsl_sl_dining_guest_meal,base.group_portal,1,0,1,0
+access_dining_meal_off_portal,dsl.sl.dining.meal.off portal,dsl_sl_dining.model_dsl_sl_dining_meal_off,base.group_portal,1,0,1,0
+access_dining_session_portal,dsl.sl.dining.session portal,dsl_sl_dining.model_dsl_sl_dining_session,base.group_portal,1,0,0,0
+access_dining_registration_line_portal,dsl.sl.dining.registration.line portal,dsl_sl_dining.model_dsl_sl_dining_registration_line,base.group_portal,1,0,1,0
+access_dining_guest_meal_line_portal,dsl.sl.dining.guest.meal.line portal,dsl_sl_dining.model_dsl_sl_dining_guest_meal_line,base.group_portal,1,0,1,0

@@ -1,0 +1,1616 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="dsl_sl_accountant_dashboard.MainDashboard">
+        <div class="ac-dashboard-wrapper">
+
+            <!-- ── Page Header: title, filters and quick actions ── -->
+            <div class="ac-page-header" t-if="showPageHeader">
+                <div class="ac-page-title">
+                    <h1 t-esc="pageTitle"/>
+                    <div class="ac-subtitle">
+                        <span t-esc="state.today_str"/><t t-if="state.company_name"> • <span t-esc="state.company_name"/></t>
+                    </div>
+                </div>
+                <div class="ac-controls-group">
+                    <select t-if="showHallFilter" class="ac-select" t-model="state.selectedHall" t-on-change="onHallChange">
+                        <option value="all">All Residences</option>
+                        <t t-foreach="state.halls" t-as="hall" t-key="hall.id">
+                            <option t-att-value="hall.id" t-esc="hall.name"/>
+                        </t>
+                    </select>
+                    <select t-if="showPeriodFilter" class="ac-select" t-model="state.selectedPeriod" t-on-change="onPeriodChange">
+                        <option value="today">Today</option>
+                        <option value="this_week">This Week</option>
+                        <option value="this_month">This Month</option>
+                        <option value="this_quarter">This Quarter</option>
+                        <option value="this_year">Fiscal Year</option>
+                    </select>
+                    <button t-if="showQuickActions" type="button" class="ac-btn ac-btn-primary" t-on-click="openQuickReceiptModal">
+                        <i class="fa fa-plus-circle"/> Collect Fee
+                    </button>
+                    <button t-if="showQuickActions" type="button" class="ac-btn ac-btn-outline" t-on-click="openPettyCashModal">
+                        <i class="fa fa-money"/> Petty Cash
+                    </button>
+                    <button t-if="showRefresh" type="button" class="ac-btn ac-btn-outline" t-on-click="refreshData" title="Refresh Live Data">
+                        <i class="fa fa-refresh" t-att-class="{'fa-spin': state.isLoading}"/>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ── Loading Indicator ── -->
+            <div class="ac-loading-overlay" t-if="state.isLoading">
+                <div class="ac-spinner"/>
+                <div class="fw-bold">Calculating live financial ledger metrics...</div>
+            </div>
+
+            <t t-if="!state.isLoading">
+
+                <!-- ============================================================
+                     OVERVIEW: landing page with the work that needs attention
+                     ============================================================ -->
+                <div t-if="state.activeTab === 'overview'">
+                    <div class="ac-kpi-grid">
+                        <div class="ac-kpi-card kpi-success">
+                            <div class="ac-kpi-header">
+                                <span class="ac-kpi-title">Today's Collections</span>
+                                <div class="ac-kpi-icon"><i class="fa fa-arrow-down"/></div>
+                            </div>
+                            <div class="ac-kpi-value" t-esc="state.kpi.today_collections_total_formatted"/>
+                            <div class="ac-kpi-meta">Period: <strong class="ac-tabular" t-esc="state.kpi.period_collections_total_formatted"/></div>
+                        </div>
+                        <div class="ac-kpi-card kpi-danger">
+                            <div class="ac-kpi-header">
+                                <span class="ac-kpi-title">Uncollected Dues</span>
+                                <div class="ac-kpi-icon"><i class="fa fa-exclamation-triangle"/></div>
+                            </div>
+                            <div class="ac-kpi-value" t-esc="state.kpi.total_outstanding_dues_formatted"/>
+                            <div class="ac-kpi-meta"><span class="ac-meta-pill pill-danger" t-esc="(state.kpi.overdue_students_count or 0) + ' overdue residents'"/></div>
+                        </div>
+                        <div class="ac-kpi-card kpi-purple">
+                            <div class="ac-kpi-header">
+                                <span class="ac-kpi-title">Cash &amp; Bank</span>
+                                <div class="ac-kpi-icon"><i class="fa fa-university"/></div>
+                            </div>
+                            <div class="ac-kpi-value" t-esc="state.kpi.total_bank_cash_balance_formatted"/>
+                            <div class="ac-kpi-meta">Free: <strong class="ac-tabular" t-esc="state.kpi.free_operating_cash_formatted"/></div>
+                        </div>
+                        <div class="ac-kpi-card kpi-warning">
+                            <div class="ac-kpi-header">
+                                <span class="ac-kpi-title">Clearances Pending</span>
+                                <div class="ac-kpi-icon"><i class="fa fa-check-circle"/></div>
+                            </div>
+                            <div class="ac-kpi-value" t-esc="state.kpi.total_clearances_pending or 0"/>
+                            <div class="ac-kpi-meta">Awaiting accounts recommendation</div>
+                        </div>
+                    </div>
+
+                    <div class="ac-grid-2col">
+                        <div class="ac-card">
+                            <div class="ac-card-header">
+                                <h3 class="ac-card-title"><i class="fa fa-bell text-warning"/> Needs your attention</h3>
+                            </div>
+                            <div class="ac-card-body">
+                                <t t-set="attention" t-value="this.attentionItems"/>
+                                <div t-if="!attention.length" class="ac-empty-state">
+                                    <i class="fa fa-check-circle text-success"/> All clear. Nothing is waiting for you.
+                                </div>
+                                <button t-foreach="attention" t-as="item" t-key="item.key" type="button" class="ac-attention-row" t-on-click="() => this.goTo(item.action)">
+                                    <span class="ac-attention-icon"><i t-att-class="'fa ' + item.icon"/></span>
+                                    <span class="ac-attention-text">
+                                        <strong t-esc="item.count"/> <span t-esc="item.label"/>
+                                    </span>
+                                    <span class="ac-attention-go">Open <i class="fa fa-chevron-right"/></span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="ac-card">
+                            <div class="ac-card-header">
+                                <h3 class="ac-card-title"><i class="fa fa-compass text-primary"/> Go to</h3>
+                            </div>
+                            <div class="ac-card-body">
+                                <div class="ac-jump-grid">
+                                    <button t-foreach="this.jumpItems" t-as="j" t-key="j.action" type="button" class="ac-jump-card" t-on-click="() => this.goTo(j.action)">
+                                        <i t-att-class="'fa ' + j.icon"/>
+                                        <strong t-esc="j.label"/>
+                                        <span t-esc="j.hint"/>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============================================================
+                     TAB 1: CASHIER & COLLECTIONS (ACCOUNTS RECEIVABLE)
+                     ============================================================ -->
+                <div t-if="state.activeTab === 'collections'">
+                    <!-- Primary KPI Cards -->
+                    <div class="ac-kpi-grid">
+                        <!-- Card 1: Today Collections -->
+                        <div class="ac-kpi-card kpi-success">
+                            <div class="ac-kpi-header">
+                                <span class="ac-kpi-title">Today's Collections</span>
+                                <div class="ac-kpi-icon"><i class="fa fa-arrow-down"/></div>
+                            </div>
+                            <div class="ac-kpi-value" t-esc="state.kpi.today_collections_total_formatted"/>
+                            <div class="ac-kpi-meta">
+                                <span>Cash: <strong class="ac-tabular" t-esc="state.currency_symbol + ' ' + (state.kpi.today_collections_cash or 0).toFixed(0)"/></span> •
+                                <span>Bank: <strong class="ac-tabular" t-esc="state.currency_symbol + ' ' + (state.kpi.today_collections_bank or 0).toFixed(0)"/></span>
+                            </div>
+                        </div>
+
+                        <!-- Card 2: Period Total Realized -->
+                        <div class="ac-kpi-card">
+                            <div class="ac-kpi-header">
+                                <span class="ac-kpi-title">Period Realized Fees</span>
+                                <div class="ac-kpi-icon"><i class="fa fa-calendar-check-o"/></div>
+                            </div>
+                            <div class="ac-kpi-value" t-esc="state.kpi.period_collections_total_formatted"/>
+                            <div class="ac-kpi-meta">
+                                <span class="ac-meta-pill pill-success" t-esc="state.kpi.collection_rate + '% target'"/>
+                                <span>Target: <strong class="ac-tabular" t-esc="state.kpi.collection_target_formatted"/></span>
+                            </div>
+                        </div>
+
+                        <!-- Card 3: Total Outstanding Receivables -->
+                        <div class="ac-kpi-card kpi-danger">
+                            <div class="ac-kpi-header">
+                                <span class="ac-kpi-title">Uncollected Dues</span>
+                                <div class="ac-kpi-icon"><i class="fa fa-exclamation-triangle"/></div>
+                            </div>
+                            <div class="ac-kpi-value" t-esc="state.kpi.total_outstanding_dues_formatted"/>
+                            <div class="ac-kpi-meta">
+                                <span class="ac-meta-pill pill-danger" t-esc="state.kpi.overdue_students_count + ' overdue residents'"/>
+                            </div>
+                        </div>
+
+                        <!-- Card 4: Free Operating Liquidity -->
+                        <div class="ac-kpi-card kpi-purple">
+                            <div class="ac-kpi-header">
+                                <span class="ac-kpi-title">Free Operating Cash</span>
+                                <div class="ac-kpi-icon"><i class="fa fa-vault"/></div>
+                            </div>
+                            <div class="ac-kpi-value" t-esc="state.kpi.free_operating_cash_formatted"/>
+                            <div class="ac-kpi-meta">
+                                <span>Total: <strong class="ac-tabular" t-esc="state.kpi.total_bank_cash_balance_formatted"/></span> •
+                                <span>Escrow: <strong class="ac-tabular" t-esc="state.kpi.security_deposits_held_formatted"/></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Grid: Collection Velocity & Aging Breakdown -->
+                    <div class="ac-grid-3col">
+                        <!-- Chart: Collection Velocity (30-Day Velocity) -->
+                        <div class="ac-card">
+                            <div class="ac-card-header">
+                                <h3 class="ac-card-title"><i class="fa fa-line-chart text-primary"/> 30-Day Daily Invoicing vs. Realized Collections Velocity</h3>
+                                <span class="text-muted small">Daily Cash Velocity</span>
+                            </div>
+                            <div class="ac-card-body">
+                                <div class="ac-chart-box">
+                                    <canvas id="ac_canvas_velocity"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Chart: Aged Receivables Breakdown -->
+                        <div class="ac-card">
+                            <div class="ac-card-header">
+                                <h3 class="ac-card-title"><i class="fa fa-pie-chart text-danger"/> Receivables Aging Cohorts</h3>
+                                <span class="text-muted small">Risk Exposure</span>
+                            </div>
+                            <div class="ac-card-body">
+                                <div class="ac-chart-box">
+                                    <canvas id="ac_canvas_aging"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cashier Cash Drawer & Petty Cash Status Strip -->
+                    <div class="alert alert-light border shadow-sm d-flex flex-wrap justify-content-between align-items-center mb-3 py-2 px-3">
+                        <div class="d-flex flex-wrap align-items-center gap-3">
+                            <span class="text-muted small"><i class="fa fa-archive text-warning me-1"/> Available Drawer Cash:</span>
+                            <strong class="text-primary ac-tabular fs-6" t-esc="state.petty_cash.balance_formatted"/>
+                            <span class="text-muted d-none d-md-inline">|</span>
+                            <span class="text-muted small"><i class="fa fa-arrow-down text-success me-1"/> Cash Collected Today:</span>
+                            <strong class="text-success ac-tabular fs-6" t-esc="state.currency_symbol + ' ' + (state.kpi.today_collections_cash or 0).toFixed(2)"/>
+                            <span class="text-muted d-none d-md-inline">|</span>
+                            <span class="text-muted small"><i class="fa fa-arrow-up text-danger me-1"/> Petty Spent Today:</span>
+                            <strong class="text-danger ac-tabular fs-6" t-esc="state.petty_cash.today_spent_formatted"/>
+                        </div>
+                        <div class="d-flex align-items-center gap-2 mt-2 mt-md-0">
+                            <button type="button" class="ac-btn ac-btn-outline btn-sm py-1 px-2" t-on-click="openQuickReceiptModal">
+                                <i class="fa fa-plus text-success me-1"/> Quick Receipt
+                            </button>
+                            <button type="button" class="ac-btn ac-btn-outline btn-sm py-1 px-2" t-on-click="openPettyCashModal">
+                                <i class="fa fa-minus text-warning me-1"/> Petty Cash Voucher
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Live Search & Bulk Actions Toolbar -->
+                    <div class="ac-card mb-3 p-3">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <div class="d-flex align-items-center flex-grow-1" style="max-width: 480px;">
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white border-end-0"><i class="fa fa-search text-muted"/></span>
+                                    <input type="text" class="form-control border-start-0" placeholder="Instant Search: Resident Name, Invoice #, Phone..." t-model="state.searchQuery"/>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <button type="button" class="ac-btn ac-btn-primary btn-sm py-2 px-3" t-if="state.kpi.draft_invoices_count > 0" t-on-click="postAllDraftInvoices">
+                                    <i class="fa fa-paper-plane"/> Bulk Post Draft Invoices (<t t-esc="state.kpi.draft_invoices_count"/>)
+                                </button>
+                                <button type="button" class="ac-btn ac-btn-outline btn-sm py-2 px-3" t-on-click="exportDebtorsXlsx">
+                                    <i class="fa fa-file-excel-o text-success me-1"/> Export Debtors XLSX
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Table A: Pending Student Fee Invoices (Draft & Open Dues) -->
+                    <div class="ac-card mb-4">
+                        <div class="ac-card-header">
+                            <h3 class="ac-card-title"><i class="fa fa-file-text-o text-primary"/> Student Fee Invoices Queue (Draft &amp; Open Dues)</h3>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="ac-badge bg-warning" t-if="state.kpi.draft_invoices_count > 0" t-esc="state.kpi.draft_invoices_count + ' Drafts Awaiting Posting'"/>
+                                <button type="button" class="ac-btn ac-btn-outline btn-sm" t-on-click="openAllInvoices">All Invoices</button>
+                            </div>
+                        </div>
+                        <div class="ac-card-body p-0">
+                            <t t-set="filteredInvs" t-value="this.getFilteredInvoices()"/>
+                            <div class="ac-table-container">
+                                <table class="ac-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Invoice #</th>
+                                            <th>Student / Resident</th>
+                                            <th>Invoice Date</th>
+                                            <th>Due Date</th>
+                                            <th>Total Amount</th>
+                                            <th>Balance Due</th>
+                                            <th>Status</th>
+                                            <th>1-Click Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-if="!filteredInvs.length">
+                                            <tr><td colspan="8" class="text-center text-muted py-4">No pending student fee invoices found matching criteria.</td></tr>
+                                        </t>
+                                        <t t-foreach="this.getPaginatedItems(filteredInvs, 'studentInvoices')" t-as="inv" t-key="inv.id">
+                                            <tr>
+                                                <td><strong t-esc="inv.name"/></td>
+                                                <td><strong t-esc="inv.partner_name"/></td>
+                                                <td><span t-esc="inv.invoice_date"/></td>
+                                                <td><span class="ac-tabular" t-esc="inv.due_date"/></td>
+                                                <td><span class="ac-tabular" t-esc="state.currency_symbol + ' ' + (inv.amount_total or 0).toFixed(2)"/></td>
+                                                <td><strong class="ac-tabular text-danger" t-esc="inv.amount_formatted"/></td>
+                                                <td>
+                                                    <span t-if="inv.state === 'draft'" class="ac-badge bg-warning">Draft</span>
+                                                    <span t-elif="inv.payment_state === 'not_paid'" class="ac-badge bg-danger">Unpaid</span>
+                                                    <span t-elif="inv.payment_state === 'partial'" class="ac-badge bg-info">Partial</span>
+                                                    <span t-else="" class="ac-badge bg-success">Paid</span>
+                                                </td>
+                                                <td>
+                                                    <t t-if="inv.state === 'draft'">
+                                                        <button type="button" class="ac-btn ac-btn-primary btn-sm py-1 px-2" t-on-click="() => this.postInvoice(inv.id)">
+                                                            <i class="fa fa-paper-plane"/> Post
+                                                        </button>
+                                                    </t>
+                                                    <t t-elif="inv.amount_residual > 0 and inv.payment_state !== 'paid'">
+                                                        <button type="button" class="ac-btn ac-btn-success btn-sm py-1 px-2" t-on-click="() => this.openQuickReceiptModal(inv)">
+                                                            <i class="fa fa-money"/> Collect
+                                                        </button>
+                                                    </t>
+                                                    <t t-else="">
+                                                        <span class="ac-badge bg-success"><i class="fa fa-check"/> Paid</span>
+                                                    </t>
+                                                    <button type="button" class="ac-btn ac-btn-outline btn-sm py-1 px-2 ms-1" t-on-click="() => this.openRecord('account.move', inv.id)">
+                                                        Inspect
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="ac-table-pagination" t-if="filteredInvs.length > 0">
+                                <div class="ac-pagination-info">
+                                    Showing <span class="fw-bold" t-esc="this.getPaginationStart(filteredInvs, 'studentInvoices')"/>–<span class="fw-bold" t-esc="this.getPaginationEnd(filteredInvs, 'studentInvoices')"/> of <span class="fw-bold" t-esc="filteredInvs.length"/> records
+                                </div>
+                                <div class="ac-pagination-controls" t-if="this.getTotalPages(filteredInvs) > 1">
+                                    <button type="button" class="ac-page-btn" t-att-disabled="this.getPage('studentInvoices') &lt;= 1" t-on-click="() => this.setPage('studentInvoices', 1)" title="First Page">
+                                        <i class="fa fa-angle-double-left"/>
+                                    </button>
+                                    <button type="button" class="ac-page-btn" t-att-disabled="this.getPage('studentInvoices') &lt;= 1" t-on-click="() => this.prevPage('studentInvoices')" title="Previous Page">
+                                        <i class="fa fa-chevron-left"/>
+                                    </button>
+                                    <div class="ac-page-numbers">
+                                        <t t-foreach="this.getPageNumbers(filteredInvs, 'studentInvoices')" t-as="p" t-key="p_index">
+                                            <span t-if="p === '...'" class="ac-page-ellipsis">…</span>
+                                            <button t-else="" type="button" class="ac-page-num-btn" t-att-class="{'active': this.getPage('studentInvoices') === p}" t-on-click="() => this.setPage('studentInvoices', p)">
+                                                <t t-esc="p"/>
+                                            </button>
+                                        </t>
+                                    </div>
+                                    <button type="button" class="ac-page-btn" t-att-disabled="this.getPage('studentInvoices') &gt;= this.getTotalPages(filteredInvs)" t-on-click="() => this.nextPage('studentInvoices', filteredInvs)" title="Next Page">
+                                        <i class="fa fa-chevron-right"/>
+                                    </button>
+                                    <button type="button" class="ac-page-btn" t-att-disabled="this.getPage('studentInvoices') &gt;= this.getTotalPages(filteredInvs)" t-on-click="() => this.setPage('studentInvoices', this.getTotalPages(filteredInvs))" title="Last Page">
+                                        <i class="fa fa-angle-double-right"/>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tables: Recent Collections & Top Resident Debtors -->
+                    <div class="ac-grid-2col">
+                        <!-- Table 1: Recent Cashier Collections -->
+                        <div class="ac-card">
+                            <div class="ac-card-header">
+                                <h3 class="ac-card-title"><i class="fa fa-check-circle text-success"/> Recent Daily Collections (Cashier Log)</h3>
+                                <button type="button" class="ac-btn ac-btn-outline btn-sm" t-on-click="openAllCollections">View All</button>
+                            </div>
+                            <div class="ac-card-body p-0">
+                                <div class="ac-table-container">
+                                    <table class="ac-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Receipt / Student</th>
+                                                <th>Residence</th>
+                                                <th>Amount</th>
+                                                <th>Method</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <t t-if="!state.collections.recent_collections.length">
+                                                <tr><td colspan="5" class="text-center text-muted py-4">No collections recorded yet for this selection.</td></tr>
+                                            </t>
+                                            <t t-foreach="this.getPaginatedItems(state.collections.recent_collections, 'recentCollections')" t-as="col" t-key="col.id">
+                                                <tr>
+                                                    <td>
+                                                        <strong t-esc="col.student_name"/><br/>
+                                                        <span class="text-muted small" t-esc="col.name"/>
+                                                    </td>
+                                                    <td t-esc="col.hall_name or '-'"/>
+                                                    <td><strong class="ac-tabular text-success" t-esc="col.amount_formatted"/></td>
+                                                    <td><span class="badge bg-light text-dark" t-esc="col.journal_name"/></td>
+                                                    <td>
+                                                        <button type="button" class="ac-btn ac-btn-outline btn-sm py-1 px-2" t-on-click="() => this.openRecord('dsl.smart.billing.collection', col.id)">
+                                                            <i class="fa fa-print"/> Print
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="ac-table-pagination" t-if="state.collections.recent_collections.length > 0">
+                                    <div class="ac-pagination-info">
+                                        Showing <span class="fw-bold" t-esc="this.getPaginationStart(state.collections.recent_collections, 'recentCollections')"/>–<span class="fw-bold" t-esc="this.getPaginationEnd(state.collections.recent_collections, 'recentCollections')"/> of <span class="fw-bold" t-esc="state.collections.recent_collections.length"/> records
+                                    </div>
+                                    <div class="ac-pagination-controls" t-if="this.getTotalPages(state.collections.recent_collections) > 1">
+                                        <button type="button" class="ac-page-btn" t-att-disabled="this.getPage('recentCollections') &lt;= 1" t-on-click="() => this.setPage('recentCollections', 1)" title="First Page">
+                                            <i class="fa fa-angle-double-left"/>
+                                        </button>
+                                        <button type="button" class="ac-page-btn" t-att-disabled="this.getPage('recentCollections') &lt;= 1" t-on-click="() => this.prevPage('recentCollections')" title="Previous Page">
+                                            <i class="fa fa-chevron-left"/>
+                                        </button>
+                                        <div class="ac-page-numbers">
+                                            <t t-foreach="this.getPageNumbers(state.collections.recent_collections, 'recentCollections')" t-as="p" t-key="p_index">
+                                                <span t-if="p === '...'" class="ac-page-ellipsis">…</span>
+                                                <button t-else="" type="button" class="ac-page-num-btn" t-att-class="{'active': this.getPage('recentCollections') === p}" t-on-click="() => this.setPage('recentCollections', p)">
+                                                    <t t-esc="p"/>
+                                                </button>
+                                            </t>
+                                        </div>
+                                        <button type="button" class="ac-page-btn" t-att-disabled="this.getPage('recentCollections') &gt;= this.getTotalPages(state.collections.recent_collections)" t-on-click="() => this.nextPage('recentCollections', state.collections.recent_collections)" title="Next Page">
+                                            <i class="fa fa-chevron-right"/>
+                                        </button>
+                                        <button type="button" class="ac-page-btn" t-att-disabled="this.getPage('recentCollections') &gt;= this.getTotalPages(state.collections.recent_collections)" t-on-click="() => this.setPage('recentCollections', this.getTotalPages(state.collections.recent_collections))" title="Last Page">
+                                            <i class="fa fa-angle-double-right"/>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Table 2: Top Resident Debtors -->
+                        <div class="ac-card">
+                            <div class="ac-card-header">
+                                <h3 class="ac-card-title"><i class="fa fa-users text-danger"/> Top Resident Debtors (Critical Aging)</h3>
+                                <button type="button" class="ac-btn ac-btn-outline btn-sm" t-on-click="openAllInvoices">Aged Ledger</button>
+                            </div>
+                            <div class="ac-card-body p-0">
+                                <t t-set="filteredDebts" t-value="this.getFilteredDebtors()"/>
+                                <div class="ac-table-container">
+                                    <table class="ac-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Resident Name</th>
+                                                <th>Total Due</th>
+                                                <th>Days Overdue</th>
+                                                <th>Risk Status</th>
+                                                <th>1-Click Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <t t-if="!filteredDebts.length">
+                                                <tr><td colspan="5" class="text-center text-muted py-4">No overdue debtors found matching criteria.</td></tr>
+                                            </t>
+                                            <t t-foreach="this.getPaginatedItems(filteredDebts, 'topDebtors')" t-as="d" t-key="d.partner_id">
+                                                <tr>
+                                                    <td>
+                                                        <strong t-esc="d.name"/><br/>
+                                                        <span class="text-muted small" t-if="d.phone" t-esc="d.phone"/>
+                                                    </td>
+                                                    <td><strong class="ac-tabular text-danger" t-esc="d.total_due_formatted"/></td>
+                                                    <td><span class="ac-tabular" t-esc="d.max_days_overdue + ' days'"/></td>
+                                                    <td>
+                                                        <span t-if="d.risk_level === 'critical'" class="ac-badge bg-danger">Critical 60d+</span>
+                                                        <span t-elif="d.risk_level === 'high'" class="ac-badge bg-warning">High 30d+</span>
+                                                        <span t-else="" class="ac-badge bg-primary">Normal</span>
+                                                    </td>
+                                                    <td>
+                                                        <button t-if="d.total_due > 0" type="button" class="ac-btn ac-btn-primary btn-sm py-1 px-2" t-on-click="() => this.openQuickReceiptModal(d)">
+                                                            <i class="fa fa-money"/> Collect
+                                                        </button>
+                                                        <span t-else="" class="ac-badge bg-success"><i class="fa fa-check"/> Cleared</span>
+                                                    </td>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="ac-table-pagination" t-if="filteredDebts.length > 0">
+                                    <div class="ac-pagination-info">
+                                        Showing <span class="fw-bold" t-esc="this.getPaginationStart(filteredDebts, 'topDebtors')"/>–<span class="fw-bold" t-esc="this.getPaginationEnd(filteredDebts, 'topDebtors')"/> of <span class="fw-bold" t-esc="filteredDebts.length"/> records
+                                    </div>
+                                    <div class="ac-pagination-controls" t-if="this.getTotalPages(filteredDebts) > 1">
+                                        <button type="button" class="ac-page-btn" t-att-disabled="this.getPage('topDebtors') &lt;= 1" t-on-click="() => this.setPage('topDebtors', 1)" title="First Page">
+                                            <i class="fa fa-angle-double-left"/>
+                                        </button>
+                                        <button type="button" class="ac-page-btn" t-att-disabled="this.getPage('topDebtors') &lt;= 1" t-on-click="() => this.prevPage('topDebtors')" title="Previous Page">
+                                            <i class="fa fa-chevron-left"/>
+                                        </button>
+                                        <div class="ac-page-numbers">
+                                            <t t-foreach="this.getPageNumbers(filteredDebts, 'topDebtors')" t-as="p" t-key="p_index">
+                                                <span t-if="p === '...'" class="ac-page-ellipsis">…</span>
+                                                <button t-else="" type="button" class="ac-page-num-btn" t-att-class="{'active': this.getPage('topDebtors') === p}" t-on-click="() => this.setPage('topDebtors', p)">
+                                                    <t t-esc="p"/>
+                                                </button>
+                                            </t>
+                                        </div>
+                                        <button type="button" class="ac-page-btn" t-att-disabled="this.getPage('topDebtors') &gt;= this.getTotalPages(filteredDebts)" t-on-click="() => this.nextPage('topDebtors', filteredDebts)" title="Next Page">
+                                            <i class="fa fa-chevron-right"/>
+                                        </button>
+                                        <button type="button" class="ac-page-btn" t-att-disabled="this.getPage('topDebtors') &gt;= this.getTotalPages(filteredDebts)" t-on-click="() => this.setPage('topDebtors', this.getTotalPages(filteredDebts))" title="Last Page">
+                                            <i class="fa fa-angle-double-right"/>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============================================================
+                     TAB 2: TENANCY CLEARANCE DESK (HALL CORE APPROVALS)
+                     ============================================================ -->
+                <div t-if="state.activeTab === 'clearances'">
+                    <!-- Primary KPI Cards -->
+                    <div class="ac-kpi-grid">
+                        <div class="ac-kpi-card kpi-warning">
+                            <div class="ac-kpi-header">
+                                <span class="ac-kpi-title">Bed Allocations Pending</span>
+                                <div class="ac-kpi-icon"><i class="fa fa-bed"/></div>
+                            </div>
+                            <div class="ac-kpi-value" t-esc="state.kpi.allocations_pending_count"/>
+                            <div class="ac-kpi-meta">Awaiting Accounts Recommendation</div>
+                        </div>
+
+                        <div class="ac-kpi-card">
+                            <div class="ac-kpi-header">
+                                <span class="ac-kpi-title">Renewals Pending</span>
+                                <div class="ac-kpi-icon"><i class="fa fa-repeat"/></div>
+                            </div>
+                            <div class="ac-kpi-value" t-esc="state.kpi.renewals_pending_count"/>
+                            <div class="ac-kpi-meta">Semester Rent Verification Gate</div>
+                        </div>
+
+                        <div class="ac-kpi-card kpi-danger">
+                            <div class="ac-kpi-header">
+                                <span class="ac-kpi-title">Deposit Refunds / Checkouts</span>
+                                <div class="ac-kpi-icon"><i class="fa fa-sign-out"/></div>
+                            </div>
+                            <div class="ac-kpi-value" t-esc="state.kpi.cancellations_pending_count"/>
+                            <div class="ac-kpi-meta">0-Dues Check &amp; Caution Money Release</div>
+                        </div>
+
+                        <div class="ac-kpi-card kpi-purple">
+                            <div class="ac-kpi-header">
+                                <span class="ac-kpi-title">Total Caution Money in Trust</span>
+                                <div class="ac-kpi-icon"><i class="fa fa-shield"/></div>
+                            </div>
+                            <div class="ac-kpi-value" t-esc="state.kpi.security_deposits_held_formatted"/>
+                            <div class="ac-kpi-meta">Student Escrow Balance Sheet Liability</div>
+                        </div>
+                    </div>
+
+                    <!-- Queue 1: Bed Allocations Pending Accounts Recommendation -->
+                    <div class="ac-card mb-4">
+                        <div class="ac-card-header">
+                            <h3 class="ac-card-title"><i class="fa fa-bed text-warning"/> Bed Allocation Requests (Accounts Recommendation Queue)</h3>
+                            <span class="ac-badge bg-warning" t-esc="state.kpi.allocations_pending_count + ' Pending'"/>
+                        </div>
+                        <div class="ac-card-body p-0">
+                            <div class="ac-table-container">
+                                <table class="ac-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Ref / Student</th>
+                                            <th>Registration No</th>
+                                            <th>Assigned Hall &amp; Room</th>
+                                            <th>Registration Fee</th>
+                                            <th>Rent Fee</th>
+                                            <th>Paid Status</th>
+                                            <th>1-Click Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-if="!state.clearances.pending_allocations.length">
+                                            <tr><td colspan="7" class="text-center text-muted py-4">No bed allocations awaiting accounts verification. Great job!</td></tr>
+                                        </t>
+                                        <t t-foreach="this.getPaginatedItems(state.clearances.pending_allocations, 'allocations')" t-as="alloc" t-key="alloc.id">
+                                            <tr>
+                                                <td>
+                                                    <strong t-esc="alloc.student_name"/><br/>
+                                                    <span class="text-muted small" t-esc="alloc.name"/>
+                                                </td>
+                                                <td t-esc="alloc.student_reg or '-'"/>
+                                                <td>
+                                                    <span class="fw-bold" t-esc="alloc.hall_name"/><br/>
+                                                    <span class="text-muted small" t-esc="'Room ' + (alloc.room_name or '-')"/>
+                                                </td>
+                                                <td><span class="ac-tabular" t-esc="state.currency_symbol + ' ' + (alloc.registration_fee or 0).toFixed(2)"/></td>
+                                                <td><span class="ac-tabular" t-esc="state.currency_symbol + ' ' + (alloc.rent_fee or 0).toFixed(2)"/></td>
+                                                <td>
+                                                    <span t-if="alloc.total_paid >= alloc.total_payable and alloc.total_payable > 0" class="ac-badge bg-success">Paid Full</span>
+                                                    <span t-elif="alloc.total_paid > 0" class="ac-badge bg-warning" t-esc="'Paid ' + state.currency_symbol + ' ' + alloc.total_paid.toFixed(0)"/>
+                                                    <span t-else="" class="ac-badge bg-danger">Unpaid</span>
+                                                </td>
+                                                <td>
+                                                    <button type="button" class="ac-btn ac-btn-success btn-sm py-1 px-2" t-on-click="() => this.openRecommendModal(alloc.model_name || 'dsl.sl.allocation.request', alloc.id, alloc.student_name)">
+                                                        <i class="fa fa-check"/> Recommend
+                                                    </button>
+                                                    <button type="button" class="ac-btn ac-btn-outline btn-sm py-1 px-2 ms-1" t-on-click="() => this.openRecord(alloc.model_name || 'dsl.sl.allocation.request', alloc.id)">
+                                                        Inspect
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="ac-table-pagination" t-if="state.clearances.pending_allocations.length > 0">
+                                <div class="ac-pagination-info">
+                                    Showing <span class="fw-bold" t-esc="this.getPaginationStart(state.clearances.pending_allocations, 'allocations')"/>–<span class="fw-bold" t-esc="this.getPaginationEnd(state.clearances.pending_allocations, 'allocations')"/> of <span class="fw-bold" t-esc="state.clearances.pending_allocations.length"/> records
+                                </div>
+                                <div class="ac-pagination-controls" t-if="this.getTotalPages(state.clearances.pending_allocations) > 1">
+                                    <button type="button" class="ac-page-btn" t-att-disabled="this.getPage('allocations') &lt;= 1" t-on-click="() => this.setPage('allocations', 1)" title="First Page">
+                                        <i class="fa fa-angle-double-left"/>
+                                    </button>
+                                    <button type="button" class="ac-page-btn" t-att-disabled="this.getPage('allocations') &lt;= 1" t-on-click="() => this.prevPage('allocations')" title="Previous Page">
+                                        <i class="fa fa-chevron-left"/>
+                                    </button>
+                                    <div class="ac-page-numbers">
+                                        <t t-foreach="this.getPageNumbers(state.clearances.pending_allocations, 'allocations')" t-as="p" t-key="p_index">
+                                            <span t-if="p === '...'" class="ac-page-ellipsis">…</span>
+                                            <button t-else="" type="button" class="ac-page-num-btn" t-att-class="{'active': this.getPage('allocations') === p}" t-on-click="() => this.setPage('allocations', p)">
+                                                <t t-esc="p"/>
+                                            </button>
+                                        </t>
+                                    </div>
+                                    <button type="button" class="ac-page-btn" t-att-disabled="this.getPage('allocations') &gt;= this.getTotalPages(state.clearances.pending_allocations)" t-on-click="() => this.nextPage('allocations', state.clearances.pending_allocations)" title="Next Page">
+                                        <i class="fa fa-chevron-right"/>
+                                    </button>
+                                    <button type="button" class="ac-page-btn" t-att-disabled="this.getPage('allocations') &gt;= this.getTotalPages(state.clearances.pending_allocations)" t-on-click="() => this.setPage('allocations', this.getTotalPages(state.clearances.pending_allocations))" title="Last Page">
+                                        <i class="fa fa-angle-double-right"/>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Queue 2 & 3 Grid: Renewals & Checkouts -->
+                    <div class="ac-grid-2col">
+                        <!-- Renewals Queue -->
+                        <div class="ac-card">
+                            <div class="ac-card-header">
+                                <h3 class="ac-card-title"><i class="fa fa-repeat text-primary"/> Tenancy Renewals Clearance</h3>
+                                <span class="ac-badge bg-primary" t-esc="state.kpi.renewals_pending_count + ' Pending'"/>
+                            </div>
+                            <div class="ac-card-body p-0">
+                                <div class="ac-table-container">
+                                    <table class="ac-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Student</th>
+                                                <th>Hall &amp; Room</th>
+                                                <th>Total Fee</th>
+                                                <th>Status</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <t t-if="!state.clearances.pending_renewals.length">
+                                                <tr><td colspan="5" class="text-center text-muted py-4">No lease renewals awaiting accounts clearance.</td></tr>
+                                            </t>
+                                            <t t-foreach="this.getPaginatedItems(state.clearances.pending_renewals, 'renewals')" t-as="ren" t-key="ren.id">
+                                                <tr>
+                                                    <td>
+                                                        <strong t-esc="ren.student_name"/><br/>
+                                                        <span class="text-muted small" t-esc="ren.name"/>
+                                                    </td>
+                                                    <td><span t-esc="ren.hall_name + ' / ' + ren.room_name"/></td>
+                                                    <td><strong class="ac-tabular" t-esc="ren.amount_formatted"/></td>
+                                                    <td>
+                                                        <span t-if="ren.total_paid >= ren.total_payable" class="ac-badge bg-success">Paid</span>
+                                                        <span t-else="" class="ac-badge bg-danger">Pending</span>
+                                                    </td>
+                                                    <td>
+                                                        <button type="button" class="ac-btn ac-btn-success btn-sm py-1 px-2" t-on-click="() => this.openRecommendModal(ren.model_name || 'dsl.sl.allocation.renew', ren.id, ren.student_name)">
+                                                            <i class="fa fa-check"/> Approve
+                                                        </button>
+                                                        <button type="button" class="ac-btn ac-btn-outline btn-sm py-1 px-2 ms-1" t-on-click="() => this.openRecord(ren.model_name || 'dsl.sl.allocation.renew', ren.id)">
+                                                            Inspect
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="ac-table-pagination" t-if="state.clearances.pending_renewals.length > 0">
+                                    <div class="ac-pagination-info">
+                                        Showing <span class="fw-bold" t-esc="this.getPaginationStart(state.clearances.pending_renewals, 'renewals')"/>–<span class="fw-bold" t-esc="this.getPaginationEnd(state.clearances.pending_renewals, 'renewals')"/> of <span class="fw-bold" t-esc="state.clearances.pending_renewals.length"/> records
+                                    </div>
+                                    <div class="ac-pagination-controls" t-if="this.getTotalPages(state.clearances.pending_renewals) > 1">
+                                        <button type="button" class="ac-page-btn" t-att-disabled="this.getPage('renewals') &lt;= 1" t-on-click="() => this.setPage('renewals', 1)" title="First Page">
+                                            <i class="fa fa-angle-double-left"/>
+                                        </button>
+                                        <button type="button" class="ac-page-btn" t-att-disabled="this.getPage('renewals') &lt;= 1" t-on-click="() => this.prevPage('renewals')" title="Previous Page">
+                                            <i class="fa fa-chevron-left"/>
+                                        </button>
+                                        <div class="ac-page-numbers">
+                                            <t t-foreach="this.getPageNumbers(state.clearances.pending_renewals, 'renewals')" t-as="p" t-key="p_index">
+                                                <span t-if="p === '...'" class="ac-page-ellipsis">…</span>
+                                                <button t-else="" type="button" class="ac-page-num-btn" t-att-class="{'active': this.getPage('renewals') === p}" t-on-click="() => this.setPage('renewals', p)">
+                                                    <t t-esc="p"/>
+                                                </button>
+                                            </t>
+                                        </div>
+                                        <button type="button" class="ac-page-btn" t-att-disabled="this.getPage('renewals') &gt;= this.getTotalPages(state.clearances.pending_renewals)" t-on-click="() => this.nextPage('renewals', state.clearances.pending_renewals)" title="Next Page">
+                                            <i class="fa fa-chevron-right"/>
+                                        </button>
+                                        <button type="button" class="ac-page-btn" t-att-disabled="this.getPage('renewals') &gt;= this.getTotalPages(state.clearances.pending_renewals)" t-on-click="() => this.setPage('renewals', this.getTotalPages(state.clearances.pending_renewals))" title="Last Page">
+                                            <i class="fa fa-angle-double-right"/>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Resident Checkouts & Security Deposit Settlement -->
+                        <div class="ac-card">
+                            <div class="ac-card-header">
+                                <h3 class="ac-card-title"><i class="fa fa-shield text-danger"/> Checkouts &amp; Deposit Settlement</h3>
+                                <span class="ac-badge bg-danger" t-esc="state.kpi.cancellations_pending_count + ' Pending'"/>
+                            </div>
+                            <div class="ac-card-body p-0">
+                                <div class="ac-table-container">
+                                    <table class="ac-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Resident</th>
+                                                <th>Hall</th>
+                                                <th>Pending Dues</th>
+                                                <th>0-Dues Check</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <t t-if="!state.clearances.pending_checkouts.length">
+                                                <tr><td colspan="5" class="text-center text-muted py-4">No resident checkouts awaiting deposit clearance.</td></tr>
+                                            </t>
+                                            <t t-foreach="this.getPaginatedItems(state.clearances.pending_checkouts, 'checkouts')" t-as="chk" t-key="chk.id">
+                                                <tr>
+                                                    <td>
+                                                        <strong t-esc="chk.student_name"/><br/>
+                                                        <span class="text-muted small" t-esc="chk.name"/>
+                                                    </td>
+                                                    <td><span t-esc="chk.hall_name"/></td>
+                                                    <td>
+                                                        <strong t-if="chk.total_due > 0" class="ac-tabular text-danger" t-esc="chk.total_due_formatted"/>
+                                                        <span t-else="" class="text-success fw-bold">৳ 0.00</span>
+                                                    </td>
+                                                    <td>
+                                                        <span t-if="chk.total_due > 0" class="ac-badge bg-danger">Dues Exist</span>
+                                                        <span t-else="" class="ac-badge bg-success">0 Dues Verified</span>
+                                                    </td>
+                                                    <td>
+                                                        <button type="button" class="ac-btn ac-btn-primary btn-sm py-1 px-2" t-on-click="() => this.openRecommendModal(chk.model_name || 'dsl.sl.allocation.cancel', chk.id, chk.student_name)">
+                                                            <i class="fa fa-shield"/> Settle
+                                                        </button>
+                                                        <button type="button" class="ac-btn ac-btn-outline btn-sm py-1 px-2 ms-1" t-on-click="() => this.openRecord(chk.model_name || 'dsl.sl.allocation.cancel', chk.id)">
+                                                            Inspect
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="ac-table-pagination" t-if="state.clearances.pending_checkouts.length > 0">
+                                    <div class="ac-pagination-info">
+                                        Showing <span class="fw-bold" t-esc="this.getPaginationStart(state.clearances.pending_checkouts, 'checkouts')"/>–<span class="fw-bold" t-esc="this.getPaginationEnd(state.clearances.pending_checkouts, 'checkouts')"/> of <span class="fw-bold" t-esc="state.clearances.pending_checkouts.length"/> records
+                                    </div>
+                                    <div class="ac-pagination-controls" t-if="this.getTotalPages(state.clearances.pending_checkouts) > 1">
+                                        <button type="button" class="ac-page-btn" t-att-disabled="this.getPage('checkouts') &lt;= 1" t-on-click="() => this.setPage('checkouts', 1)" title="First Page">
+                                            <i class="fa fa-angle-double-left"/>
+                                        </button>
+                                        <button type="button" class="ac-page-btn" t-att-disabled="this.getPage('checkouts') &lt;= 1" t-on-click="() => this.prevPage('checkouts')" title="Previous Page">
+                                            <i class="fa fa-chevron-left"/>
+                                        </button>
+                                        <div class="ac-page-numbers">
+                                            <t t-foreach="this.getPageNumbers(state.clearances.pending_checkouts, 'checkouts')" t-as="p" t-key="p_index">
+                                                <span t-if="p === '...'" class="ac-page-ellipsis">…</span>
+                                                <button t-else="" type="button" class="ac-page-num-btn" t-att-class="{'active': this.getPage('checkouts') === p}" t-on-click="() => this.setPage('checkouts', p)">
+                                                    <t t-esc="p"/>
+                                                </button>
+                                            </t>
+                                        </div>
+                                        <button type="button" class="ac-page-btn" t-att-disabled="this.getPage('checkouts') &gt;= this.getTotalPages(state.clearances.pending_checkouts)" t-on-click="() => this.nextPage('checkouts', state.clearances.pending_checkouts)" title="Next Page">
+                                            <i class="fa fa-chevron-right"/>
+                                        </button>
+                                        <button type="button" class="ac-page-btn" t-att-disabled="this.getPage('checkouts') &gt;= this.getTotalPages(state.clearances.pending_checkouts)" t-on-click="() => this.setPage('checkouts', this.getTotalPages(state.clearances.pending_checkouts))" title="Last Page">
+                                            <i class="fa fa-angle-double-right"/>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============================================================
+                     TAB 3: VENDOR BILLS & ACCOUNTS PAYABLE (AP)
+                     ============================================================ -->
+                <div t-if="state.activeTab === 'payables'">
+                    <div class="ac-kpi-grid">
+                        <div class="ac-kpi-card kpi-danger">
+                            <div class="ac-kpi-header">
+                                <span class="ac-kpi-title">Vendor Bills Due (7 Days)</span>
+                                <div class="ac-kpi-icon"><i class="fa fa-clock-o"/></div>
+                            </div>
+                            <div class="ac-kpi-value" t-esc="state.kpi.vendor_bills_due_week_formatted"/>
+                            <div class="ac-kpi-meta">Upcoming commitments</div>
+                        </div>
+
+                        <div class="ac-kpi-card kpi-warning">
+                            <div class="ac-kpi-header">
+                                <span class="ac-kpi-title">Utility Bills Pending</span>
+                                <div class="ac-kpi-icon"><i class="fa fa-bolt"/></div>
+                            </div>
+                            <div class="ac-kpi-value" t-esc="state.kpi.utility_bills_pending_amount_formatted"/>
+                            <div class="ac-kpi-meta" t-esc="state.kpi.utility_bills_pending_count + ' DESCO/WASA/Gas bills'"/>
+                        </div>
+
+                        <div class="ac-kpi-card">
+                            <div class="ac-kpi-header">
+                                <span class="ac-kpi-title">Total Unpaid AP Liabilities</span>
+                                <div class="ac-kpi-icon"><i class="fa fa-file-text-o"/></div>
+                            </div>
+                            <div class="ac-kpi-value" t-esc="state.kpi.total_unpaid_ap_formatted"/>
+                            <div class="ac-kpi-meta">All open vendor liabilities</div>
+                        </div>
+
+                        <div class="ac-kpi-card kpi-purple">
+                            <div class="ac-kpi-header">
+                                <span class="ac-kpi-title">Petty Cash In-Hand</span>
+                                <div class="ac-kpi-icon"><i class="fa fa-money"/></div>
+                            </div>
+                            <div class="ac-kpi-value" t-esc="state.kpi.petty_cash_balance_formatted"/>
+                            <div class="ac-kpi-meta">Office drawer balance</div>
+                        </div>
+                    </div>
+
+                    <div class="ac-grid-2col">
+                        <!-- Utility Bills Clearance Queue -->
+                        <div class="ac-card">
+                            <div class="ac-card-header">
+                                <h3 class="ac-card-title"><i class="fa fa-bolt text-warning"/> Utility Bills Clearance (`dsl.sl.utility.bill`)</h3>
+                                <button type="button" class="ac-btn ac-btn-outline btn-sm" t-on-click="openAllUtilityBills">All Bills</button>
+                            </div>
+                            <div class="ac-card-body p-0">
+                                <div class="ac-table-container">
+                                    <table class="ac-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Bill Ref</th>
+                                                <th>Residence</th>
+                                                <th>Utility Type</th>
+                                                <th>Month</th>
+                                                <th>Amount</th>
+                                                <th>1-Click Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <t t-if="!state.payables.pending_utility_bills.length">
+                                                <tr><td colspan="6" class="text-center text-muted py-4">No utility bills awaiting verification.</td></tr>
+                                            </t>
+                                            <t t-foreach="this.getPaginatedItems(state.payables.pending_utility_bills, 'utilityBills')" t-as="ub" t-key="ub.id">
+                                                <tr>
+                                                    <td><strong t-esc="ub.name"/></td>
+                                                    <td><span t-esc="ub.hall_name"/></td>
+                                                    <td><span class="ac-badge bg-primary" t-esc="ub.utility_type"/></td>
+                                                    <td><span t-esc="ub.billing_month"/></td>
+                                                    <td><strong class="ac-tabular text-danger" t-esc="ub.amount_formatted"/></td>
+                                                    <td>
+                                                        <button type="button" class="ac-btn ac-btn-success btn-sm py-1 px-2" t-on-click="() => this.approveUtilityBill(ub.id)">
+                                                            <i class="fa fa-check"/> Approve
+                                                        </button>
+                                                        <button type="button" class="ac-btn ac-btn-outline btn-sm py-1 px-2 ms-1" t-on-click="() => this.openRecord('dsl.sl.utility.bill', ub.id)">
+                                                            Inspect
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="ac-table-pagination" t-if="state.payables.pending_utility_bills.length > 0">
+                                    <div class="ac-pagination-info">
+                                        Showing <span class="fw-bold" t-esc="this.getPaginationStart(state.payables.pending_utility_bills, 'utilityBills')"/>–<span class="fw-bold" t-esc="this.getPaginationEnd(state.payables.pending_utility_bills, 'utilityBills')"/> of <span class="fw-bold" t-esc="state.payables.pending_utility_bills.length"/> records
+                                    </div>
+                                    <div class="ac-pagination-controls" t-if="this.getTotalPages(state.payables.pending_utility_bills) > 1">
+                                        <button type="button" class="ac-page-btn" t-att-disabled="this.getPage('utilityBills') &lt;= 1" t-on-click="() => this.setPage('utilityBills', 1)" title="First Page">
+                                            <i class="fa fa-angle-double-left"/>
+                                        </button>
+                                        <button type="button" class="ac-page-btn" t-att-disabled="this.getPage('utilityBills') &lt;= 1" t-on-click="() => this.prevPage('utilityBills')" title="Previous Page">
+                                            <i class="fa fa-chevron-left"/>
+                                        </button>
+                                        <div class="ac-page-numbers">
+                                            <t t-foreach="this.getPageNumbers(state.payables.pending_utility_bills, 'utilityBills')" t-as="p" t-key="p_index">
+                                                <span t-if="p === '...'" class="ac-page-ellipsis">…</span>
+                                                <button t-else="" type="button" class="ac-page-num-btn" t-att-class="{'active': this.getPage('utilityBills') === p}" t-on-click="() => this.setPage('utilityBills', p)">
+                                                    <t t-esc="p"/>
+                                                </button>
+                                            </t>
+                                        </div>
+                                        <button type="button" class="ac-page-btn" t-att-disabled="this.getPage('utilityBills') &gt;= this.getTotalPages(state.payables.pending_utility_bills)" t-on-click="() => this.nextPage('utilityBills', state.payables.pending_utility_bills)" title="Next Page">
+                                            <i class="fa fa-chevron-right"/>
+                                        </button>
+                                        <button type="button" class="ac-page-btn" t-att-disabled="this.getPage('utilityBills') &gt;= this.getTotalPages(state.payables.pending_utility_bills)" t-on-click="() => this.setPage('utilityBills', this.getTotalPages(state.payables.pending_utility_bills))" title="Last Page">
+                                            <i class="fa fa-angle-double-right"/>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Open Vendor Bills Pending Payment -->
+                        <div class="ac-card">
+                            <div class="ac-card-header">
+                                <h3 class="ac-card-title"><i class="fa fa-truck text-primary"/> Open Vendor Bills Pending Payment</h3>
+                                <button type="button" class="ac-btn ac-btn-outline btn-sm" t-on-click="openAllVendorBills">AP Ledger</button>
+                            </div>
+                            <div class="ac-card-body p-0">
+                                <div class="ac-table-container">
+                                    <table class="ac-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Vendor / Bill</th>
+                                                <th>Due Date</th>
+                                                <th>Total</th>
+                                                <th>Balance Due</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <t t-if="!state.payables.open_vendor_bills.length">
+                                                <tr><td colspan="5" class="text-center text-muted py-4">No open vendor bills awaiting payment.</td></tr>
+                                            </t>
+                                            <t t-foreach="this.getPaginatedItems(state.payables.open_vendor_bills, 'vendorBills')" t-as="vb" t-key="vb.id">
+                                                <tr>
+                                                    <td>
+                                                        <strong t-esc="vb.partner_name"/><br/>
+                                                        <span class="text-muted small" t-esc="vb.name"/>
+                                                    </td>
+                                                    <td t-esc="vb.due_date"/>
+                                                    <td><span class="ac-tabular" t-esc="state.currency_symbol + ' ' + (vb.amount_total or 0).toFixed(2)"/></td>
+                                                    <td><strong class="ac-tabular text-danger" t-esc="vb.amount_formatted"/></td>
+                                                    <td>
+                                                        <button type="button" class="ac-btn ac-btn-primary btn-sm py-1 px-2" t-on-click="() => this.openPayBillModal(vb)">
+                                                            <i class="fa fa-credit-card"/> Pay
+                                                        </button>
+                                                        <button type="button" class="ac-btn ac-btn-outline btn-sm py-1 px-2 ms-1" t-on-click="() => this.openRecord('account.move', vb.id)">
+                                                            Inspect
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="ac-table-pagination" t-if="state.payables.open_vendor_bills.length > 0">
+                                    <div class="ac-pagination-info">
+                                        Showing <span class="fw-bold" t-esc="this.getPaginationStart(state.payables.open_vendor_bills, 'vendorBills')"/>–<span class="fw-bold" t-esc="this.getPaginationEnd(state.payables.open_vendor_bills, 'vendorBills')"/> of <span class="fw-bold" t-esc="state.payables.open_vendor_bills.length"/> records
+                                    </div>
+                                    <div class="ac-pagination-controls" t-if="this.getTotalPages(state.payables.open_vendor_bills) > 1">
+                                        <button type="button" class="ac-page-btn" t-att-disabled="this.getPage('vendorBills') &lt;= 1" t-on-click="() => this.setPage('vendorBills', 1)" title="First Page">
+                                            <i class="fa fa-angle-double-left"/>
+                                        </button>
+                                        <button type="button" class="ac-page-btn" t-att-disabled="this.getPage('vendorBills') &lt;= 1" t-on-click="() => this.prevPage('vendorBills')" title="Previous Page">
+                                            <i class="fa fa-chevron-left"/>
+                                        </button>
+                                        <div class="ac-page-numbers">
+                                            <t t-foreach="this.getPageNumbers(state.payables.open_vendor_bills, 'vendorBills')" t-as="p" t-key="p_index">
+                                                <span t-if="p === '...'" class="ac-page-ellipsis">…</span>
+                                                <button t-else="" type="button" class="ac-page-num-btn" t-att-class="{'active': this.getPage('vendorBills') === p}" t-on-click="() => this.setPage('vendorBills', p)">
+                                                    <t t-esc="p"/>
+                                                </button>
+                                            </t>
+                                        </div>
+                                        <button type="button" class="ac-page-btn" t-att-disabled="this.getPage('vendorBills') &gt;= this.getTotalPages(state.payables.open_vendor_bills)" t-on-click="() => this.nextPage('vendorBills', state.payables.open_vendor_bills)" title="Next Page">
+                                            <i class="fa fa-chevron-right"/>
+                                        </button>
+                                        <button type="button" class="ac-page-btn" t-att-disabled="this.getPage('vendorBills') &gt;= this.getTotalPages(state.payables.open_vendor_bills)" t-on-click="() => this.setPage('vendorBills', this.getTotalPages(state.payables.open_vendor_bills))" title="Last Page">
+                                            <i class="fa fa-angle-double-right"/>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============================================================
+                     TAB 4: TREASURY & BANK LIQUIDITY
+                     ============================================================ -->
+                <div t-if="state.activeTab === 'treasury'">
+                    <div class="ac-card mb-4">
+                        <div class="ac-card-header">
+                            <h3 class="ac-card-title"><i class="fa fa-university text-purple"/> Cash &amp; Bank Journals Ledger (Live Balances)</h3>
+                            <button type="button" class="ac-btn ac-btn-primary btn-sm" t-on-click="openTransferModal">
+                                <i class="fa fa-exchange"/> Sweep Cash to Bank
+                            </button>
+                        </div>
+                        <div class="ac-card-body">
+                            <div class="row g-3">
+                                <t t-foreach="state.journals" t-as="j" t-key="j.id">
+                                    <div class="col-md-4 col-sm-6">
+                                        <div class="p-3 border rounded bg-light d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <div class="fw-bold" t-esc="j.name"/>
+                                                <div class="text-muted small">
+                                                    <span t-esc="j.type.toUpperCase()"/> • Code: <span t-esc="j.code"/>
+                                                </div>
+                                                <div class="h5 mt-2 mb-0 fw-bold text-primary ac-tabular" t-esc="j.balance_formatted"/>
+                                            </div>
+                                            <div class="text-end">
+                                                <button type="button" class="ac-btn ac-btn-outline btn-sm" t-on-click="() => this.openBankRec(j.id)">
+                                                    <i class="fa fa-refresh"/> Reconcile
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Petty Cash Drawer & Daily Expense Register -->
+                    <div class="ac-card mb-4">
+                        <div class="ac-card-header">
+                            <div class="d-flex align-items-center gap-2">
+                                <h3 class="ac-card-title mb-0">
+                                    <i class="fa fa-money text-warning"/> Petty Cash Drawer &amp; Daily Expense Register
+                                </h3>
+                                <span class="ac-badge bg-warning" t-esc="state.petty_cash.balance_formatted + ' Available'"/>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <button type="button" class="ac-btn ac-btn-warning btn-sm" t-on-click="openPettyCashModal">
+                                    <i class="fa fa-plus-circle me-1"/> Record Petty Cash Expense
+                                </button>
+                            </div>
+                        </div>
+                        <div class="ac-card-body">
+                            <!-- Petty Cash KPI Cards -->
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-4 col-sm-6">
+                                    <div class="p-3 border rounded bg-light d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <span class="text-muted small">Available Drawer Cash</span>
+                                            <div class="h4 fw-bold text-success mb-0 ac-tabular" t-esc="state.petty_cash.balance_formatted"/>
+                                        </div>
+                                        <div class="h2 text-success mb-0 opacity-50"><i class="fa fa-archive"/></div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 col-sm-6">
+                                    <div class="p-3 border rounded bg-light d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <span class="text-muted small">Outbound Spent Today</span>
+                                            <div class="h4 fw-bold text-danger mb-0 ac-tabular" t-esc="state.petty_cash.today_spent_formatted"/>
+                                        </div>
+                                        <div class="h2 text-danger mb-0 opacity-50"><i class="fa fa-calendar-o"/></div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 col-sm-6">
+                                    <div class="p-3 border rounded bg-light d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <span class="text-muted small">Period Total Cash Outflow</span>
+                                            <div class="h4 fw-bold text-primary mb-0 ac-tabular" t-esc="state.petty_cash.period_spent_formatted"/>
+                                        </div>
+                                        <div class="h2 text-primary mb-0 opacity-50"><i class="fa fa-history"/></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Recent Vouchers Table -->
+                            <div class="ac-table-container">
+                                <table class="ac-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Voucher Ref</th>
+                                            <th>Date</th>
+                                            <th>Category / Purpose</th>
+                                            <th>Paid To / Payee</th>
+                                            <th>Cash Journal</th>
+                                            <th>Issued By</th>
+                                            <th class="text-end">Amount</th>
+                                            <th class="text-center">Status</th>
+                                            <th class="text-center">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <t t-if="!state.petty_cash.recent_vouchers.length">
+                                            <tr>
+                                                <td colspan="9" class="text-center text-muted py-4">
+                                                    No petty cash expense vouchers recorded yet. Click "Record Petty Cash Expense" to issue a voucher.
+                                                </td>
+                                            </tr>
+                                        </t>
+                                        <t t-foreach="this.getPaginatedItems(state.petty_cash.recent_vouchers, 'pettyCashVouchers')" t-as="v" t-key="v.id">
+                                            <tr>
+                                                <td><strong class="text-primary" t-esc="v.name"/></td>
+                                                <td><span class="text-muted small" t-esc="v.date"/></td>
+                                                <td><span t-esc="v.memo"/></td>
+                                                <td><strong t-esc="v.partner_name"/></td>
+                                                <td><span class="badge bg-light text-dark border" t-esc="v.journal_name"/></td>
+                                                <td><span class="text-muted small" t-esc="v.user_name"/></td>
+                                                <td class="text-end"><strong class="text-danger ac-tabular" t-esc="v.amount_formatted"/></td>
+                                                <td class="text-center">
+                                                    <span class="ac-badge bg-success" t-esc="v.state.toUpperCase()"/>
+                                                </td>
+                                                <td class="text-center">
+                                                    <button type="button" class="ac-btn ac-btn-outline btn-sm py-1 px-2" t-on-click="() => this.openRecord('account.payment', v.id)">
+                                                        Inspect
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="ac-table-pagination" t-if="state.petty_cash.recent_vouchers.length > 0">
+                                <div class="ac-pagination-info">
+                                    Showing <span class="fw-bold" t-esc="this.getPaginationStart(state.petty_cash.recent_vouchers, 'pettyCashVouchers')"/>–<span class="fw-bold" t-esc="this.getPaginationEnd(state.petty_cash.recent_vouchers, 'pettyCashVouchers')"/> of <span class="fw-bold" t-esc="state.petty_cash.recent_vouchers.length"/> records
+                                </div>
+                                <div class="ac-pagination-controls" t-if="this.getTotalPages(state.petty_cash.recent_vouchers) > 1">
+                                    <button type="button" class="ac-page-btn" t-att-disabled="this.getPage('pettyCashVouchers') &lt;= 1" t-on-click="() => this.setPage('pettyCashVouchers', 1)" title="First Page">
+                                        <i class="fa fa-angle-double-left"/>
+                                    </button>
+                                    <button type="button" class="ac-page-btn" t-att-disabled="this.getPage('pettyCashVouchers') &lt;= 1" t-on-click="() => this.prevPage('pettyCashVouchers')" title="Previous Page">
+                                        <i class="fa fa-chevron-left"/>
+                                    </button>
+                                    <div class="ac-page-numbers">
+                                        <t t-foreach="this.getPageNumbers(state.petty_cash.recent_vouchers, 'pettyCashVouchers')" t-as="p" t-key="p_index">
+                                            <span t-if="p === '...'" class="ac-page-ellipsis">…</span>
+                                            <button t-else="" type="button" class="ac-page-num-btn" t-att-class="{'active': this.getPage('pettyCashVouchers') === p}" t-on-click="() => this.setPage('pettyCashVouchers', p)">
+                                                <t t-esc="p"/>
+                                            </button>
+                                        </t>
+                                    </div>
+                                    <button type="button" class="ac-page-btn" t-att-disabled="this.getPage('pettyCashVouchers') &gt;= this.getTotalPages(state.petty_cash.recent_vouchers)" t-on-click="() => this.nextPage('pettyCashVouchers', state.petty_cash.recent_vouchers)" title="Next Page">
+                                        <i class="fa fa-chevron-right"/>
+                                    </button>
+                                    <button type="button" class="ac-page-btn" t-att-disabled="this.getPage('pettyCashVouchers') &gt;= this.getTotalPages(state.petty_cash.recent_vouchers)" t-on-click="() => this.setPage('pettyCashVouchers', this.getTotalPages(state.petty_cash.recent_vouchers))" title="Last Page">
+                                        <i class="fa fa-angle-double-right"/>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 6-Month Cash Flow & Net Liquidity Trend -->
+                    <div class="ac-card">
+                        <div class="ac-card-header">
+                            <h3 class="ac-card-title"><i class="fa fa-line-chart text-success"/> 6-Month Liquidity Velocity (Cash In vs. Cash Out vs. Net Cash Flow)</h3>
+                            <span class="text-muted small">Treasury Health</span>
+                        </div>
+                        <div class="ac-card-body">
+                            <div class="ac-chart-box">
+                                <canvas id="ac_canvas_cash_flow"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============================================================
+                     TAB 5: BILLS & BUDGET (approvals, budgets, advances, bills)
+                     ============================================================ -->
+                <div t-if="state.activeTab === 'bb'">
+                    <BbPanel embedded="true"/>
+                </div>
+
+                <!-- ============================================================
+                     TAB 6: FINANCIAL STATEMENTS & AGING
+                     ============================================================ -->
+                <div t-if="state.activeTab === 'reports'">
+                    <!-- Hall-wise layered financial statements (aging cohort cards removed by design) -->
+                    <!-- Hall-wise layered financial statements (P&L, Balance Sheet, Cash Flow, Equity, TB, GL, Aged) -->
+                    <FinPanel embedded="true" hallId="state.selectedHall"/>
+                </div>
+
+            </t>
+
+            <!-- ============================================================
+                 FAST ACTION MODAL 1: QUICK FEE COLLECTION RECEIPT
+                 ============================================================ -->
+            <div class="ac-modal-backdrop" t-if="state.showReceiptModal">
+                <div class="ac-modal-dialog ac-modal-lg">
+                    <div class="ac-modal-header bg-success text-white">
+                        <h3 class="ac-modal-title text-white">
+                            <i class="fa fa-money me-2"/> Cashier Fee Collection Receipt
+                        </h3>
+                        <button type="button" class="ac-modal-close text-white" t-on-click="closeReceiptModal"><i class="fa fa-times"/></button>
+                    </div>
+
+                    <!-- SUCCESS STATE VIEW -->
+                    <div class="ac-modal-body text-center py-4" t-if="state.receiptForm.lastSuccess">
+                        <div class="ac-success-receipt-badge mb-3">
+                            <i class="fa fa-check-circle text-success" style="font-size: 3.5rem;"/>
+                        </div>
+                        <h4 class="fw-bold text-success mb-1">Receipt Issued Successfully!</h4>
+                        <p class="text-muted mb-4" t-esc="state.receiptForm.lastSuccess.message"/>
+
+                        <div class="ac-receipt-summary-box p-3 border rounded bg-light text-start mb-4 mx-auto" style="max-width: 520px;">
+                            <div class="d-flex justify-content-between py-1 border-bottom">
+                                <span class="text-muted">Payment Reference:</span>
+                                <strong class="text-primary" t-esc="state.receiptForm.lastSuccess.payment_name or 'N/A'"/>
+                            </div>
+                            <div class="d-flex justify-content-between py-1 border-bottom">
+                                <span class="text-muted">Resident Name:</span>
+                                <strong t-esc="state.receiptForm.lastSuccess.student_name"/>
+                            </div>
+                            <div class="d-flex justify-content-between py-1 border-bottom">
+                                <span class="text-muted">Collected Amount:</span>
+                                <strong class="text-success ac-tabular" t-esc="state.currency_symbol + ' ' + (state.receiptForm.lastSuccess.amount or 0).toFixed(2)"/>
+                            </div>
+                            <div class="d-flex justify-content-between py-1">
+                                <span class="text-muted">Reconciled Status:</span>
+                                <div>
+                                    <t t-if="state.receiptForm.lastSuccess.reconciled_invoices and state.receiptForm.lastSuccess.reconciled_invoices.length > 0">
+                                        <t t-foreach="state.receiptForm.lastSuccess.reconciled_invoices" t-as="invName" t-key="invName">
+                                            <span class="ac-badge bg-primary me-1" t-esc="invName"/>
+                                        </t>
+                                    </t>
+                                    <t t-else="">
+                                        <span class="ac-badge bg-info">Advance Account Deposit</span>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-center gap-2">
+                            <button type="button" class="ac-btn ac-btn-outline" t-on-click="closeReceiptModal">
+                                Close
+                            </button>
+                            <button type="button" class="ac-btn ac-btn-primary" t-on-click="() => this.viewCreatedPayment(state.receiptForm.lastSuccess.payment_id)">
+                                <i class="fa fa-external-link"/> View Payment Record
+                            </button>
+                            <button type="button" class="ac-btn ac-btn-success" t-on-click="resetReceiptFormForAnother">
+                                <i class="fa fa-plus"/> Collect Another Fee
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- ACTIVE FORM VIEW -->
+                    <div class="ac-modal-body" t-if="!state.receiptForm.lastSuccess">
+                        <!-- Step 1: Resident Search & Selection -->
+                        <div class="ac-form-group position-relative mb-3">
+                            <label class="ac-form-label fw-bold d-flex justify-content-between align-items-center">
+                                <span><i class="fa fa-user text-primary me-1"/> Resident / Student Identification</span>
+                                <span class="text-muted small" t-if="!state.receiptForm.selectedStudent">Type name, student ID, registration #, or phone</span>
+                            </label>
+
+                            <!-- If student selected: Show selected profile card -->
+                            <div class="ac-selected-student-card p-3 border rounded mb-2 bg-light d-flex justify-content-between align-items-center" t-if="state.receiptForm.selectedStudent">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="ac-student-avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 44px; height: 44px; font-size: 1.2rem;">
+                                        <i class="fa fa-user"/>
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold fs-6" t-esc="state.receiptForm.selectedStudent.name"/>
+                                        <div class="text-muted small d-flex flex-wrap gap-2 mt-1">
+                                            <span t-if="state.receiptForm.selectedStudent.student_id_string" class="badge bg-secondary">
+                                                ID: <t t-esc="state.receiptForm.selectedStudent.student_id_string"/>
+                                            </span>
+                                            <span t-if="state.receiptForm.selectedStudent.reg_no" class="badge bg-light text-dark border">
+                                                Reg: <t t-esc="state.receiptForm.selectedStudent.reg_no"/>
+                                            </span>
+                                            <span t-if="state.receiptForm.selectedStudent.hall_name">
+                                                🏢 <t t-esc="state.receiptForm.selectedStudent.hall_name"/> <t t-if="state.receiptForm.selectedStudent.room_name">/ Room <t t-esc="state.receiptForm.selectedStudent.room_name"/></t>
+                                            </span>
+                                            <span t-if="state.receiptForm.selectedStudent.phone">
+                                                📞 <t t-esc="state.receiptForm.selectedStudent.phone"/>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="text-end">
+                                    <div class="text-muted small">Total Outstanding:</div>
+                                    <div class="fw-bold fs-5 ac-tabular" t-att-class="state.receiptForm.selectedStudent.total_due > 0 ? 'text-danger' : 'text-success'" t-esc="state.receiptForm.selectedStudent.total_due_formatted"/>
+                                    <button type="button" class="btn btn-sm btn-link text-danger p-0 mt-1" t-on-click="clearSelectedStudent">
+                                        <i class="fa fa-times-circle"/> Change Resident
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- If no student selected: Show search bar and autocomplete dropdown -->
+                            <div t-if="!state.receiptForm.selectedStudent" class="position-relative">
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white border-end-0">
+                                        <i class="fa fa-search text-muted" t-if="!state.receiptForm.isSearching"/>
+                                        <i class="fa fa-spinner fa-spin text-primary" t-if="state.receiptForm.isSearching"/>
+                                    </span>
+                                    <input type="text"
+                                           class="form-control border-start-0 ac-student-search-input"
+                                           placeholder="Type resident name, ID (e.g. ST-2024-001), reg no, or mobile number..."
+                                           t-att-value="state.receiptForm.searchQuery"
+                                           t-on-input="onStudentSearchInput"
+                                           autocomplete="off"
+                                           autofocus="autofocus"/>
+                                </div>
+
+                                <!-- Autocomplete Dropdown List -->
+                                <div class="ac-student-search-dropdown shadow-lg border rounded bg-white" t-if="state.receiptForm.searchResults.length > 0">
+                                    <div class="p-2 border-bottom bg-light text-muted small fw-bold">
+                                        Found <t t-esc="state.receiptForm.searchResults.length"/> matching resident(s). Click to select:
+                                    </div>
+                                    <div class="ac-search-items-list" style="max-height: 250px; overflow-y: auto;">
+                                        <t t-foreach="state.receiptForm.searchResults" t-as="student" t-key="student.student_id or student.partner_id">
+                                            <div class="ac-search-item p-2 border-bottom d-flex justify-content-between align-items-center"
+                                                 t-on-click="() => this.selectStudent(student)">
+                                                <div>
+                                                    <strong class="text-primary" t-esc="student.name"/>
+                                                    <div class="text-muted small">
+                                                        <span t-if="student.student_id_string">ID: <strong t-esc="student.student_id_string"/> • </span>
+                                                        <span t-if="student.hall_name">🏢 <t t-esc="student.hall_name"/> (<t t-esc="student.room_name"/>) • </span>
+                                                        <span t-if="student.phone">📞 <t t-esc="student.phone"/></span>
+                                                    </div>
+                                                </div>
+                                                <div class="text-end">
+                                                    <span class="ac-badge" t-att-class="student.total_due > 0 ? 'bg-danger' : 'bg-success'" t-esc="student.total_due_formatted"/>
+                                                    <div class="text-muted small mt-1" t-esc="student.invoice_count + ' invoices'"/>
+                                                </div>
+                                            </div>
+                                        </t>
+                                    </div>
+                                </div>
+
+                                <div class="ac-student-search-dropdown shadow border rounded bg-white p-3 text-center text-muted" t-if="!state.receiptForm.isSearching and state.receiptForm.searchQuery and state.receiptForm.searchResults.length === 0">
+                                    <i class="fa fa-info-circle me-1"/> No matching resident found for "<strong t-esc="state.receiptForm.searchQuery"/>".
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 2: Open Invoices Breakdown & Allocation -->
+                        <div class="ac-form-group mb-3" t-if="state.receiptForm.selectedStudent">
+                            <label class="ac-form-label fw-bold">
+                                <i class="fa fa-list-ol text-primary me-1"/> Open Invoices &amp; Reconciliation Rule
+                            </label>
+                            <t t-if="state.receiptForm.selectedStudent.open_invoices and state.receiptForm.selectedStudent.open_invoices.length > 0">
+                                <select class="ac-form-control" t-att-value="state.receiptForm.selectedInvoiceId" t-on-change="onInvoiceSelectionChange">
+                                    <option value="fifo">
+                                        ⚡ Auto FIFO: Automatically clear oldest dues first (Total Outstanding: <t t-esc="state.receiptForm.selectedStudent.total_due_formatted"/>)
+                                    </option>
+                                    <t t-foreach="state.receiptForm.selectedStudent.open_invoices" t-as="inv" t-key="inv.id">
+                                        <option t-att-value="inv.id">
+                                            Invoice <t t-esc="inv.name"/> • Due: <t t-esc="inv.amount_residual_formatted"/> (Due: <t t-esc="inv.due_date"/>)
+                                        </option>
+                                    </t>
+                                </select>
+                            </t>
+                            <t t-else="">
+                                <div class="p-2 border rounded bg-light text-muted small">
+                                    <i class="fa fa-info-circle text-info me-1"/> This resident has 0 unpaid invoices. Payment will be registered as an <strong>Advance Fee Receipt</strong> credited to the resident's account ledger.
+                                </div>
+                            </t>
+                        </div>
+
+                        <!-- Step 3: Journal & Amount -->
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-6">
+                                <div class="ac-form-group">
+                                    <label class="ac-form-label fw-bold">
+                                        <i class="fa fa-university text-primary me-1"/> Cash Counter / Payment Journal
+                                    </label>
+                                    <select class="ac-form-control" t-model="state.receiptForm.journal_id">
+                                        <t t-foreach="state.journals" t-as="j" t-key="j.id">
+                                            <option t-att-value="j.id" t-esc="j.name + ' (' + j.balance_formatted + ' in drawer)'"/>
+                                        </t>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="ac-form-group">
+                                    <label class="ac-form-label fw-bold">
+                                        <i class="fa fa-money text-success me-1"/> Amount to Collect (<t t-esc="state.currency_symbol"/>)
+                                    </label>
+                                    <input type="number" step="0.01" class="ac-form-control ac-tabular fw-bold text-success fs-5" t-model="state.receiptForm.amount" placeholder="0.00"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 4: Notes / Narration -->
+                        <div class="ac-form-group mb-3">
+                            <label class="ac-form-label fw-bold">
+                                <i class="fa fa-comment-o text-muted me-1"/> Money Receipt Narration / Note
+                            </label>
+                            <input type="text" class="ac-form-control" t-model="state.receiptForm.notes" placeholder="e.g. Paid in cash at reception counter"/>
+                        </div>
+
+                        <!-- Step 5: Transparent Live Confirmation Preview -->
+                        <div class="p-3 border rounded bg-primary-subtle text-primary small d-flex align-items-center justify-content-between" t-if="state.receiptForm.selectedStudent and state.receiptForm.amount > 0">
+                            <div>
+                                <i class="fa fa-shield me-1"/> <strong>What will happen:</strong> Registering collection of
+                                <strong class="text-dark ac-tabular" t-esc="formattedReceiptAmount"/> for
+                                <strong class="text-dark" t-esc="state.receiptForm.selectedStudent.name"/>.
+                                <span class="d-block text-muted">
+                                    <t t-if="state.receiptForm.selectedInvoiceId === 'fifo'">
+                                        Will automatically reconcile with oldest open invoice(s) on file.
+                                    </t>
+                                    <t t-else="">
+                                        Will directly reconcile with invoice <strong t-esc="state.receiptForm.invoice_name"/>.
+                                    </t>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ac-modal-footer" t-if="!state.receiptForm.lastSuccess">
+                        <button type="button" class="ac-btn ac-btn-outline" t-on-click="closeReceiptModal">Cancel</button>
+                        <button type="button" class="ac-btn ac-btn-success" t-on-click="submitQuickReceipt" t-att-disabled="state.receiptForm.isSubmitting">
+                            <i class="fa fa-spinner fa-spin me-1" t-if="state.receiptForm.isSubmitting"/>
+                            <i class="fa fa-check me-1" t-if="!state.receiptForm.isSubmitting"/>
+                            Confirm &amp; Issue Receipt
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+                 FAST ACTION MODAL 2: TENANCY RECOMMENDATION MODAL
+                 ============================================================ -->
+            <div class="ac-modal-backdrop" t-if="state.showRecommendModal">
+                <div class="ac-modal-dialog">
+                    <div class="ac-modal-header">
+                        <h3 class="ac-modal-title"><i class="fa fa-check-circle text-primary me-2"/> Accounts Recommendation Clearance</h3>
+                        <button type="button" class="ac-modal-close" t-on-click="closeRecommendModal"><i class="fa fa-times"/></button>
+                    </div>
+                    <div class="ac-modal-body">
+                        <p class="mb-3">
+                            You are approving the Accounts Clearance Gate for: <strong t-esc="state.recommendForm.student_name"/>.
+                        </p>
+                        <div class="ac-form-group">
+                            <label class="ac-form-label">Accountant Clearance Note</label>
+                            <textarea class="ac-form-control" rows="3" t-model="state.recommendForm.note" placeholder="Verified registration fee and security deposit receipt."/>
+                        </div>
+                    </div>
+                    <div class="ac-modal-footer">
+                        <button type="button" class="ac-btn ac-btn-outline" t-on-click="closeRecommendModal">Cancel</button>
+                        <button type="button" class="ac-btn ac-btn-success" t-on-click="submitRecommendation">
+                            <i class="fa fa-check"/> Approve Recommendation
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+                 FAST ACTION MODAL 3: PETTY CASH EXPENSE VOUCHER
+                 ============================================================ -->
+            <div class="ac-modal-backdrop" t-if="state.showPettyCashModal">
+                <div class="ac-modal-dialog">
+                    <div class="ac-modal-header bg-warning text-dark">
+                        <h3 class="ac-modal-title text-dark">
+                            <i class="fa fa-money me-2"/> Quick Petty Cash Expense Voucher
+                        </h3>
+                        <button type="button" class="ac-modal-close" t-on-click="closePettyCashModal"><i class="fa fa-times"/></button>
+                    </div>
+                    <div class="ac-modal-body">
+                        <!-- Live Cash Drawer Status Card -->
+                        <div class="p-3 border rounded bg-light mb-3 d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="text-muted small">Active Cash Drawer:</span>
+                                <div class="fw-bold" t-esc="selectedPettyJournal ? selectedPettyJournal.name : 'Cash Drawer'"/>
+                            </div>
+                            <div class="text-end">
+                                <span class="text-muted small">Available Drawer Cash:</span>
+                                <div class="fw-bold text-primary ac-tabular fs-5" t-esc="selectedPettyJournal ? selectedPettyJournal.balance_formatted : '৳ 0.00'"/>
+                            </div>
+                        </div>
+
+                        <!-- Journal Selector (if multiple cash journals) -->
+                        <div class="ac-form-group mb-2" t-if="state.journals.length > 1">
+                            <label class="ac-form-label fw-bold">Select Petty Cash Journal</label>
+                            <select class="ac-form-control" t-model="state.pettyCashForm.journal_id">
+                                <t t-foreach="state.journals" t-as="j" t-key="j.id">
+                                    <option t-att-value="j.id" t-esc="j.name + ' (' + j.balance_formatted + ')'"/>
+                                </t>
+                            </select>
+                        </div>
+
+                        <!-- Expense Category -->
+                        <div class="ac-form-group mb-2">
+                            <label class="ac-form-label fw-bold">Expense Category</label>
+                            <select class="ac-form-control" t-model="state.pettyCashForm.category">
+                                <option value="Maintenance &amp; Repairs">🔧 Maintenance &amp; Repairs (Plumbing, Electrical, Furniture)</option>
+                                <option value="Cleaning &amp; Housekeeping">🧹 Cleaning &amp; Housekeeping Supplies</option>
+                                <option value="Office Supplies &amp; Stationery">📄 Office Supplies, Printing &amp; Stationery</option>
+                                <option value="Staff Conveyance &amp; Transport">🚗 Staff Conveyance &amp; Transport</option>
+                                <option value="Emergency Medical Supplies">💊 Emergency First Aid &amp; Medical Supplies</option>
+                                <option value="Tea &amp; Hospitality">☕ Guest Tea, Snacks &amp; Hospitality</option>
+                                <option value="General Hall Operations">🏢 General Hall Operational Expense</option>
+                            </select>
+                        </div>
+
+                        <!-- Payee / Paid To -->
+                        <div class="ac-form-group mb-2">
+                            <label class="ac-form-label fw-bold">Paid To / Payee Name</label>
+                            <input type="text" class="ac-form-control" t-model="state.pettyCashForm.payee" placeholder="e.g. Electrician Rahim, Clean-Tech Store, Peon Transport"/>
+                        </div>
+
+                        <!-- Expense Amount -->
+                        <div class="ac-form-group mb-2">
+                            <label class="ac-form-label fw-bold">Expense Amount (<t t-esc="state.currency_symbol"/>)</label>
+                            <input type="number" step="0.01" class="ac-form-control ac-tabular fw-bold text-danger fs-5" t-model="state.pettyCashForm.amount" placeholder="0.00"/>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="ac-form-group mb-3">
+                            <label class="ac-form-label fw-bold">Detailed Purpose / Items Purchased</label>
+                            <input type="text" class="ac-form-control" t-model="state.pettyCashForm.description" placeholder="e.g. 5x LED Bulbs and 2x water taps for 3rd floor"/>
+                        </div>
+
+                        <!-- Real-time Balance Calculation & Alert -->
+                        <div class="p-2 border rounded small" t-att-class="selectedPettyRemainingBalance &lt; 0 ? 'bg-danger-subtle text-danger border-danger' : 'bg-success-subtle text-success border-success'">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span>Remaining in Drawer after Expense:</span>
+                                <strong class="ac-tabular fs-6" t-esc="state.currency_symbol + ' ' + selectedPettyRemainingBalance.toFixed(2)"/>
+                            </div>
+                            <div t-if="selectedPettyRemainingBalance &lt; 0" class="mt-1 fw-bold">
+                                ⚠️ Alert: Expense exceeds available cash drawer balance!
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ac-modal-footer">
+                        <button type="button" class="ac-btn ac-btn-outline" t-on-click="closePettyCashModal">Cancel</button>
+                        <button type="button" class="ac-btn ac-btn-warning" t-on-click="submitPettyCash" t-att-disabled="state.pettyCashForm.isSubmitting">
+                            <i class="fa fa-spinner fa-spin me-1" t-if="state.pettyCashForm.isSubmitting"/>
+                            <i class="fa fa-check me-1" t-if="!state.pettyCashForm.isSubmitting"/>
+                            Record Expense Voucher
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+                 FAST ACTION MODAL 4: INTERNAL FUND TRANSFER (SWEEP TO BANK)
+                 ============================================================ -->
+            <div class="ac-modal-backdrop" t-if="state.showTransferModal">
+                <div class="ac-modal-dialog">
+                    <div class="ac-modal-header">
+                        <h3 class="ac-modal-title"><i class="fa fa-exchange text-purple me-2"/> Internal Fund Transfer (Cash to Bank)</h3>
+                        <button type="button" class="ac-modal-close" t-on-click="closeTransferModal"><i class="fa fa-times"/></button>
+                    </div>
+                    <div class="ac-modal-body">
+                        <div class="ac-form-group">
+                            <label class="ac-form-label">From Journal (Source)</label>
+                            <select class="ac-form-control" t-model="state.transferForm.from_journal_id">
+                                <t t-foreach="state.journals" t-as="j" t-key="j.id">
+                                    <option t-att-value="j.id" t-esc="j.name"/>
+                                </t>
+                            </select>
+                        </div>
+                        <div class="ac-form-group">
+                            <label class="ac-form-label">To Journal (Destination Bank)</label>
+                            <select class="ac-form-control" t-model="state.transferForm.to_journal_id">
+                                <t t-foreach="state.journals" t-as="j" t-key="j.id">
+                                    <option t-att-value="j.id" t-esc="j.name"/>
+                                </t>
+                            </select>
+                        </div>
+                        <div class="ac-form-group">
+                            <label class="ac-form-label">Transfer Amount (৳)</label>
+                            <input type="number" step="0.01" class="ac-form-control ac-tabular" t-model="state.transferForm.amount" placeholder="0.00"/>
+                        </div>
+                        <div class="ac-form-group">
+                            <label class="ac-form-label">Deposit Reference / Memo</label>
+                            <input type="text" class="ac-form-control" t-model="state.transferForm.ref" placeholder="e.g. Daily Cashier In-Hand Sweep to University Bank"/>
+                        </div>
+                    </div>
+                    <div class="ac-modal-footer">
+                        <button type="button" class="ac-btn ac-btn-outline" t-on-click="closeTransferModal">Cancel</button>
+                        <button type="button" class="ac-btn ac-btn-primary" t-on-click="submitTransfer">
+                            <i class="fa fa-check"/> Transfer Funds
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+                 FAST ACTION MODAL 5: QUICK PAY VENDOR BILL
+                 ============================================================ -->
+            <div class="ac-modal-backdrop" t-if="state.showPayBillModal">
+                <div class="ac-modal-dialog">
+                    <div class="ac-modal-header">
+                        <h3 class="ac-modal-title"><i class="fa fa-credit-card text-primary me-2"/> Quick Pay Vendor Bill</h3>
+                        <button type="button" class="ac-modal-close" t-on-click="closePayBillModal"><i class="fa fa-times"/></button>
+                    </div>
+                    <div class="ac-modal-body">
+                        <div class="p-3 mb-3 border rounded bg-light">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong t-esc="state.payBillForm.partner_name"/><br/>
+                                    <span class="text-muted small" t-esc="state.payBillForm.bill_name"/>
+                                </div>
+                                <span class="ac-badge bg-danger">Pending Payment</span>
+                            </div>
+                        </div>
+                        <div class="ac-form-group">
+                            <label class="ac-form-label">Payment Journal (Bank / Cash)</label>
+                            <select class="ac-form-control" t-model="state.payBillForm.journal_id">
+                                <t t-foreach="state.journals" t-as="j" t-key="j.id">
+                                    <option t-att-value="j.id" t-esc="j.name"/>
+                                </t>
+                            </select>
+                        </div>
+                        <div class="ac-form-group">
+                            <label class="ac-form-label">Payment Amount (৳)</label>
+                            <input type="number" step="0.01" class="ac-form-control ac-tabular" t-model="state.payBillForm.amount" placeholder="0.00"/>
+                        </div>
+                        <div class="ac-form-group">
+                            <label class="ac-form-label">Payment Memo / Reference</label>
+                            <input type="text" class="ac-form-control" t-model="state.payBillForm.memo" placeholder="e.g. Utility bill payment via bank wire"/>
+                        </div>
+                    </div>
+                    <div class="ac-modal-footer">
+                        <button type="button" class="ac-btn ac-btn-outline" t-on-click="closePayBillModal">Cancel</button>
+                        <button type="button" class="ac-btn ac-btn-primary" t-on-click="submitPayBill">
+                            <i class="fa fa-check"/> Confirm &amp; Register Payment
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </t>
+
+</templates>

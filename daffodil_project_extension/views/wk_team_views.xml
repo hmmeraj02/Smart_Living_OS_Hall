@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Form View -->
+    <record id="wk_team_view" model="ir.ui.view">
+        <field name="name">wk.team.form</field>
+        <field name="model">wk.team</field>
+        <field name="arch" type="xml">
+            <form string="Team">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" type="object" name="projects_action"
+                                icon="fa-puzzle-piece" invisible="project_count == 0">
+                            <field string="Projects" name="project_count" widget="statinfo"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name" string="Team Name"/>
+                        <h1>
+                            <field name="name" placeholder="Team Name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group name="team_details">
+                            <field name="active" invisible="1"/>
+                            <field name="manager" options="{'no_create_edit': True, 'no_open': True, 'no_create': True}"/>
+                            <field name="create_uid" string="Created By" readonly="1" invisible="not create_uid" options="{'no_create_edit': True, 'no_open': True, 'no_create': True}"/>
+                        </group>
+                        <group name="team_info">
+                            <field name="department_id" help="Selected Manager's department will auto-populate here."/>
+                            <field name="parent_id" options="{'no_create_edit': True, 'no_open': True, 'no_create': True}"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Team Members" name="members">
+                            <field name="members" widget="many2many_tags_avatar" options="{'no_create_edit': True, 'no_quick_create': True}"/>
+                        </page>
+                        <page name="child_teams" string="Child Teams">
+                            <field name="child_ids">
+                                <list string="Teams">
+                                    <field name="name"/>
+                                    <field name="manager"/>
+                                    <field name="department_id"/>
+                                    <field name="create_uid"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="description" string="Description">
+                            <field name="description" placeholder="Describe about team in details..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter reload_on_follower="True"/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Tree / List View -->
+    <record id="wk_team_tree_view" model="ir.ui.view">
+        <field name="name">wk.team.list</field>
+        <field name="model">wk.team</field>
+        <field name="arch" type="xml">
+            <list string="Teams">
+                <field name="display_name" string="Name"/>
+                <field name="manager"/>
+                <field name="department_id"/>
+                <field name="create_uid"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="team_filter" model="ir.ui.view">
+        <field name="name">wk.team.search</field>
+        <field name="model">wk.team</field>
+        <field name="arch" type="xml">
+            <search string="Teams">
+                <field name="name"/>
+                <field name="manager"/>
+                <field name="create_uid"/>
+                <field name="create_date"/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+                <filter string="My Teams" domain="['|','|',('members', 'in', [uid]),('manager', '=', uid),('create_uid', '=', uid)]" help="My Teams" name="my_team"/>
+                <group expand="0" string="Group By...">
+                    <filter name="group_manager" string="Manager" context="{'group_by': 'manager'}"/>
+                    <filter name="group_date" string="Month" context="{'group_by': 'create_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="wk_team_action_tree" model="ir.actions.act_window">
+        <field name="name">Teams</field>
+        <field name="res_model">wk.team</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_my_team': 1}</field>
+        <field name="search_view_id" ref="team_filter"/>
+        <field name="view_id" ref="wk_team_tree_view"/>
+    </record>
+
+</odoo>

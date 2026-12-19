@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     Residence sidebar block injected into the Guardian Portal sidebar
+     (dsl_sl_guardian_portal.portal_guardian_sidebar)
+     Appended before the divider that precedes My Profile / Change Password
+════════════════════════════════════════════════════════════════════════ -->
+<template id="guardian_sidebar_residence_block" name="Guardian Sidebar: Residence Block"
+          inherit_id="dsl_sl_guardian_portal.portal_guardian_sidebar">
+    <!-- The first nav-divider in the guardian sidebar is before My Profile -->
+    <xpath expr="//div[contains(@class,'nav-divider')][1]" position="before">
+        <div class="nav-divider"/>
+        <!-- Residence section label -->
+        <div style="padding:6px 24px 4px;font-size:10px;text-transform:uppercase;
+                    letter-spacing:.8px;color:rgba(255,255,255,.45);font-weight:700;">
+            Residence
+        </div>
+        <a href="/my/residence/allocations"
+           t-attf-class="#{page_name in ('residence_allocations',) and 'active' or ''}">
+            <span class="nav-icon"><i class="fa fa-building-o"/></span> Res. Allocations
+        </a>
+        <a href="/my/residence/renewals"
+           t-attf-class="#{page_name in ('residence_renewals',) and 'active' or ''}">
+            <span class="nav-icon"><i class="fa fa-refresh"/></span> Res. Renewals
+        </a>
+        <a href="/my/residence/cancellations"
+           t-attf-class="#{page_name in ('residence_cancellations',) and 'active' or ''}">
+            <span class="nav-icon"><i class="fa fa-times-circle-o"/></span> Res. Cancellations
+        </a>
+    </xpath>
+</template>
+
+</odoo>

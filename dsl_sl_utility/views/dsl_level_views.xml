@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ══ Extend Hall-specific dsl.level form view (view_dsl_level_hall_form) ══ -->
+    <record id="view_dsl_level_hall_form_inherit_utility" model="ir.ui.view">
+        <field name="name">dsl.level.hall.form.inherit.utility</field>
+        <field name="model">dsl.level</field>
+        <field name="inherit_id" ref="dsl_hall_core.view_dsl_level_hall_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='room_count']" position="after">
+                <field name="utility_responsible_user_ids" widget="many2many_tags" string="Utility Responsible Users" placeholder="Select utility responsible users for this level..."/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ══ Extend Core dsl.level form view (view_dsl_level_form) ══ -->
+    <record id="view_dsl_level_form_inherit_utility" model="ir.ui.view">
+        <field name="name">dsl.level.form.inherit.utility</field>
+        <field name="model">dsl.level</field>
+        <field name="inherit_id" ref="dsl_sl_core.view_dsl_level_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='room_count']" position="after">
+                <field name="utility_responsible_user_ids" widget="many2many_tags" string="Utility Responsible Users" placeholder="Select utility responsible users..."/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

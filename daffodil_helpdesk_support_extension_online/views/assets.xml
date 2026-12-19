@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+   
+   <template id="web_assets_frontend" name="Web Assets Frontend" inherit_id="web.assets_frontend">
+        <xpath expr="." position="inside">
+            <!-- Custom Font Input -->
+            <link href='https://fonts.googleapis.com/css?family=Montserrat' rel='stylesheet'/>
+
+            <!-- Custom -->
+            <link rel="stylesheet" href="/daffodil_helpdesk_support_extension_online/static/src/css/custom.css"/>
+
+        </xpath>
+        <xpath expr="//script[last()]" position="after">
+
+            <!-- Custom -->
+            <script type="text/javascript" src="/daffodil_helpdesk_support_extension_online/static/src/js/script.js"></script>
+
+        </xpath>
+    </template>
+
+</odoo>
